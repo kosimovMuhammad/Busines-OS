@@ -116,7 +116,8 @@ export function Composer({
   }, [caps?.hasMessagingWindow]);
 
   const windowExpires = conversation.windowExpiresAt ? new Date(conversation.windowExpiresAt).getTime() : null;
-  const hasWindow = !!caps?.hasMessagingWindow;
+  // windowExpiresAt is filled for WhatsApp only (handoff §1), so only WhatsApp gets the 24h gate.
+  const hasWindow = !!caps?.hasMessagingWindow && channel === "Whatsapp";
   const windowClosed = hasWindow && (windowExpires === null || windowExpires <= now);
   const remainingMs = windowExpires ? Math.max(0, windowExpires - now) : 0;
   const remainingLabel = `${Math.floor(remainingMs / 3_600_000)}${t("composer.hoursShort")} ${Math.floor(
