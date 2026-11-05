@@ -41,10 +41,12 @@ export function TaskFormSheet({
   open,
   onOpenChange,
   task,
+  defaultContactId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   task: Task | null;
+  defaultContactId?: string;
 }) {
   const t = useTranslations("pages.tasks.form");
   const tPriority = useTranslations("enums.taskPriority");
@@ -80,9 +82,9 @@ export function TaskFormSheet({
       assignedTo: task?.assignedTo ?? "",
       dueDate: task?.dueDate?.slice(0, 10) ?? "",
       dealId: task?.dealId ?? "",
-      contactId: task?.contactId ?? "",
+      contactId: task?.contactId ?? defaultContactId ?? "",
     });
-  }, [open, task, reset]);
+  }, [open, task, defaultContactId, reset]);
 
   const priority = watch("priority");
   const assignedTo = watch("assignedTo");

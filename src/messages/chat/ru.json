@@ -222,5 +222,43 @@
     "telegram_delete_window_expired": "Telegram позволяет удалять у клиента только в течение 48 часов.",
     "whatsapp_react_inbound_only": "В WhatsApp реакции работают только на сообщения клиента.",
     "instagram_account_already_connected": "Этот аккаунт Instagram подключён в другом рабочем пространстве."
+  },
+  "details": {
+    "title": "Данные контакта",
+    "close": "Закрыть",
+    "edit": "Изменить контакт",
+    "save": "Сохранить",
+    "firstName": "Имя",
+    "lastName": "Фамилия",
+    "position": "Должность",
+    "company": "Компания",
+    "phone": "Телефон",
+    "email": "Email",
+    "tagsHint": "Теги через запятую",
+    "owner": "Ответственный",
+    "openContact": "Открыть контакт",
+    "unknownContact": "Неизвестный контакт",
+    "notLinked": "Не привязан к контакту",
+    "openDeal": "Открытая сделка",
+    "noDeals": "Открытых сделок нет.",
+    "tasks": "Задачи",
+    "noTasks": "Задач нет.",
+    "nextMeeting": "Ближайшая встреча",
+    "noMeetings": "Предстоящих встреч нет.",
+    "stage": {
+      "Lead": "Лид",
+      "Qualified": "Квалифицирован",
+      "Proposal": "Предложение",
+      "Negotiation": "Переговоры",
+      "Won": "Выиграна",
+      "Lost": "Проиграна"
+    },
+    "quick": {
+      "title": "Быстрые действия",
+      "deal": "Создать сделку",
+      "task": "Создать задачу",
+      "invoice": "Создать счёт",
+      "meeting": "Назначить встречу"
+    }
   }
 }

@@ -12,6 +12,8 @@ import { EmailComposeSheet } from "@/components/email/email-compose-sheet";
 import { cn } from "@/lib/utils";
 import { ChannelTabs } from "./channel-tabs";
 import { ChatPanel } from "./chat-panel";
+import { DetailsPanel } from "./details-panel";
+import { useGetConversationQuery } from "@/lib/api/conversations.api";
 import { ConversationList } from "./conversation-list";
 
 const ALL_CHANNELS: ChatChannel[] = [...TAB_CHANNELS, "Sms"];
@@ -82,6 +84,13 @@ export function CommunicationsContent() {
   }, [channel, counts, countsFailed, setParams]);
 
   const themeKey = channel ?? "none";
+  const [detailsOverlay, setDetailsOverlay] = useState(false);
+  const [detailsCollapsed, setDetailsCollapsed] = useState(false);
+  const { data: activeConversation } = useGetConversationQuery(activeId ?? "", { skip: !activeId });
+  const toggleDetails = () => {
+    if (window.matchMedia("(min-width: 1280px)").matches) setDetailsCollapsed((v) => !v);
+    else setDetailsOverlay((v) => !v);
+  };
 
   return (
     <div
@@ -112,8 +121,8 @@ export function CommunicationsContent() {
               key={activeId}
               conversationId={activeId}
               onBack={() => setParams({ c: null })}
-              onToggleDetails={() => undefined}
-              detailsOpen={false}
+              onToggleDetails={toggleDetails}
+              detailsOpen={detailsOverlay || !detailsCollapsed}
             />
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
@@ -124,6 +133,20 @@ export function CommunicationsContent() {
             </div>
           )}
         </div>
+        {activeId && activeConversation && (
+          <div
+            className={cn(
+              "min-h-0 border-l border-border-subtle bg-surface",
+              detailsOverlay ? "absolute inset-y-0 right-0 z-20 block w-full md:w-[360px]" : "hidden",
+              detailsCollapsed ? "xl:hidden" : "xl:static xl:z-auto xl:block xl:w-[320px] xl:shrink-0"
+            )}
+          >
+            <DetailsPanel
+              conversation={activeConversation}
+              onClose={() => (window.matchMedia("(min-width: 1280px)").matches ? setDetailsCollapsed(true) : setDetailsOverlay(false))}
+            />
+          </div>
+        )}
       </div>
 
       <EmailComposeSheet

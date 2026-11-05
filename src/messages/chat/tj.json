@@ -222,5 +222,43 @@
     "telegram_delete_window_expired": "Telegram нест карданро барои мизоҷ танҳо дар давоми 48 соат иҷозат медиҳад.",
     "whatsapp_react_inbound_only": "Дар WhatsApp реаксия танҳо ба паёмҳои мизоҷ кор мекунад.",
     "instagram_account_already_connected": "Ин ҳисоби Instagram дар муҳити кории дигар пайваст аст."
+  },
+  "details": {
+    "title": "Маълумоти тамос",
+    "close": "Пӯшидан",
+    "edit": "Таҳрири тамос",
+    "save": "Захира",
+    "firstName": "Ном",
+    "lastName": "Насаб",
+    "position": "Вазифа",
+    "company": "Ширкат",
+    "phone": "Телефон",
+    "email": "Email",
+    "tagsHint": "Теғҳо бо вергул",
+    "owner": "Масъул",
+    "openContact": "Кушодани тамос",
+    "unknownContact": "Тамоси номаълум",
+    "notLinked": "Ба тамос пайваст нашудааст",
+    "openDeal": "Созишномаи кушода",
+    "noDeals": "Созишномаи кушода нест.",
+    "tasks": "Вазифаҳо",
+    "noTasks": "Вазифа нест.",
+    "nextMeeting": "Мулоқоти наздик",
+    "noMeetings": "Мулоқоти оянда нест.",
+    "stage": {
+      "Lead": "Лид",
+      "Qualified": "Тасдиқшуда",
+      "Proposal": "Пешниҳод",
+      "Negotiation": "Muzokira",
+      "Won": "Бурд",
+      "Lost": "Бохт"
+    },
+    "quick": {
+      "title": "Амалҳои зуд",
+      "deal": "Сохтани созишнома",
+      "task": "Сохтани вазифа",
+      "invoice": "Сохтани ҳисобнома",
+      "meeting": "Таъини мулоқот"
+    }
   }
 }

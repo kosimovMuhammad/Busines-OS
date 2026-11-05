@@ -52,12 +52,14 @@ export function MeetingFormSheet({
   onOpenChange,
   meeting,
   defaultStartAt,
+  defaultContactId,
   onDelete,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   meeting: Meeting | null;
   defaultStartAt?: Date;
+  defaultContactId?: string;
   onDelete?: () => void;
 }) {
   const t = useTranslations("pages.calendar.form");
@@ -97,7 +99,7 @@ export function MeetingFormSheet({
     const end = meeting ? new Date(meeting.endAt) : new Date(start.getTime() + 60 * 60000);
     reset({
       title: meeting?.title ?? "",
-      contactId: meeting?.contactId ?? "",
+      contactId: meeting?.contactId ?? defaultContactId ?? "",
       dealId: meeting?.dealId ?? "",
       startAt: toLocalInputValue(start.toISOString()),
       endAt: toLocalInputValue(end.toISOString()),
@@ -105,7 +107,7 @@ export function MeetingFormSheet({
       description: meeting?.description ?? "",
       attendeeUserIds: meeting?.attendeeUserIds ?? [],
     });
-  }, [open, meeting, defaultStartAt, reset]);
+  }, [open, meeting, defaultStartAt, defaultContactId, reset]);
 
   const contactId = watch("contactId");
   const dealId = watch("dealId");

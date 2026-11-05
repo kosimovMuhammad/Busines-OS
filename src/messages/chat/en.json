@@ -222,5 +222,43 @@
     "telegram_delete_window_expired": "Telegram only allows deleting for the customer within 48 hours.",
     "whatsapp_react_inbound_only": "WhatsApp reactions work on customer messages only.",
     "instagram_account_already_connected": "This Instagram account is connected in another workspace."
+  },
+  "details": {
+    "title": "Contact details",
+    "close": "Close",
+    "edit": "Edit contact",
+    "save": "Save",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "position": "Position",
+    "company": "Company",
+    "phone": "Phone",
+    "email": "Email",
+    "tagsHint": "Tags, comma separated",
+    "owner": "Owner",
+    "openContact": "Open contact",
+    "unknownContact": "Unknown contact",
+    "notLinked": "Not linked to a contact",
+    "openDeal": "Open deal",
+    "noDeals": "No open deals.",
+    "tasks": "Tasks",
+    "noTasks": "No tasks.",
+    "nextMeeting": "Next meeting",
+    "noMeetings": "No upcoming meetings.",
+    "stage": {
+      "Lead": "Lead",
+      "Qualified": "Qualified",
+      "Proposal": "Proposal",
+      "Negotiation": "Negotiation",
+      "Won": "Won",
+      "Lost": "Lost"
+    },
+    "quick": {
+      "title": "Quick actions",
+      "deal": "Create deal",
+      "task": "Create task",
+      "invoice": "Create invoice",
+      "meeting": "Schedule meeting"
+    }
   }
 }

@@ -5,6 +5,7 @@ import type { DealStage } from "@/types/enums";
 export type DealsQueryArgs = {
   stage?: DealStage;
   ownerId?: string;
+  contactId?: string;
 };
 
 // The API serializes decimal fields (e.g. `value`) as strings; coerce to
