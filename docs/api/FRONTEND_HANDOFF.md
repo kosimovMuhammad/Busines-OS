@@ -6,7 +6,7 @@ that introduced them; **nothing in an earlier section is removed when a later pa
 endpoints keep working).
 
 > **Deploy order:** the new endpoints need these EF migrations applied to the database first:
-> `InstagramUniqueActiveOnly`, `TelegramChatLinkPerBot`, `MakeConversationIdRequired`, `AddContactProfileFields`, `AddMessageActions`, `AddPendingAttachments`
+> `InstagramUniqueActiveOnly`, `TelegramChatLinkPerBot`, `MakeConversationIdRequired`, `AddContactProfileFields`, `AddMessageActions`, `AddPendingAttachments`, `AddSmsAccounts`, `AddInboundEmail`, `AddCallLogs`
 > (plus whatever later parts add - see the section "Migrations" at the bottom).
 
 ---
@@ -144,6 +144,9 @@ is still emitted for every stored message. Richer events arrive with Part H.
 | `AddContactProfileFields` | profile columns on conversations, `contacts.nameSource` + conservative backfill |
 | `AddMessageActions` | `communications.buttonsJson`, `conversations.isBlocked*`, `message_reports` table |
 | `AddPendingAttachments` | `pending_attachments` table, `message_attachments.linkUrl/linkTitle` |
+| `AddSmsAccounts` | `sms_accounts` table |
+| `AddInboundEmail` | mailbox sync cursor columns, email subject/html/Message-ID on communications |
+| `AddCallLogs` | `call_logs` table |
 
 ## 6. Part D - message actions
 
@@ -268,3 +271,59 @@ Photos, videos, files, voice notes, audio and stickers from Telegram, WhatsApp a
 - `attachments[].type` can be `"Link"` (Instagram shared posts / reels / story mentions): `url` is the target link, `fileName` is its title - render a link card.
 - A message with only a file has `content: ""`; the conversation preview reads `[Photo]`, `[Video]`, `[Voice message]`, `[Sticker]`, `[File] name`, `[Link]`.
 - Forwarding a media message re-sends its file to the target channel (subject to that channel's limits - per-target failures are reported).
+
+## 8. Part F - SMS
+
+- Connect a gateway (Owner/Admin): `GET /sms/providers` (fields to render per provider, `verified`, notes), `POST /sms/accounts { provider: "OsonSms" | "SmsTo", senderId, credentials: { ... } }`, `GET /sms/accounts`, `DELETE /sms/accounts/{id}`. Secrets are never returned. `callbackUrl` on an account is what to register at the gateway for delivery reports.
+- **Start a thread**: `POST /conversations { contactId, channel }` -> `ConversationDto` (find-or-create). Works for `Sms`, `Whatsapp`, `Email`, `ManualNote`. `Telegram`/`Instagram` -> `422 customer_must_message_first` (the customer has to write first). Other codes: `no_sms_account`, `no_whatsapp_account`, `no_email_account`, `invalid_sms_number`.
+- Then send with the unified `POST /conversations/{id}/messages { text }`. SMS: max 1000 chars (`sms_too_long`), no attachments/replies/reactions (`channel_feature_not_supported`).
+- Status: `Queued -> Sent -> Delivered | Failed` (`MessageUpdated` event when the gateway reports). Inbound SMS is not available (no documented gateway webhook).
+- Migration: `AddSmsAccounts`. Provider details and open questions: `docs/SMS_PROVIDERS.md`.
+
+## 9. Part G - inbound email
+
+- Mail from connected Gmail/Outlook mailboxes appears as `Email` conversations (one per correspondent address) with `direction: "Inbound"`. `MessageDto.subject` and `MessageDto.htmlBody` (already **sanitized** - render it directly, preferably in a sandboxed container; fall back to `content` when `htmlBody` is null). `content` is `"subject\n\nplain text"`. Attachments arrive as normal `attachments[]`. `replyTo` is set when the mail answers an earlier one.
+- Sync health: `GET /email/sync/status` -> `[{ connectionId, provider, syncedAt, error }]`; `error` = `null | reconnect_required | provider_unavailable | rate_limited | provider_error` - show a "reconnect your mailbox" banner for `reconnect_required`. `POST /email/sync` (Owner/Admin) = "check mail now".
+- Polling every 2 min when the server runs with `EMAIL_SYNC_ENABLED=true`. Setup notes: `docs/EMAIL_SYNC.md`. Mailboxes connected before inbound scopes were requested need a reconnect.
+- Migration: `AddInboundEmail` (`oauth_connections` sync columns, `communications.subject/htmlBody/internetMessageId`).
+
+## 10. Part H - real-time (SignalR hub `/hubs/messaging`)
+
+Connect with the JWT as `?access_token=`. Events are delivered to the **people who may see the conversation** (unlinked chat -> Owner/Admin; contact with a branch -> Owners + that branch; otherwise everybody in the company). Payloads are the same for every viewer (`reactedByMe` is always false - derive it from `userIds`; unread counters are personal, see `UnreadCountsChanged`).
+
+### Server -> client events
+| event | payload | when |
+|---|---|---|
+| `MessageCreated` | `MessageDto` | any new message: inbound (all channels, incl. email), sent from the CRM (unified **and** the old send endpoints), notes, forwards |
+| `MessageUpdated` | `MessageDto` | customer or CRM edit, delivery status change (SMS delivered/failed) |
+| `MessageDeleted` | `MessageDto` (placeholder, `isDeleted: true`) | deleted for everyone / customer unsent |
+| `ReactionChanged` | `{ conversationId, messageId, reactions[] }` | reaction added/removed by anyone |
+| `MessagePinned` | `{ conversationId, messageId, isPinned, pinnedAt, pinnedByUserId, message }` | |
+| `ConversationUpdated` | `ConversationUpdateDto` = `{ conversationId, channel, contactId, displayName, username, avatarUrl, isVerified, lastMessageId, lastMessagePreview, lastMessageAt, lastMessageDirection, lastMessageStatus, isArchived, isBlocked, assignedUserId }` | after every new message; archive/assign/block changes |
+| `UnreadCountsChanged` | to **everyone with access**: `{ conversationId, channel }` (a customer message arrived - refetch `GET /conversations/unread-counts`); to **the reader's own tabs**: `{ conversationId, channel, unreadCount }` after they read | |
+| `ContactProfileUpdated` | `ConversationUpdateDto` | the name/avatar/verified badge was fetched or refreshed |
+| `Typing` | `{ conversationId, userId, userName, at }` | only to others who have that chat open (joined) |
+| `ReadReceipt` | `{ conversationId, userId, lastReadMessageId, readAt }` | only to people who have that chat open |
+| `newCommunication` | legacy `CommunicationDto` | still emitted, kept for old clients |
+
+### Client -> server methods (`connection.invoke(...)`)
+| method | returns | notes |
+|---|---|---|
+| `JoinConversation(conversationId)` | `bool` | call when a chat is opened; `false` = no such conversation / not visible (same answer for both). Needed for `Typing` and `ReadReceipt` |
+| `LeaveConversation(conversationId)` | - | call when the chat is closed |
+| `Typing(conversationId)` | - | send at most every ~3 s while the user types; ignored unless joined |
+| `MarkRead(conversationId, messageId?)` | `ConversationReadResultDto \| null` | same as `POST /conversations/{id}/read`; `null` = not visible |
+
+Reconnects drop group membership: call `JoinConversation` again for the open chat after `onreconnected`.
+
+Scale-out: set `REDIS_CONNECTION_STRING` on every API instance (Redis backplane; off by default). `docker-compose.yml` has a Redis service.
+
+## 11. Part I - internal calls (user <-> user, WebRTC)
+
+Full description: `docs/CALLS.md`. Summary for the client:
+- **Hub methods:** `CallInvite(toUserId, video) -> { ok, callId, reason, timeoutSec }`, `CallAccept(callId)`, `CallReject(callId)`, `CallBusy(callId)`, `CallEnd(callId)`, `SdpOffer(callId, sdp) -> bool`, `SdpAnswer(callId, sdp) -> bool`, `IceCandidate(callId, candidate) -> bool`.
+- **Events:** `CallInvite {callId, fromUserId, fromName, video, at, timeoutSec}` (ring!), `CallAccept {callId, byUserId}`, `CallReject {callId, userId}`, `CallBusy {callId, userId}`, `CallEnd {callId, reason, durationSec?, by}`, `CallTimeout {callId, reason, by}`, `CallAnsweredElsewhere {callId}` (stop ringing on this tab), and relayed `SdpOffer` / `SdpAnswer` / `IceCandidate` as `{ callId, fromUserId, data }` (`data` = `{ sdp }` or the candidate object).
+- **Who sends the offer:** the caller, after `CallAccept`. Callee answers with `SdpAnswer`. Both trickle `IceCandidate`s.
+- `GET /calls/ice-servers` -> `{ iceServers, ttlSeconds, expiresAt }` for `RTCPeerConnection`. `GET /calls/history?withUserId=&before=&limit=` for the call list. A missed call also creates an in-app notification of type `MissedCall` (`relatedEntityType: "CallLog"`).
+- Calling customers on Telegram/Instagram/WhatsApp is not possible through their APIs.
+- Migration: `AddCallLogs` (`call_logs`).

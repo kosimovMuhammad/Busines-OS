@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { baseApi } from "@/lib/api/baseApi";
 import { playMessageSound } from "@/lib/notification-sound";
 import { registerChatHandlers } from "@/lib/chat/realtime";
+import { notifyChatConnectionReady, setChatConnection } from "@/lib/chat/connection";
 import { selectUserId } from "@/store/authSelectors";
 import type { Communication } from "@/types/api";
 
@@ -84,13 +85,18 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     // update the RTK Query cache directly.
     registerChatHandlers(connection, dispatch, () => userIdRef.current);
 
-    connection.start().catch((error) => {
+    setChatConnection(connection);
+    connection
+      .start()
+      .then(() => notifyChatConnectionReady())
+      .catch((error) => {
       if (stopped) return;
       console.error("Realtime messaging connection failed to start", error);
     });
 
     return () => {
       stopped = true;
+      setChatConnection(null);
       connection.stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

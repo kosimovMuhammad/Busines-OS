@@ -1,6 +1,8 @@
 # Backend requests (from the frontend Communications page)
 
-Source of truth reviewed: `docs/api/swagger.json` + `docs/api/FRONTEND_HANDOFF.md` (copied 2026-11-06).
+Source of truth reviewed: `docs/api/swagger.json` + `docs/api/FRONTEND_HANDOFF.md` (re-copied 2026-11-06 after backend Parts F-I).
+
+Already covered by the current swagger and therefore removed from this list: typing indicator (`Typing` event / hub method), internal calls (`/calls/*` + hub events).
 Every item below is something the design needs that the API does not expose yet. The frontend
 **hides** the related element (hide, don't lock) until the endpoint exists, and does not fake it.
 
@@ -24,10 +26,6 @@ Chat header subtitle ("online" / "last seen at ...").
   or add `isOnline`, `lastSeenAt` to `ConversationDto`.
   (Telegram bots and Instagram/WhatsApp APIs do not expose presence; return `null` and the UI shows the channel name instead.)
 
-## 4. Typing indicator
-- SignalR event `TypingChanged` `{ conversationId, userId?, isTyping, expiresAt }` for CRM users typing in the same conversation.
-- Client -> server hub method `SetTyping(conversationId, isTyping)`.
-
 ## 5. In-chat message search
 The header "search in chat" currently filters only the messages already loaded in the browser.
 - `GET /search/messages?q=&conversationId=` (add `conversationId`), response items need `id`, `conversationId`, `timestamp`,
@@ -43,14 +41,6 @@ Composer picker has an Emoji / Stickers / GIFs layout; the GIFs tab is hidden.
 Outside the 24 h window the composer must send `whatsAppTemplate: { name, languageCode }`.
 - `GET /whatsapp/templates?accountId=` -> `[{ name, languageCode, category, status, bodyText, variables: string[] }]` (approved only).
 - Until it exists the composer offers a "template name + language code" form instead of a picker.
-
-## 8. Internal calls (voice / video between CRM users)
-Part 7 of the design (call button, incoming / outgoing / in-call screens). Nothing in swagger or SignalR covers it; all call UI is hidden.
-- `POST /calls` `{ calleeUserId, withVideo }` -> `CallDto { id, status, callerId, calleeId, startedAt }`
-- `POST /calls/{id}/answer`, `/reject`, `/end`
-- WebRTC signalling over the existing hub: `CallIncoming`, `CallAnswered`, `CallEnded`, `IceCandidate`, `SessionDescription`
-  and client methods `SendOffer`, `SendAnswer`, `SendIceCandidate`.
-- `GET /calls/ice-servers` -> `{ iceServers: RTCIceServer[] }` (STUN/TURN).
 
 ## 9. Message context menu extras
 - `GET /conversations/{id}/messages?around=<messageId>` to jump to a pinned / replied message that is not loaded yet.

@@ -197,8 +197,15 @@ function MessageBubbleBase({
                 </div>
               )}
 
-              {m.content && (
-                <p className="break-words whitespace-pre-wrap">{renderText(m.content, searchQuery)}</p>
+              {m.htmlBody ? (
+                <div
+                  className="prose-sm max-w-full overflow-x-auto break-words [&_a]:underline [&_img]:max-w-full"
+                  dangerouslySetInnerHTML={{ __html: m.htmlBody }}
+                />
+              ) : (
+                m.content && (
+                  <p className="break-words whitespace-pre-wrap">{renderText(m.content, searchQuery)}</p>
+                )
               )}
             </>
           )}

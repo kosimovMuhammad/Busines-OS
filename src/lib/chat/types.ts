@@ -125,6 +125,9 @@ export type MessageDto = {
   reactions: MessageReactionDto[];
   attachments: MessageAttachmentDto[];
   buttons?: MessageButtonDto[][] | null;
+  subject?: string | null;
+  /** Already sanitized by the backend (inbound email). */
+  htmlBody?: string | null;
   isEdited: boolean;
   editedAt: string | null;
   isDeleted: boolean;

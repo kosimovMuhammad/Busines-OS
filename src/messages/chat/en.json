@@ -58,7 +58,8 @@
     "loadError": "Could not load messages.",
     "noMessages": "No messages yet. Say hello!",
     "notFound": "This conversation is not available.",
-    "lastActive": "last message {time}"
+    "lastActive": "last message {time}",
+    "typing": "{name} is typing…"
   },
   "attachment": {
     "download": "Download",
@@ -259,6 +260,37 @@
       "task": "Create task",
       "invoice": "Create invoice",
       "meeting": "Schedule meeting"
+    }
+  },
+  "calls": {
+    "title": "Call",
+    "call": "Call a colleague",
+    "callColleague": "Call a colleague",
+    "voice": "Voice call",
+    "video": "Video call",
+    "incomingVoice": "Incoming voice call",
+    "incomingVideo": "Incoming video call",
+    "calling": "Calling…",
+    "connecting": "Connecting…",
+    "reject": "Decline",
+    "accept": "Answer",
+    "mute": "Mute",
+    "camera": "Camera",
+    "end": "End call",
+    "errors": {
+      "failed": "The call could not be set up.",
+      "media": "Allow microphone (and camera) access to make calls.",
+      "offline": "That colleague is offline.",
+      "busy": "That colleague is busy.",
+      "already_in_call": "You are already in a call.",
+      "user_not_found": "User not found.",
+      "cannot_call_yourself": "You cannot call yourself."
+    },
+    "ended": {
+      "ended": "Call ended",
+      "rejected": "Call declined",
+      "busy": "The colleague is busy",
+      "timeout": "No answer"
     }
   }
 }

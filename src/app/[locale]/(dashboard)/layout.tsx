@@ -2,6 +2,8 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { PageTransition } from "@/components/layout/page-transition";
 import { SessionProvider } from "@/components/shared/session-provider";
+import { CallProvider } from "@/lib/calls/call-store";
+import { CallOverlay } from "@/components/communications/call-ui";
 import { PasswordNudgeBanner } from "@/components/shared/password-nudge-banner";
 
 export default function DashboardLayout({
@@ -11,6 +13,7 @@ export default function DashboardLayout({
 }) {
   return (
     <SessionProvider>
+      <CallProvider>
       <div className="flex min-h-screen bg-background">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -21,6 +24,8 @@ export default function DashboardLayout({
           </main>
         </div>
       </div>
+        <CallOverlay />
+      </CallProvider>
     </SessionProvider>
   );
 }

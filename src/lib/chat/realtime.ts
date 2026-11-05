@@ -2,6 +2,8 @@ import type * as signalR from "@microsoft/signalr";
 import { chatBaseApi } from "@/lib/api/chatBase";
 import { conversationsApi } from "@/lib/api/conversations.api";
 import { messagesApi } from "@/lib/api/messages.api";
+import { notifyChatConnectionReady } from "./connection";
+import { noteTyping } from "./typing";
 import {
   applyPinEvent,
   patchConversation,
@@ -78,12 +80,20 @@ export function registerChatHandlers(
     refreshLists(dispatch);
   });
 
+  connection.on("Typing", (e: { conversationId: string; userId: string; userName: string }) => {
+    if (e.userId !== getMyUserId()) noteTyping(e);
+  });
+
+  // Counters: everyone with access gets a hint to refetch; the reader gets the new number.
+  connection.on("UnreadCountsChanged", () => refreshLists(dispatch));
+
   // The legacy event is still emitted for every stored message: use it as a
   // safety net for list/badge freshness.
   connection.on("newCommunication", () => refreshLists(dispatch));
 
   // After a reconnect we may have missed events: refresh everything cached.
   connection.onreconnected(() => {
+    notifyChatConnectionReady();
     dispatch(
       chatBaseApi.util.invalidateTags([
         { type: "Conversations", id: "LIST" },

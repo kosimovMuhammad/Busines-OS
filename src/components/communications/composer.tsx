@@ -36,6 +36,7 @@ import type { Template } from "@/types/api";
 import { useAttachmentUpload } from "@/hooks/use-attachment-upload";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { useOutsideClick } from "@/hooks/use-outside-click";
+import { invokeHub } from "@/lib/chat/connection";
 import { cn } from "@/lib/utils";
 import { ChatPicker } from "./chat-picker";
 import { TemplatesPanel } from "./templates-popover";
@@ -104,6 +105,7 @@ export function Composer({
   const photoInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const dragStartX = useRef(0);
+  const lastTypingSent = useRef(0);
 
   useOutsideClick(wrapRef, panel !== null, () => setPanel(null));
 
@@ -715,7 +717,15 @@ export function Composer({
             value={text}
             rows={1}
             disabled={windowClosed && !waTemplate && !editing}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              setText(e.target.value);
+              // Typing signal for colleagues viewing this chat, at most every 3 s.
+              const nowTs = Date.now();
+              if (e.target.value && nowTs - lastTypingSent.current > 3000) {
+                lastTypingSent.current = nowTs;
+                void invokeHub("Typing", conversationId).catch(() => undefined);
+              }
+            }}
             onKeyDown={onKeyDown}
             onPaste={onPaste}
             placeholder={placeholder}

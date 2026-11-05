@@ -33,8 +33,11 @@ import { CHANNEL_LABEL_KEY, CHANNEL_THEME, resolveDisplayName } from "@/lib/chat
 import { formatListTime } from "@/lib/chat/format";
 import type { MessageDto } from "@/lib/chat/types";
 import { useOutsideClick } from "@/hooks/use-outside-click";
+import { joinChatConversation } from "@/lib/chat/connection";
+import { useTypingUsers } from "@/lib/chat/typing";
 import { cn } from "@/lib/utils";
 import { AiSuggestCard } from "./ai-suggest-card";
+import { CallButton } from "./call-ui";
 import { ChatAvatar } from "./chat-avatar";
 import { Composer } from "./composer";
 import { MessageContextMenu, type MenuAction } from "./message-context-menu";
@@ -77,6 +80,13 @@ export function ChatPanel({
   const { data: pinned } = useGetPinnedMessagesQuery(conversationId, { skip: !caps?.canPin });
 
   const actions = useMessageActions(conversationId);
+  const typingUsers = useTypingUsers(conversationId);
+
+  // Join the hub group while this chat is open (needed for Typing events).
+  useEffect(() => {
+    joinChatConversation(conversationId);
+    return () => joinChatConversation(null);
+  }, [conversationId]);
   const [markRead] = useMarkConversationReadMutation();
   const [updateConversation] = useUpdateConversationMutation();
 
@@ -296,14 +306,23 @@ export function ChatPanel({
             </h2>
             {conversation.isVerified && <span className="text-xs text-accent-secondary">✔</span>}
           </div>
-          <p className="truncate text-xs text-text-tertiary">
+          <p className="truncate text-xs text-text-tertiary" data-testid="chat-subtitle">
+            {typingUsers.length ? (
+              <span className="text-accent-secondary" data-testid="typing-indicator">
+                {t("chat.typing", { name: typingUsers.join(", ") })}
+              </span>
+            ) : (
+              <>
             {subtitle}
             {conversation.lastInboundAt
               ? ` · ${t("chat.lastActive", { time: formatListTime(conversation.lastInboundAt, locale, t("time.yesterday")) })}`
               : ""}
+              </>
+            )}
           </p>
         </div>
 
+        <CallButton />
         <button
           type="button"
           aria-label={t("chat.searchInChat")}
