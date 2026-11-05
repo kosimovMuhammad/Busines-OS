@@ -5,6 +5,8 @@ import * as signalR from "@microsoft/signalr";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { baseApi } from "@/lib/api/baseApi";
 import { playMessageSound } from "@/lib/notification-sound";
+import { registerChatHandlers } from "@/lib/chat/realtime";
+import { selectUserId } from "@/store/authSelectors";
 import type { Communication } from "@/types/api";
 
 // Channels that should trigger a sound — outbound notes / emails are excluded
@@ -23,11 +25,17 @@ const SOUND_CHANNELS = new Set(["Whatsapp", "Telegram", "Instagram"]);
 export function RealtimeProvider({ children }: { children: React.ReactNode }) {
   const dispatch = useAppDispatch();
   const accessToken = useAppSelector((s) => s.auth.accessToken);
+  const userId = useAppSelector(selectUserId);
   const tokenRef = useRef(accessToken);
+  const userIdRef = useRef(userId);
 
   useEffect(() => {
     tokenRef.current = accessToken;
   }, [accessToken]);
+
+  useEffect(() => {
+    userIdRef.current = userId;
+  }, [userId]);
 
   useEffect(() => {
     // Guards against React Strict Mode's dev-only double effect invocation
@@ -71,6 +79,10 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
         ])
       );
     });
+
+    // Telegram-style chat events (MessageCreated / ReactionChanged / ...)
+    // update the RTK Query cache directly.
+    registerChatHandlers(connection, dispatch, () => userIdRef.current);
 
     connection.start().catch((error) => {
       if (stopped) return;

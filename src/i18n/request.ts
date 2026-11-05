@@ -8,8 +8,12 @@ export default getRequestConfig(async ({ requestLocale }) => {
     ? requested
     : routing.defaultLocale;
 
+  // The chat (Communications) strings live in their own file per locale.
+  const base = (await import(`../messages/${locale}.json`)).default;
+  const chat = (await import(`../messages/chat/${locale}.json`)).default;
+
   return {
     locale,
-    messages: (await import(`../messages/${locale}.json`)).default,
+    messages: { ...base, chat },
   };
 });

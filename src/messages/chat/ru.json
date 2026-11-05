@@ -1,0 +1,46 @@
+{
+  "connectChannel": "Подключить канал",
+  "tabs": {
+    "label": "Каналы"
+  },
+  "channels": {
+    "instagram": "Instagram",
+    "whatsapp": "WhatsApp",
+    "telegram": "Telegram",
+    "email": "Email",
+    "sms": "SMS",
+    "note": "Заметка",
+    "call": "Звонок"
+  },
+  "time": {
+    "yesterday": "Вчера",
+    "today": "Сегодня"
+  },
+  "common": {
+    "retry": "Повторить",
+    "cancel": "Отмена",
+    "close": "Закрыть",
+    "save": "Сохранить",
+    "send": "Отправить"
+  },
+  "list": {
+    "unknownContact": "Неизвестный контакт",
+    "noMessages": "Сообщений пока нет",
+    "you": "Вы",
+    "search": "Поиск диалогов",
+    "searchWhatsapp": "Поиск или новый чат",
+    "loadError": "Не удалось загрузить диалоги.",
+    "noResults": "Ничего не найдено.",
+    "empty": "Диалогов пока нет.",
+    "filters": {
+      "all": "Все",
+      "unread": "Непрочитанные",
+      "notLinked": "Не привязаны",
+      "mine": "Мои",
+      "archived": "Архив"
+    }
+  },
+  "chat": {
+    "selectConversation": "Выберите диалог, чтобы начать общение"
+  }
+}

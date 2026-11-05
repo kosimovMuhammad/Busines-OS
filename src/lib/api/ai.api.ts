@@ -17,6 +17,7 @@ import type {
   AiUsageResponse,
   SummarizeRequest,
 } from "@/types/api";
+import type { SuggestReplyResponse } from "@/lib/chat/types";
 
 export const aiApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -67,6 +68,12 @@ export const aiApi = baseApi.injectEndpoints({
       providesTags: (_result, _error, id) => [{ type: "AI", id }],
     }),
 
+    // Chat composer: three drafted replies; nothing is sent. 403 = plan has no AI,
+    // 422 nothing_to_reply_to = no customer message yet.
+    suggestReply: builder.mutation<SuggestReplyResponse, { conversationId: string; instruction?: string }>({
+      query: (body) => ({ url: "/ai/suggest-reply", method: "POST", body }),
+    }),
+
     getAiUsage: builder.query<AiUsageResponse, void>({
       query: () => "/company/ai-usage",
       providesTags: ["Company"],
@@ -87,4 +94,5 @@ export const {
   useSendAssistantMessageMutation,
   useGetAssistantConversationQuery,
   useGetAiUsageQuery,
+  useSuggestReplyMutation,
 } = aiApi;

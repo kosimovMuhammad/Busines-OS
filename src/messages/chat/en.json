@@ -1,0 +1,46 @@
+{
+  "connectChannel": "Connect channel",
+  "tabs": {
+    "label": "Channels"
+  },
+  "channels": {
+    "instagram": "Instagram",
+    "whatsapp": "WhatsApp",
+    "telegram": "Telegram",
+    "email": "Email",
+    "sms": "SMS",
+    "note": "Note",
+    "call": "Call"
+  },
+  "time": {
+    "yesterday": "Yesterday",
+    "today": "Today"
+  },
+  "common": {
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "send": "Send"
+  },
+  "list": {
+    "unknownContact": "Unknown contact",
+    "noMessages": "No messages yet",
+    "you": "You",
+    "search": "Search conversations",
+    "searchWhatsapp": "Search or start new chat",
+    "loadError": "Couldn't load conversations.",
+    "noResults": "No conversations match your search.",
+    "empty": "No conversations yet.",
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "notLinked": "Not linked",
+      "mine": "Mine",
+      "archived": "Archived"
+    }
+  },
+  "chat": {
+    "selectConversation": "Select a conversation to start chatting"
+  }
+}

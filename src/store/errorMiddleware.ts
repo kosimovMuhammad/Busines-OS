@@ -39,6 +39,24 @@ const SILENT_ENDPOINTS = new Set([
   "sendInstagramMessage",
   "sendPlatformWhatsAppText",
   "sendPlatformWhatsAppTemplate",
+  // Chat actions toast their own translated, code-specific errors.
+  "sendMessage",
+  "editMessage",
+  "deleteMessage",
+  "bulkDeleteMessages",
+  "pinMessage",
+  "unpinMessage",
+  "forwardMessages",
+  "addReaction",
+  "removeReaction",
+  "reportMessage",
+  "presignMessageAttachment",
+  "confirmMessageAttachment",
+  "suggestReply",
+  "markConversationRead",
+  "getChannelCapabilities",
+  "getStickerPacks",
+  "getPinnedMessages",
 ]);
 
 // TZ §11 degraded-mode UX: these AI actions are gated behind a backend API

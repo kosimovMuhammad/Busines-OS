@@ -1,0 +1,46 @@
+{
+  "connectChannel": "Пайваст кардани канал",
+  "tabs": {
+    "label": "Каналҳо"
+  },
+  "channels": {
+    "instagram": "Instagram",
+    "whatsapp": "WhatsApp",
+    "telegram": "Telegram",
+    "email": "Email",
+    "sms": "SMS",
+    "note": "Ёддошт",
+    "call": "Занг"
+  },
+  "time": {
+    "yesterday": "Дирӯз",
+    "today": "Имрӯз"
+  },
+  "common": {
+    "retry": "Такрор",
+    "cancel": "Бекор кардан",
+    "close": "Пӯшидан",
+    "save": "Захира",
+    "send": "Фиристодан"
+  },
+  "list": {
+    "unknownContact": "Тамоси номаълум",
+    "noMessages": "Ҳанӯз паём нест",
+    "you": "Шумо",
+    "search": "Ҷустуҷӯи сӯҳбатҳо",
+    "searchWhatsapp": "Ҷустуҷӯ ё чати нав",
+    "loadError": "Сӯҳбатҳо бор нашуданд.",
+    "noResults": "Ҳеҷ чиз ёфт нашуд.",
+    "empty": "Ҳанӯз сӯҳбат нест.",
+    "filters": {
+      "all": "Ҳама",
+      "unread": "Хонданашуда",
+      "notLinked": "Пайваст нашуда",
+      "mine": "Аз они ман",
+      "archived": "Бойгонӣ"
+    }
+  },
+  "chat": {
+    "selectConversation": "Барои оғози гуфтугӯ сӯҳбатро интихоб кунед"
+  }
+}
