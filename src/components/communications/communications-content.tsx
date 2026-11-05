@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { MessagesSquare } from "lucide-react";
@@ -11,6 +11,7 @@ import type { ChatChannel } from "@/lib/chat/types";
 import { EmailComposeSheet } from "@/components/email/email-compose-sheet";
 import { cn } from "@/lib/utils";
 import { ChannelTabs } from "./channel-tabs";
+import { ChatPanel } from "./chat-panel";
 import { ConversationList } from "./conversation-list";
 
 const ALL_CHANNELS: ChatChannel[] = [...TAB_CHANNELS, "Sms"];
@@ -37,21 +38,7 @@ export function CommunicationsContent() {
 
   const { data: counts, isError: countsFailed } = useGetUnreadCountsQuery();
 
-  // Default tab: the one with unread messages, else Instagram (first tab of the design).
-  const [fallbackChannel, setFallbackChannel] = useState<ChatChannel | null>(null);
-  useEffect(() => {
-    if (fallbackChannel) return;
-    if (counts) {
-      const withUnread = TAB_CHANNELS.find(
-        (ch) => (counts.channels.find((c) => c.channel === ch)?.unreadCount ?? 0) > 0
-      );
-      setFallbackChannel(withUnread ?? TAB_CHANNELS[0]);
-    } else if (countsFailed) {
-      setFallbackChannel(TAB_CHANNELS[0]);
-    }
-  }, [counts, countsFailed, fallbackChannel]);
-
-  const channel: ChatChannel | null = isChannel(urlChannel) ? urlChannel : fallbackChannel;
+  const channel: ChatChannel | null = isChannel(urlChannel) ? urlChannel : null;
 
   const setParams = useCallback(
     (next: { channel?: ChatChannel; c?: string | null }) => {
@@ -80,7 +67,21 @@ export function CommunicationsContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const themeKey = useMemo(() => channel ?? "none", [channel]);
+  // No ?channel= yet: open the first tab that has unread messages (else Instagram,
+  // the first tab of the design) and keep it in the URL.
+  useEffect(() => {
+    if (channel) return;
+    if (counts) {
+      const withUnread = TAB_CHANNELS.find(
+        (ch) => (counts.channels.find((c) => c.channel === ch)?.unreadCount ?? 0) > 0
+      );
+      setParams({ channel: withUnread ?? TAB_CHANNELS[0] });
+    } else if (countsFailed) {
+      setParams({ channel: TAB_CHANNELS[0] });
+    }
+  }, [channel, counts, countsFailed, setParams]);
+
+  const themeKey = channel ?? "none";
 
   return (
     <div
@@ -106,12 +107,22 @@ export function CommunicationsContent() {
         )}
 
         <div className={cn("min-w-0 flex-1 bg-background", activeId ? "flex" : "hidden md:flex")}>
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-            <div className="flex size-14 items-center justify-center rounded-full bg-surface-elevated text-text-tertiary">
-              <MessagesSquare className="size-6" />
+          {activeId ? (
+            <ChatPanel
+              key={activeId}
+              conversationId={activeId}
+              onBack={() => setParams({ c: null })}
+              onToggleDetails={() => undefined}
+              detailsOpen={false}
+            />
+          ) : (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+              <div className="flex size-14 items-center justify-center rounded-full bg-surface-elevated text-text-tertiary">
+                <MessagesSquare className="size-6" />
+              </div>
+              <p className="text-sm text-text-secondary">{t("chat.selectConversation")}</p>
             </div>
-            <p className="text-sm text-text-secondary">{t("chat.selectConversation")}</p>
-          </div>
+          )}
         </div>
       </div>
 

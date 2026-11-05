@@ -129,6 +129,7 @@ export const messagesApi = chatBaseApi.injectEndpoints({
 
 export const {
   useGetMessagesQuery,
+  useLazyGetMessagesQuery,
   useGetPinnedMessagesQuery,
   useSendMessageMutation,
   useEditMessageMutation,

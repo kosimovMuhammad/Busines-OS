@@ -21,7 +21,8 @@
     "cancel": "Cancel",
     "close": "Close",
     "save": "Save",
-    "send": "Send"
+    "send": "Send",
+    "loading": "Loading…"
   },
   "list": {
     "unknownContact": "Unknown contact",
@@ -41,6 +42,185 @@
     }
   },
   "chat": {
-    "selectConversation": "Select a conversation to start chatting"
+    "selectConversation": "Select a conversation to start chatting",
+    "back": "Back",
+    "details": "Contact details",
+    "more": "More",
+    "archive": "Archive conversation",
+    "unarchive": "Unarchive conversation",
+    "assignToMe": "Assign to me",
+    "unassign": "Unassign",
+    "searchInChat": "Search in chat",
+    "searchPlaceholder": "Search in this chat…",
+    "noMatches": "No matches",
+    "pinnedMessage": "Pinned message",
+    "scrollToBottom": "Scroll to latest",
+    "loadError": "Could not load messages.",
+    "noMessages": "No messages yet. Say hello!",
+    "notFound": "This conversation is not available.",
+    "lastActive": "last message {time}"
+  },
+  "attachment": {
+    "download": "Download",
+    "file": "File",
+    "link": "Link",
+    "unavailable": "File unavailable"
+  },
+  "message": {
+    "deleted": "This message was deleted",
+    "edited": "edited",
+    "forwarded": "Forwarded message",
+    "customer": "Customer",
+    "attachment": "Attachment",
+    "failed": "Not delivered"
+  },
+  "menu": {
+    "reply": "Reply",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "copy": "Copy Text",
+    "forward": "Forward",
+    "edit": "Edit",
+    "delete": "Delete",
+    "report": "Report",
+    "select": "Select",
+    "moreReactions": "More reactions",
+    "copied": "Text copied"
+  },
+  "select": {
+    "count": "{count} selected",
+    "partialDelete": "{count} message(s) could not be deleted"
+  },
+  "forward": {
+    "title": "Forward {count, plural, one {# message} other {# messages}}",
+    "description": "Choose the conversations to forward to.",
+    "send": "Forward ({count})",
+    "current": "current chat",
+    "done": "Forwarded",
+    "partial": "Forwarded {ok}, failed {failed}"
+  },
+  "delete": {
+    "title": "Delete {count, plural, one {# message} other {# messages}}?",
+    "description": "Choose how to delete.",
+    "forMe": "Delete for me",
+    "forEveryone": "Delete for everyone"
+  },
+  "report": {
+    "title": "Report message",
+    "description": "Tell us what is wrong with this message.",
+    "reasons": {
+      "spam": "Spam",
+      "abuse": "Abuse or harassment",
+      "inappropriate": "Inappropriate content",
+      "fraud": "Fraud or scam",
+      "other": "Other"
+    },
+    "blockSender": "Also block this sender",
+    "submit": "Report",
+    "done": "Report sent"
+  },
+  "sync": {
+    "notSupported": "Changed in the CRM only: this channel cannot apply it for the customer."
+  },
+  "composer": {
+    "placeholder": "Write a message…",
+    "templatesOnly": "Templates only — the 24-hour window is closed",
+    "emoji": "Emoji and stickers",
+    "attach": "Attach",
+    "photoVideo": "Photo or video",
+    "file": "File",
+    "templates": "Templates",
+    "useTemplate": "Use template",
+    "windowOpen": "24-hour window: {time} left to reply freely",
+    "windowClosed": "The 24-hour window is closed. Only approved templates can be sent.",
+    "replyingTo": "Reply to {name}",
+    "editing": "Editing message",
+    "subject": "Subject",
+    "uploadFailed": "Upload failed",
+    "hoursShort": "h",
+    "minutesShort": "m",
+    "blocked": "This conversation is blocked.",
+    "unblock": "Unblock"
+  },
+  "voice": {
+    "hold": "Hold to record a voice message",
+    "recording": "Recording",
+    "slideToCancel": "Slide to cancel",
+    "releaseToCancel": "Release to cancel",
+    "denied": "Microphone access was denied.",
+    "unsupported": "Voice recording is not supported in this browser."
+  },
+  "picker": {
+    "searchEmoji": "Search emoji",
+    "loading": "Loading…",
+    "nothingFound": "Nothing found",
+    "noStickers": "No stickers available.",
+    "tabs": {
+      "emoji": "Emoji",
+      "stickers": "Stickers"
+    },
+    "groups": {
+      "recent": "Recent",
+      "smileys": "Smileys & emotion",
+      "people": "People",
+      "animals": "Animals & nature",
+      "food": "Food & drink",
+      "travel": "Travel & places",
+      "activities": "Activities",
+      "objects": "Objects",
+      "symbols": "Symbols",
+      "flags": "Flags"
+    }
+  },
+  "ai": {
+    "title": "AI suggested reply",
+    "generating": "Writing a reply…",
+    "failed": "Could not generate a reply.",
+    "insert": "Insert",
+    "regenerate": "Regenerate",
+    "dismiss": "Dismiss"
+  },
+  "templates": {
+    "whatsappTitle": "WhatsApp template",
+    "whatsappHint": "Send an approved WhatsApp template by name.",
+    "windowClosedHint": "Required now: the 24-hour window is closed.",
+    "templateName": "Approved template name",
+    "language": "Language code",
+    "useWhatsapp": "Use WhatsApp template",
+    "crmTitle": "Message templates",
+    "empty": "No templates yet."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "forbidden": "You do not have permission to do that.",
+    "rateLimited": "Too many requests. Please wait a moment.",
+    "reconnect": "The channel needs to be reconnected.",
+    "unavailable": "The channel is temporarily unavailable. Try again.",
+    "rejected": "The channel rejected this request.",
+    "notFound": "Not found.",
+    "providerFailed": "Saved in the CRM, but the channel did not accept the change.",
+    "channel_feature_not_supported": "This channel does not support that action.",
+    "whatsapp_window_expired": "The 24-hour window is closed. Send a template instead.",
+    "conversation_blocked": "This conversation is blocked.",
+    "message_not_editable": "Only messages sent from the CRM can be edited.",
+    "message_deleted": "That message was deleted.",
+    "message_not_delivered": "That message never reached the channel.",
+    "only_customer_messages_can_be_reported": "Only customer messages can be reported.",
+    "nothing_to_reply_to": "There is no customer message to reply to.",
+    "attachment_too_large": "The file is too large for this channel.",
+    "attachment_type_not_allowed": "This file type is not allowed on this channel.",
+    "too_many_attachments": "Only one attachment per message.",
+    "attachment_expired": "The upload expired. Attach the file again.",
+    "upload_not_found": "The upload was not found. Try again.",
+    "caption_too_long": "The caption is too long (max 1024 characters).",
+    "voice_transcoder_unavailable": "Voice notes cannot be converted on the server right now.",
+    "sticker_not_available": "Stickers are still being prepared. Try again in a minute.",
+    "provider_unavailable": "The channel is unavailable right now.",
+    "provider_unauthorized": "The channel needs to be reconnected.",
+    "provider_rate_limited": "The channel is rate limiting requests.",
+    "provider_rejected": "The channel rejected the change.",
+    "telegram_delete_window_expired": "Telegram only allows deleting for the customer within 48 hours.",
+    "whatsapp_react_inbound_only": "WhatsApp reactions work on customer messages only.",
+    "instagram_account_already_connected": "This Instagram account is connected in another workspace."
   }
 }
