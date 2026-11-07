@@ -10,6 +10,7 @@ import {
   Loader2,
   Mic,
   Pencil,
+  Send,
   Reply,
   Smile,
   StickyNote,
@@ -755,10 +756,10 @@ export function Composer({
                 data-testid="send-button"
                 disabled={sendDisabled}
                 onClick={() => void handleSend()}
-                className="flex h-9 shrink-0 items-center px-3 text-[15px] font-bold transition-opacity disabled:opacity-40"
-                style={{ color: theme.accent }}
+                className="flex h-9 w-14 shrink-0 items-center justify-center rounded-full text-white transition-opacity hover:opacity-90 disabled:opacity-40"
+                style={{ background: theme.sendBg }}
               >
-                {sending ? <Loader2 className="size-5 animate-spin" /> : t("composer.send")}
+                {sending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
               </button>
             ) : (
               <>
