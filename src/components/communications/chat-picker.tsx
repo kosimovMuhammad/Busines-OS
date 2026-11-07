@@ -127,7 +127,9 @@ export function ChatPicker({
   onEmoji,
   onSticker,
   onGif,
+  initialTab = "emoji",
 }: {
+  initialTab?: PickerTab;
   canSendSticker: boolean;
   canSendGif?: boolean;
   onEmoji: (char: string) => void;
@@ -135,7 +137,7 @@ export function ChatPicker({
   onGif?: (mp4Url: string) => void;
 }) {
   const t = useTranslations("chat.picker");
-  const [tab, setTab] = useState<PickerTab>("emoji");
+  const [tab, setTab] = useState<PickerTab>(initialTab);
   const tabs: PickerTab[] = ["emoji", ...(canSendSticker ? (["stickers"] as const) : []), ...(canSendGif ? (["gifs"] as const) : [])];
   const active = tabs.includes(tab) ? tab : "emoji";
 

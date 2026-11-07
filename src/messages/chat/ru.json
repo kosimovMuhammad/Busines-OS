@@ -28,7 +28,7 @@
     "unknownContact": "Неизвестный контакт",
     "noMessages": "Сообщений пока нет",
     "you": "Вы",
-    "search": "Поиск диалогов",
+    "search": "Поиск",
     "searchWhatsapp": "Поиск или новый чат",
     "loadError": "Не удалось загрузить диалоги.",
     "noResults": "Ничего не найдено.",
@@ -39,7 +39,22 @@
       "notLinked": "Не привязаны",
       "mine": "Мои",
       "archived": "Архив"
-    }
+    },
+    "compose": "Новое сообщение",
+    "youSentAttachment": "Вы отправили вложение",
+    "sentAttachment": "Отправил(а) вложение",
+    "ago": {
+      "now": "сейчас",
+      "min": "мин.",
+      "hour": "ч.",
+      "day": "дн.",
+      "week": "нед."
+    },
+    "newTitle": "Новое сообщение",
+    "newSearch": "Поиск контактов…",
+    "newNone": "Контакты не найдены.",
+    "newFailed": "Не удалось открыть диалог.",
+    "accountName": "Аккаунт"
   },
   "chat": {
     "selectConversation": "Выберите диалог, чтобы начать общение",
@@ -86,7 +101,19 @@
     "forwarded": "Пересланное сообщение",
     "customer": "Клиент",
     "attachment": "Вложение",
-    "failed": "Не доставлено"
+    "failed": "Не доставлено",
+    "repliedToYou": "{name} ответил(-а) вам",
+    "repliedTo": "{name} ответил(-а)",
+    "youReplied": "Вы ответили {name}",
+    "youRepliedSelf": "Вы ответили себе",
+    "seen": "Просмотрено {time}",
+    "seenNow": "Просмотрено только что",
+    "delivered": "Доставлено",
+    "sentStatus": "Отправлено",
+    "sending": "Отправка…",
+    "react": "Реакция",
+    "replyAction": "Ответить",
+    "moreActions": "Ещё"
   },
   "menu": {
     "reply": "Ответить",
@@ -154,7 +181,10 @@
     "hoursShort": "ч",
     "minutesShort": "м",
     "blocked": "Диалог заблокирован.",
-    "unblock": "Разблокировать"
+    "unblock": "Разблокировать",
+    "send": "Отправить",
+    "photo": "Фото или видео",
+    "sticker": "Стикеры и GIF"
   },
   "voice": {
     "hold": "Удерживайте, чтобы записать голосовое",

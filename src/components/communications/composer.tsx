@@ -9,11 +9,10 @@ import {
   ImageIcon,
   Loader2,
   Mic,
-  Paperclip,
   Pencil,
   Reply,
-  Send,
   Smile,
+  StickyNote,
   Trash2,
   X,
 } from "lucide-react";
@@ -51,7 +50,7 @@ type PendingFile = {
   attachment?: PendingAttachmentDto;
 };
 
-type OpenPanel = "emoji" | "attach" | "templates" | null;
+type OpenPanel = "emoji" | "stickers" | "attach" | "templates" | null;
 
 export type ComposerHandle = { focus: () => void };
 
@@ -441,8 +440,8 @@ export function Composer({
   };
 
   const showMic = !trimmed && files.length === 0 && !template && !waTemplate && !editing && !!caps?.canSendVoice;
+  const showSend = !!trimmed || files.length > 0 || !!template || !!waTemplate || !!editing;
   const sendDisabled = editing ? !trimmed || sending : !canSend;
-  const attachAllowed = !!(caps?.canSendImage || caps?.canSendVideo || caps?.canSendFile);
 
   const placeholder = windowClosed ? t("composer.templatesOnly") : t("composer.placeholder");
 
@@ -590,9 +589,11 @@ export function Composer({
       )}
 
       {/* Floating panels */}
-      {panel === "emoji" && (
+      {(panel === "emoji" || panel === "stickers") && (
         <div className="absolute bottom-full left-2 z-30 mb-2">
           <ChatPicker
+            key={panel}
+            initialTab={panel === "stickers" ? (caps?.canSendSticker ? "stickers" : "gifs") : "emoji"}
             canSendSticker={!!caps?.canSendSticker}
             onEmoji={(c) => insertAtCursor(c)}
             onSticker={sendSticker}
@@ -602,7 +603,7 @@ export function Composer({
         </div>
       )}
       {panel === "attach" && (
-        <div className="absolute bottom-full left-12 z-30 mb-2 w-48 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-2xl">
+        <div className="absolute right-14 bottom-full z-30 mb-2 w-48 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-2xl">
           {(caps?.canSendImage || caps?.canSendVideo) && (
             <button
               type="button"
@@ -613,6 +614,15 @@ export function Composer({
               {t("composer.photoVideo")}
             </button>
           )}
+          <button
+            type="button"
+            aria-label={t("composer.templates")}
+            onClick={() => setPanel("templates")}
+            className="flex w-full items-center gap-3 px-3 py-2 text-sm hover:bg-surface-elevated"
+          >
+            <FileText className="size-4 text-text-tertiary" />
+            {t("composer.templates")}
+          </button>
           {caps?.canSendFile && (
             <button
               type="button"
@@ -698,99 +708,108 @@ export function Composer({
           </button>
         </div>
       ) : (
-        <div className="flex items-end gap-1.5 px-3 py-2.5 md:px-4">
-          <button
-            type="button"
-            aria-label={t("composer.emoji")}
-            aria-expanded={panel === "emoji"}
-            onClick={() => setPanel(panel === "emoji" ? null : "emoji")}
-            className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-full text-text-tertiary hover:bg-surface-elevated hover:text-text-primary",
-              panel === "emoji" && "bg-surface-elevated text-text-primary"
-            )}
+        <div className="px-3 py-3 md:px-4">
+          {/* Instagram Direct: one rounded pill, emoji on the left, mic / image / sticker on the right */}
+          <div
+            className="flex items-end gap-1 rounded-[26px] border border-border-subtle bg-surface-elevated py-1 pr-2 pl-2 focus-within:ring-2 focus-within:ring-border-glow"
+            data-testid="composer-pill"
           >
-            <Smile className="size-5" />
-          </button>
-          {attachAllowed && !editing && (
             <button
               type="button"
-              aria-label={t("composer.attach")}
-              aria-expanded={panel === "attach"}
-              onClick={() => setPanel(panel === "attach" ? null : "attach")}
+              aria-label={t("composer.emoji")}
+              aria-expanded={panel === "emoji"}
+              onClick={() => setPanel(panel === "emoji" ? null : "emoji")}
               className={cn(
-                "flex size-9 shrink-0 items-center justify-center rounded-full text-text-tertiary hover:bg-surface-elevated hover:text-text-primary",
-                panel === "attach" && "bg-surface-elevated text-text-primary"
+                "flex size-9 shrink-0 items-center justify-center rounded-full text-text-primary hover:bg-background/60",
+                panel === "emoji" && "bg-background/60"
               )}
             >
-              <Paperclip className="size-5" />
+              <Smile className="size-6" />
             </button>
-          )}
 
-          <textarea
-            ref={taRef}
-            value={text}
-            rows={1}
-            disabled={windowClosed && !waTemplate && !editing}
-            onChange={(e) => {
-              setText(e.target.value);
-              // Typing signal for colleagues viewing this chat, at most every 3 s.
-              const nowTs = Date.now();
-              if (e.target.value && nowTs - lastTypingSent.current > 3000) {
-                lastTypingSent.current = nowTs;
-                void invokeHub("Typing", conversationId).catch(() => undefined);
-              }
-            }}
-            onKeyDown={onKeyDown}
-            onPaste={onPaste}
-            placeholder={placeholder}
-            aria-label={t("composer.placeholder")}
-            className="max-h-48 min-h-9 flex-1 resize-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-2xl border border-border-subtle bg-background px-3.5 py-2 text-sm leading-5 text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-          />
+            <textarea
+              ref={taRef}
+              value={text}
+              rows={1}
+              disabled={windowClosed && !waTemplate && !editing}
+              onChange={(e) => {
+                setText(e.target.value);
+                // Typing signal for colleagues viewing this chat, at most every 3 s.
+                const nowTs = Date.now();
+                if (e.target.value && nowTs - lastTypingSent.current > 3000) {
+                  lastTypingSent.current = nowTs;
+                  void invokeHub("Typing", conversationId).catch(() => undefined);
+                }
+              }}
+              onKeyDown={onKeyDown}
+              onPaste={onPaste}
+              placeholder={placeholder}
+              aria-label={t("composer.placeholder")}
+              className="max-h-48 min-h-9 flex-1 resize-none bg-transparent px-1.5 py-2 text-[15px] leading-5 text-text-primary [scrollbar-width:none] placeholder:text-text-secondary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 [&::-webkit-scrollbar]:hidden"
+            />
 
-          {!editing && (
-            <button
-              type="button"
-              aria-label={t("composer.templates")}
-              aria-expanded={panel === "templates"}
-              onClick={() => setPanel(panel === "templates" ? null : "templates")}
-              className={cn(
-                "hidden h-9 shrink-0 items-center gap-1.5 rounded-full bg-surface-elevated px-3 text-xs font-medium text-text-secondary hover:text-text-primary sm:flex",
-                panel === "templates" && "text-text-primary"
-              )}
-            >
-              <FileText className="size-3.5" />
-              {t("composer.templates")}
-            </button>
-          )}
-
-          {showMic ? (
-            <button
-              type="button"
-              aria-label={t("voice.hold")}
-              title={t("voice.hold")}
-              disabled={voiceUploading}
-              onPointerDown={startVoice}
-              onPointerMove={moveVoice}
-              onPointerUp={() => void endVoice(false)}
-              onPointerCancel={() => void endVoice(true)}
-              className="flex size-10 shrink-0 touch-none items-center justify-center rounded-full text-white disabled:opacity-60"
-              style={{ background: theme.sendBg }}
-            >
-              {voiceUploading ? <Loader2 className="size-5 animate-spin" /> : <Mic className="size-5" />}
-            </button>
-          ) : (
-            <button
-              type="button"
-              aria-label={t("common.send")}
-              data-testid="send-button"
-              disabled={sendDisabled}
-              onClick={() => void handleSend()}
-              className="flex size-10 shrink-0 items-center justify-center rounded-full text-white transition-opacity disabled:opacity-40"
-              style={{ background: theme.sendBg }}
-            >
-              {sending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-4.5" />}
-            </button>
-          )}
+            {showSend ? (
+              <button
+                type="button"
+                aria-label={t("common.send")}
+                data-testid="send-button"
+                disabled={sendDisabled}
+                onClick={() => void handleSend()}
+                className="flex h-9 shrink-0 items-center px-3 text-[15px] font-bold transition-opacity disabled:opacity-40"
+                style={{ color: theme.accent }}
+              >
+                {sending ? <Loader2 className="size-5 animate-spin" /> : t("composer.send")}
+              </button>
+            ) : (
+              <>
+                {showMic && (
+                  <button
+                    type="button"
+                    aria-label={t("voice.hold")}
+                    title={t("voice.hold")}
+                    disabled={voiceUploading}
+                    onPointerDown={startVoice}
+                    onPointerMove={moveVoice}
+                    onPointerUp={() => void endVoice(false)}
+                    onPointerCancel={() => void endVoice(true)}
+                    className="flex size-9 shrink-0 touch-none items-center justify-center rounded-full text-text-primary hover:bg-background/60 disabled:opacity-60"
+                  >
+                    {voiceUploading ? <Loader2 className="size-5 animate-spin" /> : <Mic className="size-6" />}
+                  </button>
+                )}
+                {!editing && true && (
+                  <button
+                    type="button"
+                    aria-label={t("composer.attach")}
+                    title={t("composer.photo")}
+                    aria-expanded={panel === "attach"}
+                    onClick={() => setPanel(panel === "attach" ? null : "attach")}
+                    className={cn(
+                      "flex size-9 shrink-0 items-center justify-center rounded-full text-text-primary hover:bg-background/60",
+                      panel === "attach" && "bg-background/60"
+                    )}
+                  >
+                    <ImageIcon className="size-6" />
+                  </button>
+                )}
+                {!editing && (caps?.canSendSticker || caps?.canSendGif) && (
+                  <button
+                    type="button"
+                    aria-label={t("composer.sticker")}
+                    title={t("composer.sticker")}
+                    aria-expanded={panel === "stickers"}
+                    onClick={() => setPanel(panel === "stickers" ? null : "stickers")}
+                    className={cn(
+                      "flex size-9 shrink-0 items-center justify-center rounded-full text-text-primary hover:bg-background/60",
+                      panel === "stickers" && "bg-background/60"
+                    )}
+                  >
+                    <StickyNote className="size-6" />
+                  </button>
+                )}
+              </>
+            )}
+          </div>
         </div>
       )}
     </div>

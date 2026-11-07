@@ -87,3 +87,39 @@ export function decodeWaveform(b64: string | null | undefined, bars = 36): numbe
     return slice.reduce((a, b) => a + b, 0) / slice.length;
   });
 }
+
+export type AgoLabels = { now: string; min: string; hour: string; day: string; week: string };
+
+/** Instagram-style short age: "now", "5 min", "23 h", "6 d", "13 w". */
+export function formatShortAgo(iso: string | null | undefined, labels: AgoLabels, now = Date.now()): string {
+  if (!iso) return "";
+  const sec = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
+  if (sec < 60) return labels.now;
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min} ${labels.min}`;
+  const hours = Math.floor(min / 60);
+  if (hours < 24) return `${hours} ${labels.hour}`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days} ${labels.day}`;
+  return `${Math.floor(days / 7)} ${labels.week}`;
+}
+
+/** Instagram-style separator between message groups: "Today 6:32 PM" / "Nov 5, 6:32 PM". */
+export function formatGroupTime(
+  iso: string,
+  locale: string,
+  labels: { today: string; yesterday: string }
+): string {
+  const d = new Date(iso);
+  const diff = dayDiff(new Date(), d);
+  const clock = formatClock(iso, locale);
+  if (diff === 0) return `${labels.today} ${clock}`;
+  if (diff === 1) return `${labels.yesterday} ${clock}`;
+  const sameYear = d.getFullYear() === new Date().getFullYear();
+  const date = new Intl.DateTimeFormat(intlLocale(locale), {
+    day: "numeric",
+    month: "short",
+    ...(sameYear ? {} : { year: "numeric" }),
+  }).format(d);
+  return `${date}, ${clock}`;
+}

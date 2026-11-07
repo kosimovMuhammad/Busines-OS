@@ -28,7 +28,7 @@
     "unknownContact": "Тамоси номаълум",
     "noMessages": "Ҳанӯз паём нест",
     "you": "Шумо",
-    "search": "Ҷустуҷӯи сӯҳбатҳо",
+    "search": "Ҷустуҷӯ",
     "searchWhatsapp": "Ҷустуҷӯ ё чати нав",
     "loadError": "Сӯҳбатҳо бор нашуданд.",
     "noResults": "Ҳеҷ чиз ёфт нашуд.",
@@ -39,7 +39,22 @@
       "notLinked": "Пайваст нашуда",
       "mine": "Аз они ман",
       "archived": "Бойгонӣ"
-    }
+    },
+    "compose": "Паёми нав",
+    "youSentAttachment": "Шумо замима фиристодед",
+    "sentAttachment": "Замима фиристод",
+    "ago": {
+      "now": "ҳоло",
+      "min": "дақ.",
+      "hour": "соат",
+      "day": "р.",
+      "week": "ҳафта"
+    },
+    "newTitle": "Паёми нав",
+    "newSearch": "Ҷустуҷӯи тамосҳо…",
+    "newNone": "Тамос ёфт нашуд.",
+    "newFailed": "Сӯҳбатро кушода натавонистем.",
+    "accountName": "Ҳисоб"
   },
   "chat": {
     "selectConversation": "Барои оғози гуфтугӯ сӯҳбатро интихоб кунед",
@@ -86,7 +101,19 @@
     "forwarded": "Паёми бознамудашуда",
     "customer": "Мизоҷ",
     "attachment": "Замима",
-    "failed": "Расонида нашуд"
+    "failed": "Расонида нашуд",
+    "repliedToYou": "{name} ба шумо ҷавоб дод",
+    "repliedTo": "{name} ҷавоб дод",
+    "youReplied": "Шумо ба {name} ҷавоб додед",
+    "youRepliedSelf": "Шумо ба худатон ҷавоб додед",
+    "seen": "Дида шуд {time}",
+    "seenNow": "Ҳозир дида шуд",
+    "delivered": "Расонида шуд",
+    "sentStatus": "Фиристода шуд",
+    "sending": "Фиристода истодааст…",
+    "react": "Реаксия",
+    "replyAction": "Ҷавоб додан",
+    "moreActions": "Бештар"
   },
   "menu": {
     "reply": "Ҷавоб додан",
@@ -154,7 +181,10 @@
     "hoursShort": "с",
     "minutesShort": "д",
     "blocked": "Ин сӯҳбат масдуд аст.",
-    "unblock": "Кушодан"
+    "unblock": "Кушодан",
+    "send": "Фиристодан",
+    "photo": "Акс ё видео",
+    "sticker": "Стикерҳо ва GIF"
   },
   "voice": {
     "hold": "Барои сабти паёми овозӣ нигоҳ доред",

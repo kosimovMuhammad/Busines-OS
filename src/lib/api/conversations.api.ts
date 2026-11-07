@@ -107,6 +107,12 @@ export const conversationsApi = chatBaseApi.injectEndpoints({
       ],
     }),
 
+    // Opens (or returns) the conversation with a contact on a channel: the "new message" button.
+    openConversation: builder.mutation<ConversationDto, { contactId: string; channel: string }>({
+      query: (body) => ({ url: "/conversations", method: "POST", body }),
+      invalidatesTags: [{ type: "Conversations", id: "LIST" }],
+    }),
+
     updateConversation: builder.mutation<
       ConversationDto,
       { id: string; body: UpdateConversationBody }
@@ -128,6 +134,7 @@ export const {
   useGetUnreadCountsQuery,
   useMarkConversationReadMutation,
   useUpdateConversationMutation,
+  useOpenConversationMutation,
   useGetConversationPresenceQuery,
   useGetUsersPresenceQuery,
   useLazySearchConversationMessagesQuery,

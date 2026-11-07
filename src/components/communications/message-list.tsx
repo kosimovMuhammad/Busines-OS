@@ -15,13 +15,23 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowDown, Loader2 } from "lucide-react";
 import { useLazyGetMessagesQuery } from "@/lib/api/messages.api";
 import type { ChannelTheme } from "@/lib/chat/channels";
-import { dayKey, formatDateSeparator } from "@/lib/chat/format";
-import type { MessageDto, MessagePageDto } from "@/lib/chat/types";
+import { dayKey, formatGroupTime, formatShortAgo } from "@/lib/chat/format";
+import type { ChatChannel, MessageDto, MessagePageDto } from "@/lib/chat/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { MessageBubble } from "./message-bubble";
 
 const GROUP_GAP_MS = 5 * 60 * 1000;
+// Instagram shows a centered time between conversation bursts, not a pill per day.
+const TIME_SEPARATOR_GAP_MS = 30 * 60 * 1000;
+
+function needsSeparator(prev: MessageDto | undefined, m: MessageDto): boolean {
+  if (!prev) return true;
+  return (
+    dayKey(prev.timestamp) !== dayKey(m.timestamp) ||
+    new Date(m.timestamp).getTime() - new Date(prev.timestamp).getTime() >= TIME_SEPARATOR_GAP_MS
+  );
+}
 
 function sameGroup(a: MessageDto, b: MessageDto): boolean {
   return (
@@ -45,7 +55,12 @@ type MessageListProps = {
   isError: boolean;
   onRetry: () => void;
   theme: ChannelTheme;
+  channel: ChatChannel;
+  peerName: string;
+  peerAvatarUrl: string | null;
   canReact: boolean;
+  canReply: boolean;
+  onReply: (message: MessageDto) => void;
   selectionMode: boolean;
   selectedIds: Set<string>;
   searchQuery: string;
@@ -70,7 +85,12 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
     isError,
     onRetry,
     theme,
+    channel,
+    peerName,
+    peerAvatarUrl,
     canReact,
+    canReply,
+    onReply,
     selectionMode,
     selectedIds,
     searchQuery,
@@ -194,6 +214,29 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
     }
   }, [conversationId, loadNewer, loadOlder, loadingNewer, loadingOlder, onAtBottomChange, page]);
 
+  // "Seen just now" / "Delivered" under the newest outgoing message.
+  const lastOutbound = useMemo(() => {
+    for (let i = items.length - 1; i >= 0; i--) if (items[i].direction === "Outbound" && !items[i].isDeleted) return items[i];
+    return null;
+  }, [items]);
+  const statusFor = (m: MessageDto): string | null => {
+    if (!lastOutbound || m.id !== lastOutbound.id) return null;
+    if (m.status === "Read") {
+      const ago = formatShortAgo(m.readAt, {
+        now: t("list.ago.now"),
+        min: t("list.ago.min"),
+        hour: t("list.ago.hour"),
+        day: t("list.ago.day"),
+        week: t("list.ago.week"),
+      });
+      return ago === t("list.ago.now") || !ago ? t("message.seenNow") : t("message.seen", { time: ago });
+    }
+    if (m.status === "Delivered") return t("message.delivered");
+    if (m.status === "Sent") return t("message.sentStatus");
+    if (m.status === "Queued") return t("message.sending");
+    return null;
+  };
+
   const labels = useMemo(
     () => ({ today: t("time.today"), yesterday: t("time.yesterday") }),
     [t]
@@ -245,29 +288,35 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
         {items.map((m, i) => {
           const prev = items[i - 1];
           const next = items[i + 1];
-          const newDay = !prev || dayKey(prev.timestamp) !== dayKey(m.timestamp);
+          const newSep = needsSeparator(prev, m);
           return (
             <Fragment key={m.id}>
-              {newDay && (
-                <div className="sticky top-1 z-10 my-3 flex justify-center">
-                  <span className="rounded-full bg-surface-elevated/90 px-3 py-1 text-[11px] font-medium text-text-secondary shadow-sm backdrop-blur">
-                    {formatDateSeparator(m.timestamp, locale, labels)}
+              {newSep && (
+                <div className="my-4 flex justify-center">
+                  <span className="text-xs font-medium text-text-secondary" data-testid="time-separator">
+                    {formatGroupTime(m.timestamp, locale, labels)}
                   </span>
                 </div>
               )}
               <MessageBubble
                 message={m}
                 theme={theme}
-                isFirstInGroup={!prev || newDay || !sameGroup(prev, m)}
-                isLastInGroup={!next || !sameGroup(m, next)}
+                channel={channel}
+                peerName={peerName}
+                peerAvatarUrl={peerAvatarUrl}
+                isFirstInGroup={!prev || newSep || !sameGroup(prev, m)}
+                isLastInGroup={!next || needsSeparator(m, next) || !sameGroup(m, next)}
                 selectionMode={selectionMode}
                 selected={selectedIds.has(m.id)}
                 canReact={canReact}
+                canReply={canReply}
                 flash={flashId === m.id}
                 searchQuery={searchQuery}
+                statusLine={statusFor(m)}
                 onOpenMenu={onOpenMenu}
                 onToggleSelect={onToggleSelect}
                 onToggleReaction={onToggleReaction}
+                onReply={onReply}
                 onJumpTo={onJumpTo}
               />
             </Fragment>

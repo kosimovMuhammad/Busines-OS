@@ -157,6 +157,7 @@ test("Telegram templates popover (CRM templates)", async ({ browser }) => {
   const id = await convId("Telegram");
   const { page } = await openAs(browser, "owner");
   await open(page, "Telegram", id);
+  await page.locator('[data-testid="composer"] button[aria-label="Attach"]').click();
   await page.locator('[data-testid="composer"] button[aria-label="Templates"]').click();
   await expect(page.locator('[data-testid="templates-panel"]')).toBeVisible();
   await page.waitForTimeout(1000);

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Inbox, Loader2, Search } from "lucide-react";
+import { ChevronDown, Inbox, Loader2, Search, SquarePen } from "lucide-react";
 import {
   useGetConversationsQuery,
   useLazyGetConversationsQuery,
@@ -15,16 +15,17 @@ import type { ChatChannel, ConversationDto } from "@/lib/chat/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { ConversationRow } from "./conversation-row";
+import { NewConversationDialog } from "./new-conversation-dialog";
 
 type FilterKey = "all" | "unread" | "notLinked" | "mine" | "archived";
 
 // Sub-filters per channel. Each maps to a real query param of GET /conversations.
-// Instagram's Primary / General / Requests folders have no backend param yet
-// (docs/BACKEND_REQUESTS.md #1), so that row is hidden instead of faked.
+// Instagram's Primary / General / Requests folders are not in the API (BACKEND_REQUESTS #1): the same
+// tab-row style is used with real filters (All / Unread / Not linked).
 const FILTERS_BY_CHANNEL: Record<ChatChannel, FilterKey[]> = {
   Telegram: ["all", "unread", "notLinked"],
   Whatsapp: ["all", "unread", "mine", "archived"],
-  Instagram: [],
+  Instagram: ["all", "unread", "notLinked"],
   Email: ["all", "unread", "archived"],
   Sms: ["all", "unread", "archived"],
   ManualNote: ["all"],
@@ -58,6 +59,7 @@ export function ConversationList({
   const t = useTranslations("chat");
   const [search, setSearch] = useState("");
   const [filterKey, setFilterKey] = useState<FilterKey>("all");
+  const [composeOpen, setComposeOpen] = useState(false);
   const debounced = useDebounce(search.trim(), 300);
 
   const filterKeys = FILTERS_BY_CHANNEL[channel];
@@ -128,42 +130,59 @@ export function ConversationList({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
-      <div className="space-y-2.5 border-b border-border-subtle p-3">
-        <h2 className="truncate text-base font-semibold text-text-primary" data-testid="list-title">
-          {title}
+      {/* Instagram Direct header: account name + chevron, compose icon */}
+      <div className="flex items-center justify-between px-4 pt-4 pb-2">
+        <h2
+          className="flex min-w-0 items-center gap-1.5 text-xl font-bold tracking-tight text-text-primary"
+          data-testid="list-title"
+        >
+          <span className="truncate">{title}</span>
+          <ChevronDown className="size-4 shrink-0 text-text-secondary" aria-hidden />
         </h2>
+        <button
+          type="button"
+          aria-label={t("list.compose")}
+          title={t("list.compose")}
+          data-testid="compose-button"
+          onClick={() => setComposeOpen(true)}
+          className="flex size-9 shrink-0 items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface-elevated"
+        >
+          <SquarePen className="size-[22px]" />
+        </button>
+      </div>
+
+      {/* Tab row in the style of Primary / General / Requests, with real filters */}
+      <div className="flex border-b border-border-subtle" role="tablist">
+        {filterKeys.map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={effectiveFilter === k}
+            onClick={() => setFilterKey(k)}
+            className={cn(
+              "relative flex-1 truncate px-1 py-3 text-sm font-bold transition-colors",
+              effectiveFilter === k ? "text-text-primary" : "text-text-tertiary hover:text-text-secondary"
+            )}
+          >
+            {t(`list.filters.${k}`)}
+            {effectiveFilter === k && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-text-primary" />}
+          </button>
+        ))}
+      </div>
+
+      <div className="px-4 py-3">
         <div className="relative">
-          <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-tertiary" />
+          <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-text-tertiary" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t(channel === "Whatsapp" ? "list.searchWhatsapp" : "list.search")}
             aria-label={t("list.search")}
-            className="w-full rounded-lg border border-border-subtle bg-background py-2 pr-3 pl-9 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none"
+            className="w-full rounded-full bg-surface-elevated py-2.5 pr-4 pl-10 text-sm text-text-primary placeholder:text-text-tertiary focus:ring-2 focus:ring-border-glow focus:outline-none"
           />
         </div>
-        {filterKeys.length > 1 && (
-          <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]" role="tablist">
-            {filterKeys.map((k) => (
-              <button
-                key={k}
-                type="button"
-                role="tab"
-                aria-selected={effectiveFilter === k}
-                onClick={() => setFilterKey(k)}
-                className={cn(
-                  "shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors",
-                  effectiveFilter === k
-                    ? "bg-accent-primary/20 text-accent-primary"
-                    : "bg-surface-elevated text-text-secondary hover:text-text-primary"
-                )}
-              >
-                {t(`list.filters.${k}`)}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto" data-testid="conversation-list">
@@ -207,7 +226,7 @@ export function ConversationList({
                 conversation={c}
                 active={c.id === activeId}
                 onSelect={onSelect}
-                showChannelBadge
+                showChannelBadge={false}
               />
             ))}
             <div ref={sentinelRef} className="flex h-10 items-center justify-center">
@@ -218,6 +237,7 @@ export function ConversationList({
           </>
         )}
       </div>
+      <NewConversationDialog channel={channel} open={composeOpen} onOpenChange={setComposeOpen} onOpened={onSelect} />
     </div>
   );
 }

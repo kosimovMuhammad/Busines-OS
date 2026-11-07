@@ -12,7 +12,7 @@ import {
   CornerUpRight,
   Loader2,
   MoreVertical,
-  PanelRight,
+  Info,
   Pin,
   Search,
   Trash2,
@@ -48,7 +48,6 @@ import { joinChatConversation } from "@/lib/chat/connection";
 import { useTypingUsers } from "@/lib/chat/typing";
 import { cn } from "@/lib/utils";
 import { AiSuggestCard } from "./ai-suggest-card";
-import { CallButton } from "./call-ui";
 import { ChatAvatar } from "./chat-avatar";
 import { Composer } from "./composer";
 import { MessageContextMenu, type MenuAction } from "./message-context-menu";
@@ -386,15 +385,15 @@ export function ChatPanel({
         >
           <ArrowLeft className="size-5" />
         </button>
-        <ChatAvatar name={name} src={conversation.avatarUrl} size={38} channel={conversation.channel} />
+        <ChatAvatar name={name} src={conversation.avatarUrl} size={44} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h2 className="truncate text-sm font-semibold text-text-primary" data-testid="chat-title">
+            <h2 className="truncate text-base font-bold text-text-primary" data-testid="chat-title">
               {name}
             </h2>
             {conversation.isVerified && <span className="text-xs text-accent-secondary">✔</span>}
           </div>
-          <p className="truncate text-xs text-text-tertiary" data-testid="chat-subtitle">
+          <p className="truncate text-xs text-text-secondary" data-testid="chat-subtitle">
             {typingUsers.length ? (
               <span className="text-accent-secondary" data-testid="typing-indicator">
                 {t("chat.typing", { name: typingUsers.join(", ") })}
@@ -420,7 +419,7 @@ export function ChatPanel({
           </p>
         </div>
 
-        <CallButton />
+        {/* Phone / video are for colleagues only (their chat header, profile and the users list): customers cannot be called. */}
         <button
           type="button"
           aria-label={t("chat.searchInChat")}
@@ -501,7 +500,7 @@ export function ChatPanel({
             detailsOpen && "bg-surface-elevated text-text-primary"
           )}
         >
-          <PanelRight className="size-[18px]" />
+          <Info className="size-[22px]" />
         </button>
       </header>
 
@@ -658,6 +657,14 @@ export function ChatPanel({
         isError={msgsError}
         onRetry={refetch}
         theme={theme}
+        channel={conversation.channel}
+        peerName={name}
+        peerAvatarUrl={conversation.avatarUrl}
+        canReply={!!caps?.canReply}
+        onReply={(m) => {
+          setEditing(null);
+          setReply(m);
+        }}
         canReact={!!caps?.canReact}
         selectionMode={selectionMode}
         selectedIds={selectedIds}

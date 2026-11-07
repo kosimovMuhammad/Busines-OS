@@ -77,7 +77,7 @@
 
   --text-primary: #17171f;
   --text-secondary: #55556b;
-  --text-tertiary: #8a8aa0;
+  --text-tertiary: #686880;
 
   --success: #16a34a;
   --warning: #d97706;
@@ -130,7 +130,7 @@
 
   --text-primary: #f4f4f8;
   --text-secondary: #9d9db0;
-  --text-tertiary: #6b6b80;
+  --text-tertiary: #8686a0;
 
   --success: #34d399;
   --warning: #fbbf24;
@@ -397,3 +397,40 @@
     height: 0;
   }
 }
+/* ---- Chat colours (Communications) -------------------------------------------------------
+   Every bubble / accent colour is a token so light AND dark stay readable (WCAG AA >= 4.5:1,
+   checked by tests/chat/chat-contrast.test.ts). Channel brand colours switch via data-channel. */
+:root {
+  --chat-in-bg: #eceef3;
+  --chat-in-fg: #17171f;
+  --chat-muted: #5b5b70;
+  --chat-quote-bg: rgba(23, 23, 31, 0.07);
+  --chat-out-fg: #ffffff;
+  --chat-out-bg: #4f46e5;
+  --chat-out-muted: rgba(255, 255, 255, 0.92);
+  --chat-accent: #4b5563;
+  --chat-send: #4f46e5;
+  --chat-read: #0a6fb0;
+}
+.dark {
+  --chat-in-bg: #2b2d36;
+  --chat-in-fg: #f4f4f8;
+  --chat-muted: #b4b4c6;
+  --chat-quote-bg: rgba(255, 255, 255, 0.07);
+  --chat-out-fg: #ffffff;
+  --chat-out-bg: #4a4ae0;
+  --chat-out-muted: rgba(255, 255, 255, 0.92);
+  --chat-accent: #9ca3af;
+  --chat-send: #4a4ae0;
+  --chat-read: #53bdeb;
+}
+[data-channel="Instagram"] { --chat-out-bg: #4f46e5; --chat-send: #4f46e5; --chat-accent: #b02a74; }
+.dark [data-channel="Instagram"] { --chat-out-bg: #4a4ae0; --chat-send: #4a4ae0; --chat-accent: #f0689b; }
+[data-channel="Telegram"] { --chat-out-bg: #1e6fb8; --chat-send: #1e6fb8; --chat-accent: #1d6fa8; }
+.dark [data-channel="Telegram"] { --chat-out-bg: #2b5ea7; --chat-send: #1f6fb2; --chat-accent: #4db3ee; }
+[data-channel="Whatsapp"] { --chat-out-bg: #0a7a5a; --chat-send: #0a7a5a; --chat-accent: #0a7a5a; }
+.dark [data-channel="Whatsapp"] { --chat-out-bg: #0b5d4b; --chat-send: #0b7a4e; --chat-accent: #25d366; }
+[data-channel="Email"] { --chat-out-bg: #4f46e5; --chat-send: #4f46e5; --chat-accent: #4f46e5; }
+.dark [data-channel="Email"] { --chat-out-bg: #4f46e5; --chat-send: #4f46e5; --chat-accent: #818cf8; }
+[data-channel="Sms"] { --chat-out-bg: #0f766e; --chat-send: #0f766e; --chat-accent: #0f766e; }
+.dark [data-channel="Sms"] { --chat-out-bg: #0f766e; --chat-send: #0f766e; --chat-accent: #2dd4bf; }

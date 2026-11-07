@@ -1,13 +1,15 @@
 "use client";
 
 import { memo } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { resolveDisplayName } from "@/lib/chat/channels";
-import { formatListTime } from "@/lib/chat/format";
+import { formatShortAgo } from "@/lib/chat/format";
 import type { ConversationDto } from "@/lib/chat/types";
 import { cn } from "@/lib/utils";
 import { ChatAvatar } from "./chat-avatar";
-import { MessageTicks } from "./message-ticks";
+
+// "[Photo]", "[File]" ... are the backend's placeholders for attachment-only messages.
+const isAttachmentPreview = (p: string) => /^\[[^\]]+\]/.test(p) && p.length < 40;
 
 function ConversationRowBase({
   conversation: c,
@@ -21,13 +23,24 @@ function ConversationRowBase({
   showChannelBadge?: boolean;
 }) {
   const t = useTranslations("chat");
-  const locale = useLocale();
 
   const name = resolveDisplayName(c, t("list.unknownContact"));
   const isOutbound = c.lastMessageDirection === "Outbound";
-  const preview = c.lastMessagePreview?.trim() || t("list.noMessages");
-  const showUsername =
-    c.channel === "Instagram" && c.username && name !== `@${c.username.replace(/^@/, "")}`;
+  const raw = c.lastMessagePreview?.trim() ?? "";
+  const unread = c.unreadCount > 0;
+
+  // Instagram Direct style: "Reacted ❤️ to your message · 1 min", "You sent an attachment · 23 h", "You: text · 6 d".
+  let preview: string;
+  if (!raw) preview = t("list.noMessages");
+  else if (isAttachmentPreview(raw) && !raw.includes(" ")) preview = isOutbound ? t("list.youSentAttachment") : t("list.sentAttachment");
+  else preview = isOutbound ? `${t("list.you")}: ${raw}` : raw;
+  const ago = formatShortAgo(c.lastMessageAt, {
+    now: t("list.ago.now"),
+    min: t("list.ago.min"),
+    hour: t("list.ago.hour"),
+    day: t("list.ago.day"),
+    week: t("list.ago.week"),
+  });
 
   return (
     <button
@@ -36,53 +49,31 @@ function ConversationRowBase({
       data-active={active}
       onClick={() => onSelect(c.id)}
       className={cn(
-        "flex w-full items-center gap-3 border-l-2 px-3 py-2.5 text-left transition-colors",
-        active
-          ? "border-l-accent-primary bg-surface-elevated"
-          : "border-l-transparent hover:bg-surface-elevated/60"
+        "flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors",
+        active ? "bg-surface-elevated" : "hover:bg-surface-elevated/60"
       )}
     >
-      <ChatAvatar
-        name={name}
-        src={c.avatarUrl}
-        size={42}
-        channel={showChannelBadge ? c.channel : undefined}
-      />
+      <ChatAvatar name={name} src={c.avatarUrl} size={52} channel={showChannelBadge ? c.channel : undefined} />
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="truncate text-sm font-semibold text-text-primary">{name}</span>
-          <span
-            className={cn(
-              "shrink-0 text-[11px]",
-              c.unreadCount > 0 ? "font-medium text-accent-secondary" : "text-text-tertiary"
-            )}
-          >
-            {formatListTime(c.lastMessageAt, locale, t("time.yesterday"))}
-          </span>
-        </div>
-        {showUsername && (
-          <div className="truncate text-[11px] text-text-tertiary">@{c.username?.replace(/^@/, "")}</div>
-        )}
-        <div className="mt-0.5 flex items-center justify-between gap-2">
-          <span className="flex min-w-0 items-center gap-1 text-xs text-text-secondary">
-            {isOutbound && (
-              <>
-                <MessageTicks status={c.lastMessageStatus} size={13} className="shrink-0" />
-                <span className="shrink-0 text-text-tertiary">{t("list.you")}:</span>
-              </>
-            )}
-            <span className="truncate">{preview}</span>
-          </span>
-          {c.unreadCount > 0 && (
-            <span
-              data-testid="row-unread"
-              className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-accent-primary px-1.5 text-[10px] font-semibold text-white"
-            >
-              {c.unreadCount > 99 ? "99+" : c.unreadCount}
-            </span>
+        <div className={cn("truncate text-[15px] text-text-primary", unread ? "font-bold" : "font-semibold")}>{name}</div>
+        <div
+          className={cn(
+            "mt-0.5 truncate text-[13px]",
+            unread ? "font-semibold text-text-primary" : "text-text-secondary"
           )}
+        >
+          {preview}
+          {ago && raw && <span className="text-text-tertiary"> · {ago}</span>}
         </div>
       </div>
+      {unread && (
+        <span
+          data-testid="row-unread"
+          title={String(c.unreadCount)}
+          aria-label={String(c.unreadCount)}
+          className="size-2.5 shrink-0 rounded-full bg-accent-secondary"
+        />
+      )}
     </button>
   );
 }

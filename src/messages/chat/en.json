@@ -28,7 +28,7 @@
     "unknownContact": "Unknown contact",
     "noMessages": "No messages yet",
     "you": "You",
-    "search": "Search conversations",
+    "search": "Search",
     "searchWhatsapp": "Search or start new chat",
     "loadError": "Couldn't load conversations.",
     "noResults": "No conversations match your search.",
@@ -39,7 +39,22 @@
       "notLinked": "Not linked",
       "mine": "Mine",
       "archived": "Archived"
-    }
+    },
+    "compose": "New message",
+    "youSentAttachment": "You sent an attachment",
+    "sentAttachment": "Sent an attachment",
+    "ago": {
+      "now": "now",
+      "min": "min",
+      "hour": "h",
+      "day": "d",
+      "week": "w"
+    },
+    "newTitle": "New message",
+    "newSearch": "Search contacts…",
+    "newNone": "No contacts found.",
+    "newFailed": "Could not open the conversation.",
+    "accountName": "Account"
   },
   "chat": {
     "selectConversation": "Select a conversation to start chatting",
@@ -86,7 +101,19 @@
     "forwarded": "Forwarded message",
     "customer": "Customer",
     "attachment": "Attachment",
-    "failed": "Not delivered"
+    "failed": "Not delivered",
+    "repliedToYou": "{name} replied to you",
+    "repliedTo": "{name} replied",
+    "youReplied": "You replied to {name}",
+    "youRepliedSelf": "You replied to yourself",
+    "seen": "Seen {time}",
+    "seenNow": "Seen just now",
+    "delivered": "Delivered",
+    "sentStatus": "Sent",
+    "sending": "Sending…",
+    "react": "React",
+    "replyAction": "Reply",
+    "moreActions": "More"
   },
   "menu": {
     "reply": "Reply",
@@ -137,7 +164,7 @@
     "notSupported": "Changed in the CRM only: this channel cannot apply it for the customer."
   },
   "composer": {
-    "placeholder": "Write a message…",
+    "placeholder": "Message…",
     "templatesOnly": "Templates only — the 24-hour window is closed",
     "emoji": "Emoji and stickers",
     "attach": "Attach",
@@ -154,7 +181,10 @@
     "hoursShort": "h",
     "minutesShort": "m",
     "blocked": "This conversation is blocked.",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "send": "Send",
+    "photo": "Photo or video",
+    "sticker": "Stickers and GIFs"
   },
   "voice": {
     "hold": "Hold to record a voice message",
