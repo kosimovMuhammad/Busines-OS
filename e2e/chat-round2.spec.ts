@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { apiAs, closeSessions, login, openAs, BASE, LOCALE } from "./helpers";
+import { allowListed, apiAs, closeSessions, LIVE, login, openAs, BASE, LOCALE } from "./helpers";
 
 /**
  * Round-2 features against the live API:
@@ -19,19 +19,14 @@ let contactId = "";
 let oldest: Msg;
 let newest: Msg;
 
+// Read-only tests (search, presence) run by default but only on the allow-listed chat.
 test.beforeAll(async () => {
+  const allowed = allowListed("Telegram");
+  test.skip(!allowed, "set E2E_TELEGRAM_CONVERSATION_ID in e2e/.env.e2e");
   const { token } = await login("owner");
   const api = await apiAs(token);
-  const list = await api.get(`/conversations?channel=Telegram&limit=20`);
-  // The conversation with the longest history.
-  let best = { id: "", n: -1, contactId: "" };
-  for (const c of list.body.items as { id: string; contactId: string }[]) {
-    const r = await api.get(`/conversations/${c.id}/messages?limit=100`);
-    const n = (r.body.items as Msg[]).filter((m) => m.content && !m.isDeleted).length;
-    if (n > best.n) best = { id: c.id, n, contactId: c.contactId };
-  }
-  convId = best.id;
-  contactId = best.contactId;
+  convId = allowed!;
+  contactId = ((await api.get(`/conversations/${convId}`)).body?.contactId as string) ?? "";
   const r = await api.get(`/conversations/${convId}/messages?limit=100`);
   const all = r.body.items as Msg[];
   const items = all.filter((m) => m.content && !m.isDeleted);
@@ -117,6 +112,7 @@ test("presence: unsupported channel shows the channel name and 'last wrote'", as
 });
 
 test("link contact: real link-contact call (same contact), then create-contact payload", async ({ browser }) => {
+  test.skip(!LIVE, "calls the real link-contact endpoint: run with npm run e2e:live");
   const { page } = await openAs(browser, "owner");
   // Make the conversation look unlinked in the browser only; the link call is real and idempotent
   // because we link it to the contact it already has.

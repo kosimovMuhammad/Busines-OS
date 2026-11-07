@@ -19,6 +19,19 @@ export function env(): Record<string, string> {
 
 export type Role = "owner" | "agent";
 
+/** Live tests that send / edit / delete messages only run with `npm run e2e:live` (E2E_LIVE=1). */
+export const LIVE = process.env.E2E_LIVE === "1";
+
+/**
+ * The ONLY conversations live tests may write to: E2E_TELEGRAM_CONVERSATION_ID /
+ * E2E_INSTAGRAM_CONVERSATION_ID in e2e/.env.e2e. Missing -> null -> the test skips.
+ * Never fall back to "the first conversation of the list": those are real customer chats.
+ */
+export function allowListed(channel: "Telegram" | "Instagram"): string | null {
+  const v = env()[`E2E_${channel.toUpperCase()}_CONVERSATION_ID`];
+  return v && v.trim() ? v.trim() : null;
+}
+
 /** Access token + user for direct API calls (reuses the token saved by globalSetup while valid). */
 export async function login(role: Role) {
   const f = readTokenFile(role) ?? (await loginRole(role, false));

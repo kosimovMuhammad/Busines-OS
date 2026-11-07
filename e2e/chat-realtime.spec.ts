@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { apiAs, closeSessions, login, openAs, BASE, LOCALE } from "./helpers";
+import { allowListed, apiAs, closeSessions, LIVE, login, openAs, BASE, LOCALE } from "./helpers";
 
 /**
  * Two live browser sessions (owner + agent) on the same Telegram conversation:
@@ -33,14 +33,15 @@ async function openChat(page: Page) {
 }
 
 test.beforeAll(async () => {
+  test.skip(!LIVE, "live write test: run with npm run e2e:live");
+  test.skip(!allowListed("Telegram"), "set E2E_TELEGRAM_CONVERSATION_ID in e2e/.env.e2e");
   const owner = await login("owner");
   const agent = await login("agent");
   ownerToken = owner.token;
   ownerId = owner.user.id;
   agentId = agent.user.id;
   const api = await apiAs(owner.token);
-  const list = await api.get(`/conversations?channel=Telegram&limit=20`);
-  convId = list.body.items[0].id;
+  convId = allowListed("Telegram")!;
   // The agent must be able to see the conversation: assign it to the owner (details panel shows the assignee).
   const r = await api.patch(`/conversations/${convId}`, { assignedUserId: ownerId });
   console.log("assign owner:", r.status);

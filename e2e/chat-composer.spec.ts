@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { apiAs, closeSessions, login, openAs, BASE, LOCALE } from "./helpers";
+import { allowListed, apiAs, closeSessions, LIVE, login, openAs, BASE, LOCALE } from "./helpers";
 
 /** Composer features, live: attachments, emoji / sticker picker, voice, templates, AI suggestion. */
 
@@ -25,12 +25,12 @@ type Stored = {
   attachments: { type: string; mimeType: string }[];
 };
 
-async function convId(channel: string, idx = 0) {
-  const { token } = await login("owner");
-  const api = await apiAs(token);
-  const r = await api.get(`/conversations?channel=${channel}&limit=20`);
-  await api.dispose();
-  return r.body.items[idx].id as string;
+// Only the allow-listed test conversation is ever used (E2E_<CHANNEL>_CONVERSATION_ID); otherwise skip.
+async function convId(channel: string) {
+  test.skip(!LIVE, "live write test: run with npm run e2e:live");
+  const id = allowListed(channel as "Telegram" | "Instagram");
+  test.skip(!id, `set E2E_${channel.toUpperCase()}_CONVERSATION_ID in e2e/.env.e2e`);
+  return id!;
 }
 async function open(page: Page, channel: string, id: string) {
   await page.goto(`${BASE}/${LOCALE}/communications?channel=${channel}&c=${id}`);
@@ -168,7 +168,7 @@ test("AI suggested reply appears under an inbound message and inserts", async ({
   // Every live conversation currently ends with one of our own messages, so the (real) message
   // list response is trimmed in the browser to end at the last customer message. The suggestion
   // itself is a real POST /ai/suggest-reply call.
-  const id = await convId("Telegram", 0);
+  const id = await convId("Telegram");
   const { page } = await openAs(browser, "owner", "/communications");
   await page.route((u) => u.pathname.endsWith("/messages") && u.pathname.includes("/conversations/"), async (route) => {
     const res = await route.fetch();

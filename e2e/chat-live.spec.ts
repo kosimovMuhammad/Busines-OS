@@ -1,5 +1,5 @@
 import { test, expect, type Page, type Locator } from "@playwright/test";
-import { apiAs, closeSessions, login, openAs, BASE, LOCALE } from "./helpers";
+import { allowListed, apiAs, closeSessions, LIVE, openAs, BASE, LOCALE } from "./helpers";
 
 /**
  * Live tests against the running WebApi (https://localhost:7129) and the dev server.
@@ -58,23 +58,18 @@ for (const ch of CHANNELS) {
   test.describe(`context menu — ${ch.channel}`, () => {
     let convId = "";
     let otherId = "";
-    let token = "";
     const T = {
       a: tag(`${ch.channel} base`),
       reply: tag(`${ch.channel} reply`),
       edited: tag(`${ch.channel} edited`),
     };
 
-    test.beforeAll(async () => {
-      const { token: tk } = await login("owner");
-      token = tk;
-      const api = await apiAs(token);
-      const list = await api.get(`/conversations?channel=${ch.channel}&limit=20`);
-      const items = list.body.items as { id: string; displayName: string }[];
-      expect(items.length).toBeGreaterThan(1);
-      convId = items[0].id;
-      otherId = items[1].id;
-      await api.dispose();
+    // Live write tests: explicit flag + allow-listed test conversation only (see helpers.allowListed).
+    test.beforeEach(() => {
+      test.skip(!LIVE, "live write test: run with npm run e2e:live");
+      test.skip(!allowListed(ch.channel), `set E2E_${ch.channel.toUpperCase()}_CONVERSATION_ID in e2e/.env.e2e`);
+      convId = allowListed(ch.channel)!;
+      otherId = convId; // forward into the same allow-listed chat, never into a real one
     });
 
     test("menu items + reaction bar", async ({ browser }) => {
