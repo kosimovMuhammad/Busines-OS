@@ -13,6 +13,8 @@ import {
   Send,
   Reply,
   Smile,
+  Paperclip,
+  Plus,
   StickyNote,
   Trash2,
   X,
@@ -446,6 +448,108 @@ export function Composer({
 
   const placeholder = windowClosed ? t("composer.templatesOnly") : t("composer.placeholder");
 
+  // ---- per-channel composer look ----
+  const variant: "ig" | "wa" | "tg" = channel === "Whatsapp" ? "wa" : channel === "Telegram" ? "tg" : "ig";
+  const iconBtn =
+    "flex size-9 shrink-0 items-center justify-center rounded-full text-text-primary hover:bg-background/60";
+  const tgIcon = "flex size-9 shrink-0 items-center justify-center rounded-full text-text-secondary hover:text-text-primary";
+  const lookCls = variant === "tg" ? tgIcon : iconBtn;
+  const attachToggle = () => setPanel(panel === "attach" ? null : "attach");
+  const emojiBtn = (
+    <button
+      type="button"
+      aria-label={t("composer.emoji")}
+      aria-expanded={panel === "emoji"}
+      onClick={() => setPanel(panel === "emoji" ? null : "emoji")}
+      className={cn(lookCls, panel === "emoji" && "bg-background/60")}
+    >
+      <Smile className="size-6" />
+    </button>
+  );
+  // WhatsApp: the smiley opens emoji / stickers / GIFs in one picker
+  const stickerFaceBtn = emojiBtn;
+  const plusBtn = !editing && (
+    <button
+      type="button"
+      aria-label={t("composer.attach")}
+      aria-expanded={panel === "attach"}
+      onClick={attachToggle}
+      className={cn(lookCls, panel === "attach" && "bg-background/60")}
+    >
+      <Plus className="size-6" />
+    </button>
+  );
+  const clipBtn = !editing && (
+    <button
+      type="button"
+      aria-label={t("composer.attach")}
+      aria-expanded={panel === "attach"}
+      onClick={attachToggle}
+      className={cn(lookCls, "text-text-secondary", panel === "attach" && "text-text-primary")}
+    >
+      <Paperclip className="size-6" />
+    </button>
+  );
+  const imageBtn = (
+    <button
+      type="button"
+      aria-label={t("composer.attach")}
+      title={t("composer.photo")}
+      aria-expanded={panel === "attach"}
+      onClick={attachToggle}
+      className={cn(lookCls, panel === "attach" && "bg-background/60")}
+    >
+      <ImageIcon className="size-6" />
+    </button>
+  );
+  const stickerBtn = (
+    <button
+      type="button"
+      aria-label={t("composer.sticker")}
+      title={t("composer.sticker")}
+      aria-expanded={panel === "stickers"}
+      onClick={() => setPanel(panel === "stickers" ? null : "stickers")}
+      className={cn(lookCls, panel === "stickers" && "bg-background/60")}
+    >
+      <StickyNote className="size-6" />
+    </button>
+  );
+  const micBtn = (
+    <button
+      type="button"
+      aria-label={t("voice.hold")}
+      title={t("voice.hold")}
+      disabled={voiceUploading}
+      onPointerDown={startVoice}
+      onPointerMove={moveVoice}
+      onPointerUp={() => void endVoice(false)}
+      onPointerCancel={() => void endVoice(true)}
+      className={cn(lookCls, "touch-none disabled:opacity-60")}
+    >
+      {voiceUploading ? <Loader2 className="size-5 animate-spin" /> : <Mic className="size-6" />}
+    </button>
+  );
+  const sendBtn = (
+    <button
+      type="button"
+      aria-label={t("common.send")}
+      data-testid="send-button"
+      disabled={sendDisabled}
+      onClick={() => void handleSend()}
+      className={cn(
+        "flex shrink-0 items-center justify-center transition-opacity disabled:opacity-40",
+        variant === "tg"
+          ? "size-9 rounded-full"
+          : variant === "wa"
+            ? "size-10 rounded-full text-white hover:opacity-90"
+            : "h-9 w-14 rounded-full text-white hover:opacity-90"
+      )}
+      style={variant === "tg" ? { color: theme.accent } : { background: theme.sendBg }}
+    >
+      {sending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
+    </button>
+  );
+
   if (blocked) {
     return (
       <div className="flex items-center justify-between gap-3 border-t border-border-subtle bg-surface px-4 py-3 text-sm text-text-secondary">
@@ -591,7 +695,7 @@ export function Composer({
 
       {/* Floating panels */}
       {(panel === "emoji" || panel === "stickers") && (
-        <div className="absolute bottom-full left-2 z-30 mb-2">
+        <div className={cn("absolute bottom-full z-30 mb-2", variant === "tg" ? "right-2" : "left-2")}>
           <ChatPicker
             key={panel}
             initialTab={panel === "stickers" ? (caps?.canSendSticker ? "stickers" : "gifs") : "emoji"}
@@ -604,7 +708,7 @@ export function Composer({
         </div>
       )}
       {panel === "attach" && (
-        <div className="absolute right-14 bottom-full z-30 mb-2 w-48 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-2xl">
+        <div className={cn("absolute bottom-full z-30 mb-2 w-48 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-2xl", variant === "ig" ? "right-14" : "left-3")}>
           {(caps?.canSendImage || caps?.canSendVideo) && (
             <button
               type="button"
@@ -709,24 +813,25 @@ export function Composer({
           </button>
         </div>
       ) : (
-        <div className="px-3 py-3 md:px-4">
-          {/* Instagram Direct: one rounded pill, emoji on the left, mic / image / sticker on the right */}
+        <div className={cn(variant === "tg" ? "px-2 py-2" : "px-3 py-3 md:px-4")}>
+          {/* Each channel's composer looks like its own app:
+              Instagram: pill, emoji left / mic, image, sticker right.
+              WhatsApp : pill, "+" and smiley left / mic (green send) right.
+              Telegram : flat bar, paperclip left / smiley, mic (blue send) right. */}
           <div
-            className="flex items-end gap-1 rounded-[26px] border border-border-subtle bg-surface-elevated py-1 pr-2 pl-2 focus-within:ring-2 focus-within:ring-border-glow"
+            className={cn(
+              "flex items-end gap-1",
+              variant === "tg"
+                ? "px-1"
+                : "rounded-[26px] border border-border-subtle bg-surface-elevated py-1 pr-2 pl-2 focus-within:ring-2 focus-within:ring-border-glow",
+              variant === "wa" && "rounded-full"
+            )}
             data-testid="composer-pill"
+            data-variant={variant}
           >
-            <button
-              type="button"
-              aria-label={t("composer.emoji")}
-              aria-expanded={panel === "emoji"}
-              onClick={() => setPanel(panel === "emoji" ? null : "emoji")}
-              className={cn(
-                "flex size-9 shrink-0 items-center justify-center rounded-full text-text-primary hover:bg-background/60",
-                panel === "emoji" && "bg-background/60"
-              )}
-            >
-              <Smile className="size-6" />
-            </button>
+            {variant === "wa" && plusBtn}
+            {variant === "tg" && clipBtn}
+            {(variant === "ig" || variant === "wa") && (variant === "ig" ? emojiBtn : stickerFaceBtn)}
 
             <textarea
               ref={taRef}
@@ -749,65 +854,14 @@ export function Composer({
               className="max-h-48 min-h-9 flex-1 resize-none bg-transparent px-1.5 py-2 text-[15px] leading-5 text-text-primary [scrollbar-width:none] placeholder:text-text-secondary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 [&::-webkit-scrollbar]:hidden"
             />
 
+            {variant === "tg" && emojiBtn}
             {showSend ? (
-              <button
-                type="button"
-                aria-label={t("common.send")}
-                data-testid="send-button"
-                disabled={sendDisabled}
-                onClick={() => void handleSend()}
-                className="flex h-9 w-14 shrink-0 items-center justify-center rounded-full text-white transition-opacity hover:opacity-90 disabled:opacity-40"
-                style={{ background: theme.sendBg }}
-              >
-                {sending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
-              </button>
+              sendBtn
             ) : (
               <>
-                {showMic && (
-                  <button
-                    type="button"
-                    aria-label={t("voice.hold")}
-                    title={t("voice.hold")}
-                    disabled={voiceUploading}
-                    onPointerDown={startVoice}
-                    onPointerMove={moveVoice}
-                    onPointerUp={() => void endVoice(false)}
-                    onPointerCancel={() => void endVoice(true)}
-                    className="flex size-9 shrink-0 touch-none items-center justify-center rounded-full text-text-primary hover:bg-background/60 disabled:opacity-60"
-                  >
-                    {voiceUploading ? <Loader2 className="size-5 animate-spin" /> : <Mic className="size-6" />}
-                  </button>
-                )}
-                {!editing && true && (
-                  <button
-                    type="button"
-                    aria-label={t("composer.attach")}
-                    title={t("composer.photo")}
-                    aria-expanded={panel === "attach"}
-                    onClick={() => setPanel(panel === "attach" ? null : "attach")}
-                    className={cn(
-                      "flex size-9 shrink-0 items-center justify-center rounded-full text-text-primary hover:bg-background/60",
-                      panel === "attach" && "bg-background/60"
-                    )}
-                  >
-                    <ImageIcon className="size-6" />
-                  </button>
-                )}
-                {!editing && (caps?.canSendSticker || caps?.canSendGif) && (
-                  <button
-                    type="button"
-                    aria-label={t("composer.sticker")}
-                    title={t("composer.sticker")}
-                    aria-expanded={panel === "stickers"}
-                    onClick={() => setPanel(panel === "stickers" ? null : "stickers")}
-                    className={cn(
-                      "flex size-9 shrink-0 items-center justify-center rounded-full text-text-primary hover:bg-background/60",
-                      panel === "stickers" && "bg-background/60"
-                    )}
-                  >
-                    <StickyNote className="size-6" />
-                  </button>
-                )}
+                {showMic && micBtn}
+                {variant === "ig" && !editing && imageBtn}
+                {variant === "ig" && !editing && (caps?.canSendSticker || caps?.canSendGif) && stickerBtn}
               </>
             )}
           </div>

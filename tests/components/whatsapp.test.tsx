@@ -334,3 +334,32 @@ describe("composer: WhatsApp 24 h window", () => {
     fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
   });
 });
+
+describe("composer look per channel", () => {
+  it("WhatsApp composer is the pill with '+' on the left and a mic on the right", () => {
+    mockApi([]);
+    const conv = {
+      id: "c1", channel: "Whatsapp", channelAccountId: "a", contactId: "k", isLinked: true, displayName: "Anna", username: null,
+      avatarUrl: null, isVerified: false, lastMessagePreview: null, lastMessageAt: null, lastMessageDirection: null,
+      lastMessageStatus: null, lastInboundAt: null, unreadCount: 0, isArchived: false, assignedUserId: null,
+      assignedUserName: null, windowExpiresAt: new Date(Date.now() + 3_600_000).toISOString(), createdAt: new Date().toISOString(),
+    } as ConversationDto;
+    renderChat(
+      <Composer
+        conversation={conv}
+        capabilities={{ channel: "Whatsapp", canSendVoice: true, canSendImage: true, canSendSticker: true, canSendFile: true, hasMessagingWindow: true } as ChannelCapabilitiesDto}
+        theme={CHANNEL_THEME.Whatsapp}
+        replyTo={null}
+        editing={null}
+        insertText={null}
+        onCancelReply={() => {}}
+        onCancelEdit={() => {}}
+        onSubmitEdit={async () => true}
+      />
+    );
+    const pill = screen.getByTestId("composer-pill");
+    expect(pill).toHaveAttribute("data-variant", "wa");
+    expect(screen.getByRole("button", { name: "Attach" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hold to record a voice message" })).toBeInTheDocument();
+  });
+});
