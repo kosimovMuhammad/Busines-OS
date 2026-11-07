@@ -373,6 +373,28 @@
       "rejected": "Звонок отклонён",
       "busy": "Коллега занят",
       "timeout": "Нет ответа"
-    }
+    },
+    "ringing": "Идёт вызов…",
+    "minimize": "Свернуть",
+    "expand": "Развернуть",
+    "settings": "Настройки",
+    "close": "Закрыть",
+    "microphone": "Микрофон",
+    "speaker": "Динамик",
+    "cameraDevice": "Камера",
+    "shareScreen": "Показать экран",
+    "stopShare": "Остановить показ",
+    "cameraOn": "Включить камеру",
+    "cameraOff": "Выключить камеру",
+    "micOn": "Включить микрофон",
+    "micOff": "Выключить микрофон",
+    "hidePreview": "Скрыть моё видео",
+    "showPreview": "Показать моё видео",
+    "devicesConnected": "Подключённый микрофон и динамик: {name}",
+    "offline": "Не в сети",
+    "offlineSince": "Не в сети · был(а) {time}",
+    "callVoice": "Голосовой звонок",
+    "callVideo": "Видеозвонок",
+    "online": "В сети"
   }
 }

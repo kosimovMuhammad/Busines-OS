@@ -55,3 +55,15 @@ Please recompute the preview from the latest non-deleted message (or emit `Conve
 ### I. Login rate limit
 `POST /auth/login` answered 429 after a handful of logins within a short time from one IP (exact limit not measured), which broke repeated e2e runs. A higher
 limit (or none) for `Development` would help; the e2e harness now waits and retries.
+
+### J. Calls to offline users: reply `CallUnavailable`
+The frontend no longer lets you start a call to a colleague who is offline (buttons disabled, tooltip
+"Offline · last seen ..." from `PresenceChanged` / `GET /presence/users`). Please also enforce it server side:
+`CallInvite` to a user with no connected tab must not ring anyone and must answer `{ ok:false, reason:"offline" }`
+and emit a `CallUnavailable { callId?, userId, reason:"offline" }` event to the caller (the UI handles both and
+shows "That colleague is offline."). Also for `busy` / `already_in_call`.
+
+### K. Dev: `NEXT_PUBLIC_SHOW_E2E_USERS`
+Frontend-only switch: `@e2e.test` users are removed from `GET /users` based lists unless
+`NEXT_PUBLIC_SHOW_E2E_USERS=true` (the e2e runs start the dev server with it). Other endpoints that return users
+(org chart, audit log, presence) are not filtered; a server-side `isE2e` flag or a dev-only exclusion would be cleaner.

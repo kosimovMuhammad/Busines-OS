@@ -373,6 +373,28 @@
       "rejected": "Call declined",
       "busy": "The colleague is busy",
       "timeout": "No answer"
-    }
+    },
+    "ringing": "Ringing…",
+    "minimize": "Minimize",
+    "expand": "Expand",
+    "settings": "Settings",
+    "close": "Close",
+    "microphone": "Microphone",
+    "speaker": "Speaker",
+    "cameraDevice": "Camera",
+    "shareScreen": "Share screen",
+    "stopShare": "Stop sharing",
+    "cameraOn": "Turn camera on",
+    "cameraOff": "Turn camera off",
+    "micOn": "Unmute",
+    "micOff": "Mute",
+    "hidePreview": "Hide my video",
+    "showPreview": "Show my video",
+    "devicesConnected": "Connected microphone and speaker: {name}",
+    "offline": "Offline",
+    "offlineSince": "Offline · last seen {time}",
+    "callVoice": "Voice call",
+    "callVideo": "Video call",
+    "online": "Online"
   }
 }

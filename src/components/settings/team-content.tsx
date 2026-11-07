@@ -1,5 +1,6 @@
 "use client";
 
+import { CallButtons } from "@/components/calls/call-buttons";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { UserPlus, Users as UsersIcon, UserX } from "lucide-react";
@@ -52,6 +53,7 @@ export function TeamContent() {
   const canManage = hasRole(["Owner", "Admin"]);
   const currentUserId = useAppSelector((s) => s.auth.user?.id);
 
+  const tCalls = useTranslations("chat.calls");
   const { data: users, isLoading } = useGetUsersQuery();
   const { data: roles } = useGetRolesQuery();
   const customRoles = (roles ?? []).filter((r) => !r.isSystemRole);
@@ -88,6 +90,7 @@ export function TeamContent() {
                 <TableHead>{t("columnUser")}</TableHead>
                 <TableHead>{t("columnRole")}</TableHead>
                 <TableHead>{t("columnStatus")}</TableHead>
+                <TableHead className="w-24">{tCalls("title")}</TableHead>
                 <TableHead className="w-16 text-right">{t("columnActions")}</TableHead>
               </TableRow>
             </TableHeader>
@@ -127,6 +130,9 @@ export function TeamContent() {
                       )}
                     </TableCell>
                     <TableCell className="text-text-secondary">{tStatus(u.status)}</TableCell>
+                    <TableCell>
+                      {!suspended && u.status === "Active" && <CallButtons userId={u.id} name={u.name} />}
+                    </TableCell>
                     <TableCell>
                       {canManage && !isSelf && (
                         <div className="flex items-center justify-end gap-1">

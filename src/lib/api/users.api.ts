@@ -1,5 +1,6 @@
 import { baseApi } from "./baseApi";
 import { updateUser as setAuthUser } from "@/store/authSlice";
+import { visibleUsers } from "@/lib/users/e2e";
 import type {
   ChangePasswordRequest,
   ConfirmEmailChangeRequest,
@@ -87,6 +88,8 @@ export const usersApi = baseApi.injectEndpoints({
     }),
     getUsers: builder.query<User[], void>({
       query: () => "/users",
+      // @e2e.test accounts are dev-only: hidden from every list unless NEXT_PUBLIC_SHOW_E2E_USERS=true.
+      transformResponse: (users: User[]) => visibleUsers(users),
       providesTags: (result) =>
         result
           ? [

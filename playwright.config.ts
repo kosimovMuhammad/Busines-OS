@@ -17,7 +17,11 @@ export default defineConfig({
     headless: process.env.E2E_HEADLESS === "1",
     // Fake microphone / camera so voice recording and calls work without hardware.
     launchOptions: {
-      args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"],
+      args: [
+        "--use-fake-ui-for-media-stream",
+        "--use-fake-device-for-media-stream",
+        "--auto-select-desktop-capture-source=Entire screen",
+      ],
     },
   },
 });
