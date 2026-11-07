@@ -13,6 +13,7 @@
 
   /* Business OS design tokens (TZ §2) */
   --color-surface: var(--surface);
+  --color-accent-text: var(--accent-text);
   --color-surface-elevated: var(--surface-elevated);
   --color-border-subtle: var(--border-subtle);
   --color-border-glow: var(--border-glow);
@@ -74,6 +75,7 @@
   --accent-primary: #6a45f0;
   --accent-secondary: #3f74e6;
   --accent-gradient: linear-gradient(135deg, #6a45f0 0%, #3f74e6 100%);
+  --accent-text: #5a37d4; /* accent as TEXT: >= 4.5:1 on surfaces */
 
   --text-primary: #17171f;
   --text-secondary: #55556b;
@@ -127,6 +129,7 @@
   --accent-primary: #7c5cff;
   --accent-secondary: #4f8cff;
   --accent-gradient: linear-gradient(135deg, #7c5cff 0%, #4f8cff 100%);
+  --accent-text: #a08dff;
 
   --text-primary: #f4f4f8;
   --text-secondary: #9d9db0;

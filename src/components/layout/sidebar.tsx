@@ -28,7 +28,7 @@ function NavLink({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
         "group relative flex items-center gap-3 rounded-2xl px-4 py-3 text-[14px] font-medium transition-all mx-3",
         collapsed && "justify-center px-0 mx-2",
         active
-          ? "bg-surface text-accent-primary shadow-sm"
+          ? "bg-surface text-accent-text shadow-sm"
           : "text-text-secondary hover:bg-black/5 hover:text-text-primary dark:hover:bg-white/5"
       )}
     >
@@ -73,7 +73,7 @@ function NavGroupSection({
           "group relative mx-3 flex items-center justify-between rounded-2xl px-4 py-3 text-[14px] font-medium transition-all",
           "w-[calc(100%-24px)]",
           hasActiveChild
-            ? "text-accent-primary"
+            ? "text-accent-text"
             : "text-text-secondary hover:bg-black/5 hover:text-text-primary dark:hover:bg-white/5"
         )}
       >
@@ -99,7 +99,7 @@ function NavGroupSection({
                 className={cn(
                   "block truncate rounded-lg px-3 py-2 text-[13px] transition-colors",
                   active
-                    ? "font-medium text-accent-primary"
+                    ? "font-medium text-accent-text"
                     : "text-text-tertiary hover:text-text-primary"
                 )}
               >

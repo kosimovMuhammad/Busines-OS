@@ -125,15 +125,16 @@ export function initialsOf(name: string): string {
   return (first + second).toUpperCase();
 }
 
+// White initials on these: every pair is >= 4.5:1 (WCAG AA).
 const AVATAR_COLORS = [
-  "#f59e0b",
-  "#ec4899",
-  "#3b82f6",
-  "#10b981",
-  "#8b5cf6",
-  "#ef4444",
-  "#14b8a6",
-  "#6366f1",
+  "#b45309",
+  "#be185d",
+  "#1d4ed8",
+  "#047857",
+  "#6d28d9",
+  "#b91c1c",
+  "#0f766e",
+  "#4338ca",
 ];
 
 export function avatarColorFor(seed: string): string {
