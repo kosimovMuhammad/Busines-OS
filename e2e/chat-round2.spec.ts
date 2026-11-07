@@ -33,9 +33,11 @@ test.beforeAll(async () => {
   convId = best.id;
   contactId = best.contactId;
   const r = await api.get(`/conversations/${convId}/messages?limit=100`);
-  const items = (r.body.items as Msg[]).filter((m) => m.content && !m.isDeleted);
+  const all = r.body.items as Msg[];
+  const items = all.filter((m) => m.content && !m.isDeleted);
   oldest = items[0];
-  newest = items[items.length - 1];
+  // newest of ANY kind (tombstones of earlier test runs included): it is what the first page shows.
+  newest = all[all.length - 1];
   console.log(`conversation ${convId.slice(0, 8)}: ${items.length} text messages; oldest "${oldest.content.slice(0, 20)}"`);
   await api.dispose();
 });

@@ -86,6 +86,7 @@ for (const ch of CHANNELS) {
       for (const a of ["reply", "pin", "copy", "forward", "edit", "delete", "select"]) {
         await expect(menu.locator(`[data-action="${a}"]`), a).toBeVisible();
       }
+      await page.waitForTimeout(1500); // emoji images are lazy-loaded from the CDN
       await page.screenshot({ path: `e2e/report/shots/menu-${ch.channel}.png` });
       await page.keyboard.press("Escape");
       await page.close();

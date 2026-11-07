@@ -1,51 +1,57 @@
 # Backend requests (from the frontend Communications page)
 
-Source of truth reviewed: `docs/api/swagger.json` + `docs/api/FRONTEND_HANDOFF.md` (re-copied 2026-11-06 after backend Parts F-I).
+Source of truth reviewed: `docs/api/swagger.json` + `docs/api/FRONTEND_HANDOFF.md` (Round 2, 2026-11-07).
+Live-tested on 2026-11-07 against `https://localhost:7129` with the dev-only e2e users (owner + agent).
 
-Already covered by the current swagger and therefore removed from this list: typing indicator (`Typing` event / hub method), internal calls (`/calls/*` + hub events).
-Every item below is something the design needs that the API does not expose yet. The frontend
-**hides** the related element (hide, don't lock) until the endpoint exists, and does not fake it.
+## Closed by Round 2 (implemented in the frontend and verified)
+- #2 link / create contact (`POST /conversations/{id}/link-contact`, `create-contact`) - live: link call returns 200.
+- #3 presence: `GET /conversations/{id}/presence` (live: `supported:false`, header shows channel + "last wrote"),
+  `GET /presence/users` + `PresenceChanged` (live: assignee dot flips online/offline between two sessions).
+- #5 in-chat search `GET /conversations/{id}/messages/search` and #9 `?around=` / `?after=` windows (live).
+- #7 WhatsApp templates `GET /whatsapp/templates` + send with variables (component tests only: no WhatsApp account).
+- #6 GIFs `GET /gifs/search|trending` + `canSendGif` (tab hidden: the server answers `gifs_not_configured`).
+- #10 swagger response types (frontend types aligned in `src/lib/chat/types.ts`).
+- #1 Instagram folders: **not available** per the backend; the sub-tabs were removed from the UI.
 
-## 1. Instagram folders: Primary / General / Requests
-Design 03 shows these sub-tabs in the Instagram list.
-- `GET /conversations?channel=Instagram&folder=primary|general|requests`
-- Add `folder: "primary" | "general" | "requests" | null` to `ConversationDto`.
-- Instagram's own API returns this via the conversation `folder` field (Messaging API `GET /me/conversations?folder=...`).
+## Still open / found during the live run
 
-## 2. Link a conversation to a contact
-Detail panel shows "Link to contact" for `isLinked: false`. Existing endpoints
-(`POST /telegram/chat-links/{id}/link-contact`, `POST /instagram/conversation-links/{id}/link-contact`) are keyed by
-chat-link id, which a `ConversationDto` does not expose, and WhatsApp has none.
-- `POST /conversations/{id}/link-contact` body `{ contactId: string }` -> `ConversationDto` (all channels).
-- `POST /conversations/{id}/create-contact` body `{ firstName, lastName?, phone?, email? }` -> `{ conversation, contact }`
-  (optional: frontend can also create the contact with `POST /contacts` then call link-contact).
+### A. `GET /calls/ice-servers` and `GET /calls/history` answer 403 "Route has no declared module permission"
+Reproduced with the Owner (and the Agent): every `/calls/*` REST route is refused, the hub signalling works.
+The frontend now falls back to public STUN (`stun:stun.l.google.com:19302`) so same-network calls connect, but
+TURN credentials (calls across NATs) and the call history list need the route to be mapped to a module permission.
 
-## 3. Presence / last seen
-Chat header subtitle ("online" / "last seen at ...").
-- `GET /conversations/{id}/presence` -> `{ isOnline: boolean, lastSeenAt: string | null }`
-  or add `isOnline`, `lastSeenAt` to `ConversationDto`.
-  (Telegram bots and Instagram/WhatsApp APIs do not expose presence; return `null` and the UI shows the channel name instead.)
+### B. `POST /ai/suggest-reply` returns 500 "An unexpected error occurred" (and 503 "The AI returned no usable reply")
+Telegram, Instagram: 500 for every conversation; Email: correct 422 `nothing_to_reply_to`. The composer card shows
+"Could not generate a reply." Please check the AI provider configuration / the server log for this endpoint.
+(`GET /ai/status` is 404, so the frontend cannot tell "AI not configured" from a transient failure.)
 
-## 5. In-chat message search
-The header "search in chat" currently filters only the messages already loaded in the browser.
-- `GET /search/messages?q=&conversationId=` (add `conversationId`), response items need `id`, `conversationId`, `timestamp`,
-  `content`, and the cursor to jump to the message (`GET /conversations/{id}/messages?around=<messageId>`).
+### C. Voice notes on Telegram: `voice_transcoder_unavailable`
+Recording and upload work, the message is stored as `Failed` with `errorCode: voice_transcoder_unavailable`
+(ffmpeg missing on the dev machine?). Needed for any voice message to reach the customer.
 
-## 6. GIF search
-Composer picker has an Emoji / Stickers / GIFs layout; the GIFs tab is hidden.
-- `GET /gifs/search?q=&limit=&pos=` and `GET /gifs/trending` -> `{ items: [{ id, previewUrl, url, width, height }], next }`
-  (proxy to Tenor/Giphy so the API key stays server-side), and sending a GIF as an attachment by URL
-  (`POST /conversations/{id}/messages { gifUrl }`) or an upload helper.
+### D. Instagram: sends fail with `bad_request`
+Text and image messages to the connected Instagram test chats end as "Not delivered (bad_request)"; the last customer
+message was days ago, so this is most likely the messaging window (24 h) - but the API reports `hasMessagingWindow: true`
+with `windowExpiresAt: null` for Instagram. Please fill `windowExpiresAt` for Instagram (and return a coded error such as
+`instagram_window_expired` instead of `bad_request`) so the composer can show the same banner as WhatsApp.
+Media on a localhost `PublicBaseUrl` also cannot be fetched by Meta; worth documenting for local dev.
 
-## 7. WhatsApp approved templates list
-Outside the 24 h window the composer must send `whatsAppTemplate: { name, languageCode }`.
-- `GET /whatsapp/templates?accountId=` -> `[{ name, languageCode, category, status, bodyText, variables: string[] }]` (approved only).
-- Until it exists the composer offers a "template name + language code" form instead of a picker.
+### E. GIPHY key not configured on the dev server
+`GET /gifs/trending` -> 422 `gifs_not_configured`, `canSendGif:false` for every channel, so the GIF tab and the
+`gifUrl` send path could not be exercised live (covered by component tests with a mocked API).
 
-## 9. Message context menu extras
-- `GET /conversations/{id}/messages?around=<messageId>` to jump to a pinned / replied message that is not loaded yet.
-  (The pinned bar and reply quotes currently scroll only to messages already in memory.)
+### F. WhatsApp: no account / conversations in the e2e company
+`GET /whatsapp/templates` -> 422 `no_whatsapp_account`. A sandbox WhatsApp Cloud API number (or a seeded fake
+conversation + approved template) in the e2e company would allow a live pass over the WhatsApp tab.
 
-## 10. Response typing in swagger
-`swagger.json` leaves almost every response untyped (no `ConversationDto`, `MessageDto`, `ChannelCapabilitiesDto`, ...).
-The frontend types are hand-written from `FRONTEND_HANDOFF.md`. Please add `[ProducesResponseType<T>]` so they can be generated.
+### G. Delete "for everyone" leaves a tombstone per message on Telegram
+Each deleted message stays in the chat as "This message was deleted". Fine as a product decision; it just means live
+tests leave visible traces in the customer-facing Telegram chat. A way to hard-delete test data (dev only) would help.
+
+### H. Conversation preview after "delete for me"
+`lastMessagePreview` still shows a message that was deleted locally (Instagram "mm": preview keeps the deleted text).
+Please recompute the preview from the latest non-deleted message (or emit `ConversationUpdated`).
+
+### I. Login rate limit
+`POST /auth/login` answered 429 after a handful of logins within a short time from one IP (exact limit not measured), which broke repeated e2e runs. A higher
+limit (or none) for `Development` would help; the e2e harness now waits and retries.

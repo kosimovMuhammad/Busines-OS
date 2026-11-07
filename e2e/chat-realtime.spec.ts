@@ -9,6 +9,12 @@ import { apiAs, closeSessions, login, openAs, BASE, LOCALE } from "./helpers";
 test.describe.configure({ mode: "serial" });
 test.afterAll(async () => {
   await closeSessions();
+  // The conversation was unassigned before this suite assigned it to the owner: restore that.
+  if (convId) {
+    const api = await apiAs(ownerToken);
+    await api.patch(`/conversations/${convId}`, { clearAssignee: true });
+    await api.dispose();
+  }
 });
 
 const RUN = Date.now().toString(36);
