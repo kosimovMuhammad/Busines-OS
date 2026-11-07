@@ -275,7 +275,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
         ref={scrollRef}
         onScroll={handleScroll}
         data-testid="message-scroll"
-        className="h-full overflow-y-auto overscroll-contain py-3 [scrollbar-width:thin] [scrollbar-color:var(--border-subtle)_transparent]"
+        className="chat-wallpaper h-full overflow-y-auto overscroll-contain py-3 [scrollbar-width:thin] [scrollbar-color:var(--border-subtle)_transparent]"
       >
         {loadingOlder && (
           <div className="flex justify-center py-2">

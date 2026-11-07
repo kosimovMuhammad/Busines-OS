@@ -437,3 +437,25 @@
 .dark [data-channel="Email"] { --chat-out-bg: #4f46e5; --chat-send: #4f46e5; --chat-accent: #818cf8; }
 [data-channel="Sms"] { --chat-out-bg: #0f766e; --chat-send: #0f766e; --chat-accent: #0f766e; }
 .dark [data-channel="Sms"] { --chat-out-bg: #0f766e; --chat-send: #0f766e; --chat-accent: #2dd4bf; }
+
+/* Chat wallpaper behind the message list, one per channel (the bubbles keep their own colours).
+   Instagram stays plain; WhatsApp gets a faint doodle tile; Telegram a soft gradient with dots. */
+.chat-wallpaper { background-color: var(--background); }
+[data-channel="Whatsapp"] .chat-wallpaper {
+  background-color: #f0ebe3;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%23000' stroke-opacity='.07' stroke-width='1.5' stroke-linecap='round'><circle cx='22' cy='24' r='7'/><path d='M70 18l10 10M80 18L70 28'/><path d='M96 62c0-6 10-6 10 0s-10 10-10 10-10-4-10-10 10-6 10 0z' transform='translate(-22 -8)'/><path d='M20 84h16M28 76v16'/><rect x='64' y='84' width='16' height='12' rx='3'/><path d='M100 96l6 6M106 96l-6 6'/></svg>");
+}
+.dark [data-channel="Whatsapp"] .chat-wallpaper {
+  background-color: #0b141a;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%23fff' stroke-opacity='.045' stroke-width='1.5' stroke-linecap='round'><circle cx='22' cy='24' r='7'/><path d='M70 18l10 10M80 18L70 28'/><path d='M96 62c0-6 10-6 10 0s-10 10-10 10-10-4-10-10 10-6 10 0z' transform='translate(-22 -8)'/><path d='M20 84h16M28 76v16'/><rect x='64' y='84' width='16' height='12' rx='3'/><path d='M100 96l6 6M106 96l-6 6'/></svg>");
+}
+[data-channel="Telegram"] .chat-wallpaper {
+  background-color: #c9dff0;
+  background-image: radial-gradient(rgba(30,111,184,.12) 1.2px, transparent 1.4px), linear-gradient(160deg, #cfe6f5 0%, #b9d4ea 55%, #c8dcef 100%);
+  background-size: 22px 22px, auto;
+}
+.dark [data-channel="Telegram"] .chat-wallpaper {
+  background-color: #0e1621;
+  background-image: radial-gradient(rgba(77,179,238,.07) 1.2px, transparent 1.4px), linear-gradient(160deg, #101c2b 0%, #0b1420 55%, #14202f 100%);
+  background-size: 22px 22px, auto;
+}
