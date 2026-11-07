@@ -5,10 +5,10 @@ import path from "node:path";
 /**
  * Read-only smoke/QA pass. It ONLY navigates (GET) - it never clicks buttons, submits forms,
  * sends messages, touches billing or disconnects integrations. Run: `npm run e2e:qa`
- * (after `npm run e2e:login`). Output: e2e/report/report.md + report.json + screenshots.
+ * (after `npm run e2e:auth`). Output: e2e/report/report.md + report.json + screenshots.
  */
 
-const STATE = "e2e/.auth/state.json";
+const STATE = "e2e/.auth/owner.json";
 const REPORT_DIR = "e2e/report";
 const SHOT_DIR = path.join(REPORT_DIR, "screenshots");
 const API_LOG_DIR = process.env.E2E_API_LOG_DIR ?? "../BUSINES OS BECKEND/apps/api/WebApi/logs";
@@ -115,9 +115,9 @@ async function auditPage(
 
   const finalUrl = page.url();
   if (needsAuth && /\/login(\/|\?|$)/.test(new URL(finalUrl).pathname)) {
-    add("auth.redirected-to-login", "Session missing/expired: run `npm run e2e:login` again");
+    add("auth.redirected-to-login", "Session missing/expired: run `npm run e2e:auth` again");
     visits.push({ url, finalUrl, startedAt, endedAt: Date.now(), findings });
-    throw new Error(`Aborting: not authenticated (${route}). Run npm run e2e:login first.`);
+    throw new Error(`Aborting: not authenticated (${route}). Run npm run e2e:auth first.`);
   }
 
   // DOM checks
@@ -232,7 +232,7 @@ function writeReport() {
 test.describe.configure({ mode: "serial" });
 
 test.beforeAll(() => {
-  if (!existsSync(STATE)) throw new Error("No auth state - run `npm run e2e:login` first.");
+  if (!existsSync(STATE)) throw new Error("No auth state - run `npm run e2e:auth` first.");
 });
 test.afterAll(() => writeReport());
 
