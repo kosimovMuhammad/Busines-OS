@@ -1,4 +1,5 @@
 import { baseApi } from "./baseApi";
+import type { WhatsAppTemplateDto } from "@/lib/chat/types";
 import type {
   Communication,
   CompleteWhatsappSignupRequest,
@@ -23,6 +24,14 @@ export const whatsappApi = baseApi.injectEndpoints({
               { type: "WhatsApp" as const, id: "LIST" },
             ]
           : [{ type: "WhatsApp" as const, id: "LIST" }],
+    }),
+    // Approved Meta templates (cached ~5 min server-side); used outside the 24 h window.
+    getWhatsappTemplates: builder.query<WhatsAppTemplateDto[], string | void>({
+      query: (accountId) => ({
+        url: "/whatsapp/templates",
+        params: accountId ? { accountId } : undefined,
+      }),
+      keepUnusedDataFor: 300,
     }),
     // State is single-purpose and expires in 10 min, so never serve a cached copy.
     getWhatsappSignupConfig: builder.query<WhatsappSignupConfig, string>({
@@ -78,6 +87,7 @@ export const whatsappApi = baseApi.injectEndpoints({
 
 export const {
   useGetWhatsappAccountsQuery,
+  useGetWhatsappTemplatesQuery,
   useLazyGetWhatsappSignupConfigQuery,
   useCompleteWhatsappSignupMutation,
   useReportWhatsappSignupEventMutation,

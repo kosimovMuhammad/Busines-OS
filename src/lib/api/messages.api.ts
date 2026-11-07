@@ -8,6 +8,11 @@ import type {
 
 export type GetMessagesArg = { conversationId: string; before?: string };
 
+/** One-off windows (not merged into the live cache): jump target (?around=) or newer page (?after=). */
+export type MessageWindowArg =
+  | { conversationId: string; around: string; limit?: number }
+  | { conversationId: string; after: string; limit?: number };
+
 export type DeleteScope = "local" | "everyone";
 
 export type BulkResult = {
@@ -54,6 +59,14 @@ export const messagesApi = chatBaseApi.injectEndpoints({
       },
       forceRefetch: ({ currentArg, previousArg }) => currentArg?.before !== previousArg?.before,
       providesTags: (_r, _e, { conversationId }) => [{ type: "Messages", id: conversationId }],
+    }),
+
+    getMessageWindow: builder.query<MessagePageDto, MessageWindowArg>({
+      query: ({ conversationId, limit = 50, ...rest }) => ({
+        url: `/conversations/${conversationId}/messages`,
+        params: { ...rest, limit },
+      }),
+      keepUnusedDataFor: 30,
     }),
 
     getPinnedMessages: builder.query<MessageDto[], string>({
@@ -130,6 +143,7 @@ export const messagesApi = chatBaseApi.injectEndpoints({
 export const {
   useGetMessagesQuery,
   useLazyGetMessagesQuery,
+  useLazyGetMessageWindowQuery,
   useGetPinnedMessagesQuery,
   useSendMessageMutation,
   useEditMessageMutation,

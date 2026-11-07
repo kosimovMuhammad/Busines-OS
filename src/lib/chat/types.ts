@@ -1,5 +1,6 @@
 // Types for the Telegram-style chat backend (docs/api/FRONTEND_HANDOFF.md).
-// The swagger schema does not type the responses, so these mirror the handoff.
+// Mirrors docs/api/swagger.json (response schemas) + FRONTEND_HANDOFF.md. The swagger types enums
+// as plain strings; the unions below are narrowed to the documented values.
 
 export type ChatChannel =
   | "Whatsapp"
@@ -42,6 +43,8 @@ export type ConversationDto = {
   assignedUserName: string | null;
   windowExpiresAt: string | null;
   createdAt: string;
+  /** Always null: the Instagram folder is not exposed by the API (BACKEND_REQUESTS #1 closed). */
+  folder?: string | null;
 };
 
 export type ConversationPageDto = {
@@ -141,7 +144,11 @@ export type MessageDto = {
 export type MessagePageDto = {
   items: MessageDto[];
   nextBefore: string | null;
+  /** Older messages exist (`?before=`). */
   hasMore: boolean;
+  /** Newer messages exist (`?after=`), set on `?around=` / `?after=` windows. */
+  nextAfter?: string | null;
+  hasNewer?: boolean;
 };
 
 export type ProviderSyncDto = { status: "synced" | "not_supported" | "failed" | "skipped"; code: string | null };
@@ -165,6 +172,7 @@ export type ChannelCapabilitiesDto = {
   canSendFile: boolean;
   maxFileSizeMb: number;
   hasMessagingWindow: boolean;
+  canSendGif?: boolean;
 };
 
 export type SendMessageBody = {
@@ -173,7 +181,9 @@ export type SendMessageBody = {
   templateId?: string;
   subject?: string;
   buttons?: MessageButtonDto[][];
-  whatsAppTemplate?: { name: string; languageCode: string };
+  whatsAppTemplate?: WhatsAppTemplateRef;
+  /** Send the item's `mp4Url` (GIPHY CDN only). */
+  gifUrl?: string;
   attachmentIds?: string[];
   stickerId?: string;
 };
@@ -229,4 +239,86 @@ export type ApiErrorBody = {
   statusCode?: number;
   error?: string;
   message?: string | string[] | { code?: string; message?: string };
+};
+
+export type WhatsAppTemplateRef = {
+  name: string;
+  languageCode: string;
+  variables?: string[];
+  headerVariables?: string[];
+  headerMediaUrl?: string;
+};
+
+export type WhatsAppTemplateButtonDto = { type: string; text: string | null; url: string | null };
+
+export type WhatsAppTemplateDto = {
+  name: string;
+  languageCode: string;
+  category: string;
+  status: string;
+  bodyText: string;
+  /** Body placeholders in order: ["1","2"] (positional) or ["first_name"] (named). */
+  variables: string[];
+  variableFormat: "positional" | "named" | string;
+  headerFormat: string | null;
+  headerText: string | null;
+  headerVariables: string[];
+  footerText: string | null;
+  buttons: WhatsAppTemplateButtonDto[];
+};
+
+export type GifItemDto = {
+  id: string;
+  previewUrl: string;
+  url: string;
+  mp4Url: string;
+  width: number;
+  height: number;
+};
+
+export type GifPageDto = { items: GifItemDto[]; next: string | null };
+
+export type ConversationPresenceDto = {
+  conversationId: string;
+  channel: ChatChannel;
+  /** false for every channel today: show the channel name instead of online/last seen. */
+  supported: boolean;
+  isOnline: boolean;
+  lastSeenAt: string | null;
+  /** Time of the customer's last inbound message ("last wrote ..."). */
+  lastActivityAt: string | null;
+};
+
+export type UserPresenceDto = {
+  userId: string;
+  name: string;
+  isOnline: boolean;
+  lastSeenAt: string | null;
+};
+
+export type PresenceChangedEvent = { userId: string; isOnline: boolean; lastSeenAt: string | null };
+
+export type MessageSearchHitDto = {
+  id: string;
+  conversationId: string;
+  timestamp: string;
+  content: string;
+  direction: MessageDirection;
+  senderName: string | null;
+  hasAttachments: boolean;
+  /** Value for `?around=`. */
+  jumpTo: string;
+};
+
+export type MessageSearchPageDto = {
+  items: MessageSearchHitDto[];
+  nextCursor: string | null;
+  hasMore: boolean;
+};
+
+export type CreateConversationContactBody = {
+  firstName: string;
+  lastName?: string;
+  phone?: string;
+  email?: string;
 };
