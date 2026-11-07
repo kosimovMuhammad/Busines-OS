@@ -81,10 +81,10 @@ export function ContactTimeline({ contactId }: { contactId: string }) {
           <EmptyState icon={MessageSquareText} title={t("empty")} />
         ) : (
           <ul className="space-y-4">
-            {items.map((item) => {
+            {items.map((item, index) => {
               const Icon = CHANNEL_ICON[item.channel] ?? MessageSquareText;
               return (
-                <li key={item.id} className="flex items-start gap-3">
+                <li key={`${item.id ?? item.providerMessageId ?? item.timestamp}-${index}`} className="flex items-start gap-3">
                   <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-text-tertiary">
                     <Icon className="size-4" />
                   </div>

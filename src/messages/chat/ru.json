@@ -187,7 +187,14 @@
     "unblock": "Разблокировать",
     "send": "Отправить",
     "photo": "Фото или видео",
-    "sticker": "Стикеры и GIF"
+    "sticker": "Стикеры и GIF",
+    "readOnly": "Это история только для чтения: отвечать нельзя.",
+    "readOnlyReason": {
+      "no_telegram_chat": "Не удалось восстановить Telegram-чат этого контакта.",
+      "no_phone_number": "У контакта нет номера телефона.",
+      "no_instagram_recipient": "Не удалось восстановить получателя в Instagram.",
+      "no_email_address": "У контакта нет адреса email."
+    }
   },
   "voice": {
     "hold": "Удерживайте, чтобы записать голосовое",
@@ -230,7 +237,12 @@
     "failed": "Не удалось подготовить ответ.",
     "insert": "Вставить",
     "regenerate": "Ещё вариант",
-    "dismiss": "Скрыть"
+    "dismiss": "Скрыть",
+    "suggest": "Предложить ответ",
+    "rateLimited": "Лимит ИИ исчерпан. Повторите через {time}.",
+    "hoursShort": "ч",
+    "minutesShort": "м",
+    "secondsShort": "с"
   },
   "templates": {
     "whatsappTitle": "Шаблон WhatsApp",
@@ -296,7 +308,8 @@
     "gifs_not_configured": "GIF не настроены на сервере.",
     "gif_url_not_allowed": "Эту GIF нельзя отправить.",
     "gif_download_failed": "Не удалось скачать GIF. Попробуйте другую.",
-    "conversation_not_linkable": "Этот диалог нельзя привязать к контакту."
+    "conversation_not_linkable": "Этот диалог нельзя привязать к контакту.",
+    "conversation_read_only": "Диалог доступен только для чтения."
   },
   "details": {
     "title": "Данные контакта",

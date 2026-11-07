@@ -39,6 +39,10 @@ export type ConversationDto = {
   unreadCount: number;
   isArchived: boolean;
   isBlocked?: boolean;
+  /** false for read-only legacy threads (handoff §14); treat a missing value as true. */
+  canSend?: boolean;
+  /** no_telegram_chat | no_phone_number | no_instagram_recipient | no_email_address */
+  readOnlyReason?: string | null;
   assignedUserId: string | null;
   assignedUserName: string | null;
   windowExpiresAt: string | null;
@@ -239,6 +243,8 @@ export type ApiErrorBody = {
   statusCode?: number;
   error?: string;
   message?: string | string[] | { code?: string; message?: string };
+  /** 429 from the AI endpoints: seconds until the model quota resets. */
+  retryAfter?: number;
 };
 
 export type WhatsAppTemplateRef = {

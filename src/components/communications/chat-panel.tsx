@@ -780,7 +780,7 @@ export function ChatPanel({
         </div>
       ) : (
         <>
-          {aiEnabled && lastIsInbound && !page?.hasNewer && (
+          {aiEnabled && conversation.canSend !== false && lastIsInbound && !page?.hasNewer && (
             <AiSuggestCard
               conversationId={conversationId}
               lastInboundId={lastInbound?.id ?? null}

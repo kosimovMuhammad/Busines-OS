@@ -187,7 +187,14 @@
     "unblock": "Кушодан",
     "send": "Фиристодан",
     "photo": "Акс ё видео",
-    "sticker": "Стикерҳо ва GIF"
+    "sticker": "Стикерҳо ва GIF",
+    "readOnly": "Ин таърихи танҳо барои хондан аст: ҷавоб додан мумкин нест.",
+    "readOnlyReason": {
+      "no_telegram_chat": "Чати Telegram-и ин тамос барқарор нашуд.",
+      "no_phone_number": "Рақами телефони ин тамос нест.",
+      "no_instagram_recipient": "Қабулкунандаи Instagram барқарор нашуд.",
+      "no_email_address": "Суроғаи email-и ин тамос нест."
+    }
   },
   "voice": {
     "hold": "Барои сабти паёми овозӣ нигоҳ доред",
@@ -230,7 +237,12 @@
     "failed": "Ҷавоб тайёр нашуд.",
     "insert": "Гузоштан",
     "regenerate": "Варианти дигар",
-    "dismiss": "Пинҳон кардан"
+    "dismiss": "Пинҳон кардан",
+    "suggest": "Ҷавоб пешниҳод кардан",
+    "rateLimited": "Маҳдудияти AI тамом шуд. Баъд аз {time} кӯшиш кунед.",
+    "hoursShort": "с",
+    "minutesShort": "д",
+    "secondsShort": "сон"
   },
   "templates": {
     "whatsappTitle": "Шаблони WhatsApp",
@@ -296,7 +308,8 @@
     "gifs_not_configured": "GIF дар сервер танзим нашудааст.",
     "gif_url_not_allowed": "Ин GIF-ро фиристодан мумкин нест.",
     "gif_download_failed": "GIF боргирӣ нашуд. Дигарашро санҷед.",
-    "conversation_not_linkable": "Ин сӯҳбатро ба тамос пайваст кардан мумкин нест."
+    "conversation_not_linkable": "Ин сӯҳбатро ба тамос пайваст кардан мумкин нест.",
+    "conversation_read_only": "Ин сӯҳбат танҳо барои хондан аст."
   },
   "details": {
     "title": "Маълумоти тамос",

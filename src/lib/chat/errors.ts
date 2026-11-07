@@ -5,6 +5,7 @@ export const KNOWN_ERROR_CODES = new Set([
   "channel_feature_not_supported",
   "whatsapp_window_expired",
   "conversation_blocked",
+  "conversation_read_only",
   "message_not_editable",
   "message_deleted",
   "message_not_delivered",
@@ -47,6 +48,13 @@ export function chatErrorInfo(err: unknown): ChatErrorInfo {
   if (status === 422) return { key: "rejected", code, status };
   if (status === 404) return { key: "notFound", code, status };
   return { key: "generic", code, status };
+}
+
+/** Seconds to wait after a 429 (body.retryAfter), or null when absent. */
+export function retryAfterSeconds(err: unknown): number | null {
+  const body = ((err ?? {}) as RtkErrorLike).data as ApiErrorBody | undefined;
+  const n = Number(body?.retryAfter);
+  return Number.isFinite(n) && n > 0 ? Math.ceil(n) : null;
 }
 
 export function providerSyncKey(code: string | null | undefined): string {

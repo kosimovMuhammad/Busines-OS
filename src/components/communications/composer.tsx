@@ -129,6 +129,7 @@ export function Composer({
   )}${t("composer.minutesShort")}`;
 
   const blocked = !!conversation.isBlocked;
+  const readOnly = conversation.canSend === false;
   const canUnblock = role === "Owner" || role === "Admin";
 
   // ---- text helpers ----
@@ -248,7 +249,7 @@ export function Composer({
   const uploadingFiles = files.some((f) => f.status === "uploading");
   const trimmed = text.trim();
   const hasPayload = !!trimmed || readyFiles.length > 0 || !!template || !!waTemplate;
-  const canSend = hasPayload && !uploadingFiles && !sending && !blocked && !(windowClosed && !waTemplate);
+  const canSend = hasPayload && !uploadingFiles && !sending && !blocked && !readOnly && !(windowClosed && !waTemplate);
 
   const handleSend = useCallback(async () => {
     if (editing) {
@@ -563,6 +564,22 @@ export function Composer({
             {t("composer.unblock")}
           </button>
         )}
+      </div>
+    );
+  }
+
+  // Read-only legacy thread (canSend=false): history stays readable, nothing can be sent.
+  if (readOnly) {
+    const reasonKey = conversation.readOnlyReason;
+    const reason =
+      reasonKey && t.has(`composer.readOnlyReason.${reasonKey}`) ? t(`composer.readOnlyReason.${reasonKey}`) : null;
+    return (
+      <div
+        data-testid="composer-readonly"
+        className="border-t border-border-subtle bg-surface px-4 py-3 text-sm text-text-secondary"
+      >
+        <p>{t("composer.readOnly")}</p>
+        {reason && <p className="mt-0.5 text-xs text-text-tertiary">{reason}</p>}
       </div>
     );
   }

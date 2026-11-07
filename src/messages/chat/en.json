@@ -187,7 +187,14 @@
     "unblock": "Unblock",
     "send": "Send",
     "photo": "Photo or video",
-    "sticker": "Stickers and GIFs"
+    "sticker": "Stickers and GIFs",
+    "readOnly": "This is a read-only history: replying is not possible.",
+    "readOnlyReason": {
+      "no_telegram_chat": "The Telegram chat for this contact could not be recovered.",
+      "no_phone_number": "There is no phone number for this contact.",
+      "no_instagram_recipient": "The Instagram recipient could not be recovered.",
+      "no_email_address": "There is no email address for this contact."
+    }
   },
   "voice": {
     "hold": "Hold to record a voice message",
@@ -230,7 +237,12 @@
     "failed": "Could not generate a reply.",
     "insert": "Insert",
     "regenerate": "Regenerate",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "suggest": "Suggest reply",
+    "rateLimited": "The AI quota is used up. Try again in {time}.",
+    "hoursShort": "h",
+    "minutesShort": "m",
+    "secondsShort": "s"
   },
   "templates": {
     "whatsappTitle": "WhatsApp template",
@@ -296,7 +308,8 @@
     "gifs_not_configured": "GIFs are not configured on the server.",
     "gif_url_not_allowed": "That GIF cannot be sent.",
     "gif_download_failed": "The GIF could not be downloaded. Try another one.",
-    "conversation_not_linkable": "This conversation cannot be linked to a contact."
+    "conversation_not_linkable": "This conversation cannot be linked to a contact.",
+    "conversation_read_only": "This conversation is read-only."
   },
   "details": {
     "title": "Contact details",
