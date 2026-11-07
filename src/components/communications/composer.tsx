@@ -134,7 +134,7 @@ export function Composer({
     const el = taRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 192)}px`;
   }, []);
   useEffect(resize, [text, resize]);
 
@@ -730,7 +730,7 @@ export function Composer({
             onPaste={onPaste}
             placeholder={placeholder}
             aria-label={t("composer.placeholder")}
-            className="max-h-40 min-h-9 flex-1 resize-none rounded-2xl border border-border-subtle bg-background px-3.5 py-2 text-sm leading-5 text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            className="max-h-48 min-h-9 flex-1 resize-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-2xl border border-border-subtle bg-background px-3.5 py-2 text-sm leading-5 text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
           />
 
           {!editing && (
