@@ -91,6 +91,8 @@ export function ForwardDialog({
                 <button
                   key={c.id}
                   type="button"
+                  data-testid="forward-row"
+                  data-conversation-id={c.id}
                   onClick={() => toggle(c.id)}
                   className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-surface-elevated"
                 >
@@ -116,7 +118,7 @@ export function ForwardDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>
-          <Button onClick={submit} disabled={!picked.length || busy}>
+          <Button onClick={submit} disabled={!picked.length || busy} data-testid="forward-send">
             {busy && <Loader2 className="size-4 animate-spin" />}
             {t("forward.send", { count: picked.length })}
           </Button>
@@ -257,7 +259,7 @@ export function ReportDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>
-          <Button variant="destructive" onClick={submit} disabled={busy}>
+          <Button variant="destructive" onClick={submit} disabled={busy} data-testid="report-submit">
             {busy && <Loader2 className="size-4 animate-spin" />}
             {t("report.submit")}
           </Button>
