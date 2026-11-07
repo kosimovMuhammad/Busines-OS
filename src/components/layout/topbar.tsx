@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { usePathname } from "@/i18n/navigation";
 import { Search } from "lucide-react";
 import { MobileNav } from "@/components/layout/sidebar";
 import { ActiveTimerWidget } from "@/components/tasks/active-timer-widget";
@@ -15,9 +14,6 @@ import { GlobalSearchDialog } from "./global-search-dialog";
 export function Topbar() {
   const t = useTranslations("topbar");
   const [searchOpen, setSearchOpen] = useState(false);
-  // The Communications page is a full-bleed app view with its own list search,
-  // so the global search field is not shown above it.
-  const hideSearch = usePathname().startsWith("/communications");
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -34,7 +30,6 @@ export function Topbar() {
     <header className="sticky top-0 z-10 flex items-center gap-4 border-b border-border-subtle bg-background/80 px-4 py-4 backdrop-blur-sm md:px-8">
       <MobileNav />
 
-      {!hideSearch && (
       <button
         type="button"
         onClick={() => setSearchOpen(true)}
@@ -48,7 +43,6 @@ export function Topbar() {
           </kbd>
         </span>
       </button>
-      )}
 
       <div className="ml-auto flex items-center gap-2">
         <ActiveTimerWidget />
