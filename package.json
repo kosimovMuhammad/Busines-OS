@@ -10,7 +10,8 @@
     "lint": "eslint",
     "e2e:auth": "node e2e/auth-cli.ts",
     "e2e:qa": "playwright test e2e/qa-smoke.spec.ts",
-    "test:chat": "node --test tests/chat/chat-lib.test.ts"
+    "test:chat": "node --test tests/chat/chat-lib.test.ts",
+    "test:components": "vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
@@ -43,13 +44,18 @@
   "devDependencies": {
     "@playwright/test": "^1.64.1",
     "@tailwindcss/postcss": "^4",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.8",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.12",
+    "jsdom": "^29.1.1",
     "kill-port": "^2.0.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   }
 }
