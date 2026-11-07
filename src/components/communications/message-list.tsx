@@ -35,6 +35,7 @@ function sameGroup(a: MessageDto, b: MessageDto): boolean {
 export type MessageListHandle = {
   /** Scrolls a loaded message into view and flashes it. */
   scrollToMessage: (id: string) => void;
+  scrollToBottom: () => void;
 };
 
 type MessageListProps = {
@@ -48,6 +49,11 @@ type MessageListProps = {
   selectionMode: boolean;
   selectedIds: Set<string>;
   searchQuery: string;
+  /** Scroll to + flash this message once rendered (a new token re-triggers it). */
+  focus?: { id: string; token: number } | null;
+  /** Reply quotes / pinned bar: the parent loads the message window when it is not rendered. */
+  onJumpTo: (id: string) => void;
+  onJumpToLatest: () => void;
   onAtBottomChange: (atBottom: boolean) => void;
   onOpenMenu: (message: MessageDto, x: number, y: number) => void;
   onToggleSelect: (id: string) => void;
@@ -68,6 +74,9 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
     selectionMode,
     selectedIds,
     searchQuery,
+    focus,
+    onJumpTo,
+    onJumpToLatest,
     onAtBottomChange,
     onOpenMenu,
     onToggleSelect,
@@ -88,6 +97,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
   const [flashId, setFlashId] = useState<string | null>(null);
 
   const [loadOlder, { isFetching: loadingOlder }] = useLazyGetMessagesQuery();
+  const [loadNewer, { isFetching: loadingNewer }] = useLazyGetMessagesQuery();
 
   const lastId = items[items.length - 1]?.id;
   const lastDirection = items[items.length - 1]?.direction;
@@ -103,9 +113,27 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
         if (flashTimer.current) clearTimeout(flashTimer.current);
         flashTimer.current = setTimeout(() => setFlashId(null), 1600);
       },
+      scrollToBottom: () => {
+        const el = scrollRef.current;
+        if (el) el.scrollTo({ top: el.scrollHeight });
+      },
     }),
     []
   );
+
+  // A jump (search hit / pinned / reply quote) that loaded a new window: centre the target.
+  useEffect(() => {
+    if (!focus) return;
+    const raf = requestAnimationFrame(() => {
+      const node = document.getElementById(`msg-${focus.id}`);
+      if (!node) return;
+      node.scrollIntoView({ block: "center" });
+      setFlashId(focus.id);
+      if (flashTimer.current) clearTimeout(flashTimer.current);
+      flashTimer.current = setTimeout(() => setFlashId(null), 1600);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [focus]);
 
   useEffect(
     () => () => {
@@ -133,15 +161,20 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
 
   // A new message at the bottom: follow it if the user was already there (or sent it).
   const prevLastId = useRef<string | undefined>(undefined);
+  const wasWindowed = useRef(false);
+  const windowed = !!page?.hasNewer;
   useEffect(() => {
-    if (prevLastId.current && lastId && prevLastId.current !== lastId) {
+    // Paging through / leaving a jumped window must not drag the view to the bottom.
+    const skip = windowed || wasWindowed.current;
+    wasWindowed.current = windowed;
+    if (!skip && prevLastId.current && lastId && prevLastId.current !== lastId) {
       const el = scrollRef.current;
       if (el && (atBottomRef.current || lastDirection === "Outbound")) {
         el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
       }
     }
     prevLastId.current = lastId;
-  }, [lastId, lastDirection]);
+  }, [lastId, lastDirection, windowed]);
 
   const handleScroll = useCallback(() => {
     const el = scrollRef.current;
@@ -156,23 +189,14 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
       prevHeightRef.current = el.scrollHeight;
       loadOlder({ conversationId, before: page.nextBefore });
     }
-  }, [conversationId, loadOlder, loadingOlder, onAtBottomChange, page]);
+    if (nearBottom && page?.hasNewer && page.nextAfter && !loadingNewer) {
+      loadNewer({ conversationId, after: page.nextAfter });
+    }
+  }, [conversationId, loadNewer, loadOlder, loadingNewer, loadingOlder, onAtBottomChange, page]);
 
   const labels = useMemo(
     () => ({ today: t("time.today"), yesterday: t("time.yesterday") }),
     [t]
-  );
-
-  const jumpToParent = useCallback(
-    (id: string) => {
-      const node = document.getElementById(`msg-${id}`);
-      if (!node) return;
-      node.scrollIntoView({ block: "center", behavior: "smooth" });
-      setFlashId(id);
-      if (flashTimer.current) clearTimeout(flashTimer.current);
-      flashTimer.current = setTimeout(() => setFlashId(null), 1600);
-    },
-    []
   );
 
   if (isLoading) {
@@ -244,19 +268,22 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
                 onOpenMenu={onOpenMenu}
                 onToggleSelect={onToggleSelect}
                 onToggleReaction={onToggleReaction}
-                onJumpTo={jumpToParent}
+                onJumpTo={onJumpTo}
               />
             </Fragment>
           );
         })}
       </div>
 
-      {!atBottom && (
+      {(!atBottom || windowed) && (
         <button
           type="button"
-          aria-label={t("chat.scrollToBottom")}
+          aria-label={t(windowed ? "chat.jumpToLatest" : "chat.scrollToBottom")}
+          data-testid="scroll-bottom"
           onClick={() =>
-            scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" })
+            windowed
+              ? onJumpToLatest()
+              : scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" })
           }
           className="absolute right-4 bottom-4 flex size-9 items-center justify-center rounded-full border border-border-subtle bg-surface-elevated text-text-secondary shadow-lg hover:text-text-primary"
         >

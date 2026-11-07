@@ -59,7 +59,20 @@
     "noMessages": "Сообщений пока нет. Поздоровайтесь!",
     "notFound": "Этот диалог недоступен.",
     "lastActive": "последнее сообщение {time}",
-    "typing": "{name} печатает…"
+    "typing": "{name} печатает…",
+    "online": "в сети",
+    "lastSeen": "был(а) {time}",
+    "lastWrote": "писал(а) {time}",
+    "agentOnline": "{name} в сети",
+    "jumpToLatest": "К последним",
+    "searchResults": "Результаты",
+    "searching": "Поиск…",
+    "loadMoreResults": "Показать ещё",
+    "jumpFailed": "Это сообщение больше недоступно.",
+    "resultFrom": "{name}",
+    "resultAttachment": "Вложение",
+    "prev": "Предыдущее совпадение",
+    "next": "Следующее совпадение"
   },
   "attachment": {
     "download": "Скачать",
@@ -158,7 +171,8 @@
     "noStickers": "Стикеров пока нет.",
     "tabs": {
       "emoji": "Эмодзи",
-      "stickers": "Стикеры"
+      "stickers": "Стикеры",
+      "gifs": "GIF"
     },
     "groups": {
       "recent": "Недавние",
@@ -171,7 +185,11 @@
       "objects": "Предметы",
       "symbols": "Символы",
       "flags": "Флаги"
-    }
+    },
+    "searchGif": "Поиск GIF",
+    "noGifs": "GIF не найдены.",
+    "gifsError": "GIF сейчас недоступны.",
+    "trending": "В тренде"
   },
   "ai": {
     "title": "ИИ-подсказка ответа",
@@ -189,7 +207,22 @@
     "language": "Код языка",
     "useWhatsapp": "Выбрать шаблон WhatsApp",
     "crmTitle": "Шаблоны сообщений",
-    "empty": "Шаблонов пока нет."
+    "empty": "Шаблонов пока нет.",
+    "pickerTitle": "Одобренные шаблоны WhatsApp",
+    "loadFailed": "Не удалось загрузить шаблоны.",
+    "noApproved": "Одобренных шаблонов пока нет.",
+    "noAccount": "Аккаунт WhatsApp не подключён.",
+    "fillVariables": "Заполните шаблон",
+    "variable": "Переменная {name}",
+    "headerVariable": "Переменная заголовка {name}",
+    "headerMedia": "Медиа заголовка (публичный https URL)",
+    "preview": "Предпросмотр",
+    "back": "Назад",
+    "useThis": "Использовать шаблон",
+    "category": "{category}",
+    "hasButtons": "Кнопки пока не отправляются из CRM.",
+    "chip": "WhatsApp: {name} ({lang})",
+    "searchTemplates": "Поиск шаблонов"
   },
   "errors": {
     "generic": "Что-то пошло не так. Попробуйте ещё раз.",
@@ -222,7 +255,15 @@
     "provider_rejected": "Канал отклонил изменение.",
     "telegram_delete_window_expired": "Telegram позволяет удалять у клиента только в течение 48 часов.",
     "whatsapp_react_inbound_only": "В WhatsApp реакции работают только на сообщения клиента.",
-    "instagram_account_already_connected": "Этот аккаунт Instagram подключён в другом рабочем пространстве."
+    "instagram_account_already_connected": "Этот аккаунт Instagram подключён в другом рабочем пространстве.",
+    "whatsapp_template_not_found": "Шаблон не одобрен или больше не существует.",
+    "whatsapp_template_variables_mismatch": "Переменные шаблона не совпадают. Заполните все поля.",
+    "whatsapp_template_header_media_required": "Для заголовка шаблона нужен публичный https URL медиа.",
+    "no_whatsapp_account": "Аккаунт WhatsApp не подключён.",
+    "gifs_not_configured": "GIF не настроены на сервере.",
+    "gif_url_not_allowed": "Эту GIF нельзя отправить.",
+    "gif_download_failed": "Не удалось скачать GIF. Попробуйте другую.",
+    "conversation_not_linkable": "Этот диалог нельзя привязать к контакту."
   },
   "details": {
     "title": "Данные контакта",
@@ -260,7 +301,18 @@
       "task": "Создать задачу",
       "invoice": "Создать счёт",
       "meeting": "Назначить встречу"
-    }
+    },
+    "linkToContact": "Привязать к контакту",
+    "linkTitle": "Привязка к контакту",
+    "searchContact": "Поиск контактов…",
+    "noContactsFound": "Контакты не найдены.",
+    "createNew": "Создать новый контакт",
+    "createAndLink": "Создать и привязать",
+    "linkedOk": "Привязано к контакту.",
+    "createdOk": "Контакт создан и привязан.",
+    "linkFailed": "Не удалось привязать контакт.",
+    "agentPresenceOnline": "в сети",
+    "assignee": "Ответственный"
   },
   "calls": {
     "title": "Звонок",

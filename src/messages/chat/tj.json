@@ -59,7 +59,20 @@
     "noMessages": "Ҳанӯз паём нест. Салом диҳед!",
     "notFound": "Ин сӯҳбат дастнорас аст.",
     "lastActive": "паёми охирин {time}",
-    "typing": "{name} менависад…"
+    "typing": "{name} менависад…",
+    "online": "онлайн",
+    "lastSeen": "охирин бор {time}",
+    "lastWrote": "навишт {time}",
+    "agentOnline": "{name} онлайн аст",
+    "jumpToLatest": "Ба охирин",
+    "searchResults": "Натиҷаҳо",
+    "searching": "Ҷустуҷӯ…",
+    "loadMoreResults": "Бештар нишон диҳед",
+    "jumpFailed": "Ин паём дигар дастнорас аст.",
+    "resultFrom": "{name}",
+    "resultAttachment": "Замима",
+    "prev": "Мувофиқати қаблӣ",
+    "next": "Мувофиқати баъдӣ"
   },
   "attachment": {
     "download": "Зеркашӣ",
@@ -158,7 +171,8 @@
     "noStickers": "Ҳанӯз стикер нест.",
     "tabs": {
       "emoji": "Эмодзӣ",
-      "stickers": "Стикерҳо"
+      "stickers": "Стикерҳо",
+      "gifs": "GIF"
     },
     "groups": {
       "recent": "Охирин",
@@ -171,7 +185,11 @@
       "objects": "Ашё",
       "symbols": "Рамзҳо",
       "flags": "Парчамҳо"
-    }
+    },
+    "searchGif": "Ҷустуҷӯи GIF",
+    "noGifs": "GIF ёфт нашуд.",
+    "gifsError": "GIF ҳоло дастнорас аст.",
+    "trending": "Машҳур"
   },
   "ai": {
     "title": "Ҷавоби пешниҳодкардаи AI",
@@ -189,7 +207,22 @@
     "language": "Рамзи забон",
     "useWhatsapp": "Шаблони WhatsApp-ро истифода бурдан",
     "crmTitle": "Шаблонҳои паём",
-    "empty": "Ҳанӯз шаблон нест."
+    "empty": "Ҳанӯз шаблон нест.",
+    "pickerTitle": "Шаблонҳои тасдиқшудаи WhatsApp",
+    "loadFailed": "Шаблонҳо бор нашуданд.",
+    "noApproved": "Ҳоло шаблони тасдиқшуда нест.",
+    "noAccount": "Ҳисоби WhatsApp пайваст нашудааст.",
+    "fillVariables": "Шаблонро пур кунед",
+    "variable": "Тағйирёбандаи {name}",
+    "headerVariable": "Тағйирёбандаи сарлавҳа {name}",
+    "headerMedia": "Медиаи сарлавҳа (https URL-и оммавӣ)",
+    "preview": "Пешнамоиш",
+    "back": "Бозгашт",
+    "useThis": "Истифодаи шаблон",
+    "category": "{category}",
+    "hasButtons": "Тугмаҳо ҳоло аз CRM фиристода намешаванд.",
+    "chip": "WhatsApp: {name} ({lang})",
+    "searchTemplates": "Ҷустуҷӯи шаблонҳо"
   },
   "errors": {
     "generic": "Чизе хато шуд. Дубора кӯшиш кунед.",
@@ -222,7 +255,15 @@
     "provider_rejected": "Канал тағйиротро рад кард.",
     "telegram_delete_window_expired": "Telegram нест карданро барои мизоҷ танҳо дар давоми 48 соат иҷозат медиҳад.",
     "whatsapp_react_inbound_only": "Дар WhatsApp реаксия танҳо ба паёмҳои мизоҷ кор мекунад.",
-    "instagram_account_already_connected": "Ин ҳисоби Instagram дар муҳити кории дигар пайваст аст."
+    "instagram_account_already_connected": "Ин ҳисоби Instagram дар муҳити кории дигар пайваст аст.",
+    "whatsapp_template_not_found": "Шаблон тасдиқ нашудааст ё дигар вуҷуд надорад.",
+    "whatsapp_template_variables_mismatch": "Тағйирёбандаҳои шаблон мувофиқат намекунанд. Ҳамаи майдонҳоро пур кунед.",
+    "whatsapp_template_header_media_required": "Барои сарлавҳаи шаблон https URL-и оммавии медиа лозим аст.",
+    "no_whatsapp_account": "Ҳисоби WhatsApp пайваст нашудааст.",
+    "gifs_not_configured": "GIF дар сервер танзим нашудааст.",
+    "gif_url_not_allowed": "Ин GIF-ро фиристодан мумкин нест.",
+    "gif_download_failed": "GIF боргирӣ нашуд. Дигарашро санҷед.",
+    "conversation_not_linkable": "Ин сӯҳбатро ба тамос пайваст кардан мумкин нест."
   },
   "details": {
     "title": "Маълумоти тамос",
@@ -260,7 +301,18 @@
       "task": "Сохтани вазифа",
       "invoice": "Сохтани ҳисобнома",
       "meeting": "Таъини мулоқот"
-    }
+    },
+    "linkToContact": "Пайваст ба тамос",
+    "linkTitle": "Пайваст ба тамос",
+    "searchContact": "Ҷустуҷӯи тамосҳо…",
+    "noContactsFound": "Тамос ёфт нашуд.",
+    "createNew": "Сохтани тамоси нав",
+    "createAndLink": "Сохтан ва пайваст кардан",
+    "linkedOk": "Ба тамос пайваст шуд.",
+    "createdOk": "Тамос сохта ва пайваст шуд.",
+    "linkFailed": "Пайваст кардан муяссар нашуд.",
+    "agentPresenceOnline": "онлайн",
+    "assignee": "Масъул"
   },
   "calls": {
     "title": "Занг",

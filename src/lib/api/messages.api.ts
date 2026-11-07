@@ -6,7 +6,8 @@ import type {
   SendMessageBody,
 } from "@/lib/chat/types";
 
-export type GetMessagesArg = { conversationId: string; before?: string };
+/** before = older page, after = newer page (only when the cache holds a jumped window). */
+export type GetMessagesArg = { conversationId: string; before?: string; after?: string };
 
 /** One-off windows (not merged into the live cache): jump target (?around=) or newer page (?after=). */
 export type MessageWindowArg =
@@ -28,17 +29,33 @@ export const messagesApi = chatBaseApi.injectEndpoints({
   endpoints: (builder) => ({
     // Newest page is oldest-first; older pages are prepended by `merge`.
     getMessages: builder.query<MessagePageDto, GetMessagesArg>({
-      query: ({ conversationId, before }) => ({
+      query: ({ conversationId, before, after }) => ({
         url: `/conversations/${conversationId}/messages`,
-        params: { before, limit: 50 },
+        params: { before, after, limit: 50 },
       }),
       serializeQueryArgs: ({ queryArgs }) => queryArgs.conversationId,
       merge: (current, incoming, { arg }) => {
+        if (arg.after) {
+          const seen = new Set(current.items.map((m) => m.id));
+          current.items.push(...incoming.items.filter((m) => !seen.has(m.id)));
+          current.nextAfter = incoming.nextAfter ?? null;
+          current.hasNewer = !!incoming.hasNewer;
+          return;
+        }
         if (arg.before) {
           const seen = new Set(current.items.map((m) => m.id));
           current.items.unshift(...incoming.items.filter((m) => !seen.has(m.id)));
           current.nextBefore = incoming.nextBefore;
           current.hasMore = incoming.hasMore;
+          return;
+        }
+        // Cache holds a jumped (?around=) window: the newest page replaces it entirely.
+        if (current.hasNewer) {
+          current.items = incoming.items;
+          current.nextBefore = incoming.nextBefore;
+          current.hasMore = incoming.hasMore;
+          current.nextAfter = null;
+          current.hasNewer = false;
           return;
         }
         // Refetch of the newest page: keep older history we already loaded.
@@ -57,7 +74,8 @@ export const messagesApi = chatBaseApi.injectEndpoints({
           current.hasMore = incoming.hasMore;
         }
       },
-      forceRefetch: ({ currentArg, previousArg }) => currentArg?.before !== previousArg?.before,
+      forceRefetch: ({ currentArg, previousArg }) =>
+        currentArg?.before !== previousArg?.before || currentArg?.after !== previousArg?.after,
       providesTags: (_r, _e, { conversationId }) => [{ type: "Messages", id: conversationId }],
     }),
 

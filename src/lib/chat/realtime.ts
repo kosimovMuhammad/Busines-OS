@@ -13,6 +13,7 @@ import {
 } from "./cache";
 import type {
   ConversationUpdatedEvent,
+  PresenceChangedEvent,
   MessageDto,
   MessagePinnedEvent,
   ReactionChangedEvent,
@@ -82,6 +83,19 @@ export function registerChatHandlers(
 
   connection.on("Typing", (e: { conversationId: string; userId: string; userName: string }) => {
     if (e.userId !== getMyUserId()) noteTyping(e);
+  });
+
+  // CRM users' presence (company-wide). Patches the cached GET /presence/users list.
+  connection.on("PresenceChanged", (e: PresenceChangedEvent) => {
+    dispatch(
+      conversationsApi.util.updateQueryData("getUsersPresence", undefined, (draft) => {
+        const u = draft.find((x) => x.userId === e.userId);
+        if (u) {
+          u.isOnline = e.isOnline;
+          u.lastSeenAt = e.lastSeenAt;
+        } else draft.push({ userId: e.userId, name: "", isOnline: e.isOnline, lastSeenAt: e.lastSeenAt });
+      })
+    );
   });
 
   // Counters: everyone with access gets a hint to refetch; the reader gets the new number.

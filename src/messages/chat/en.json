@@ -59,7 +59,20 @@
     "noMessages": "No messages yet. Say hello!",
     "notFound": "This conversation is not available.",
     "lastActive": "last message {time}",
-    "typing": "{name} is typing…"
+    "typing": "{name} is typing…",
+    "online": "online",
+    "lastSeen": "last seen {time}",
+    "lastWrote": "last wrote {time}",
+    "agentOnline": "{name} is online",
+    "jumpToLatest": "Jump to latest",
+    "searchResults": "Results",
+    "searching": "Searching…",
+    "loadMoreResults": "Show more",
+    "jumpFailed": "That message is no longer available.",
+    "resultFrom": "{name}",
+    "resultAttachment": "Attachment",
+    "prev": "Previous match",
+    "next": "Next match"
   },
   "attachment": {
     "download": "Download",
@@ -158,7 +171,8 @@
     "noStickers": "No stickers available.",
     "tabs": {
       "emoji": "Emoji",
-      "stickers": "Stickers"
+      "stickers": "Stickers",
+      "gifs": "GIFs"
     },
     "groups": {
       "recent": "Recent",
@@ -171,7 +185,11 @@
       "objects": "Objects",
       "symbols": "Symbols",
       "flags": "Flags"
-    }
+    },
+    "searchGif": "Search GIFs",
+    "noGifs": "No GIFs found.",
+    "gifsError": "GIFs are unavailable right now.",
+    "trending": "Trending"
   },
   "ai": {
     "title": "AI suggested reply",
@@ -189,7 +207,22 @@
     "language": "Language code",
     "useWhatsapp": "Use WhatsApp template",
     "crmTitle": "Message templates",
-    "empty": "No templates yet."
+    "empty": "No templates yet.",
+    "pickerTitle": "Approved WhatsApp templates",
+    "loadFailed": "Could not load templates.",
+    "noApproved": "No approved templates yet.",
+    "noAccount": "No WhatsApp account is connected.",
+    "fillVariables": "Fill in the template",
+    "variable": "Variable {name}",
+    "headerVariable": "Header variable {name}",
+    "headerMedia": "Header media (public https URL)",
+    "preview": "Preview",
+    "back": "Back",
+    "useThis": "Use this template",
+    "category": "{category}",
+    "hasButtons": "Buttons are not sent by the CRM yet.",
+    "chip": "WhatsApp: {name} ({lang})",
+    "searchTemplates": "Search templates"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -222,7 +255,15 @@
     "provider_rejected": "The channel rejected the change.",
     "telegram_delete_window_expired": "Telegram only allows deleting for the customer within 48 hours.",
     "whatsapp_react_inbound_only": "WhatsApp reactions work on customer messages only.",
-    "instagram_account_already_connected": "This Instagram account is connected in another workspace."
+    "instagram_account_already_connected": "This Instagram account is connected in another workspace.",
+    "whatsapp_template_not_found": "This template is not approved or no longer exists.",
+    "whatsapp_template_variables_mismatch": "The template variables do not match. Fill in every field.",
+    "whatsapp_template_header_media_required": "This template needs a public https media URL for its header.",
+    "no_whatsapp_account": "No WhatsApp account is connected.",
+    "gifs_not_configured": "GIFs are not configured on the server.",
+    "gif_url_not_allowed": "That GIF cannot be sent.",
+    "gif_download_failed": "The GIF could not be downloaded. Try another one.",
+    "conversation_not_linkable": "This conversation cannot be linked to a contact."
   },
   "details": {
     "title": "Contact details",
@@ -260,7 +301,18 @@
       "task": "Create task",
       "invoice": "Create invoice",
       "meeting": "Schedule meeting"
-    }
+    },
+    "linkToContact": "Link to contact",
+    "linkTitle": "Link to a contact",
+    "searchContact": "Search contacts…",
+    "noContactsFound": "No contacts found.",
+    "createNew": "Create new contact",
+    "createAndLink": "Create and link",
+    "linkedOk": "Linked to the contact.",
+    "createdOk": "Contact created and linked.",
+    "linkFailed": "Could not link the contact.",
+    "agentPresenceOnline": "online",
+    "assignee": "Assigned to"
   },
   "calls": {
     "title": "Call",

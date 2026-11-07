@@ -9,6 +9,7 @@ import {
   Check,
   ExternalLink,
   Handshake,
+  Link2,
   ListTodo,
   Mail,
   MapPin,
@@ -31,7 +32,8 @@ import { INVOICE_MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import { resolveDisplayName } from "@/lib/chat/channels";
 import { intlLocale } from "@/lib/chat/format";
 import type { ConversationDto } from "@/lib/chat/types";
-import { formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
+import { useGetUsersPresenceQuery } from "@/lib/api/conversations.api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { STAGE_COLOR } from "@/components/deals/deal-stage-visuals";
 import { DealFormSheet } from "@/components/deals/deal-form-sheet";
@@ -40,6 +42,7 @@ import { InvoiceFormSheet } from "@/components/invoices/invoice-form-sheet";
 import { MeetingFormSheet } from "@/components/calendar/meeting-form-sheet";
 import type { Contact } from "@/types/api";
 import { ChatAvatar } from "./chat-avatar";
+import { LinkContactDialog } from "./link-contact-dialog";
 
 type ContactWithBranch = Contact & { branchId?: string | null };
 
@@ -216,6 +219,27 @@ function ContactCard({ conversation, contact }: { conversation: ConversationDto;
 
 // ---------- Panel ----------
 
+// Assigned agent + live presence (GET /presence/users, kept fresh by the PresenceChanged hub event).
+function AssigneeRow({ userId, name }: { userId: string; name: string | null }) {
+  const t = useTranslations("chat.details");
+  const { data } = useGetUsersPresenceQuery();
+  const online = !!data?.find((u) => u.userId === userId)?.isOnline;
+  return (
+    <section data-testid="assignee-row">
+      <SectionTitle>{t("assignee")}</SectionTitle>
+      <div className="flex items-center gap-2 text-xs text-text-secondary">
+        <span
+          data-testid="assignee-presence"
+          data-online={online}
+          className={cn("size-2 rounded-full", online ? "bg-emerald-500" : "bg-text-tertiary/50")}
+        />
+        <span className="min-w-0 flex-1 truncate text-text-primary">{name ?? "—"}</span>
+        {online && <span className="text-emerald-500">{t("agentPresenceOnline")}</span>}
+      </div>
+    </section>
+  );
+}
+
 export function DetailsPanel({
   conversation,
   onClose,
@@ -242,6 +266,7 @@ export function DetailsPanel({
   const [taskOpen, setTaskOpen] = useState(false);
   const [invoiceOpen, setInvoiceOpen] = useState(false);
   const [meetingOpen, setMeetingOpen] = useState(false);
+  const [linkOpen, setLinkOpen] = useState(false);
 
   const openDeal = useMemo(
     () => (deals ?? []).find((d) => d.stage !== "Won" && d.stage !== "Lost") ?? null,
@@ -311,9 +336,9 @@ export function DetailsPanel({
             </>
           )
         ) : (
-          // Not linked to a CRM contact yet: show the chat's own identity only.
-          // Linking needs POST /conversations/{id}/link-contact (docs/BACKEND_REQUESTS.md #2).
-          <div className="flex items-center gap-3" data-testid="unlinked-card">
+          // Not linked to a CRM contact yet: show the chat's own identity + "Link to contact".
+          <div className="space-y-3" data-testid="unlinked-card">
+          <div className="flex items-center gap-3">
             <ChatAvatar name={name} src={conversation.avatarUrl} size={44} channel={conversation.channel} />
             <div className="min-w-0">
               <h2 className="truncate text-sm font-semibold text-text-primary">{name}</h2>
@@ -326,6 +351,22 @@ export function DetailsPanel({
               </p>
             </div>
           </div>
+          {canMutate && (
+            <button
+              type="button"
+              data-testid="link-contact-button"
+              onClick={() => setLinkOpen(true)}
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent-primary/15 py-2 text-xs font-semibold text-accent-primary hover:bg-accent-primary/25"
+            >
+              <Link2 className="size-3.5" />
+              {t("linkToContact")}
+            </button>
+          )}
+          </div>
+        )}
+
+        {conversation.assignedUserId && (
+          <AssigneeRow userId={conversation.assignedUserId} name={conversation.assignedUserName} />
         )}
 
         {contactId && contact && (
@@ -484,6 +525,9 @@ export function DetailsPanel({
             defaultContactId={contact.id}
           />
         </>
+      )}
+      {linkOpen && !contactId && (
+        <LinkContactDialog key={conversation.id} conversation={conversation} open onOpenChange={setLinkOpen} />
       )}
     </aside>
   );

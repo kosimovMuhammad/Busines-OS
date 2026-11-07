@@ -21,7 +21,7 @@ import { useSendMessageMutation } from "@/lib/api/messages.api";
 import { useUpdateConversationMutation } from "@/lib/api/conversations.api";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectUserId, selectUserRole } from "@/store/authSelectors";
-import { removeMessages, upsertMessage } from "@/lib/chat/cache";
+import { ensureLiveTail, removeMessages, upsertMessage } from "@/lib/chat/cache";
 import { chatErrorInfo } from "@/lib/chat/errors";
 import type { ChannelTheme } from "@/lib/chat/channels";
 import { formatDuration, formatFileSize } from "@/lib/chat/format";
@@ -39,7 +39,7 @@ import { useOutsideClick } from "@/hooks/use-outside-click";
 import { invokeHub } from "@/lib/chat/connection";
 import { cn } from "@/lib/utils";
 import { ChatPicker } from "./chat-picker";
-import { TemplatesPanel } from "./templates-popover";
+import { TemplatesPanel, type PickedWhatsAppTemplate } from "./templates-popover";
 
 type PendingFile = {
   localId: string;
@@ -95,7 +95,7 @@ export function Composer({
   const [panel, setPanel] = useState<OpenPanel>(null);
   const [files, setFiles] = useState<PendingFile[]>([]);
   const [template, setTemplate] = useState<Template | null>(null);
-  const [waTemplate, setWaTemplate] = useState<{ name: string; languageCode: string } | null>(null);
+  const [waTemplate, setWaTemplate] = useState<PickedWhatsAppTemplate | null>(null);
   const [sending, setSending] = useState(false);
   const [voiceUploading, setVoiceUploading] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -187,6 +187,8 @@ export function Composer({
   const sendOne = useCallback(
     async (body: SendMessageBody, optimistic?: Partial<MessageDto>): Promise<boolean> => {
       const tempId = `temp-${crypto.randomUUID()}`;
+      // A jumped (search) window is not the live tail: go back before the new message appears.
+      await ensureLiveTail(dispatch, conversationId);
       if (optimistic) {
         upsertMessage(dispatch, {
           id: tempId,
@@ -286,7 +288,10 @@ export function Composer({
         ok = ok && sent;
       }
     } else if (snapshot.waTemplate) {
-      ok = await sendOne({ ...base, whatsAppTemplate: snapshot.waTemplate }, { content: `[${snapshot.waTemplate.name}]` });
+      ok = await sendOne(
+        { ...base, whatsAppTemplate: snapshot.waTemplate.ref },
+        { content: snapshot.waTemplate.preview || `[${snapshot.waTemplate.ref.name}]` }
+      );
     } else if (snapshot.template) {
       ok = await sendOne({ ...base, templateId: snapshot.template.id }, { content: snapshot.template.content ?? "" });
     } else {
@@ -429,6 +434,12 @@ export function Composer({
     onCancelReply();
   };
 
+  const sendGif = async (mp4Url: string) => {
+    setPanel(null);
+    await sendOne({ gifUrl: mp4Url, ...(replyTo ? { replyToMessageId: replyTo.id } : {}) });
+    onCancelReply();
+  };
+
   const showMic = !trimmed && files.length === 0 && !template && !waTemplate && !editing && !!caps?.canSendVoice;
   const sendDisabled = editing ? !trimmed || sending : !canSend;
   const attachAllowed = !!(caps?.canSendImage || caps?.canSendVideo || caps?.canSendFile);
@@ -513,7 +524,7 @@ export function Composer({
         <div className="flex items-center gap-2 border-b border-border-subtle px-4 py-2 text-xs">
           <FileText className="size-4 shrink-0 text-text-tertiary" />
           <span className="min-w-0 flex-1 truncate text-text-secondary">
-            {template ? `${template.name}: ${template.content}` : `WhatsApp: ${waTemplate?.name} (${waTemplate?.languageCode})`}
+            {template ? `${template.name}: ${template.content}` : t("templates.chip", { name: waTemplate?.ref.name ?? "", lang: waTemplate?.ref.languageCode ?? "" })}
           </span>
           <button
             type="button"
@@ -585,6 +596,8 @@ export function Composer({
             canSendSticker={!!caps?.canSendSticker}
             onEmoji={(c) => insertAtCursor(c)}
             onSticker={sendSticker}
+            canSendGif={!!caps?.canSendGif}
+            onGif={sendGif}
           />
         </div>
       )}
@@ -616,14 +629,15 @@ export function Composer({
         <div className="absolute right-2 bottom-full z-30 mb-2">
           <TemplatesPanel
             channel={channel}
+            accountId={conversation.channelAccountId}
             whatsAppWindowClosed={windowClosed}
             onPickCrmTemplate={(tpl) => {
               setTemplate(tpl);
               setWaTemplate(null);
               setPanel(null);
             }}
-            onPickWhatsApp={(name, languageCode) => {
-              setWaTemplate({ name, languageCode });
+            onPickWhatsApp={(picked) => {
+              setWaTemplate(picked);
               setTemplate(null);
               setPanel(null);
             }}

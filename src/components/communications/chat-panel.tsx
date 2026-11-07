@@ -10,6 +10,7 @@ import {
   ChevronUp,
   Copy,
   CornerUpRight,
+  Loader2,
   MoreVertical,
   PanelRight,
   Pin,
@@ -20,18 +21,28 @@ import {
   X,
 } from "lucide-react";
 import {
+  useGetConversationPresenceQuery,
   useGetConversationQuery,
+  useLazySearchConversationMessagesQuery,
   useMarkConversationReadMutation,
+  useSearchConversationMessagesQuery,
   useUpdateConversationMutation,
 } from "@/lib/api/conversations.api";
-import { useGetMessagesQuery, useGetPinnedMessagesQuery } from "@/lib/api/messages.api";
+import {
+  useGetMessagesQuery,
+  useGetPinnedMessagesQuery,
+  useLazyGetMessageWindowQuery,
+} from "@/lib/api/messages.api";
+import { toast } from "sonner";
+import { useDebounce } from "@/lib/hooks/useDebounce";
+import { ensureLiveTail, setMessagesWindow } from "@/lib/chat/cache";
 import { useGetChannelCapabilitiesQuery } from "@/lib/api/capabilities.api";
 import { useAiFeatureEnabled } from "@/lib/hooks/useAiFeatureEnabled";
-import { useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectUserId, selectUserRole } from "@/store/authSelectors";
 import { CHANNEL_LABEL_KEY, CHANNEL_THEME, resolveDisplayName } from "@/lib/chat/channels";
 import { formatListTime } from "@/lib/chat/format";
-import type { MessageDto } from "@/lib/chat/types";
+import type { MessageDto, MessageSearchHitDto } from "@/lib/chat/types";
 import { useOutsideClick } from "@/hooks/use-outside-click";
 import { joinChatConversation } from "@/lib/chat/connection";
 import { useTypingUsers } from "@/lib/chat/typing";
@@ -58,6 +69,7 @@ export function ChatPanel({
 }) {
   const t = useTranslations("chat");
   const locale = useLocale();
+  const dispatch = useAppDispatch();
   const myUserId = useAppSelector(selectUserId);
   const role = useAppSelector(selectUserRole);
   const aiEnabled = useAiFeatureEnabled();
@@ -70,6 +82,7 @@ export function ChatPanel({
   const channel = conversation?.channel;
   const theme = CHANNEL_THEME[channel ?? "Telegram"];
 
+  const { data: presence } = useGetConversationPresenceQuery(conversationId);
   const { data: caps } = useGetChannelCapabilitiesQuery(channel!, { skip: !channel });
   const {
     data: page,
@@ -104,8 +117,10 @@ export function ChatPanel({
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  // null = the last (newest) match; otherwise an index that wraps around.
-  const [searchRaw, setSearchRaw] = useState<number | null>(null);
+  // Index into the server hits (newest first); wraps around.
+  const [searchRaw, setSearchRaw] = useState(0);
+  const [hitsOpen, setHitsOpen] = useState(true);
+  const [focus, setFocus] = useState<{ id: string; token: number } | null>(null);
   const [atBottom, setAtBottom] = useState(true);
   const moreRef = useRef<HTMLDivElement>(null);
   useOutsideClick(moreRef, moreOpen, () => setMoreOpen(false));
@@ -135,24 +150,84 @@ export function ChatPanel({
     void markRead({ id: conversationId, messageId: newestId });
   }, [atBottom, conversation?.unreadCount, conversationId, markRead, newestId]);
 
-  // ---- search in loaded messages ----
-  const matches = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return [];
-    return items.filter((m) => !m.isDeleted && m.content.toLowerCase().includes(q)).map((m) => m.id);
-  }, [items, searchQuery]);
+  // ---- jump to a message (loads an ?around= window when it is not in memory) ----
+  const [loadWindow] = useLazyGetMessageWindowQuery();
+  const jump = useCallback(
+    async (id: string) => {
+      if (document.getElementById(`msg-${id}`)) {
+        listRef.current?.scrollToMessage(id);
+        return;
+      }
+      try {
+        const win = await loadWindow({ conversationId, around: id }).unwrap();
+        setMessagesWindow(dispatch, conversationId, win);
+        setFocus({ id, token: Date.now() });
+      } catch {
+        toast.error(t("chat.jumpFailed"));
+      }
+    },
+    [conversationId, dispatch, loadWindow, t]
+  );
+  const jumpToLatest = useCallback(async () => {
+    await ensureLiveTail(dispatch, conversationId);
+    requestAnimationFrame(() => listRef.current?.scrollToBottom());
+  }, [conversationId, dispatch]);
 
-  const jump = useCallback((id: string) => listRef.current?.scrollToMessage(id), []);
+  // ---- search in the whole conversation: GET /conversations/{id}/messages/search ----
+  const debouncedQuery = useDebounce(searchQuery.trim(), 300);
+  const { data: firstHits, isFetching: searching } = useSearchConversationMessagesQuery(
+    { id: conversationId, q: debouncedQuery },
+    { skip: !searchOpen || !debouncedQuery }
+  );
+  const [loadMoreHits, { isFetching: loadingMoreHits }] = useLazySearchConversationMessagesQuery();
+  const [moreHits, setMoreHits] = useState<{
+    key: string;
+    items: MessageSearchHitDto[];
+    next: string | null;
+    hasMore: boolean;
+  } | null>(null);
+  const extra = moreHits?.key === debouncedQuery ? moreHits : null;
+  const hits = useMemo(
+    () => (debouncedQuery ? [...(firstHits?.items ?? []), ...(extra?.items ?? [])] : []),
+    [debouncedQuery, firstHits, extra]
+  );
+  const hasMoreHits = extra ? extra.hasMore : (firstHits?.hasMore ?? false);
+  const nextHitsCursor = extra ? extra.next : (firstHits?.nextCursor ?? null);
+  const showMoreHits = async () => {
+    if (!nextHitsCursor) return;
+    const page = await loadMoreHits({ id: conversationId, q: debouncedQuery, cursor: nextHitsCursor }).unwrap();
+    setMoreHits({
+      key: debouncedQuery,
+      items: [...(extra?.items ?? []), ...page.items],
+      next: page.nextCursor,
+      hasMore: page.hasMore,
+    });
+  };
 
-  const searchIdx = matches.length
-    ? searchRaw === null
-      ? matches.length - 1
-      : ((searchRaw % matches.length) + matches.length) % matches.length
-    : 0;
-  const currentMatch = matches[searchIdx];
+  const searchIdx = hits.length ? ((searchRaw % hits.length) + hits.length) % hits.length : 0;
+  const currentHit = hits[searchIdx];
+  // The newest hit is opened as soon as results arrive; arrows / a click move to another one.
+  const lastJumpedHit = useRef<string | null>(null);
   useEffect(() => {
-    if (currentMatch) jump(currentMatch);
-  }, [currentMatch, jump]);
+    if (!searchOpen || !currentHit || lastJumpedHit.current === currentHit.id) return;
+    lastJumpedHit.current = currentHit.id;
+    void jump(currentHit.jumpTo);
+  }, [currentHit, jump, searchOpen]);
+
+  const goToHit = (index: number) => {
+    if (!hits.length) return;
+    setSearchRaw(index);
+    const hit = hits[((index % hits.length) + hits.length) % hits.length];
+    lastJumpedHit.current = hit.id;
+    void jump(hit.jumpTo);
+  };
+
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false);
+    setSearchQuery("");
+    setSearchRaw(0);
+    lastJumpedHit.current = null;
+  }, []);
 
   // ---- permissions ----
   const canEdit = useCallback(
@@ -249,14 +324,11 @@ export function ChatPanel({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (selectionMode) exitSelection();
-      else if (searchOpen) {
-        setSearchOpen(false);
-        setSearchQuery("");
-      }
+      else if (searchOpen) closeSearch();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [exitSelection, searchOpen, selectionMode]);
+  }, [closeSearch, exitSelection, searchOpen, selectionMode]);
 
   // ---- loading / error shells ----
   if (convLoading) {
@@ -275,6 +347,7 @@ export function ChatPanel({
 
   const name = resolveDisplayName(conversation, t("list.unknownContact"));
   const pinnedLatest = pinned?.[0];
+  const lastActivityAt = presence?.lastActivityAt ?? conversation.lastInboundAt;
   const subtitle = [
     t(`channels.${CHANNEL_LABEL_KEY[conversation.channel]}`),
     conversation.username ? `@${conversation.username.replace(/^@/, "")}` : null,
@@ -313,10 +386,20 @@ export function ChatPanel({
               </span>
             ) : (
               <>
-            {subtitle}
-            {conversation.lastInboundAt
-              ? ` · ${t("chat.lastActive", { time: formatListTime(conversation.lastInboundAt, locale, t("time.yesterday")) })}`
-              : ""}
+            {presence?.supported && presence.isOnline ? (
+              <span className="text-accent-secondary" data-testid="presence-online">
+                {t("chat.online")}
+              </span>
+            ) : presence?.supported && presence.lastSeenAt ? (
+              t("chat.lastSeen", { time: formatListTime(presence.lastSeenAt, locale, t("time.yesterday")) })
+            ) : (
+              <>
+                {subtitle}
+                {lastActivityAt
+                  ? ` · ${t("chat.lastWrote", { time: formatListTime(lastActivityAt, locale, t("time.yesterday")) })}`
+                  : ""}
+              </>
+            )}
               </>
             )}
           </p>
@@ -327,10 +410,7 @@ export function ChatPanel({
           type="button"
           aria-label={t("chat.searchInChat")}
           aria-pressed={searchOpen}
-          onClick={() => {
-            setSearchOpen((v) => !v);
-            setSearchQuery("");
-          }}
+          onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
           className={cn(
             "flex size-9 items-center justify-center rounded-full text-text-secondary hover:bg-surface-elevated",
             searchOpen && "bg-surface-elevated text-text-primary"
@@ -410,55 +490,115 @@ export function ChatPanel({
         </button>
       </header>
 
-      {/* In-chat search */}
+      {/* In-chat search (server-side, whole conversation) */}
       {searchOpen && (
-        <div className="flex items-center gap-2 border-b border-border-subtle bg-surface px-4 py-2">
-          <Search className="size-4 text-text-tertiary" />
-          <input
-            autoFocus
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setSearchRaw(null);
-            }}
-            placeholder={t("chat.searchPlaceholder")}
-            className="min-w-0 flex-1 bg-transparent text-sm placeholder:text-text-tertiary focus:outline-none"
-          />
-          {searchQuery.trim() && (
-            <>
-              <span className="text-xs text-text-tertiary">
-                {matches.length ? `${searchIdx + 1}/${matches.length}` : t("chat.noMatches")}
-              </span>
-              <button
-                type="button"
-                aria-label="previous"
-                disabled={!matches.length}
-                onClick={() => setSearchRaw(searchIdx - 1)}
-                className="text-text-secondary disabled:opacity-40"
-              >
-                <ChevronUp className="size-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="next"
-                disabled={!matches.length}
-                onClick={() => setSearchRaw(searchIdx + 1)}
-                className="text-text-secondary disabled:opacity-40"
-              >
-                <ChevronDown className="size-4" />
-              </button>
-            </>
+        <div className="border-b border-border-subtle bg-surface" data-testid="chat-search">
+          <div className="flex items-center gap-2 px-4 py-2">
+            <Search className="size-4 text-text-tertiary" />
+            <input
+              autoFocus
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSearchRaw(0);
+                lastJumpedHit.current = null;
+                setHitsOpen(true);
+              }}
+              onFocus={() => setHitsOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && hits.length) {
+                  e.preventDefault();
+                  goToHit(e.shiftKey ? searchIdx - 1 : searchIdx + 1);
+                }
+              }}
+              placeholder={t("chat.searchPlaceholder")}
+              aria-label={t("chat.searchInChat")}
+              className="min-w-0 flex-1 bg-transparent text-sm placeholder:text-text-tertiary focus:outline-none"
+            />
+            {searchQuery.trim() && (
+              <>
+                <span className="text-xs text-text-tertiary" data-testid="search-count">
+                  {searching && !hits.length ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : hits.length ? (
+                    `${searchIdx + 1}/${hits.length}${hasMoreHits ? "+" : ""}`
+                  ) : (
+                    t("chat.noMatches")
+                  )}
+                </span>
+                <button
+                  type="button"
+                  aria-label={t("chat.prev")}
+                  disabled={!hits.length}
+                  onClick={() => goToHit(searchIdx - 1)}
+                  className="text-text-secondary disabled:opacity-40"
+                >
+                  <ChevronUp className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t("chat.next")}
+                  disabled={!hits.length}
+                  onClick={() => goToHit(searchIdx + 1)}
+                  className="text-text-secondary disabled:opacity-40"
+                >
+                  <ChevronDown className="size-4" />
+                </button>
+              </>
+            )}
+            <button type="button" aria-label={t("common.close")} onClick={closeSearch}>
+              <X className="size-4 text-text-tertiary" />
+            </button>
+          </div>
+          {hits.length > 0 && hitsOpen && (
+            <ul
+              className="max-h-56 divide-y divide-border-subtle overflow-y-auto border-t border-border-subtle"
+              data-testid="search-hits"
+            >
+              {hits.map((h, i) => (
+                <li key={h.id}>
+                  <button
+                    type="button"
+                    data-testid="search-hit"
+                    onClick={() => {
+                      setHitsOpen(false);
+                      goToHit(i);
+                    }}
+                    className={cn(
+                      "flex w-full flex-col gap-0.5 px-4 py-2 text-left hover:bg-surface-elevated",
+                      i === searchIdx && "bg-surface-elevated"
+                    )}
+                  >
+                    <span className="flex items-center justify-between gap-2 text-[11px] text-text-tertiary">
+                      <span className="truncate font-medium text-text-secondary">
+                        {h.senderName ?? (h.direction === "Outbound" ? t("list.you") : name)}
+                      </span>
+                      <span className="shrink-0">{formatListTime(h.timestamp, locale, t("time.yesterday"))}</span>
+                    </span>
+                    <span className="line-clamp-2 text-xs text-text-primary">
+                      {h.content || (h.hasAttachments ? t("chat.resultAttachment") : "")}
+                    </span>
+                  </button>
+                </li>
+              ))}
+              {hasMoreHits && (
+                <li>
+                  <button
+                    type="button"
+                    disabled={loadingMoreHits}
+                    onClick={() => void showMoreHits()}
+                    className="w-full px-4 py-2 text-xs font-medium text-accent-secondary hover:bg-surface-elevated disabled:opacity-60"
+                  >
+                    {loadingMoreHits ? (
+                      <Loader2 className="mx-auto size-3.5 animate-spin" />
+                    ) : (
+                      t("chat.loadMoreResults")
+                    )}
+                  </button>
+                </li>
+              )}
+            </ul>
           )}
-          <button
-            type="button"
-            aria-label={t("common.close")}
-            onClick={() => {
-              setSearchOpen(false);
-              setSearchQuery("");
-            }}
-          >
-            <X className="size-4 text-text-tertiary" />
-          </button>
         </div>
       )}
 
@@ -470,7 +610,7 @@ export function ChatPanel({
         >
           <button
             type="button"
-            onClick={() => jump(pinnedLatest.id)}
+            onClick={() => void jump(pinnedLatest.id)}
             className="flex min-w-0 flex-1 items-center gap-3 border-l-2 pl-2 text-left"
             style={{ borderColor: theme.accent }}
           >
@@ -507,6 +647,9 @@ export function ChatPanel({
         selectionMode={selectionMode}
         selectedIds={selectedIds}
         searchQuery={searchQuery.trim()}
+        focus={focus}
+        onJumpTo={(id) => void jump(id)}
+        onJumpToLatest={() => void jumpToLatest()}
         onAtBottomChange={setAtBottom}
         onOpenMenu={openMenu}
         onToggleSelect={toggleSelect}

@@ -4,6 +4,7 @@ import { conversationsApi } from "@/lib/api/conversations.api";
 import type {
   ConversationDto,
   MessageDto,
+  MessagePageDto,
   MessageReactionDto,
   MessagePinnedEvent,
 } from "./types";
@@ -28,12 +29,42 @@ export function upsertMessage(dispatch: AppDispatch, message: MessageDto, remove
         if (removeIds.length) draft.items = draft.items.filter((m) => !removeIds.includes(m.id));
         const i = draft.items.findIndex((m) => m.id === message.id);
         if (i >= 0) draft.items[i] = message;
+        // A jumped window (hasNewer) is not the live tail: new messages show up on "jump to latest".
+        else if (draft.hasNewer) return;
         else {
           draft.items.push(message);
           sortByTime(draft.items);
         }
       }
     )
+  );
+}
+
+/** Replaces the cached history with a window loaded via ?around= (a detached slice of the chat). */
+export function setMessagesWindow(dispatch: AppDispatch, conversationId: string, page: MessagePageDto) {
+  dispatch(
+    messagesApi.util.updateQueryData("getMessages", { conversationId }, (draft) => {
+      draft.items = page.items;
+      draft.nextBefore = page.nextBefore;
+      draft.hasMore = page.hasMore;
+      draft.nextAfter = page.nextAfter ?? null;
+      draft.hasNewer = !!page.hasNewer;
+    })
+  );
+}
+
+/**
+ * If the cache holds a jumped window, reloads the newest page (replacing the window) so the
+ * live tail is shown again. Resolves immediately when already on the tail.
+ */
+export async function ensureLiveTail(dispatch: AppDispatch, conversationId: string): Promise<void> {
+  const windowed = dispatch((_d: AppDispatch, getState: () => unknown) => {
+    const sel = messagesApi.endpoints.getMessages.select({ conversationId });
+    return !!sel(getState() as Parameters<typeof sel>[0]).data?.hasNewer;
+  }) as unknown as boolean;
+  if (!windowed) return;
+  await dispatch(
+    messagesApi.endpoints.getMessages.initiate({ conversationId }, { forceRefetch: true, subscribe: false })
   );
 }
 
