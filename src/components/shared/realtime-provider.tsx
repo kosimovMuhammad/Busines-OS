@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { baseApi } from "@/lib/api/baseApi";
 import { playMessageSound } from "@/lib/notification-sound";
 import { registerChatHandlers } from "@/lib/chat/realtime";
+import { registerNotificationHandlers } from "@/lib/notifications/realtime";
 import { notifyChatConnectionReady, setChatConnection } from "@/lib/chat/connection";
 import { selectUserId } from "@/store/authSelectors";
 import type { Communication } from "@/types/api";
@@ -84,6 +85,8 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     // Telegram-style chat events (MessageCreated / ReactionChanged / ...)
     // update the RTK Query cache directly.
     registerChatHandlers(connection, dispatch, () => userIdRef.current);
+    // Bell popover: NotificationCreated / NotificationUpdated / UnreadNotificationCountChanged.
+    registerNotificationHandlers(connection, dispatch);
 
     setChatConnection(connection);
     connection

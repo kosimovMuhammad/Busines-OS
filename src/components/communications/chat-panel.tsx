@@ -58,11 +58,16 @@ import { useMessageActions } from "./use-message-actions";
 
 export function ChatPanel({
   conversationId,
+  focusMessageId,
+  onFocusHandled,
   onBack,
   onToggleDetails,
   detailsOpen,
 }: {
   conversationId: string;
+  /** Deep link (?message=): scroll to / load this message once the history is shown. */
+  focusMessageId?: string | null;
+  onFocusHandled?: () => void;
   onBack: () => void;
   onToggleDetails: () => void;
   detailsOpen: boolean;
@@ -222,6 +227,15 @@ export function ChatPanel({
     lastJumpedHit.current = hit.id;
     void jump(hit.jumpTo);
   };
+
+  // ---- deep link: open the chat on a specific message (notifications bell) ----
+  const handledFocus = useRef<string | null>(null);
+  const historyReady = !msgsLoading && !!page;
+  useEffect(() => {
+    if (!focusMessageId || !historyReady || handledFocus.current === focusMessageId) return;
+    handledFocus.current = focusMessageId;
+    void jump(focusMessageId).finally(() => onFocusHandled?.());
+  }, [focusMessageId, historyReady, jump, onFocusHandled]);
 
   const closeSearch = useCallback(() => {
     setSearchOpen(false);

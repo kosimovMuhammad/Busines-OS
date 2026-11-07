@@ -55,7 +55,9 @@ export type NotificationType =
   | "InviteAccepted"
   | "RoleChanged"
   | "DealStageChanged"
-  | "NewMessage";
+  | "NewMessage"
+  | "IncomingCall"
+  | "MissedCall";
 
 export type NotificationChannel = "InApp" | "Email" | "WhatsApp";
 

@@ -37,6 +37,8 @@ export function CommunicationsContent() {
 
   const urlChannel = searchParams.get("channel");
   const activeId = searchParams.get("c");
+  // Notification deep link: ?c=<conversation>&message=<id> opens the chat scrolled to that message.
+  const focusMessageId = searchParams.get("message");
 
   const { data: counts, isError: countsFailed } = useGetUnreadCountsQuery();
 
@@ -45,7 +47,7 @@ export function CommunicationsContent() {
   const setParams = useCallback(
     (next: { channel?: ChatChannel; c?: string | null }) => {
       const params = new URLSearchParams(searchParams.toString());
-      ["subject", "body", "contactId"].forEach((k) => params.delete(k));
+      ["subject", "body", "contactId", "message"].forEach((k) => params.delete(k));
       if (next.channel) params.set("channel", next.channel);
       if (next.c === null) params.delete("c");
       else if (next.c) params.set("c", next.c);
@@ -120,6 +122,8 @@ export function CommunicationsContent() {
             <ChatPanel
               key={activeId}
               conversationId={activeId}
+              focusMessageId={focusMessageId}
+              onFocusHandled={() => setParams({})}
               onBack={() => setParams({ c: null })}
               onToggleDetails={toggleDetails}
               detailsOpen={detailsOverlay || !detailsCollapsed}

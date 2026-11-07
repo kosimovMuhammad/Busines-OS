@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { vi } from "vitest";
 import { makeStore } from "@/store/store";
 import chatMessages from "@/messages/chat/en.json";
+import enMessages from "@/messages/en.json";
 
 export type Route = {
   /** Matches `METHOD /path?query` of the request, e.g. "GET /conversations". */
@@ -50,7 +51,7 @@ export function renderChat(ui: ReactElement) {
   const store = makeStore();
   const utils = render(
     <Provider store={store}>
-      <NextIntlClientProvider locale="en" messages={{ chat: chatMessages }}>
+      <NextIntlClientProvider locale="en" messages={{ chat: chatMessages, topbar: enMessages.topbar }}>
         {ui}
       </NextIntlClientProvider>
     </Provider>

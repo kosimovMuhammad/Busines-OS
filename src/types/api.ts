@@ -1468,6 +1468,17 @@ export type Notification = {
   isRead: boolean;
   createdAt: string;
   readAt: string | null;
+  // Notifications for every incoming event (FRONTEND_HANDOFF section 13). Older rows: null / 1.
+  /** "Telegram" | "Whatsapp" | "Instagram" | "Email" | "Sms" for chat messages, else null. */
+  channel?: string | null;
+  /** Presigned, may be null / expired: refetch the list. */
+  avatarUrl?: string | null;
+  updatedAt?: string;
+  /** Messages this (per-chat) row stands for. */
+  count?: number;
+  /** Newest message of the chat. */
+  messageId?: string | null;
+  deepLink?: string | null;
 };
 
 export type NotificationsQueryArgs = {

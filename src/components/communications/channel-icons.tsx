@@ -1,5 +1,5 @@
 import type { SVGProps } from "react";
-import { MessageSquareText } from "lucide-react";
+import { MessageSquareText, Phone } from "lucide-react";
 import type { ChatChannel } from "@/lib/chat/types";
 
 // lucide v1 ships no brand glyphs, so the four brand icons are drawn here.
@@ -72,6 +72,8 @@ export function ChannelIcon({
       return <TelegramIcon size={size} className={className} />;
     case "Email":
       return <EmailIcon size={size} className={className} />;
+    case "PhoneCall":
+      return <Phone width={size} height={size} className={className} />;
     default:
       return <MessageSquareText width={size} height={size} className={className} />;
   }

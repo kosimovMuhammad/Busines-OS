@@ -1,13 +1,8 @@
 import { baseApi } from "./baseApi";
 import type { Notification, NotificationsQueryArgs, Paginated } from "@/types/api";
 
-// No SignalR push exists for notifications yet (unlike Communications, which
-// gets a "newCommunication" hub event - see realtime-provider.tsx), so the
-// unread count is kept fresh by polling. Pass this constant to every
-// useGetUnreadNotificationCountQuery call site so the interval is tuned (or
-// later replaced by a push-driven invalidation) in exactly one place.
-export const UNREAD_NOTIFICATION_COUNT_POLLING_INTERVAL_MS = 30_000;
-
+// Live updates come from the SignalR events NotificationCreated / NotificationUpdated /
+// UnreadNotificationCountChanged (see src/lib/notifications/realtime.ts): no polling.
 export const notificationsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getNotifications: builder.query<Paginated<Notification>, NotificationsQueryArgs>({
