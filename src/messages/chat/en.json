@@ -87,7 +87,10 @@
     "resultFrom": "{name}",
     "resultAttachment": "Attachment",
     "prev": "Previous match",
-    "next": "Next match"
+    "next": "Next match",
+    "callsUnavailable": "Calls to customers are not available here",
+    "voiceCall": "Voice call",
+    "videoCall": "Video call"
   },
   "attachment": {
     "download": "Download",

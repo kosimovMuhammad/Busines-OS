@@ -87,7 +87,10 @@
     "resultFrom": "{name}",
     "resultAttachment": "Замима",
     "prev": "Мувофиқати қаблӣ",
-    "next": "Мувофиқати баъдӣ"
+    "next": "Мувофиқати баъдӣ",
+    "callsUnavailable": "Занг ба муштариён дар ин ҷо дастнорас аст",
+    "voiceCall": "Занги овозӣ",
+    "videoCall": "Видеозанг"
   },
   "attachment": {
     "download": "Зеркашӣ",

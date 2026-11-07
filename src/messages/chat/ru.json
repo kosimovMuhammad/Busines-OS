@@ -87,7 +87,10 @@
     "resultFrom": "{name}",
     "resultAttachment": "Вложение",
     "prev": "Предыдущее совпадение",
-    "next": "Следующее совпадение"
+    "next": "Следующее совпадение",
+    "callsUnavailable": "Звонки клиентам здесь недоступны",
+    "voiceCall": "Голосовой звонок",
+    "videoCall": "Видеозвонок"
   },
   "attachment": {
     "download": "Скачать",

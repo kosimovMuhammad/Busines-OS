@@ -13,6 +13,9 @@ import {
   Loader2,
   MoreVertical,
   Info,
+  PanelRight,
+  Phone,
+  Video,
   Pin,
   Search,
   Trash2,
@@ -369,6 +372,140 @@ export function ChatPanel({
     .filter(Boolean)
     .join(" · ");
 
+  // ---- per-channel header icons (each channel looks like its own app) ----
+  // Instagram: phone, video, info.  Telegram: search, phone, panel, more.  WhatsApp: video, phone, search, more.
+  // Customers cannot be called through these channels: the call icons keep their native place but are inert.
+  const hv: "ig" | "wa" | "tg" =
+    conversation.channel === "Whatsapp" ? "wa" : conversation.channel === "Telegram" ? "tg" : "ig";
+  const hBtn = "flex size-9 items-center justify-center rounded-full text-text-secondary hover:bg-surface-elevated";
+  const callIcon = (video: boolean) => (
+    <span title={t("chat.callsUnavailable")} data-testid={video ? "header-video" : "header-phone"} className="inline-flex">
+      <button
+        type="button"
+        disabled
+        aria-label={t(video ? "chat.videoCall" : "chat.voiceCall")}
+        className={cn(hBtn, "cursor-not-allowed opacity-40 hover:bg-transparent")}
+      >
+        {video ? <Video className="size-[20px]" /> : <Phone className="size-[20px]" />}
+      </button>
+    </span>
+  );
+  const searchBtn = (
+    <button
+      type="button"
+      aria-label={t("chat.searchInChat")}
+      aria-pressed={searchOpen}
+      onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
+      className={cn(hBtn, searchOpen && "bg-surface-elevated text-text-primary")}
+    >
+      <Search className="size-[20px]" />
+    </button>
+  );
+  const menuItem = "flex w-full items-center gap-3 px-3 py-2 text-sm hover:bg-surface-elevated";
+  const moreBtn = (
+    <div ref={moreRef} className="relative">
+      <button
+        type="button"
+        aria-label={t("chat.more")}
+        aria-expanded={moreOpen}
+        onClick={() => setMoreOpen((v) => !v)}
+        className={hBtn}
+      >
+        <MoreVertical className="size-[20px]" />
+      </button>
+      {moreOpen && (
+        <div className="absolute top-full right-0 z-30 mt-1 w-52 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-2xl">
+          {hv === "wa" && (
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(false);
+                onToggleDetails();
+              }}
+              className={menuItem}
+            >
+              <Info className="size-4" />
+              {t("chat.details")}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              void updateConversation({ id: conversationId, body: { isArchived: !conversation.isArchived } });
+            }}
+            className={menuItem}
+          >
+            {conversation.isArchived ? <ArchiveRestore className="size-4" /> : <Archive className="size-4" />}
+            {conversation.isArchived ? t("chat.unarchive") : t("chat.archive")}
+          </button>
+          {conversation.assignedUserId === myUserId ? (
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(false);
+                void updateConversation({ id: conversationId, body: { clearAssignee: true } });
+              }}
+              className={menuItem}
+            >
+              <UserX className="size-4" />
+              {t("chat.unassign")}
+            </button>
+          ) : (
+            myUserId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreOpen(false);
+                  void updateConversation({ id: conversationId, body: { assignedUserId: myUserId } });
+                }}
+                className={menuItem}
+              >
+                <UserCheck className="size-4" />
+                {t("chat.assignToMe")}
+              </button>
+            )
+          )}
+        </div>
+      )}
+    </div>
+  );
+  const detailsBtn = (
+    <button
+      type="button"
+      aria-label={t("chat.details")}
+      aria-pressed={detailsOpen}
+      onClick={onToggleDetails}
+      className={cn(hBtn, detailsOpen && "bg-surface-elevated text-text-primary")}
+    >
+      {hv === "ig" ? <Info className="size-[22px]" /> : <PanelRight className="size-[20px]" />}
+    </button>
+  );
+  const headerActions =
+    hv === "ig" ? (
+      <>
+        {callIcon(false)}
+        {callIcon(true)}
+        {searchBtn}
+        {moreBtn}
+        {detailsBtn}
+      </>
+    ) : hv === "tg" ? (
+      <>
+        {searchBtn}
+        {callIcon(false)}
+        {detailsBtn}
+        {moreBtn}
+      </>
+    ) : (
+      <>
+        {callIcon(true)}
+        {callIcon(false)}
+        {searchBtn}
+        {moreBtn}
+      </>
+    );
+
   return (
     <div
       className="flex min-w-0 flex-1 flex-col bg-background"
@@ -419,89 +556,7 @@ export function ChatPanel({
           </p>
         </div>
 
-        {/* Phone / video are for colleagues only (their chat header, profile and the users list): customers cannot be called. */}
-        <button
-          type="button"
-          aria-label={t("chat.searchInChat")}
-          aria-pressed={searchOpen}
-          onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
-          className={cn(
-            "flex size-9 items-center justify-center rounded-full text-text-secondary hover:bg-surface-elevated",
-            searchOpen && "bg-surface-elevated text-text-primary"
-          )}
-        >
-          <Search className="size-[18px]" />
-        </button>
-
-        <div ref={moreRef} className="relative">
-          <button
-            type="button"
-            aria-label={t("chat.more")}
-            aria-expanded={moreOpen}
-            onClick={() => setMoreOpen((v) => !v)}
-            className="flex size-9 items-center justify-center rounded-full text-text-secondary hover:bg-surface-elevated"
-          >
-            <MoreVertical className="size-[18px]" />
-          </button>
-          {moreOpen && (
-            <div className="absolute top-full right-0 z-30 mt-1 w-52 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-2xl">
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreOpen(false);
-                  void updateConversation({
-                    id: conversationId,
-                    body: { isArchived: !conversation.isArchived },
-                  });
-                }}
-                className="flex w-full items-center gap-3 px-3 py-2 text-sm hover:bg-surface-elevated"
-              >
-                {conversation.isArchived ? <ArchiveRestore className="size-4" /> : <Archive className="size-4" />}
-                {conversation.isArchived ? t("chat.unarchive") : t("chat.archive")}
-              </button>
-              {conversation.assignedUserId === myUserId ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMoreOpen(false);
-                    void updateConversation({ id: conversationId, body: { clearAssignee: true } });
-                  }}
-                  className="flex w-full items-center gap-3 px-3 py-2 text-sm hover:bg-surface-elevated"
-                >
-                  <UserX className="size-4" />
-                  {t("chat.unassign")}
-                </button>
-              ) : (
-                myUserId && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMoreOpen(false);
-                      void updateConversation({ id: conversationId, body: { assignedUserId: myUserId } });
-                    }}
-                    className="flex w-full items-center gap-3 px-3 py-2 text-sm hover:bg-surface-elevated"
-                  >
-                    <UserCheck className="size-4" />
-                    {t("chat.assignToMe")}
-                  </button>
-                )
-              )}
-            </div>
-          )}
-        </div>
-
-        <button
-          type="button"
-          aria-label={t("chat.details")}
-          aria-pressed={detailsOpen}
-          onClick={onToggleDetails}
-          className={cn(
-            "flex size-9 items-center justify-center rounded-full text-text-secondary hover:bg-surface-elevated",
-            detailsOpen && "bg-surface-elevated text-text-primary"
-          )}
-        >
-          <Info className="size-[22px]" />
-        </button>
+        {headerActions}
       </header>
 
       {/* In-chat search (server-side, whole conversation) */}
