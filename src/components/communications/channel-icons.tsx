@@ -1,16 +1,24 @@
 import type { SVGProps } from "react";
-import { Mail, MessageSquareText } from "lucide-react";
+import { MessageSquareText } from "lucide-react";
 import type { ChatChannel } from "@/lib/chat/types";
 
 // lucide v1 ships no brand glyphs, so the four brand icons are drawn here.
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
+// Design reference: Instagram is an outlined glyph with the brand gradient (amber -> magenta).
 export function InstagramIcon({ size = 16, ...props }: IconProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="url(#ig-icon-gradient)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <defs>
+        <linearGradient id="ig-icon-gradient" x1="3" y1="21" x2="21" y2="3" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#fdb52a" />
+          <stop offset="0.55" stopColor="#f56040" />
+          <stop offset="1" stopColor="#e1306c" />
+        </linearGradient>
+      </defs>
       <rect x="3" y="3" width="18" height="18" rx="5.5" />
       <circle cx="12" cy="12" r="4" />
-      <circle cx="17.3" cy="6.7" r="0.6" fill="currentColor" />
+      <circle cx="17.3" cy="6.7" r="0.6" fill="#e1306c" stroke="none" />
     </svg>
   );
 }
@@ -23,10 +31,25 @@ export function WhatsAppIcon({ size = 16, ...props }: IconProps) {
   );
 }
 
+// Filled blue disc with the white paper plane, as in the design.
 export function TelegramIcon({ size = 16, ...props }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" {...props}>
-      <path d="M21.9 4.1a1.3 1.3 0 0 0-1.35-.2L2.8 10.9c-.9.35-.88 1.64.03 1.95l4.4 1.5 1.7 5.3c.25.77 1.22 1 1.8.43l2.45-2.4 4.5 3.3c.68.5 1.65.12 1.83-.7l3.1-14.6a1.3 1.3 0 0 0-.7-1.5ZM9.2 13.6l8.2-5.2c.15-.1.3.1.17.22l-6.2 5.8c-.2.2-.34.46-.37.74l-.2 1.9c-.02.2-.3.23-.36.04l-1.1-3.3a.7.7 0 0 1-.14-.2Z" />
+      <circle cx="12" cy="12" r="11" />
+      <path
+        fill="#fff"
+        d="M5.4 11.9c3.2-1.4 5.3-2.3 6.4-2.8 3.1-1.3 3.7-1.5 4.1-1.5.1 0 .3 0 .4.1.1.1.2.2.2.4v.5c-.2 2.4-1.2 8-1.7 10.6-.2 1.1-.6 1.5-1 1.5-.9.1-1.6-.6-2.5-1.2-1.4-.9-2.1-1.5-3.4-2.4-1.5-1-.5-1.5.3-2.4.2-.2 4-3.7 4-3.9 0-.1 0-.1-.1-.2h-.2c-.1 0-2.2 1.4-6.1 4-.6.4-1.1.6-1.6.6-.5 0-1.5-.3-2.2-.5-.9-.3-1.6-.4-1.5-.9 0-.3.4-.5 1.1-.8Z"
+      />
+    </svg>
+  );
+}
+
+// Filled envelope (design) instead of lucide's outline.
+export function EmailIcon({ size = 16, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" {...props}>
+      <rect x="2" y="4.5" width="20" height="15" rx="3" />
+      <path d="m3.5 7.5 8.5 6 8.5-6" fill="none" stroke="var(--surface, #0b0b14)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -48,7 +71,7 @@ export function ChannelIcon({
     case "Telegram":
       return <TelegramIcon size={size} className={className} />;
     case "Email":
-      return <Mail width={size} height={size} className={className} />;
+      return <EmailIcon size={size} className={className} />;
     default:
       return <MessageSquareText width={size} height={size} className={className} />;
   }
