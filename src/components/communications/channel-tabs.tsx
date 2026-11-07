@@ -1,11 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Plus } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { useGetUnreadCountsQuery } from "@/lib/api/conversations.api";
 import { useGetConversationsQuery } from "@/lib/api/conversations.api";
-import { useRole } from "@/lib/hooks/useRole";
 import { CHANNEL_LABEL_KEY, CHANNEL_THEME, TAB_CHANNELS } from "@/lib/chat/channels";
 import type { ChatChannel } from "@/lib/chat/types";
 import { cn } from "@/lib/utils";
@@ -19,8 +16,6 @@ export function ChannelTabs({
   onChange: (channel: ChatChannel) => void;
 }) {
   const t = useTranslations("chat");
-  const { hasRole } = useRole();
-  const canManageIntegrations = hasRole(["Owner", "Admin"]);
 
   const { data: counts } = useGetUnreadCountsQuery();
   // SMS only appears once that channel actually has conversations.
@@ -83,15 +78,6 @@ export function ChannelTabs({
         })}
       </div>
 
-      {canManageIntegrations && (
-        <Link
-          href="/settings/integrations"
-          className="flex shrink-0 items-center gap-1.5 rounded-lg bg-accent-gradient px-3 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90 md:text-sm"
-        >
-          <Plus className="size-4" />
-          <span className="hidden sm:inline">{t("connectChannel")}</span>
-        </Link>
-      )}
     </div>
   );
 }
