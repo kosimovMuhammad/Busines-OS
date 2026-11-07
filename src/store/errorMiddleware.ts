@@ -57,6 +57,17 @@ const SILENT_ENDPOINTS = new Set([
   "getChannelCapabilities",
   "getStickerPacks",
   "getPinnedMessages",
+  // Round 2: each of these shows its own inline / translated state instead of the generic toast.
+  "getIceServers", // calls fall back to public STUN when the API refuses the TURN credentials
+  "getWhatsappTemplates",
+  "searchGifs",
+  "trendingGifs",
+  "getMessageWindow",
+  "searchConversationMessages",
+  "getConversationPresence",
+  "getUsersPresence",
+  "linkConversationContact",
+  "createConversationContact",
 ]);
 
 // TZ §11 degraded-mode UX: these AI actions are gated behind a backend API

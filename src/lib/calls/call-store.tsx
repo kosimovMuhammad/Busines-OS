@@ -49,6 +49,8 @@ type CallApi = {
 const Ctx = createContext<CallApi | null>(null);
 export const useCall = () => useContext(Ctx);
 
+const FALLBACK_ICE_SERVERS: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
+
 type InviteResult = { ok: boolean; callId: string | null; reason: string | null };
 
 // User <-> user calls over WebRTC; the hub only relays signaling (handoff Part I).
@@ -90,10 +92,15 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
 
   const createPc = useCallback(
     async (callId: string, stream: MediaStream) => {
-      const ice = await dispatch(
+      // TURN credentials come from the API; if that endpoint is unavailable (e.g. 403/5xx) fall back to
+      // public STUN so same-network / direct calls still connect.
+      const iceServers = await dispatch(
         callsApi.endpoints.getIceServers.initiate(undefined, { forceRefetch: true, subscribe: false })
-      ).unwrap();
-      const pc = new RTCPeerConnection({ iceServers: ice.iceServers });
+      )
+        .unwrap()
+        .then((r) => r.iceServers)
+        .catch(() => FALLBACK_ICE_SERVERS);
+      const pc = new RTCPeerConnection({ iceServers });
       pcRef.current = pc;
       stream.getTracks().forEach((tr) => pc.addTrack(tr, stream));
       const remote = new MediaStream();
