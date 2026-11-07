@@ -143,12 +143,13 @@ export function ChatPanel({
     markedFor.current = null;
   }, [conversationId]);
   useEffect(() => {
-    if (!newestId || !atBottom || (conversation?.unreadCount ?? 0) <= 0) return;
+    // In a jumped (search) window the newest loaded message is not the conversation's newest.
+    if (!newestId || !atBottom || page?.hasNewer || (conversation?.unreadCount ?? 0) <= 0) return;
     if (document.visibilityState !== "visible") return;
     if (markedFor.current === newestId) return;
     markedFor.current = newestId;
     void markRead({ id: conversationId, messageId: newestId });
-  }, [atBottom, conversation?.unreadCount, conversationId, markRead, newestId]);
+  }, [atBottom, conversation?.unreadCount, conversationId, markRead, newestId, page?.hasNewer]);
 
   // ---- jump to a message (loads an ?around= window when it is not in memory) ----
   const [loadWindow] = useLazyGetMessageWindowQuery();
@@ -703,7 +704,7 @@ export function ChatPanel({
         </div>
       ) : (
         <>
-          {aiEnabled && lastIsInbound && (
+          {aiEnabled && lastIsInbound && !page?.hasNewer && (
             <AiSuggestCard
               conversationId={conversationId}
               lastInboundId={lastInbound?.id ?? null}
