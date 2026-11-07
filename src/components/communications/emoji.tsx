@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 // Microsoft Fluent Emoji 3D (MIT) via the @lobehub/fluent-emoji-3d npm package,
@@ -19,13 +19,22 @@ export function Emoji({
   char,
   size = 22,
   className,
+  onMissing,
 }: {
   char: string;
   size?: number;
   className?: string;
+  /** Called when no Fluent asset exists for this emoji (newer than the asset pack). */
+  onMissing?: (char: string) => void;
 }) {
   // 0 = with fe0f, 1 = without fe0f, 2 = native glyph fallback
   const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (attempt >= 2) onMissing?.(char);
+  }, [attempt, char, onMissing]);
+
+  // The picker removes emoji without an asset instead of showing the OS glyph (often a tofu box).
+  if (attempt >= 2 && onMissing) return null;
 
   if (attempt >= 2) {
     return (

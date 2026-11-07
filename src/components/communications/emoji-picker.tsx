@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   Clock,
@@ -75,6 +75,11 @@ export function EmojiPicker({
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<string[]>(() => loadRecentEmoji());
   const [active, setActive] = useState<string>("recent");
+  // Emoji newer than the Fluent asset pack: dropped from the grid (see Emoji.onMissing).
+  const [missing, setMissing] = useState<Set<string>>(() => new Set());
+  const markMissing = useCallback((char: string) => {
+    setMissing((prev) => (prev.has(char) ? prev : new Set(prev).add(char)));
+  }, []);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -118,7 +123,7 @@ export function EmojiPicker({
 
   const grid = (list: { unicode: string; label?: string }[]) => (
     <div className="grid grid-cols-8 gap-0.5">
-      {list.map((e) => (
+      {list.filter((e) => !missing.has(e.unicode)).map((e) => (
         <button
           key={e.unicode}
           type="button"
@@ -126,7 +131,7 @@ export function EmojiPicker({
           onClick={() => pick(e.unicode)}
           className="flex size-9 items-center justify-center rounded-lg transition-colors hover:bg-surface-elevated"
         >
-          <Emoji char={e.unicode} size={26} />
+          <Emoji char={e.unicode} size={26} onMissing={markMissing} />
         </button>
       ))}
     </div>
