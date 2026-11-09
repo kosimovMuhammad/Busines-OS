@@ -714,9 +714,44 @@ export type Contact = {
   companyName: string | null;
   notes: string | null;
   ownerId: string | null;
+  ownerName?: string | null;
   tags: string[];
   createdAt: string;
   updatedAt: string;
+  isArchived?: boolean;
+  branchId?: string | null;
+  branchName?: string | null;
+};
+
+export type ContactDealSummary = {
+  id: string;
+  title: string;
+  stage: string;
+  value: number;
+  currency: string;
+};
+
+export type ContactTaskSummary = {
+  id: string;
+  title: string;
+  status: string;
+  dueDate: string | null;
+};
+
+export type ContactCommunicationSummary = {
+  id: string;
+  channel: string;
+  direction: string;
+  content: string;
+  status: string;
+  timestamp: string;
+  aiSummary: string | null;
+};
+
+export type ContactDetail = Contact & {
+  deals: ContactDealSummary[];
+  tasks: ContactTaskSummary[];
+  communications: ContactCommunicationSummary[];
 };
 
 export type CreateContactRequest = {
@@ -729,6 +764,7 @@ export type CreateContactRequest = {
   notes?: string;
   ownerId?: string;
   tags?: string[];
+  branchId?: string;
 };
 
 export type UpdateContactRequest = Partial<CreateContactRequest>;
@@ -793,6 +829,33 @@ export type Task = {
   createdAt: string;
   updatedAt: string;
   assignee: TaskAssignee | null;
+  assigneeName?: string | null;
+  dealTitle?: string | null;
+  contactName?: string | null;
+  isArchived?: boolean;
+};
+
+export type TaskTimelineEvent = {
+  source: string;
+  entityType: string;
+  entityId: string;
+  action: string;
+  description: string | null;
+  userId: string | null;
+  userName: string | null;
+  timestamp: string;
+};
+
+export type BulkTaskResult = {
+  successCount: number;
+  failureCount: number;
+  results: { id: string; success: boolean; error: string | null }[];
+};
+
+export type TaskImportResult = {
+  importedCount: number;
+  skippedCount: number;
+  errors: unknown[];
 };
 
 export type CreateTaskRequest = {
@@ -936,7 +999,7 @@ export type TelegramChatLink = {
   telegramFirstName: string | null;
   telegramLastName: string | null;
   phoneNumber: string | null;
-  linkMethod: "AutoMatchedByPhone" | "ManuallyLinked" | "Unlinked";
+  linkMethod: "AutoMatchedByPhone" | "AutoCreated" | "ManuallyLinked" | "Unlinked";
   contactId: string | null;
   linkedAt: string | null;
   createdAt: string;

@@ -1,5 +1,7 @@
 {
   "common": {
+    "copied": "Скопировано",
+    "copy": "Копировать",
     "comingSoon": "Этот раздел скоро появится.",
     "error": {
       "generic": "Что-то пошло не так. Попробуйте ещё раз.",
@@ -211,7 +213,20 @@
         "tagsPlaceholder": "через запятую",
         "notes": "Заметки",
         "save": "Сохранить",
-        "create": "Создать"
+        "create": "Создать",
+        "branch": "Филиал",
+        "selectBranch": "Выберите филиал",
+        "createAnother": "Создать ещё один",
+        "cancel": "Отмена",
+        "duplicate": "Контакт с этим номером уже существует — {name}.",
+        "openDuplicate": "Открыть",
+        "addTag": "Добавить тег...",
+        "notesPlaceholder": "Краткое описание клиента, важные детали...",
+        "firstNamePlaceholder": "Шахром",
+        "lastNamePlaceholder": "Назаров",
+        "positionPlaceholder": "Директор",
+        "companyPlaceholder": "ООО «Помир Строй»",
+        "suggestedTags": "Оптовик,Розница,Договор,Тёплый,Холодный"
       },
       "timeline": {
         "title": "Хронология",
@@ -223,7 +238,100 @@
         "title": "Удалить контакт?",
         "description": "Вы уверены, что хотите удалить {name}? Это действие необратимо.",
         "cancel": "Отмена"
-      }
+      },
+      "columnName": "Имя",
+      "columnPhone": "Телефон",
+      "columnEmail": "Email",
+      "columnBranch": "Филиал",
+      "columnOwner": "Ответственный",
+      "columnTags": "Теги",
+      "columnDeals": "Сделки",
+      "columnActivity": "Последняя активность",
+      "allBranches": "Все филиалы",
+      "branchFilter": "Филиал",
+      "ownerFilter": "Ответственный",
+      "tagFilter": "Теги",
+      "reset": "Сбросить",
+      "export": "Экспорт",
+      "unassigned": "Не назначен",
+      "shown": "Показано {from}–{to} из {total}",
+      "selected": "Выбрано: {count}",
+      "bulkDelete": "Удалить",
+      "clearSelection": "Снять выбор",
+      "showArchived": "Архив",
+      "bulkDeleteTitle": "Удалить выбранные контакты?",
+      "bulkDeleteDescription": "Будет удалено контактов: {count}. Это действие необратимо.",
+      "quick": {
+        "openFull": "Открыть",
+        "close": "Закрыть",
+        "write": "Написать",
+        "call": "Позвонить",
+        "deal": "Сделку",
+        "task": "Задачу",
+        "phone": "Телефон",
+        "email": "Email",
+        "company": "Компания",
+        "branch": "Филиал",
+        "owner": "Ответственный",
+        "tags": "Теги",
+        "created": "Создан",
+        "updated": "Обновлён",
+        "openDeals": "Открытые сделки",
+        "tasks": "Задачи",
+        "recentMessages": "Последние сообщения",
+        "noDeals": "Нет сделок",
+        "noTasks": "Нет задач",
+        "noMessages": "Нет сообщений",
+        "edit": "Изменить",
+        "notFound": "Контакт не найден"
+      },
+      "exportFailed": "Не удалось экспортировать контакты",
+      "tabs": {
+        "all": "Все",
+        "mine": "Мои",
+        "archive": "Архив"
+      },
+      "stats": {
+        "total": "Всего контактов",
+        "unassigned": "Без ответственного на странице",
+        "withEmail": "С email на странице"
+      },
+      "import": "Импорт",
+      "importDone": "Импортировано: {imported}, пропущено: {skipped}",
+      "emptyTab": "В этом разделе контактов нет.",
+      "view": {
+        "table": "Таблица",
+        "cards": "Карточки"
+      },
+      "card": {
+        "noOwner": "Не назначен",
+        "archived": "В архиве",
+        "deals": "{count, plural, one {# сделка} few {# сделки} many {# сделок} other {# сделки}}"
+      },
+      "quickAdd": {
+        "placeholder": "Быстро добавить: Шахром Назаров +992 90 123 45 67 shahrom@mail.tj",
+        "enter": "Enter",
+        "name": "Имя: {value}",
+        "phone": "Телефон: {value}",
+        "email": "Email: {value}",
+        "owner": "Ответственный: я"
+      },
+      "bulk": {
+        "selected": "Выбрано: {count}",
+        "owner": "Ответственный",
+        "branch": "Филиал",
+        "archive": "В архив",
+        "restore": "Восстановить",
+        "delete": "Удалить",
+        "clear": "Отменить выбор",
+        "failed": "Не удалось обработать"
+      },
+      "filtersLabel": {
+        "branch": "Филиал",
+        "owner": "Ответственный",
+        "tag": "Тег"
+      },
+      "group": "Группировка"
     },
     "deals": {
       "title": "Воронка сделок",
@@ -289,6 +397,45 @@
         "cancel": "Отмена"
       },
       "detail": {
+        "breadcrumb": "Задачи",
+        "status": "Статус",
+        "priority": "Приоритет",
+        "assignee": "Исполнитель",
+        "due": "Срок",
+        "contact": "Контакт",
+        "deal": "Сделка",
+        "created": "Создан",
+        "description": "Описание",
+        "noDescription": "Нет описания",
+        "activity": "Активность",
+        "noActivity": "Активности пока нет",
+        "markDone": "Отметить выполненной",
+        "markTodo": "Вернуть в работу",
+        "close": "Закрыть",
+        "copyLink": "Скопировать ссылку",
+        "linkCopied": "Ссылка скопирована",
+        "archive": "В архив",
+        "restore": "Восстановить",
+        "noDue": "Без срока",
+        "hoursShort": "ч",
+        "minutesShort": "мин",
+        "log": {
+          "created": "создал(а) задачу «{title}»",
+          "status": "изменил(а) статус: {from} → {to}",
+          "statusTo": "установил(а) статус: {to}",
+          "priority": "изменил(а) приоритет: {from} → {to}",
+          "priorityTo": "установил(а) приоритет: {to}",
+          "title": "изменил(а) название",
+          "description": "изменил(а) описание",
+          "due": "изменил(а) срок: {value}",
+          "dueCleared": "убрал(а) срок",
+          "assignee": "назначил(а) исполнителя: {name}",
+          "unassigned": "снял(а) исполнителя",
+          "deal": "изменил(а) связанную сделку",
+          "contact": "изменил(а) связанный контакт",
+          "archived": "отправил(а) в архив",
+          "restored": "восстановил(а) из архива"
+        },
         "startTimer": "Начать отсчёт",
         "stopTimer": "Остановить",
         "timeEntries": "Учёт времени",
@@ -297,7 +444,122 @@
         "deleteEntry": "Удалить запись",
         "deleteTask": "Удалить задачу",
         "editTask": "Редактировать"
-      }
+      },
+      "tabs": {
+        "my": "Мои задачи",
+        "all": "Все",
+        "today": "Сегодня",
+        "overdue": "Просроченные",
+        "unassigned": "Без исполнителя",
+        "done": "Выполненные",
+        "archive": "Архив"
+      },
+      "stats": {
+        "todo": "К выполнению",
+        "inProgress": "В работе",
+        "overdue": "Просрочено",
+        "doneWeek": "Выполнено за неделю"
+      },
+      "filters": {
+        "search": "Поиск по названию или описанию",
+        "status": "Статус",
+        "assignee": "Исполнитель",
+        "due": "Срок",
+        "linked": "Связано с",
+        "priority": "Приоритет",
+        "reset": "Сбросить",
+        "any": "Любой",
+        "dueToday": "Сегодня",
+        "dueOverdue": "Просрочено",
+        "dueWeek": "На неделе",
+        "dueNone": "Без срока",
+        "linkedDeal": "Сделка",
+        "linkedContact": "Контакт",
+        "linkedNone": "Ничего",
+        "priorityPrefix": "Приоритет: {value}",
+        "dueLater": "Позже"
+      },
+      "columns": {
+        "task": "Задача",
+        "linked": "Связано с",
+        "assignee": "Исполнитель",
+        "priority": "Приоритет",
+        "due": "Срок",
+        "time": "Время"
+      },
+      "views": {
+        "list": "Список",
+        "board": "Доска",
+        "calendar": "Календарь"
+      },
+      "actions": {
+        "import": "Импорт",
+        "export": "Экспорт",
+        "importDone": "Импортировано: {imported}, пропущено: {skipped}",
+        "exportFailed": "Не удалось экспортировать"
+      },
+      "quick": {
+        "placeholder": "Новая задача, например: Позвонить Фарзону завтра 11:00",
+        "enter": "Enter",
+        "assigneeMe": "Исполнитель: я",
+        "priorityChip": "Приоритет: {value}"
+      },
+      "due": {
+        "none": "Без срока",
+        "today": "Сегодня",
+        "todayAt": "Сегодня, {time}",
+        "tomorrow": "Завтра",
+        "tomorrowAt": "Завтра, {time}",
+        "overdueBy": "Просрочено на {count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+        "unassigned": "Не назначен"
+      },
+      "bulk": {
+        "selected": "Выбрано: {count}",
+        "status": "Статус",
+        "assignee": "Исполнитель",
+        "priority": "Приоритет",
+        "due": "Срок",
+        "archive": "В архив",
+        "restore": "Восстановить",
+        "delete": "Удалить",
+        "clear": "Отменить выбор",
+        "deleteTitle": "Удалить выбранные задачи?",
+        "deleteDescription": "Будет удалено задач: {count}. Это действие необратимо.",
+        "failed": "Не удалось обработать: {count}"
+      },
+      "create": {
+        "titlePlaceholder": "Название задачи",
+        "descriptionPlaceholder": "Добавьте описание…",
+        "createAnother": "Создать ещё одну",
+        "hint": "Ctrl+Enter — создать",
+        "assignee": "Исполнитель",
+        "deal": "Сделка",
+        "contact": "Контакт",
+        "today": "Сегодня",
+        "tomorrow": "Завтра",
+        "nextWeek": "Через неделю",
+        "noDue": "Без срока",
+        "time": "Время",
+        "none": "Нет",
+        "submit": "Создать",
+        "save": "Сохранить",
+        "cancel": "Отмена"
+      },
+      "today": {
+        "summary": "{today, plural, one {# задача} few {# задачи} many {# задач} other {# задачи}} на сегодня, {overdue} просрочено",
+        "overdue": "Просрочено",
+        "today": "Сегодня",
+        "important": "Без срока, но важное",
+        "empty": "На сегодня задач нет"
+      },
+      "board": {
+        "empty": "Пусто"
+      },
+      "calendar": {
+        "more": "ещё {count}",
+        "noDue": "Без срока"
+      },
+      "emptyTab": "В этом разделе задач нет."
     },
     "communications": {
       "title": "Коммуникации",
@@ -470,6 +732,7 @@
         "empty": "Чаты Telegram не найдены.",
         "linkMethodBadge": {
           "AutoMatchedByPhone": "Автоматически сопоставлено",
+          "AutoCreated": "Создано автоматически",
           "ManuallyLinked": "Привязано вручную",
           "Unlinked": "Не привязано"
         }
@@ -1315,6 +1578,88 @@
         "notifications": "Уведомления",
         "aiUsage": "Использование AI",
         "platformAdmin": "Администрирование платформы"
+      },
+      "nav": {
+        "search": "Найти настройку",
+        "noResults": "Ничего не найдено",
+        "groups": {
+          "personal": "Личные",
+          "company": "Компания",
+          "channels": "Каналы",
+          "plan": "Тариф",
+          "security": "Безопасность",
+          "other": "Прочее"
+        },
+        "items": {
+          "profile": {
+            "title": "Профиль",
+            "subtitle": "Ваше имя, фото и контактные данные"
+          },
+          "notifications": {
+            "title": "Уведомления",
+            "subtitle": "Выберите, о чём и где вам сообщать"
+          },
+          "accountSecurity": {
+            "title": "Безопасность аккаунта",
+            "subtitle": "Пароль и защита вашей учётной записи"
+          },
+          "preferences": {
+            "title": "Оформление и язык",
+            "subtitle": "Тема, язык и личные предпочтения"
+          },
+          "general": {
+            "title": "Общие",
+            "subtitle": "Основные данные компании. Видны сотрудникам"
+          },
+          "branding": {
+            "title": "Брендинг",
+            "subtitle": "Логотип и фирменные цвета компании"
+          },
+          "branches": {
+            "title": "Филиалы",
+            "subtitle": "Каждый филиал видит только свои данные, владелец видит всё"
+          },
+          "departments": {
+            "title": "Отделы и команды",
+            "subtitle": "Структура компании и рабочие группы"
+          },
+          "team": {
+            "title": "Сотрудники",
+            "subtitle": "Участники компании, приглашения и доступ"
+          },
+          "roles": {
+            "title": "Роли и доступы",
+            "subtitle": "Права ролей по модулям"
+          },
+          "integrations": {
+            "title": "Интеграции",
+            "subtitle": "Подключите каналы, и все сообщения клиентов будут в одном окне"
+          },
+          "plan": {
+            "title": "Подписка и оплата",
+            "subtitle": "Тариф, лимиты и счета компании"
+          },
+          "usage": {
+            "title": "Использование",
+            "subtitle": "Текущее потребление лимитов тарифа"
+          },
+          "securityPolicy": {
+            "title": "Политика безопасности",
+            "subtitle": "Правила входа для всех сотрудников компании"
+          },
+          "sessions": {
+            "title": "Сессии",
+            "subtitle": "Активные входы в аккаунт"
+          },
+          "auditLog": {
+            "title": "Журнал аудита",
+            "subtitle": "История действий в системе"
+          },
+          "platformAdmin": {
+            "title": "Администрирование платформы",
+            "subtitle": "Внутренние инструменты платформы"
+          }
+        }
       }
     },
     "settingsPlatform": {
@@ -1424,7 +1769,9 @@
         "inviteSentTitle": "Код-приглашение отправлен на {email}",
         "inviteSentHint": "Пользователь введёт его в поле пароля на экране входа, чтобы присоединиться к вашему рабочему пространству.",
         "done": "Готово"
-      }
+      },
+      "columnLastLogin": "Последний вход",
+      "seats": "{used} из {total} мест"
     },
     "settingsRoles": {
       "title": "Роли и права",
@@ -1448,6 +1795,14 @@
         "title": "Удалить роль?",
         "description": "Вы уверены, что хотите удалить {name}? Это действие нельзя отменить.",
         "cancel": "Отмена"
+      },
+      "matrix": {
+        "module": "Модуль",
+        "view": "Просмотр",
+        "create": "Создание",
+        "edit": "Изменение",
+        "delete": "Удаление",
+        "export": "Экспорт"
       }
     },
     "settingsOrganization": {
@@ -1637,7 +1992,14 @@
     "settingsNotifications": {
       "title": "Настройки уведомлений",
       "subtitle": "Выберите, как вы хотите получать уведомления о каждом событии",
-      "columnType": "Событие"
+      "columnType": "Событие",
+      "groups": {
+        "deals": "Сделки",
+        "tasks": "Задачи",
+        "messages": "Сообщения",
+        "finance": "Финансы",
+        "team": "Команда"
+      }
     },
     "settingsIntegrations": {
       "title": "Интеграции",
@@ -1651,7 +2013,10 @@
         "telegram": "Telegram",
         "instagram": "Instagram",
         "email": "Email"
-      }
+      },
+      "active": "Активно",
+      "manage": "Управлять",
+      "connect": "Подключить"
     },
     "settingsAiUsage": {
       "title": "Использование AI",
@@ -1707,7 +2072,8 @@
       },
       "usage": {
         "title": "Использование",
-        "unlimited": "Без ограничений"
+        "unlimited": "Без ограничений",
+        "limitReached": "Лимит достигнут"
       },
       "features": {
         "title": "Функции",
@@ -1897,7 +2263,9 @@
       "InviteAccepted": "Приглашение принято",
       "RoleChanged": "Роль изменена",
       "DealStageChanged": "Стадия сделки изменена",
-      "NewMessage": "Новое сообщение"
+      "NewMessage": "Новое сообщение",
+      "IncomingCall": "Входящий звонок",
+      "MissedCall": "Пропущенный звонок"
     },
     "notificationChannel": {
       "InApp": "В приложении",

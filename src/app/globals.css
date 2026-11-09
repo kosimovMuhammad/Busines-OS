@@ -69,6 +69,13 @@
   --background: #f7f7fb;
   --surface: #ffffff;
   --surface-elevated: #f0f0f7;
+  /* View switcher (icon segmented control) */
+  --vs-track: #f0f0f7;
+  --vs-line: #e4e4ee;
+  --vs-tile: #dcdce8;
+  --vs-hover: #e4e4ee;
+  --vs-icon: #686880;
+  --vs-icon-active: #17171f;
   --border-subtle: #e4e4ee;
   --border-glow: rgba(124, 92, 255, 0.25);
 
@@ -123,6 +130,12 @@
   --background: #0a0a0f;
   --surface: #13131c;
   --surface-elevated: #1a1a26;
+  --vs-track: #24252b;
+  --vs-line: #2e2f36;
+  --vs-tile: #3a3c47;
+  --vs-hover: #2e2f36;
+  --vs-icon: #8b8d98;
+  --vs-icon-active: #e8e6e1;
   --border-subtle: #26263a;
   --border-glow: rgba(124, 92, 255, 0.35);
 
@@ -458,4 +471,15 @@
   background-color: #0e1621;
   background-image: radial-gradient(rgba(77,179,238,.07) 1.2px, transparent 1.4px), linear-gradient(160deg, #101c2b 0%, #0b1420 55%, #14202f 100%);
   background-size: 22px 22px, auto;
+}
+
+/* No native spin arrows on number inputs, anywhere. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
 }

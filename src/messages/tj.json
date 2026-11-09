@@ -1,5 +1,7 @@
 {
   "common": {
+    "copied": "Нусха шуд",
+    "copy": "Нусха гирифтан",
     "comingSoon": "Ин бахш ба зудӣ дастрас мешавад.",
     "error": {
       "generic": "Хатогӣ рух дод. Лутфан бори дигар кӯшиш кунед.",
@@ -211,7 +213,20 @@
         "tagsPlaceholder": "бо вергул ҷудо кунед",
         "notes": "Ёддоштҳо",
         "save": "Нигоҳ доштан",
-        "create": "Сохтан"
+        "create": "Сохтан",
+        "branch": "Филиал",
+        "selectBranch": "Филиалро интихоб кунед",
+        "createAnother": "Боз як тамос сохтан",
+        "cancel": "Бекор кардан",
+        "duplicate": "Тамос бо ин рақам аллакай вуҷуд дорад — {name}.",
+        "openDuplicate": "Кушодан",
+        "addTag": "Иловаи тег...",
+        "notesPlaceholder": "Тавсифи кӯтоҳи муштарӣ, ҷузъиёти муҳим...",
+        "firstNamePlaceholder": "Шаҳром",
+        "lastNamePlaceholder": "Назаров",
+        "positionPlaceholder": "Директор",
+        "companyPlaceholder": "ҶДММ «Помир Строй»",
+        "suggestedTags": "Яклухт,Чакана,Шартнома,Гарм,Хунук"
       },
       "timeline": {
         "title": "Хронология",
@@ -223,7 +238,100 @@
         "title": "Тамос нест карда шавад?",
         "description": "Шумо мутмаин ҳастед, ки мехоҳед {name}-ро нест кунед? Ин амал баргарданок нест.",
         "cancel": "Бекор кардан"
-      }
+      },
+      "columnName": "Ном",
+      "columnPhone": "Телефон",
+      "columnEmail": "Email",
+      "columnBranch": "Филиал",
+      "columnOwner": "Масъул",
+      "columnTags": "Тегҳо",
+      "columnDeals": "Созишҳо",
+      "columnActivity": "Фаъолияти охирин",
+      "allBranches": "Ҳамаи филиалҳо",
+      "branchFilter": "Филиал",
+      "ownerFilter": "Масъул",
+      "tagFilter": "Тегҳо",
+      "reset": "Тоза кардан",
+      "export": "Содирот",
+      "unassigned": "Таъин нашуда",
+      "shown": "Нишон дода шуд {from}–{to} аз {total}",
+      "selected": "Интихоб шуд: {count}",
+      "bulkDelete": "Нест кардан",
+      "clearSelection": "Бекор кардани интихоб",
+      "showArchived": "Бойгонӣ",
+      "bulkDeleteTitle": "Тамосҳои интихобшуда нест карда шаванд?",
+      "bulkDeleteDescription": "Тамосҳо нест мешаванд: {count}. Ин амал баргарданда нест.",
+      "quick": {
+        "openFull": "Кушодан",
+        "close": "Пӯшидан",
+        "write": "Навиштан",
+        "call": "Занг задан",
+        "deal": "Созиш",
+        "task": "Вазифа",
+        "phone": "Телефон",
+        "email": "Email",
+        "company": "Ширкат",
+        "branch": "Филиал",
+        "owner": "Масъул",
+        "tags": "Тегҳо",
+        "created": "Сохта шуд",
+        "updated": "Нав шуд",
+        "openDeals": "Созишҳои кушода",
+        "tasks": "Вазифаҳо",
+        "recentMessages": "Паёмҳои охирин",
+        "noDeals": "Созиш нест",
+        "noTasks": "Вазифа нест",
+        "noMessages": "Паём нест",
+        "edit": "Таҳрир",
+        "notFound": "Тамос ёфт нашуд"
+      },
+      "exportFailed": "Содироти тамосҳо номуваффақ шуд",
+      "tabs": {
+        "all": "Ҳама",
+        "mine": "Аз они ман",
+        "archive": "Бойгонӣ"
+      },
+      "stats": {
+        "total": "Ҳамагӣ тамосҳо",
+        "unassigned": "Бе масъул дар саҳифа",
+        "withEmail": "Бо email дар саҳифа"
+      },
+      "import": "Ворид кардан",
+      "importDone": "Ворид шуд: {imported}, гузаронида шуд: {skipped}",
+      "emptyTab": "Дар ин бахш тамос нест.",
+      "view": {
+        "table": "Ҷадвал",
+        "cards": "Кортҳо"
+      },
+      "card": {
+        "noOwner": "Таъин нашудааст",
+        "archived": "Дар бойгонӣ",
+        "deals": "{count, plural, one {# созиш} other {# созиш}}"
+      },
+      "quickAdd": {
+        "placeholder": "Зуд илова кардан: Шаҳром Назаров +992 90 123 45 67 shahrom@mail.tj",
+        "enter": "Enter",
+        "name": "Ном: {value}",
+        "phone": "Телефон: {value}",
+        "email": "Email: {value}",
+        "owner": "Масъул: ман"
+      },
+      "bulk": {
+        "selected": "Интихоб шуд: {count}",
+        "owner": "Масъул",
+        "branch": "Филиал",
+        "archive": "Ба бойгонӣ",
+        "restore": "Барқарор кардан",
+        "delete": "Нест кардан",
+        "clear": "Бекор кардани интихоб",
+        "failed": "Коркард нашуд"
+      },
+      "filtersLabel": {
+        "branch": "Филиал",
+        "owner": "Масъул",
+        "tag": "Тег"
+      },
+      "group": "Гурӯҳ"
     },
     "deals": {
       "title": "Қуттии муомилот",
@@ -289,6 +397,45 @@
         "cancel": "Бекор кардан"
       },
       "detail": {
+        "breadcrumb": "Вазифаҳо",
+        "status": "Ҳолат",
+        "priority": "Афзалият",
+        "assignee": "Иҷрокунанда",
+        "due": "Мӯҳлат",
+        "contact": "Тамос",
+        "deal": "Созиш",
+        "created": "Сохта шуд",
+        "description": "Тавсиф",
+        "noDescription": "Тавсиф нест",
+        "activity": "Фаъолият",
+        "noActivity": "Ҳанӯз фаъолият нест",
+        "markDone": "Иҷро шуд",
+        "markTodo": "Боз кардан",
+        "close": "Пӯшидан",
+        "copyLink": "Нусхаи истинод",
+        "linkCopied": "Истинод нусха шуд",
+        "archive": "Ба бойгонӣ",
+        "restore": "Барқарор кардан",
+        "noDue": "Бе мӯҳлат",
+        "hoursShort": "соат",
+        "minutesShort": "дақ",
+        "log": {
+          "created": "вазифаи «{title}»-ро сохт",
+          "status": "ҳолатро тағйир дод: {from} → {to}",
+          "statusTo": "ҳолатро муқаррар кард: {to}",
+          "priority": "афзалиятро тағйир дод: {from} → {to}",
+          "priorityTo": "афзалиятро муқаррар кард: {to}",
+          "title": "номро тағйир дод",
+          "description": "тавсифро тағйир дод",
+          "due": "мӯҳлатро тағйир дод: {value}",
+          "dueCleared": "мӯҳлатро бекор кард",
+          "assignee": "иҷрокунанда таъин кард: {name}",
+          "unassigned": "иҷрокунандаро гирифт",
+          "deal": "созиши алоқамандро тағйир дод",
+          "contact": "тамоси алоқамандро тағйир дод",
+          "archived": "ба бойгонӣ фиристод",
+          "restored": "аз бойгонӣ баргардонд"
+        },
         "startTimer": "Сар кардани вақт",
         "stopTimer": "Қатъ кардан",
         "timeEntries": "Сабтҳои вақт",
@@ -297,7 +444,122 @@
         "deleteEntry": "Нест кардани сабт",
         "deleteTask": "Нест кардани вазифа",
         "editTask": "Таҳрир"
-      }
+      },
+      "tabs": {
+        "my": "Вазифаҳои ман",
+        "all": "Ҳама",
+        "today": "Имрӯз",
+        "overdue": "Гузаштаи мӯҳлат",
+        "unassigned": "Бе иҷрокунанда",
+        "done": "Иҷрошуда",
+        "archive": "Бойгонӣ"
+      },
+      "stats": {
+        "todo": "Барои иҷро",
+        "inProgress": "Дар кор",
+        "overdue": "Гузаштаи мӯҳлат",
+        "doneWeek": "Дар ҳафта иҷро шуд"
+      },
+      "filters": {
+        "search": "Ҷустуҷӯ аз рӯи ном ё тавсиф",
+        "status": "Ҳолат",
+        "assignee": "Иҷрокунанда",
+        "due": "Мӯҳлат",
+        "linked": "Алоқаманд ба",
+        "priority": "Афзалият",
+        "reset": "Бекор кардан",
+        "any": "Ҳар кадом",
+        "dueToday": "Имрӯз",
+        "dueOverdue": "Гузаштаи мӯҳлат",
+        "dueWeek": "Дар ҳафта",
+        "dueNone": "Бе мӯҳлат",
+        "linkedDeal": "Созиш",
+        "linkedContact": "Тамос",
+        "linkedNone": "Ҳеҷ чиз",
+        "priorityPrefix": "Афзалият: {value}",
+        "dueLater": "Баъдтар"
+      },
+      "columns": {
+        "task": "Вазифа",
+        "linked": "Алоқаманд ба",
+        "assignee": "Иҷрокунанда",
+        "priority": "Афзалият",
+        "due": "Мӯҳлат",
+        "time": "Вақт"
+      },
+      "views": {
+        "list": "Рӯйхат",
+        "board": "Тахта",
+        "calendar": "Тақвим"
+      },
+      "actions": {
+        "import": "Ворид кардан",
+        "export": "Экспорт",
+        "importDone": "Ворид шуд: {imported}, гузаронида шуд: {skipped}",
+        "exportFailed": "Экспорт иҷро нашуд"
+      },
+      "quick": {
+        "placeholder": "Вазифаи нав, масалан: Ба Фарзон фардо соати 11:00 занг зан",
+        "enter": "Enter",
+        "assigneeMe": "Иҷрокунанда: ман",
+        "priorityChip": "Афзалият: {value}"
+      },
+      "due": {
+        "none": "Бе мӯҳлат",
+        "today": "Имрӯз",
+        "todayAt": "Имрӯз, {time}",
+        "tomorrow": "Фардо",
+        "tomorrowAt": "Фардо, {time}",
+        "overdueBy": "{count} рӯз гузаштааст",
+        "unassigned": "Таъин нашудааст"
+      },
+      "bulk": {
+        "selected": "Интихоб шуд: {count}",
+        "status": "Ҳолат",
+        "assignee": "Иҷрокунанда",
+        "priority": "Афзалият",
+        "due": "Мӯҳлат",
+        "archive": "Ба бойгонӣ",
+        "restore": "Барқарор кардан",
+        "delete": "Нест кардан",
+        "clear": "Бекор кардани интихоб",
+        "deleteTitle": "Вазифаҳои интихобшуда нест карда шаванд?",
+        "deleteDescription": "{count} вазифа нест карда мешавад. Ин амал бозгашт надорад.",
+        "failed": "Коркард нашуд: {count}"
+      },
+      "create": {
+        "titlePlaceholder": "Номи вазифа",
+        "descriptionPlaceholder": "Тавсиф илова кунед…",
+        "createAnother": "Боз як вазифа эҷод кардан",
+        "hint": "Ctrl+Enter — эҷод кардан",
+        "assignee": "Иҷрокунанда",
+        "deal": "Созиш",
+        "contact": "Тамос",
+        "today": "Имрӯз",
+        "tomorrow": "Фардо",
+        "nextWeek": "Баъд аз як ҳафта",
+        "noDue": "Бе мӯҳлат",
+        "time": "Вақт",
+        "none": "Не",
+        "submit": "Эҷод кардан",
+        "save": "Нигоҳ доштан",
+        "cancel": "Бекор кардан"
+      },
+      "today": {
+        "summary": "{today} вазифа барои имрӯз, {overdue} гузаштааст",
+        "overdue": "Гузаштаи мӯҳлат",
+        "today": "Имрӯз",
+        "important": "Бе мӯҳлат, вале муҳим",
+        "empty": "Барои имрӯз вазифа нест"
+      },
+      "board": {
+        "empty": "Холӣ"
+      },
+      "calendar": {
+        "more": "боз {count}",
+        "noDue": "Бе мӯҳлат"
+      },
+      "emptyTab": "Дар ин бахш вазифа нест."
     },
     "communications": {
       "title": "Алоқаҳо",
@@ -470,6 +732,7 @@
         "empty": "Ягон чати Telegram ёфт нашуд.",
         "linkMethodBadge": {
           "AutoMatchedByPhone": "Ба таври худкор мувофиқ карда шуд",
+          "AutoCreated": "Ба таври худкор сохта шуд",
           "ManuallyLinked": "Дастӣ пайваст карда шуд",
           "Unlinked": "Пайваст нашуда"
         }
@@ -1315,6 +1578,88 @@
         "notifications": "Огоҳиномаҳо",
         "aiUsage": "Истифодаи AI",
         "platformAdmin": "Идоракунии платформа"
+      },
+      "nav": {
+        "search": "Ҷустуҷӯи танзимот",
+        "noResults": "Чизе ёфт нашуд",
+        "groups": {
+          "personal": "Шахсӣ",
+          "company": "Ширкат",
+          "channels": "Каналҳо",
+          "plan": "Тариф",
+          "security": "Бехатарӣ",
+          "other": "Дигар"
+        },
+        "items": {
+          "profile": {
+            "title": "Профил",
+            "subtitle": "Ном, акс ва маълумоти тамоси шумо"
+          },
+          "notifications": {
+            "title": "Огоҳиномаҳо",
+            "subtitle": "Интихоб кунед, дар бораи чӣ ва дар куҷо огоҳ шавед"
+          },
+          "accountSecurity": {
+            "title": "Бехатарии ҳисоб",
+            "subtitle": "Рамз ва ҳифзи ҳисоби шумо"
+          },
+          "preferences": {
+            "title": "Намуди зоҳирӣ ва забон",
+            "subtitle": "Мавзӯъ, забон ва афзалиятҳои шахсӣ"
+          },
+          "general": {
+            "title": "Умумӣ",
+            "subtitle": "Маълумоти асосии ширкат. Барои кормандон намоён аст"
+          },
+          "branding": {
+            "title": "Брендинг",
+            "subtitle": "Логотип ва рангҳои фирмавии ширкат"
+          },
+          "branches": {
+            "title": "Филиалҳо",
+            "subtitle": "Ҳар филиал танҳо маълумоти худро мебинад, соҳиб ҳама чизро"
+          },
+          "departments": {
+            "title": "Шуъбаҳо ва дастаҳо",
+            "subtitle": "Сохтори ширкат ва гурӯҳҳои корӣ"
+          },
+          "team": {
+            "title": "Кормандон",
+            "subtitle": "Аъзоёни ширкат, даъватномаҳо ва дастрасӣ"
+          },
+          "roles": {
+            "title": "Нақшҳо ва дастрасӣ",
+            "subtitle": "Иҷозатҳои нақшҳо аз рӯи модулҳо"
+          },
+          "integrations": {
+            "title": "Интегратсияҳо",
+            "subtitle": "Каналҳоро пайваст кунед, ҳамаи паёмҳои мизоҷон дар як ҷо мешаванд"
+          },
+          "plan": {
+            "title": "Обуна ва пардохт",
+            "subtitle": "Тариф, маҳдудиятҳо ва ҳисобномаҳои ширкат"
+          },
+          "usage": {
+            "title": "Истифода",
+            "subtitle": "Истифодаи ҷории маҳдудиятҳои тариф"
+          },
+          "securityPolicy": {
+            "title": "Сиёсати бехатарӣ",
+            "subtitle": "Қоидаҳои вуруд барои ҳамаи кормандони ширкат"
+          },
+          "sessions": {
+            "title": "Сессияҳо",
+            "subtitle": "Вурудҳои фаъол ба ҳисоби шумо"
+          },
+          "auditLog": {
+            "title": "Журнали аудит",
+            "subtitle": "Таърихи амалҳо дар система"
+          },
+          "platformAdmin": {
+            "title": "Идоракунии платформа",
+            "subtitle": "Абзорҳои дохилии платформа"
+          }
+        }
       }
     },
     "settingsPlatform": {
@@ -1424,7 +1769,9 @@
         "inviteSentTitle": "Рамзи даъват ба {email} фиристода шуд",
         "inviteSentHint": "Корбар онро дар майдони рамз дар экрани воридшавӣ ворид мекунад, то ба фазои кории шумо ҳамроҳ шавад.",
         "done": "Тайёр"
-      }
+      },
+      "columnLastLogin": "Вурудии охирин",
+      "seats": "{used} аз {total} ҷой"
     },
     "settingsRoles": {
       "title": "Нақшҳо ва иҷозатҳо",
@@ -1448,6 +1795,14 @@
         "title": "Нақш нест карда шавад?",
         "description": "Шумо мутмаин ҳастед, ки мехоҳед {name}-ро нест кунед? Ин амалро бекор кардан мумкин нест.",
         "cancel": "Бекор кардан"
+      },
+      "matrix": {
+        "module": "Модул",
+        "view": "Дидан",
+        "create": "Эҷод",
+        "edit": "Тағйир",
+        "delete": "Нест кардан",
+        "export": "Экспорт"
       }
     },
     "settingsOrganization": {
@@ -1637,7 +1992,14 @@
     "settingsNotifications": {
       "title": "Танзимоти огоҳиномаҳо",
       "subtitle": "Интихоб кунед, ки чӣ тавр барои ҳар рӯйдод огоҳ шавед",
-      "columnType": "Рӯйдод"
+      "columnType": "Рӯйдод",
+      "groups": {
+        "deals": "Созишҳо",
+        "tasks": "Вазифаҳо",
+        "messages": "Паёмҳо",
+        "finance": "Молия",
+        "team": "Даста"
+      }
     },
     "settingsIntegrations": {
       "title": "Интегратсияҳо",
@@ -1651,7 +2013,10 @@
         "telegram": "Telegram",
         "instagram": "Instagram",
         "email": "Email"
-      }
+      },
+      "active": "Фаъол",
+      "manage": "Идора кардан",
+      "connect": "Пайваст кардан"
     },
     "settingsAiUsage": {
       "title": "Истифодаи AI",
@@ -1707,7 +2072,8 @@
       },
       "usage": {
         "title": "Истифода",
-        "unlimited": "Бемаҳдудият"
+        "unlimited": "Бемаҳдудият",
+        "limitReached": "Маҳдудият ба охир расид"
       },
       "features": {
         "title": "Хусусиятҳо",
@@ -1897,7 +2263,9 @@
       "InviteAccepted": "Даъват қабул шуд",
       "RoleChanged": "Нақш тағйир ёфт",
       "DealStageChanged": "Марҳилаи муомила тағйир ёфт",
-      "NewMessage": "Паёми нав"
+      "NewMessage": "Паёми нав",
+      "IncomingCall": "Занги воридотӣ",
+      "MissedCall": "Занги аз даст рафта"
     },
     "notificationChannel": {
       "InApp": "Дар барнома",

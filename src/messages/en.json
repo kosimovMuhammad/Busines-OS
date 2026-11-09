@@ -1,5 +1,7 @@
 {
   "common": {
+    "copied": "Copied",
+    "copy": "Copy",
     "comingSoon": "This section is coming soon.",
     "error": {
       "generic": "Something went wrong. Please try again.",
@@ -211,7 +213,20 @@
         "tagsPlaceholder": "comma-separated",
         "notes": "Notes",
         "save": "Save",
-        "create": "Create"
+        "create": "Create",
+        "branch": "Branch",
+        "selectBranch": "Select branch",
+        "createAnother": "Create another",
+        "cancel": "Cancel",
+        "duplicate": "A contact with this number already exists — {name}.",
+        "openDuplicate": "Open",
+        "addTag": "Add tag...",
+        "notesPlaceholder": "Short description of the client, important details...",
+        "firstNamePlaceholder": "John",
+        "lastNamePlaceholder": "Smith",
+        "positionPlaceholder": "Director",
+        "companyPlaceholder": "Acme Ltd.",
+        "suggestedTags": "Wholesale,Retail,Contract,Warm,Cold"
       },
       "timeline": {
         "title": "Timeline",
@@ -223,7 +238,100 @@
         "title": "Delete contact?",
         "description": "Are you sure you want to delete {name}? This action cannot be undone.",
         "cancel": "Cancel"
-      }
+      },
+      "columnName": "Name",
+      "columnPhone": "Phone",
+      "columnEmail": "Email",
+      "columnBranch": "Branch",
+      "columnOwner": "Owner",
+      "columnTags": "Tags",
+      "columnDeals": "Deals",
+      "columnActivity": "Last activity",
+      "allBranches": "All branches",
+      "branchFilter": "Branch",
+      "ownerFilter": "Owner",
+      "tagFilter": "Tags",
+      "reset": "Reset",
+      "export": "Export",
+      "unassigned": "Unassigned",
+      "shown": "Showing {from}–{to} of {total}",
+      "selected": "Selected: {count}",
+      "bulkDelete": "Delete",
+      "clearSelection": "Clear selection",
+      "showArchived": "Archive",
+      "bulkDeleteTitle": "Delete selected contacts?",
+      "bulkDeleteDescription": "{count} contacts will be deleted. This cannot be undone.",
+      "quick": {
+        "openFull": "Open",
+        "close": "Close",
+        "write": "Message",
+        "call": "Call",
+        "deal": "Deal",
+        "task": "Task",
+        "phone": "Phone",
+        "email": "Email",
+        "company": "Company",
+        "branch": "Branch",
+        "owner": "Owner",
+        "tags": "Tags",
+        "created": "Created",
+        "updated": "Updated",
+        "openDeals": "Open deals",
+        "tasks": "Tasks",
+        "recentMessages": "Recent messages",
+        "noDeals": "No deals",
+        "noTasks": "No tasks",
+        "noMessages": "No messages",
+        "edit": "Edit",
+        "notFound": "Contact not found"
+      },
+      "exportFailed": "Failed to export contacts",
+      "tabs": {
+        "all": "All",
+        "mine": "Mine",
+        "archive": "Archive"
+      },
+      "stats": {
+        "total": "Total contacts",
+        "unassigned": "Unassigned on page",
+        "withEmail": "With email on page"
+      },
+      "import": "Import",
+      "importDone": "Imported: {imported}, skipped: {skipped}",
+      "emptyTab": "No contacts in this section.",
+      "view": {
+        "table": "Table",
+        "cards": "Cards"
+      },
+      "card": {
+        "noOwner": "Unassigned",
+        "archived": "Archived",
+        "deals": "{count, plural, one {# deal} other {# deals}}"
+      },
+      "quickAdd": {
+        "placeholder": "Quick add: Shahrom Nazarov +992 90 123 45 67 shahrom@mail.tj",
+        "enter": "Enter",
+        "name": "Name: {value}",
+        "phone": "Phone: {value}",
+        "email": "Email: {value}",
+        "owner": "Owner: me"
+      },
+      "bulk": {
+        "selected": "Selected: {count}",
+        "owner": "Owner",
+        "branch": "Branch",
+        "archive": "Archive",
+        "restore": "Restore",
+        "delete": "Delete",
+        "clear": "Clear selection",
+        "failed": "Failed to process"
+      },
+      "filtersLabel": {
+        "branch": "Branch",
+        "owner": "Owner",
+        "tag": "Tag"
+      },
+      "group": "Group"
     },
     "deals": {
       "title": "Deals Pipeline",
@@ -289,6 +397,45 @@
         "cancel": "Cancel"
       },
       "detail": {
+        "breadcrumb": "Tasks",
+        "status": "Status",
+        "priority": "Priority",
+        "assignee": "Assignee",
+        "due": "Due",
+        "contact": "Contact",
+        "deal": "Deal",
+        "created": "Created",
+        "description": "Description",
+        "noDescription": "No description",
+        "activity": "Activity",
+        "noActivity": "No activity yet",
+        "markDone": "Mark as done",
+        "markTodo": "Reopen",
+        "close": "Close",
+        "copyLink": "Copy link",
+        "linkCopied": "Link copied",
+        "archive": "Archive",
+        "restore": "Restore",
+        "noDue": "No due date",
+        "hoursShort": "h",
+        "minutesShort": "min",
+        "log": {
+          "created": "created the task “{title}”",
+          "status": "changed status: {from} → {to}",
+          "statusTo": "set status: {to}",
+          "priority": "changed priority: {from} → {to}",
+          "priorityTo": "set priority: {to}",
+          "title": "changed the title",
+          "description": "changed the description",
+          "due": "changed the due date: {value}",
+          "dueCleared": "removed the due date",
+          "assignee": "assigned to {name}",
+          "unassigned": "removed the assignee",
+          "deal": "changed the linked deal",
+          "contact": "changed the linked contact",
+          "archived": "archived the task",
+          "restored": "restored the task from archive"
+        },
         "startTimer": "Start timer",
         "stopTimer": "Stop timer",
         "timeEntries": "Time entries",
@@ -297,7 +444,122 @@
         "deleteEntry": "Delete entry",
         "deleteTask": "Delete task",
         "editTask": "Edit"
-      }
+      },
+      "tabs": {
+        "my": "My tasks",
+        "all": "All",
+        "today": "Today",
+        "overdue": "Overdue",
+        "unassigned": "Unassigned",
+        "done": "Done",
+        "archive": "Archive"
+      },
+      "stats": {
+        "todo": "To do",
+        "inProgress": "In progress",
+        "overdue": "Overdue",
+        "doneWeek": "Done this week"
+      },
+      "filters": {
+        "search": "Search by title or description",
+        "status": "Status",
+        "assignee": "Assignee",
+        "due": "Due",
+        "linked": "Linked to",
+        "priority": "Priority",
+        "reset": "Reset",
+        "any": "Any",
+        "dueToday": "Today",
+        "dueOverdue": "Overdue",
+        "dueWeek": "This week",
+        "dueNone": "No due date",
+        "linkedDeal": "Deal",
+        "linkedContact": "Contact",
+        "linkedNone": "Nothing",
+        "priorityPrefix": "Priority: {value}",
+        "dueLater": "Later"
+      },
+      "columns": {
+        "task": "Task",
+        "linked": "Linked to",
+        "assignee": "Assignee",
+        "priority": "Priority",
+        "due": "Due",
+        "time": "Time"
+      },
+      "views": {
+        "list": "List",
+        "board": "Board",
+        "calendar": "Calendar"
+      },
+      "actions": {
+        "import": "Import",
+        "export": "Export",
+        "importDone": "Imported: {imported}, skipped: {skipped}",
+        "exportFailed": "Export failed"
+      },
+      "quick": {
+        "placeholder": "New task, e.g. Call Farzon tomorrow 11:00",
+        "enter": "Enter",
+        "assigneeMe": "Assignee: me",
+        "priorityChip": "Priority: {value}"
+      },
+      "due": {
+        "none": "No due date",
+        "today": "Today",
+        "todayAt": "Today, {time}",
+        "tomorrow": "Tomorrow",
+        "tomorrowAt": "Tomorrow, {time}",
+        "overdueBy": "Overdue by {count, plural, one {# day} other {# days}}",
+        "unassigned": "Unassigned"
+      },
+      "bulk": {
+        "selected": "Selected: {count}",
+        "status": "Status",
+        "assignee": "Assignee",
+        "priority": "Priority",
+        "due": "Due",
+        "archive": "Archive",
+        "restore": "Restore",
+        "delete": "Delete",
+        "clear": "Clear selection",
+        "deleteTitle": "Delete selected tasks?",
+        "deleteDescription": "{count} tasks will be deleted. This cannot be undone.",
+        "failed": "Failed to process: {count}"
+      },
+      "create": {
+        "titlePlaceholder": "Task title",
+        "descriptionPlaceholder": "Add a description…",
+        "createAnother": "Create another",
+        "hint": "Ctrl+Enter to create",
+        "assignee": "Assignee",
+        "deal": "Deal",
+        "contact": "Contact",
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "nextWeek": "In a week",
+        "noDue": "No due date",
+        "time": "Time",
+        "none": "None",
+        "submit": "Create",
+        "save": "Save",
+        "cancel": "Cancel"
+      },
+      "today": {
+        "summary": "{today, plural, one {# task} other {# tasks}} for today, {overdue} overdue",
+        "overdue": "Overdue",
+        "today": "Today",
+        "important": "No due date, but important",
+        "empty": "No tasks for today"
+      },
+      "board": {
+        "empty": "Empty"
+      },
+      "calendar": {
+        "more": "{count} more",
+        "noDue": "No due date"
+      },
+      "emptyTab": "No tasks in this section."
     },
     "communications": {
       "title": "Communications",
@@ -470,6 +732,7 @@
         "empty": "No Telegram chats found.",
         "linkMethodBadge": {
           "AutoMatchedByPhone": "Auto-matched",
+          "AutoCreated": "Auto-created",
           "ManuallyLinked": "Manually linked",
           "Unlinked": "Unlinked"
         }
@@ -1315,6 +1578,88 @@
         "notifications": "Notifications",
         "aiUsage": "AI Usage",
         "platformAdmin": "Platform Admin"
+      },
+      "nav": {
+        "search": "Search settings",
+        "noResults": "Nothing found",
+        "groups": {
+          "personal": "Personal",
+          "company": "Company",
+          "channels": "Channels",
+          "plan": "Plan",
+          "security": "Security",
+          "other": "Other"
+        },
+        "items": {
+          "profile": {
+            "title": "Profile",
+            "subtitle": "Your name, photo and contact details"
+          },
+          "notifications": {
+            "title": "Notifications",
+            "subtitle": "Choose what to be notified about and where"
+          },
+          "accountSecurity": {
+            "title": "Account security",
+            "subtitle": "Password and protection of your account"
+          },
+          "preferences": {
+            "title": "Appearance & language",
+            "subtitle": "Theme, language and personal preferences"
+          },
+          "general": {
+            "title": "General",
+            "subtitle": "Core company details. Visible to employees"
+          },
+          "branding": {
+            "title": "Branding",
+            "subtitle": "Company logo and brand colors"
+          },
+          "branches": {
+            "title": "Branches",
+            "subtitle": "Each branch sees only its own data, the owner sees everything"
+          },
+          "departments": {
+            "title": "Departments & teams",
+            "subtitle": "Company structure and working groups"
+          },
+          "team": {
+            "title": "Employees",
+            "subtitle": "Company members, invitations and access"
+          },
+          "roles": {
+            "title": "Roles & access",
+            "subtitle": "Role permissions per module"
+          },
+          "integrations": {
+            "title": "Integrations",
+            "subtitle": "Connect channels and keep all customer messages in one place"
+          },
+          "plan": {
+            "title": "Subscription & billing",
+            "subtitle": "Plan, limits and company invoices"
+          },
+          "usage": {
+            "title": "Usage",
+            "subtitle": "Current consumption of plan limits"
+          },
+          "securityPolicy": {
+            "title": "Security policy",
+            "subtitle": "Sign-in rules for all company employees"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "subtitle": "Active sign-ins to your account"
+          },
+          "auditLog": {
+            "title": "Audit log",
+            "subtitle": "History of actions in the system"
+          },
+          "platformAdmin": {
+            "title": "Platform admin",
+            "subtitle": "Internal platform tools"
+          }
+        }
       }
     },
     "settingsPlatform": {
@@ -1424,7 +1769,9 @@
         "inviteSentTitle": "An invite code was sent to {email}",
         "inviteSentHint": "They'll enter it in the password field on the login screen to join your workspace.",
         "done": "Done"
-      }
+      },
+      "columnLastLogin": "Last sign-in",
+      "seats": "{used} of {total} seats"
     },
     "settingsRoles": {
       "title": "Roles & Permissions",
@@ -1448,6 +1795,14 @@
         "title": "Delete role?",
         "description": "Are you sure you want to delete {name}? This action cannot be undone.",
         "cancel": "Cancel"
+      },
+      "matrix": {
+        "module": "Module",
+        "view": "View",
+        "create": "Create",
+        "edit": "Edit",
+        "delete": "Delete",
+        "export": "Export"
       }
     },
     "settingsOrganization": {
@@ -1637,7 +1992,14 @@
     "settingsNotifications": {
       "title": "Notification Preferences",
       "subtitle": "Choose how you want to be notified for each event",
-      "columnType": "Event"
+      "columnType": "Event",
+      "groups": {
+        "deals": "Deals",
+        "tasks": "Tasks",
+        "messages": "Messages",
+        "finance": "Finance",
+        "team": "Team"
+      }
     },
     "settingsIntegrations": {
       "title": "Integrations",
@@ -1651,7 +2013,10 @@
         "telegram": "Telegram",
         "instagram": "Instagram",
         "email": "Email"
-      }
+      },
+      "active": "Active",
+      "manage": "Manage",
+      "connect": "Connect"
     },
     "settingsAiUsage": {
       "title": "AI Usage",
@@ -1707,7 +2072,8 @@
       },
       "usage": {
         "title": "Usage",
-        "unlimited": "Unlimited"
+        "unlimited": "Unlimited",
+        "limitReached": "Limit reached"
       },
       "features": {
         "title": "Features",
@@ -1897,7 +2263,9 @@
       "InviteAccepted": "Invite accepted",
       "RoleChanged": "Role changed",
       "DealStageChanged": "Deal stage changed",
-      "NewMessage": "New message"
+      "NewMessage": "New message",
+      "IncomingCall": "Incoming call",
+      "MissedCall": "Missed call"
     },
     "notificationChannel": {
       "InApp": "In-App",
