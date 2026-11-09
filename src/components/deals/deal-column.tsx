@@ -8,13 +8,10 @@ import { Minimize2, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
 import { DealCard } from "./deal-card";
-import { STAGE_COLOR } from "./deal-stage-visuals";
-import type { Deal } from "@/types/api";
-import type { DealStage } from "@/types/enums";
+import type { Deal, PipelineStage } from "@/types/api";
 
 export function DealColumn({
   stage,
-  label,
   deals,
   contactNameById,
   ownerNameById,
@@ -22,19 +19,18 @@ export function DealColumn({
   onCardClick,
   onQuickAdd,
 }: {
-  stage: DealStage;
-  label: string;
+  stage: PipelineStage;
   deals: Deal[];
   contactNameById: Map<string, string>;
   ownerNameById: Map<string, string>;
   activeDealId: string | null;
   onCardClick: (deal: Deal) => void;
-  onQuickAdd: (stage: DealStage) => void;
+  onQuickAdd: (stageId: string) => void;
 }) {
   const t = useTranslations("pages.deals");
   const canMutate = useCanMutate();
   const [collapsed, setCollapsed] = useState(false);
-  const { setNodeRef, isOver } = useDroppable({ id: stage });
+  const { setNodeRef, isOver } = useDroppable({ id: stage.id });
 
   const itemIds = deals.map((d) => d.id);
 
@@ -44,10 +40,10 @@ export function DealColumn({
         <div className="flex min-w-0 items-center gap-2">
           <span
             className="size-2.5 shrink-0 rounded-full"
-            style={{ background: STAGE_COLOR[stage] }}
+            style={{ background: stage.color }}
             aria-hidden
           />
-          <span className="truncate text-sm font-medium text-text-primary">{label}</span>
+          <span className="truncate text-sm font-medium text-text-primary">{stage.name}</span>
           <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-xs text-text-secondary">
             {deals.length}
           </span>
@@ -66,7 +62,7 @@ export function DealColumn({
           {canMutate && (
             <button
               type="button"
-              onClick={() => onQuickAdd(stage)}
+              onClick={() => onQuickAdd(stage.id)}
               aria-label={t("createDeal")}
               className="flex size-6 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-surface-elevated hover:text-text-primary"
             >
@@ -99,7 +95,7 @@ export function DealColumn({
             {canMutate && (
               <button
                 type="button"
-                onClick={() => onQuickAdd(stage)}
+                onClick={() => onQuickAdd(stage.id)}
                 className="mt-1 flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-2 text-left text-xs text-text-tertiary transition-colors hover:bg-surface-elevated hover:text-text-secondary"
               >
                 <Plus className="size-3.5" />

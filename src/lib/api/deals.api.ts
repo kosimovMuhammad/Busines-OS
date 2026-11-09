@@ -1,11 +1,18 @@
 import { baseApi } from "./baseApi";
-import type { CreateDealRequest, Deal, UpdateDealRequest } from "@/types/api";
+import type {
+  CreateDealRequest,
+  Deal,
+  DealStageHistoryEntry,
+  UpdateDealRequest,
+} from "@/types/api";
 import type { DealStage } from "@/types/enums";
 
 export type DealsQueryArgs = {
   stage?: DealStage;
   ownerId?: string;
   contactId?: string;
+  pipelineId?: string;
+  stageId?: string;
 };
 
 // The API serializes decimal fields (e.g. `value`) as strings; coerce to
@@ -72,6 +79,25 @@ export const dealsApi = baseApi.injectEndpoints({
         { type: "Deals", id: "LIST" },
       ],
     }),
+    // Stage changes on the pipeline-aware API. lostReason is required by the
+    // server when the target stage has type "Lost".
+    moveDeal: builder.mutation<Deal, { id: string; stageId: string; lostReason?: string }>({
+      query: ({ id, stageId, lostReason }) => ({
+        url: `/deals/${id}/move`,
+        method: "POST",
+        body: { stageId, lostReason },
+      }),
+      transformResponse: normalizeDeal,
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: "Deals", id },
+        { type: "Deals", id: "LIST" },
+        { type: "Pipelines", id: "LIST" },
+      ],
+    }),
+    getDealStageHistory: builder.query<DealStageHistoryEntry[], string>({
+      query: (id) => `/deals/${id}/stage-history`,
+      providesTags: (_result, _error, id) => [{ type: "Deals", id }],
+    }),
     removeDeal: builder.mutation<void, string>({
       query: (id) => ({ url: `/deals/${id}`, method: "DELETE" }),
       invalidatesTags: [{ type: "Deals", id: "LIST" }],
@@ -85,5 +111,7 @@ export const {
   useCreateDealMutation,
   useUpdateDealMutation,
   useUpdateDealStageMutation,
+  useMoveDealMutation,
+  useGetDealStageHistoryQuery,
   useRemoveDealMutation,
 } = dealsApi;

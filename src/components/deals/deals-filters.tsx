@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { Search } from "lucide-react";
 import { useGetUsersQuery } from "@/lib/api/users.api";
 import {
@@ -22,18 +23,22 @@ export function DealsFilters({
   ownerId,
   onOwnerIdChange,
   onCreate,
+  leading,
 }: {
   search: string;
   onSearchChange: (value: string) => void;
   ownerId: string;
   onOwnerIdChange: (value: string) => void;
   onCreate: () => void;
+  // Rendered before the search box (the pipeline switcher).
+  leading?: ReactNode;
 }) {
   const t = useTranslations("pages.deals");
   const { data: users } = useGetUsersQuery();
 
   return (
     <div className="flex flex-wrap items-center gap-3">
+      {leading}
       <div className="relative min-w-64 flex-1">
         <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-text-tertiary" />
         <input

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
@@ -24,23 +24,15 @@ import { useGetUsersQuery } from "@/lib/api/users.api";
 import {
   useCreateDealMutation,
   useUpdateDealMutation,
-  useUpdateDealStageMutation,
+  useMoveDealMutation,
 } from "@/lib/api/deals.api";
+import { useGetPipelinesQuery } from "@/lib/api/pipelines.api";
 import { createDealSchema, type DealFormValues } from "@/lib/schemas/deal.schema";
 import { cn } from "@/lib/utils";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
 import type { Contact, Deal } from "@/types/api";
-import type { DealStage } from "@/types/enums";
 
 const UNASSIGNED = "__unassigned__";
-const STAGES: DealStage[] = [
-  "Lead",
-  "Qualified",
-  "Proposal",
-  "Negotiation",
-  "Won",
-  "Lost",
-];
 
 const inputClass =
   "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
@@ -50,7 +42,8 @@ export function DealFormSheet({
   onOpenChange,
   deal,
   contacts,
-  defaultStage,
+  defaultPipelineId,
+  defaultStageId,
   defaultContactId,
   onDelete,
 }: {
@@ -58,20 +51,21 @@ export function DealFormSheet({
   onOpenChange: (open: boolean) => void;
   deal: Deal | null;
   contacts: Contact[];
-  defaultStage?: DealStage;
+  defaultPipelineId?: string;
+  defaultStageId?: string;
   defaultContactId?: string;
   onDelete?: () => void;
 }) {
   const t = useTranslations("pages.deals.form");
-  const tStage = useTranslations("enums.dealStage");
   const tValidation = useTranslations("validation");
   const isEdit = !!deal;
 
   const { data: users } = useGetUsersQuery();
   const [createDeal, { isLoading: isCreating }] = useCreateDealMutation();
   const [updateDeal, { isLoading: isUpdating }] = useUpdateDealMutation();
-  const [updateDealStage, { isLoading: isUpdatingStage }] = useUpdateDealStageMutation();
-  const isSubmitting = isCreating || isUpdating || isUpdatingStage;
+  const [moveDeal, { isLoading: isMoving }] = useMoveDealMutation();
+  const { data: pipelines } = useGetPipelinesQuery();
+  const isSubmitting = isCreating || isUpdating || isMoving;
   const canMutate = useCanMutate();
 
   const {
@@ -79,6 +73,7 @@ export function DealFormSheet({
     handleSubmit,
     reset,
     setValue,
+    setError,
     watch,
     formState: { errors },
   } = useForm<DealFormValues>({
@@ -91,6 +86,23 @@ export function DealFormSheet({
     defaultValues: { title: "", contactId: "" },
   });
 
+  // Initial pipeline + stage: the deal's own, else the requested ones, else the default pipeline's first stage.
+  const initial = useMemo(() => {
+    if (!pipelines?.length) return { pipelineId: "", stageId: "" };
+    const stageOwner = (deal?.stageId ?? defaultStageId)
+      ? pipelines.find((p) => p.stages.some((st) => st.id === (deal?.stageId ?? defaultStageId)))
+      : undefined;
+    const pipeline =
+      stageOwner ??
+      pipelines.find((p) => p.id === (deal?.pipelineId ?? defaultPipelineId)) ??
+      pipelines.find((p) => p.isDefault) ??
+      pipelines[0];
+    const ordered = [...pipeline.stages].sort((a, b) => a.order - b.order);
+    const wanted = deal?.stageId ?? defaultStageId;
+    const stageId = ordered.find((st) => st.id === wanted)?.id ?? ordered[0]?.id ?? "";
+    return { pipelineId: pipeline.id, stageId };
+  }, [pipelines, deal, defaultPipelineId, defaultStageId]);
+
   useEffect(() => {
     if (!open) return;
     reset({
@@ -98,21 +110,37 @@ export function DealFormSheet({
       contactId: deal?.contactId ?? defaultContactId ?? "",
       value: deal ? String(deal.value) : "",
       currency: deal?.currency ?? "TJS",
-      stage: deal?.stage ?? defaultStage ?? "Lead",
+      pipelineId: initial.pipelineId,
+      stage: initial.stageId,
+      lostReason: "",
       probability: deal?.probability != null ? String(deal.probability) : "",
       expectedCloseDate: deal?.expectedCloseDate?.slice(0, 10) ?? "",
       ownerId: deal?.ownerId ?? "",
     });
-  }, [open, deal, defaultStage, defaultContactId, reset]);
+  }, [open, deal, initial, defaultContactId, reset]);
 
   const contactId = watch("contactId");
   const stage = watch("stage");
+  const pipelineId = watch("pipelineId");
   const ownerId = watch("ownerId");
 
+  const selectedPipeline = pipelines?.find((p) => p.id === pipelineId);
+  const pipelineStages = useMemo(
+    () => [...(selectedPipeline?.stages ?? [])].sort((a, b) => a.order - b.order),
+    [selectedPipeline]
+  );
+  const selectedStage = pipelineStages.find((st) => st.id === stage);
+  const movesToLost = isEdit && selectedStage?.type === "Lost" && selectedStage.id !== deal?.stageId;
+
   const onSubmit = async (values: DealFormValues) => {
-    const newStage = (values.stage as DealStage) || undefined;
-    // PATCH /deals/:id rejects a `stage` field - stage only changes via the
-    // dedicated /deals/:id/stage endpoint (same one drag-and-drop uses).
+    const newStageId = values.stage || undefined;
+    const lostReason = values.lostReason?.trim();
+    if (movesToLost && !lostReason) {
+      setError("lostReason", { message: tValidation("required") });
+      return;
+    }
+    // PATCH /deals/:id rejects a `stage` field - stage only changes via
+    // POST /deals/:id/move (same one drag-and-drop uses).
     const body = {
       contactId: values.contactId,
       title: values.title,
@@ -128,11 +156,19 @@ export function DealFormSheet({
     try {
       if (isEdit && deal) {
         await updateDeal({ id: deal.id, body }).unwrap();
-        if (newStage && newStage !== deal.stage) {
-          await updateDealStage({ id: deal.id, stage: newStage }).unwrap();
+        if (newStageId && newStageId !== deal.stageId) {
+          await moveDeal({
+            id: deal.id,
+            stageId: newStageId,
+            lostReason: movesToLost ? lostReason : undefined,
+          }).unwrap();
         }
       } else {
-        await createDeal({ ...body, stage: newStage }).unwrap();
+        await createDeal({
+          ...body,
+          pipelineId: values.pipelineId || undefined,
+          stageId: newStageId,
+        }).unwrap();
       }
       onOpenChange(false);
     } catch {
@@ -217,28 +253,76 @@ export function DealFormSheet({
             </div>
           </div>
 
+          {(pipelines?.length ?? 0) > 1 && (
+            <div className="space-y-1.5">
+              <label htmlFor="deal-pipeline" className="text-xs font-medium text-text-tertiary uppercase">
+                {t("pipeline")}
+              </label>
+              <Select
+                value={pipelineId || null}
+                onValueChange={(value) => {
+                  if (!value) return;
+                  setValue("pipelineId", value);
+                  const first = pipelines?.find((p) => p.id === value)?.stages.slice().sort((x, y) => x.order - y.order)[0];
+                  setValue("stage", first?.id ?? "");
+                }}
+              >
+                <SelectTrigger id="deal-pipeline" className="w-full">
+                  <SelectValue>
+                    {(value: string) => pipelines?.find((p) => p.id === value)?.name ?? t("pipeline")}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {pipelines?.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
           <div className="space-y-1.5">
             <label htmlFor="deal-stage" className="text-xs font-medium text-text-tertiary uppercase">
               {t("stage")}
             </label>
             <Select
-              value={stage || "Lead"}
-              onValueChange={(value) => setValue("stage", value ?? "Lead")}
+              value={stage || null}
+              onValueChange={(value) => value && setValue("stage", value)}
             >
               <SelectTrigger id="deal-stage" className="w-full">
                 <SelectValue>
-                  {(value: string) => tStage(value as DealStage)}
+                  {(value: string) => pipelineStages.find((st) => st.id === value)?.name ?? t("stage")}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {STAGES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {tStage(s)}
+                {pipelineStages.map((st) => (
+                  <SelectItem key={st.id} value={st.id}>
+                    {st.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
+
+          {movesToLost && (
+            <div className="space-y-1.5">
+              <label htmlFor="deal-lost-reason" className="text-xs font-medium text-text-tertiary uppercase">
+                {t("lostReason")}
+              </label>
+              <textarea
+                id="deal-lost-reason"
+                rows={2}
+                maxLength={500}
+                className={inputClass}
+                {...register("lostReason")}
+              />
+              {errors.lostReason && (
+                <p className="text-xs text-danger">{errors.lostReason.message}</p>
+              )}
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">

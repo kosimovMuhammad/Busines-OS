@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -16,7 +15,8 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 import { useDragAutoScroll } from "@/hooks/use-drag-auto-scroll";
-import { useGetDealsQuery, useUpdateDealStageMutation } from "@/lib/api/deals.api";
+import { useGetDealsQuery, useMoveDealMutation } from "@/lib/api/deals.api";
+import { useGetPipelinesQuery } from "@/lib/api/pipelines.api";
 import { useGetContactsQuery } from "@/lib/api/contacts.api";
 import { useGetUsersQuery } from "@/lib/api/users.api";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,24 +26,57 @@ import { DealsFilters } from "./deals-filters";
 import { DealFormSheet } from "./deal-form-sheet";
 import { DeleteDealDialog } from "./delete-deal-dialog";
 import { DealCard } from "./deal-card";
+import { LostReasonDialog } from "./lost-reason-dialog";
+import { PipelineSwitcher } from "./pipeline-switcher";
 import type { Deal } from "@/types/api";
-import type { DealStage } from "@/types/enums";
 
-const STAGES: DealStage[] = [
-  "Lead",
-  "Qualified",
-  "Proposal",
-  "Negotiation",
-  "Won",
-  "Lost",
-];
+const PIPELINE_STORAGE_KEY = "deals.pipelineId";
+
+function readStoredPipeline(): string {
+  try {
+    return window.localStorage.getItem(PIPELINE_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function storePipeline(id: string) {
+  try {
+    window.localStorage.setItem(PIPELINE_STORAGE_KEY, id);
+  } catch {
+    // private mode / blocked storage: the switcher still works for this visit
+  }
+}
 
 export function DealsBoard() {
-  const tStage = useTranslations("enums.dealStage");
-  const { data: deals, isLoading } = useGetDealsQuery();
+  const { data: pipelines, isLoading: pipelinesLoading } = useGetPipelinesQuery();
+  // The pipeline list is not loaded during SSR, so the board renders its skeleton on
+  // both server and client first and this initial value cannot cause a hydration mismatch.
+  const [selectedPipelineId, setSelectedPipelineId] = useState(() =>
+    typeof window === "undefined" ? "" : readStoredPipeline()
+  );
+
+  const pipeline = useMemo(
+    () =>
+      pipelines?.find((p) => p.id === selectedPipelineId) ??
+      pipelines?.find((p) => p.isDefault) ??
+      pipelines?.[0],
+    [pipelines, selectedPipelineId]
+  );
+  const stages = useMemo(
+    () => [...(pipeline?.stages ?? [])].sort((a, b) => a.order - b.order),
+    [pipeline]
+  );
+
+  const { data: deals, isLoading: dealsLoading } = useGetDealsQuery(
+    pipeline ? { pipelineId: pipeline.id } : undefined,
+    { skip: !pipeline }
+  );
+  const isLoading = pipelinesLoading || dealsLoading || !pipeline;
+
   const { data: contactsPage } = useGetContactsQuery({ limit: 200 });
   const { data: users } = useGetUsersQuery();
-  const [updateStage] = useUpdateDealStageMutation();
+  const [moveDeal, { isLoading: isMoving }] = useMoveDealMutation();
   const canMutate = useCanMutate();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
@@ -54,23 +87,34 @@ export function DealsBoard() {
   const [activeDealId, setActiveDealId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingDeal, setEditingDeal] = useState<Deal | null>(null);
-  const [createStage, setCreateStage] = useState<DealStage | undefined>();
+  const [createStageId, setCreateStageId] = useState<string | undefined>();
   const [deletingDeal, setDeletingDeal] = useState<Deal | null>(null);
+  // A deal dropped on a Lost stage waits here until the user gives a reason.
+  const [pendingLost, setPendingLost] = useState<{ deal: Deal; stageId: string } | null>(null);
 
-  // Local order state — mirrors server data, allows optimistic reordering
-  const [localOrder, setLocalOrder] = useState<Map<DealStage, string[]>>(new Map());
-  const serverDealsRef = useRef<Deal[] | undefined>(undefined);
+  // Local order state - mirrors server data, allows optimistic reordering
+  const [localOrder, setLocalOrder] = useState<Map<string, string[]>>(new Map());
+  const syncedKeyRef = useRef<unknown>(undefined);
 
-  // Sync local order when server data changes (but not during a drag)
+  const buildOrder = useCallback((): Map<string, string[]> => {
+    const map = new Map<string, string[]>();
+    for (const stage of stages) map.set(stage.id, []);
+    for (const d of deals ?? []) if (d.stageId) map.get(d.stageId)?.push(d.id);
+    return map;
+  }, [stages, deals]);
+
+  // Sync local order when server data (or the pipeline) changes, but not during a drag
   useEffect(() => {
-    if (!deals || activeDealId) return;
-    if (deals === serverDealsRef.current) return;
-    serverDealsRef.current = deals;
-    const map = new Map<DealStage, string[]>();
-    for (const stage of STAGES) map.set(stage, []);
-    for (const d of deals) map.get(d.stage)?.push(d.id);
-    setLocalOrder(map);
-  }, [deals, activeDealId]);
+    if (!deals || !pipeline || activeDealId || pendingLost) return;
+    if (syncedKeyRef.current === deals && localOrder.size === stages.length) return;
+    syncedKeyRef.current = deals;
+    setLocalOrder(buildOrder());
+  }, [deals, pipeline, stages, activeDealId, pendingLost, buildOrder, localOrder.size]);
+
+  const resetLocalOrder = useCallback(() => {
+    syncedKeyRef.current = undefined;
+    setLocalOrder(buildOrder());
+  }, [buildOrder]);
 
   const contactNameById = useMemo(() => {
     const map = new Map<string, string>();
@@ -88,10 +132,8 @@ export function DealsBoard() {
 
   // Build per-stage ordered deal lists using localOrder
   const dealsByStage = useMemo(() => {
-    const allDeals = deals ?? [];
-    const byId = new Map<string, Deal>(allDeals.map((d) => [d.id, d]));
+    const byId = new Map<string, Deal>((deals ?? []).map((d) => [d.id, d]));
 
-    // Apply search/owner filters
     const passesFilter = (d: Deal) => {
       if (ownerId && d.ownerId !== ownerId) return false;
       const q = search.trim().toLowerCase();
@@ -104,22 +146,24 @@ export function DealsBoard() {
       return true;
     };
 
-    const map = new Map<DealStage, Deal[]>();
-    for (const stage of STAGES) {
-      const ids = localOrder.get(stage) ?? [];
+    const map = new Map<string, Deal[]>();
+    for (const stage of stages) {
+      const ids = localOrder.get(stage.id) ?? [];
       map.set(
-        stage,
+        stage.id,
         ids.map((id) => byId.get(id)).filter((d): d is Deal => !!d && passesFilter(d))
       );
     }
     return map;
-  }, [deals, localOrder, ownerId, search, contactNameById]);
+  }, [deals, stages, localOrder, ownerId, search, contactNameById]);
 
   const autoScroll = useDragAutoScroll();
 
-  const getDealStage = (id: string): DealStage | null => {
-    for (const [stage, ids] of localOrder) {
-      if (ids.includes(id)) return stage;
+  const stageIds = useMemo(() => new Set(stages.map((s) => s.id)), [stages]);
+
+  const getDealStageId = (id: string): string | null => {
+    for (const [stageId, ids] of localOrder) {
+      if (ids.includes(id)) return stageId;
     }
     return null;
   };
@@ -143,11 +187,9 @@ export function DealsBoard() {
     const activeId = active.id as string;
     const overId = over.id as string;
 
-    const activeStage = getDealStage(activeId);
-    // over could be a column (stage string) or a card (deal id)
-    const overStage = STAGES.includes(overId as DealStage)
-      ? (overId as DealStage)
-      : getDealStage(overId);
+    const activeStage = getDealStageId(activeId);
+    // over could be a column (stage id) or a card (deal id)
+    const overStage = stageIds.has(overId) ? overId : getDealStageId(overId);
 
     if (!activeStage || !overStage) return;
 
@@ -161,15 +203,12 @@ export function DealsBoard() {
       if (activeIdx === -1) return prev;
 
       if (activeStage === overStage) {
-        // Same column: reorder
         const overIdx = destIds.indexOf(overId);
         if (overIdx === -1) return prev;
         next.set(activeStage, arrayMove(sourceIds, activeIdx, overIdx));
       } else {
-        // Different column: move to target position
         sourceIds.splice(activeIdx, 1);
         const overIdx = destIds.indexOf(overId);
-        // If over a card, insert before it; if over empty column, append
         const insertAt = overIdx === -1 ? destIds.length : overIdx;
         destIds.splice(insertAt, 0, activeId);
         next.set(activeStage, sourceIds);
@@ -180,40 +219,72 @@ export function DealsBoard() {
     });
   };
 
+  const submitMove = async (deal: Deal, stageId: string, lostReason?: string) => {
+    try {
+      await moveDeal({ id: deal.id, stageId, lostReason }).unwrap();
+    } catch {
+      // errorToastMiddleware already surfaces this via a toast; put the card back
+      resetLocalOrder();
+    }
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
-    const { active } = event;
-    const activeId = active.id as string;
+    const activeId = event.active.id as string;
 
     autoScroll.onDragEnd();
     setActiveDealId(null);
 
-    if (!canMutate) return;
+    if (!canMutate) {
+      resetLocalOrder();
+      return;
+    }
 
     const deal = deals?.find((d) => d.id === activeId);
     if (!deal) return;
 
-    // Determine final stage from local order (already updated in onDragOver)
-    const finalStage = getDealStage(activeId);
-    if (!finalStage) return;
+    // Final stage comes from local order (already updated in onDragOver)
+    const finalStageId = getDealStageId(activeId);
+    if (!finalStageId || deal.stageId === finalStageId) return;
 
-    if (deal.stage !== finalStage) {
-      updateStage({ id: activeId, stage: finalStage });
+    const target = stages.find((s) => s.id === finalStageId);
+    if (target?.type === "Lost") {
+      setPendingLost({ deal, stageId: finalStageId });
+      return;
     }
+    void submitMove(deal, finalStageId);
   };
 
   const handleDragCancel = () => {
     setActiveDealId(null);
     autoScroll.onDragCancel();
-    // Reset local order back to server data
-    if (deals) {
-      const map = new Map<DealStage, string[]>();
-      for (const stage of STAGES) map.set(stage, []);
-      for (const d of deals) map.get(d.stage)?.push(d.id);
-      setLocalOrder(map);
+    resetLocalOrder();
+  };
+
+  const confirmLost = async (reason: string) => {
+    if (!pendingLost) return;
+    const { deal, stageId } = pendingLost;
+    try {
+      await moveDeal({ id: deal.id, stageId, lostReason: reason }).unwrap();
+      setPendingLost(null);
+    } catch {
+      setPendingLost(null);
+      resetLocalOrder();
     }
   };
 
+  const cancelLost = () => {
+    setPendingLost(null);
+    resetLocalOrder();
+  };
+
+  const selectPipeline = (id: string) => {
+    setSelectedPipelineId(id);
+    storePipeline(id);
+    setSearch("");
+  };
+
   const activeDeal = activeDealId ? deals?.find((d) => d.id === activeDealId) : null;
+  const pendingStage = pendingLost ? stages.find((s) => s.id === pendingLost.stageId) : undefined;
 
   return (
     <div className="flex h-[calc(100vh-12rem)] flex-col space-y-4">
@@ -224,15 +295,24 @@ export function DealsBoard() {
         onOwnerIdChange={setOwnerId}
         onCreate={() => {
           setEditingDeal(null);
-          setCreateStage(undefined);
+          setCreateStageId(undefined);
           setSheetOpen(true);
         }}
+        leading={
+          pipelines && pipeline ? (
+            <PipelineSwitcher
+              pipelines={pipelines}
+              value={pipeline.id}
+              onChange={selectPipeline}
+            />
+          ) : null
+        }
       />
 
       {isLoading ? (
         <div className="flex gap-4">
-          {STAGES.map((stage) => (
-            <Skeleton key={stage} className="h-96 w-72 shrink-0" />
+          {Array.from({ length: 5 }, (_, i) => (
+            <Skeleton key={i} className="h-96 w-72 shrink-0" />
           ))}
         </div>
       ) : (
@@ -246,23 +326,22 @@ export function DealsBoard() {
           onDragCancel={handleDragCancel}
         >
           <div className="no-scrollbar flex flex-1 gap-3 overflow-x-auto pb-2">
-            {STAGES.map((stage) => (
+            {stages.map((stage) => (
               <DealColumn
-                key={stage}
+                key={stage.id}
                 stage={stage}
-                label={tStage(stage)}
-                deals={dealsByStage.get(stage) ?? []}
+                deals={dealsByStage.get(stage.id) ?? []}
                 contactNameById={contactNameById}
                 ownerNameById={ownerNameById}
                 activeDealId={activeDealId}
                 onCardClick={(deal) => {
                   setEditingDeal(deal);
-                  setCreateStage(undefined);
+                  setCreateStageId(undefined);
                   setSheetOpen(true);
                 }}
-                onQuickAdd={(stage) => {
+                onQuickAdd={(stageId) => {
                   setEditingDeal(null);
-                  setCreateStage(stage);
+                  setCreateStageId(stageId);
                   setSheetOpen(true);
                 }}
               />
@@ -287,7 +366,8 @@ export function DealsBoard() {
         open={sheetOpen}
         onOpenChange={setSheetOpen}
         deal={editingDeal}
-        defaultStage={createStage}
+        defaultPipelineId={pipeline?.id}
+        defaultStageId={createStageId}
         contacts={contactsPage?.data ?? []}
         onDelete={
           editingDeal
@@ -302,6 +382,15 @@ export function DealsBoard() {
       <DeleteDealDialog
         deal={deletingDeal}
         onOpenChange={(open) => !open && setDeletingDeal(null)}
+      />
+
+      <LostReasonDialog
+        open={!!pendingLost}
+        dealTitle={pendingLost?.deal.title ?? ""}
+        stageName={pendingStage?.name ?? ""}
+        isSubmitting={isMoving}
+        onConfirm={confirmLost}
+        onCancel={cancelLost}
       />
     </div>
   );

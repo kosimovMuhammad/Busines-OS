@@ -88,7 +88,7 @@ export function DealCard({
           >
             <span
               className="size-1.5 shrink-0 rounded-full"
-              style={{ background: STAGE_COLOR[deal.stage] }}
+              style={{ background: deal.stageColor ?? STAGE_COLOR[deal.stage] }}
               aria-hidden
             />
             {tStage(deal.stage)}

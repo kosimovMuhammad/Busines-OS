@@ -99,6 +99,7 @@ export const baseApi = createApi({
     "Users",
     "Contacts",
     "Deals",
+    "Pipelines",
     "Tasks",
     "Communications",
     "WhatsApp",

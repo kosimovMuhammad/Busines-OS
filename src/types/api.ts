@@ -784,6 +784,48 @@ export type Deal = {
   ownerId: string | null;
   createdAt: string;
   updatedAt: string;
+  // Pipelines. `stage` above is the legacy six-value enum kept for reports;
+  // render with stageName/stageColor.
+  pipelineId?: string | null;
+  stageId?: string | null;
+  stageName?: string | null;
+  stageType?: PipelineStageType | null;
+  stageColor?: string | null;
+  lostReason?: string | null;
+};
+
+export type PipelineStageType = "Open" | "Won" | "Lost";
+
+export type PipelineStage = {
+  id: string;
+  pipelineId: string;
+  name: string;
+  order: number;
+  defaultProbability: number;
+  color: string;
+  type: PipelineStageType;
+  dealCount: number;
+};
+
+export type Pipeline = {
+  id: string;
+  name: string;
+  isDefault: boolean;
+  order: number;
+  stages: PipelineStage[];
+};
+
+export type DealStageHistoryEntry = {
+  id: string;
+  dealId: string;
+  fromStageId: string | null;
+  fromStageName: string | null;
+  toStageId: string;
+  toStageName: string;
+  changedById: string | null;
+  changedByName: string | null;
+  lostReason: string | null;
+  changedAt: string;
 };
 
 export type CreateDealRequest = {
@@ -792,6 +834,8 @@ export type CreateDealRequest = {
   value?: number;
   currency?: string;
   stage?: DealStage;
+  pipelineId?: string;
+  stageId?: string;
   probability?: number;
   expectedCloseDate?: string;
   ownerId?: string;
@@ -800,7 +844,7 @@ export type CreateDealRequest = {
 // PATCH /deals/:id rejects `stage` (422 "property stage should not exist") -
 // stage changes only go through PATCH /deals/:id/stage (see updateDealStage).
 export type UpdateDealRequest = Partial<
-  Omit<CreateDealRequest, "contactId" | "stage">
+  Omit<CreateDealRequest, "contactId" | "stage" | "pipelineId" | "stageId">
 > & {
   contactId?: string;
 };

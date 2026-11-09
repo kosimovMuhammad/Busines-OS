@@ -357,12 +357,23 @@
         "unassigned": "Unassigned",
         "delete": "Delete",
         "save": "Save",
-        "create": "Create"
+        "create": "Create",
+        "pipeline": "Pipeline",
+        "lostReason": "Lost reason"
       },
       "deleteDialog": {
         "title": "Delete deal?",
         "description": "Are you sure you want to delete {title}? This action cannot be undone.",
         "cancel": "Cancel"
+      },
+      "pipeline": "Pipeline",
+      "lostDialog": {
+        "title": "Why was the deal lost?",
+        "description": "\"{title}\" is moving to \"{stage}\". A reason helps you see why deals are lost.",
+        "reasonLabel": "Lost reason",
+        "reasonPlaceholder": "e.g. Too expensive, chose a competitor, no budget",
+        "cancel": "Cancel",
+        "confirm": "Mark as lost"
       }
     },
     "tasks": {
@@ -1646,6 +1657,10 @@
           "platformAdmin": {
             "title": "Platform admin",
             "subtitle": "Internal platform tools"
+          },
+          "pipelines": {
+            "title": "Sales pipelines",
+            "subtitle": "Stages, probabilities and colors of your deal pipelines"
           }
         }
       }
@@ -2127,6 +2142,39 @@
       "placeholder": "Search contacts, deals, tasks...",
       "hint": "Type at least 2 characters to search.",
       "empty": "No results for \"{query}\"."
+    },
+    "settingsPipelines": {
+      "empty": "No pipelines yet.",
+      "default": "Default",
+      "makeDefault": "Make default",
+      "deletePipeline": "Delete pipeline",
+      "newPipelinePlaceholder": "New pipeline name",
+      "addPipeline": "Add pipeline",
+      "stagesHint": "Deals move left to right. A pipeline needs at least one open, one won and one lost stage.",
+      "newStagePlaceholder": "New stage name",
+      "addStage": "Add stage",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "color": "Color",
+      "stageName": "Stage name",
+      "type": "Type",
+      "probability": "Probability",
+      "types": {
+        "Open": "Open",
+        "Won": "Won",
+        "Lost": "Lost"
+      },
+      "dealCount": "{count, plural, one {# deal} other {# deals}}",
+      "deleteStage": "Delete stage",
+      "deleteDialog": {
+        "stageTitle": "Delete stage?",
+        "pipelineTitle": "Delete pipeline?",
+        "description": "\"{name}\" will be deleted. This action cannot be undone.",
+        "moveDeals": "{count, plural, one {# deal is} other {# deals are}} still here. Move them to:",
+        "moveTarget": "Choose a stage",
+        "cancel": "Cancel",
+        "confirm": "Delete"
+      }
     }
   },
   "search": {

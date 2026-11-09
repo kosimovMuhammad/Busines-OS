@@ -14,7 +14,10 @@ export function createDealSchema(m: Messages) {
       .refine((v) => !v || Number(v) >= 0, m.invalidAmount)
       .optional(),
     currency: z.string().optional(),
+    // Pipeline stage id (not the legacy DealStage enum).
     stage: z.string().optional(),
+    pipelineId: z.string().optional(),
+    lostReason: z.string().max(500).optional(),
     probability: z.string().optional(),
     expectedCloseDate: z.string().optional(),
     ownerId: z.string().optional(),

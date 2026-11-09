@@ -133,6 +133,7 @@ export type SettingsItemKey =
   | "general"
   | "branches"
   | "departments"
+  | "pipelines"
   | "team"
   | "roles"
   | "integrations"
@@ -179,6 +180,7 @@ export const settingsNavGroups: SettingsNavGroup[] = [
       { key: "general", href: "/settings" },
       { key: "branches", href: "/settings/branches", roles: [...ADMIN, "Manager"] },
       { key: "departments", href: "/settings/departments", roles: [...ADMIN, "Manager"] },
+      { key: "pipelines", href: "/settings/pipelines", roles: [...ADMIN, "Manager"] },
       { key: "team", href: "/settings/team" },
       { key: "roles", href: "/settings/roles", roles: ADMIN },
     ],
