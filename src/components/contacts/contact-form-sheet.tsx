@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetFooter,
-} from "@/components/ui/sheet";
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -20,15 +20,22 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useGetUsersQuery } from "@/lib/api/users.api";
+import { useGetBranchesQuery } from "@/lib/api/branches.api";
 import {
   useCreateContactMutation,
+  useGetContactsQuery,
   useUpdateContactMutation,
 } from "@/lib/api/contacts.api";
 import {
   createContactSchema,
+  E164_REGEX,
+  normalizePhoneInput,
   type ContactFormValues,
 } from "@/lib/schemas/contact.schema";
+import { useDebounce } from "@/lib/hooks/useDebounce";
 import { cn } from "@/lib/utils";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
 import type { Contact } from "@/types/api";
@@ -36,26 +43,61 @@ import type { Contact } from "@/types/api";
 const UNASSIGNED = "__unassigned__";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-lg border border-border-subtle bg-background px-3 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+
+const labelClass = "text-xs font-medium text-text-secondary";
+
+function Field({
+  label,
+  htmlFor,
+  required,
+  error,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  required?: boolean;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={htmlFor} className={labelClass}>
+        {label}
+        {required && <span className="ml-0.5 text-accent-primary">*</span>}
+      </label>
+      {children}
+      {error && <p className="text-xs text-danger">{error}</p>}
+    </div>
+  );
+}
 
 export function ContactFormSheet({
   open,
   onOpenChange,
   contact,
+  onOpenContact,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   contact: Contact | null;
+  onOpenContact?: (id: string) => void;
 }) {
   const t = useTranslations("pages.contacts.form");
   const tValidation = useTranslations("validation");
   const isEdit = !!contact;
 
-  const { data: users } = useGetUsersQuery();
+  const { data: users, isLoading: usersLoading } = useGetUsersQuery();
+  const { data: branches, isLoading: branchesLoading } = useGetBranchesQuery();
   const [createContact, { isLoading: isCreating }] = useCreateContactMutation();
   const [updateContact, { isLoading: isUpdating }] = useUpdateContactMutation();
   const isSubmitting = isCreating || isUpdating;
   const canMutate = useCanMutate();
+
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagInput, setTagInput] = useState("");
+  const [branchId, setBranchId] = useState("");
+  const [createAnother, setCreateAnother] = useState(false);
 
   const {
     register,
@@ -86,13 +128,43 @@ export function ContactFormSheet({
       companyName: contact?.companyName ?? "",
       notes: contact?.notes ?? "",
       ownerId: contact?.ownerId ?? "",
-      tags: contact?.tags?.join(", ") ?? "",
     });
+    setTags(contact?.tags ?? []);
+    setTagInput("");
+    setBranchId(contact?.branchId ?? "");
+    setCreateAnother(false);
   }, [open, contact, reset]);
 
   const ownerId = watch("ownerId");
+  const phoneValue = watch("phone") ?? "";
+
+  // Duplicate-phone check: look the normalized number up while the user types.
+  const normalizedPhone = normalizePhoneInput(phoneValue);
+  const debouncedPhone = useDebounce(normalizedPhone, 400);
+  const { data: phoneMatches } = useGetContactsQuery(
+    { search: debouncedPhone, limit: 5 },
+    { skip: !open || !E164_REGEX.test(debouncedPhone) }
+  );
+  const duplicate = E164_REGEX.test(debouncedPhone)
+    ? phoneMatches?.data.find((c) => c.phone === debouncedPhone && c.id !== contact?.id)
+    : undefined;
+
+  const addTag = (raw: string) => {
+    const value = raw.trim();
+    if (!value) return;
+    setTags((prev) => (prev.some((x) => x.toLowerCase() === value.toLowerCase()) ? prev : [...prev, value]));
+    setTagInput("");
+  };
+
+  const suggested = t("suggestedTags")
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => s && !tags.some((x) => x.toLowerCase() === s.toLowerCase()));
 
   const onSubmit = async (values: ContactFormValues) => {
+    const pendingTag = tagInput.trim();
+    const finalTags =
+      pendingTag && !tags.includes(pendingTag) ? [...tags, pendingTag] : tags;
     const body = {
       firstName: values.firstName,
       lastName: values.lastName || undefined,
@@ -102,155 +174,281 @@ export function ContactFormSheet({
       companyName: values.companyName || undefined,
       notes: values.notes || undefined,
       ownerId: values.ownerId || undefined,
-      tags: values.tags
-        ? values.tags.split(",").map((tag) => tag.trim()).filter(Boolean)
-        : undefined,
+      branchId: branchId || undefined,
+      tags: finalTags,
     };
 
     try {
       if (isEdit && contact) {
         await updateContact({ id: contact.id, body }).unwrap();
+        onOpenChange(false);
       } else {
         await createContact(body).unwrap();
+        if (createAnother) {
+          reset({ firstName: "", ownerId: values.ownerId });
+          setTags([]);
+          setTagInput("");
+        } else {
+          onOpenChange(false);
+        }
       }
-      onOpenChange(false);
     } catch {
       // errorToastMiddleware already surfaces this via a toast
     }
   };
 
+  const optionsLoading = usersLoading || branchesLoading;
+
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle>{isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
-        </SheetHeader>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        showCloseButton={false}
+        className="flex max-h-[90vh] flex-col gap-0 p-0 sm:max-w-2xl"
+      >
+        <DialogHeader className="flex-row items-center justify-between border-b border-border-subtle px-6 py-4">
+          <DialogTitle className="text-base font-semibold">
+            {isEdit ? t("editTitle") : t("createTitle")}
+          </DialogTitle>
+          <DialogClose
+            render={
+              <button
+                type="button"
+                className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-surface-elevated hover:text-text-primary"
+              />
+            }
+          >
+            <X className="size-4" />
+          </DialogClose>
+        </DialogHeader>
 
         <form
+          id="contact-form"
           onSubmit={handleSubmit(onSubmit)}
-          className="flex flex-1 flex-col gap-4 overflow-y-auto px-4"
+          className="grid flex-1 grid-cols-1 gap-x-4 gap-y-4 overflow-y-auto px-6 py-5 sm:grid-cols-2"
         >
-          <div className="space-y-1.5">
-            <label htmlFor="contact-firstName" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("firstName")}
-            </label>
-            <input id="contact-firstName" className={inputClass} {...register("firstName")} />
-            {errors.firstName && (
-              <p className="text-xs text-danger">{errors.firstName.message}</p>
-            )}
-          </div>
+          <Field label={t("firstName")} htmlFor="contact-firstName" required error={errors.firstName?.message}>
+            <input
+              id="contact-firstName"
+              className={inputClass}
+              placeholder={t("firstNamePlaceholder")}
+              {...register("firstName")}
+            />
+          </Field>
 
-          <div className="space-y-1.5">
-            <label htmlFor="contact-lastName" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("lastName")}
-            </label>
-            <input id="contact-lastName" className={inputClass} {...register("lastName")} />
-          </div>
+          <Field label={t("lastName")} htmlFor="contact-lastName">
+            <input
+              id="contact-lastName"
+              className={inputClass}
+              placeholder={t("lastNamePlaceholder")}
+              {...register("lastName")}
+            />
+          </Field>
 
-          <div className="space-y-1.5">
-            <label htmlFor="contact-email" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("email")}
-            </label>
-            <input id="contact-email" className={inputClass} type="email" {...register("email")} />
-            {errors.email && (
-              <p className="text-xs text-danger">{errors.email.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="contact-phone" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("phone")}
-            </label>
+          <Field label={t("phone")} htmlFor="contact-phone" error={errors.phone?.message}>
             <input
               id="contact-phone"
               className={inputClass}
-              placeholder="+992901234567"
+              placeholder="+992"
+              inputMode="tel"
               {...register("phone")}
             />
-            {errors.phone && (
-              <p className="text-xs text-danger">{errors.phone.message}</p>
+          </Field>
+
+          <Field label={t("email")} htmlFor="contact-email" error={errors.email?.message}>
+            <input
+              id="contact-email"
+              className={inputClass}
+              type="email"
+              placeholder="name@example.tj"
+              {...register("email")}
+            />
+          </Field>
+
+          {duplicate && (
+            <p className="text-xs text-danger sm:col-span-2">
+              {t("duplicate", {
+                name: [duplicate.firstName, duplicate.lastName].filter(Boolean).join(" "),
+              })}{" "}
+              {onOpenContact && (
+                <button
+                  type="button"
+                  className="text-accent-primary underline underline-offset-2"
+                  onClick={() => {
+                    onOpenChange(false);
+                    onOpenContact(duplicate.id);
+                  }}
+                >
+                  {t("openDuplicate")}
+                </button>
+              )}
+            </p>
+          )}
+
+          <Field label={t("position")} htmlFor="contact-position">
+            <input
+              id="contact-position"
+              className={inputClass}
+              placeholder={t("positionPlaceholder")}
+              {...register("position")}
+            />
+          </Field>
+
+          <Field label={t("companyName")} htmlFor="contact-companyName">
+            <input
+              id="contact-companyName"
+              className={inputClass}
+              placeholder={t("companyPlaceholder")}
+              {...register("companyName")}
+            />
+          </Field>
+
+          <Field label={t("branch")} htmlFor="contact-branch">
+            {optionsLoading ? (
+              <Skeleton className="h-9 w-full rounded-lg" />
+            ) : (
+              <Select
+                value={branchId || UNASSIGNED}
+                onValueChange={(v) => setBranchId(v === UNASSIGNED || !v ? "" : v)}
+              >
+                <SelectTrigger id="contact-branch" className="w-full">
+                  <SelectValue>
+                    {(value: string) =>
+                      !value || value === UNASSIGNED
+                        ? t("selectBranch")
+                        : (branches?.find((b) => b.id === value)?.name ?? t("selectBranch"))
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={UNASSIGNED}>{t("selectBranch")}</SelectItem>
+                  {branches?.map((b) => (
+                    <SelectItem key={b.id} value={b.id}>
+                      {b.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </Field>
+
+          <Field label={t("owner")} htmlFor="contact-owner">
+            {optionsLoading ? (
+              <Skeleton className="h-9 w-full rounded-lg" />
+            ) : (
+              <Select
+                value={ownerId || UNASSIGNED}
+                onValueChange={(v) => setValue("ownerId", v === UNASSIGNED || !v ? "" : v)}
+              >
+                <SelectTrigger id="contact-owner" className="w-full">
+                  <SelectValue>
+                    {(value: string) =>
+                      !value || value === UNASSIGNED
+                        ? t("unassigned")
+                        : (users?.find((u) => u.id === value)?.name ?? t("unassigned"))
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={UNASSIGNED}>{t("unassigned")}</SelectItem>
+                  {users?.map((u) => (
+                    <SelectItem key={u.id} value={u.id}>
+                      {u.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </Field>
+
+          <div className="space-y-2 sm:col-span-2">
+            <label htmlFor="contact-tags" className={labelClass}>
+              {t("tags")}
+            </label>
+            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border-subtle bg-background px-2.5 py-2 focus-within:ring-2 focus-within:ring-border-glow">
+              {tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="inline-flex items-center gap-1 rounded-md bg-surface-elevated px-2 py-0.5 text-xs text-text-primary"
+                >
+                  {tag}
+                  <button
+                    type="button"
+                    onClick={() => setTags((prev) => prev.filter((x) => x !== tag))}
+                    className="text-text-tertiary hover:text-text-primary"
+                    aria-label={tag}
+                  >
+                    <X className="size-3" />
+                  </button>
+                </span>
+              ))}
+              <input
+                id="contact-tags"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === ",") {
+                    e.preventDefault();
+                    addTag(tagInput);
+                  } else if (e.key === "Backspace" && !tagInput && tags.length) {
+                    setTags((prev) => prev.slice(0, -1));
+                  }
+                }}
+                placeholder={t("addTag")}
+                className="min-w-24 flex-1 bg-transparent text-sm text-text-primary outline-none placeholder:text-text-tertiary"
+              />
+            </div>
+            {suggested.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {suggested.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => addTag(s)}
+                    className="rounded-md border border-border-subtle px-2 py-0.5 text-xs text-text-secondary transition-colors hover:bg-surface-elevated hover:text-text-primary"
+                  >
+                    + {s}
+                  </button>
+                ))}
+              </div>
             )}
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="contact-position" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("position")}
-            </label>
-            <input id="contact-position" className={inputClass} {...register("position")} />
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="contact-companyName" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("companyName")}
-            </label>
-            <input id="contact-companyName" className={inputClass} {...register("companyName")} />
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="contact-owner" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("owner")}
-            </label>
-            <Select
-              value={ownerId || UNASSIGNED}
-              onValueChange={(value) =>
-                setValue("ownerId", value === UNASSIGNED || !value ? "" : value)
-              }
-            >
-              <SelectTrigger id="contact-owner" className="w-full">
-                <SelectValue>
-                  {(value: string) =>
-                    !value || value === UNASSIGNED
-                      ? t("unassigned")
-                      : (users?.find((u) => u.id === value)?.name ?? t("unassigned"))
-                  }
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={UNASSIGNED}>{t("unassigned")}</SelectItem>
-                {users?.map((u) => (
-                  <SelectItem key={u.id} value={u.id}>
-                    {u.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="contact-tags" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("tags")}
-            </label>
-            <input
-              id="contact-tags"
-              className={inputClass}
-              placeholder={t("tagsPlaceholder")}
-              {...register("tags")}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="contact-notes" className="text-xs font-medium text-text-tertiary uppercase">
+          <div className="space-y-1.5 sm:col-span-2">
+            <label htmlFor="contact-notes" className={labelClass}>
               {t("notes")}
             </label>
             <textarea
               id="contact-notes"
+              placeholder={t("notesPlaceholder")}
               className={cn(inputClass, "min-h-20 resize-none")}
               {...register("notes")}
             />
           </div>
         </form>
 
-        <SheetFooter>
-          <Button
-            type="button"
-            onClick={handleSubmit(onSubmit)}
-            disabled={isSubmitting || !canMutate}
-          >
-            {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-            {isEdit ? t("save") : t("create")}
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        <div className="flex items-center justify-between gap-3 border-t border-border-subtle px-6 py-4">
+          {isEdit ? (
+            <span />
+          ) : (
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-text-secondary">
+              <Checkbox
+                checked={createAnother}
+                onCheckedChange={(checked) => setCreateAnother(!!checked)}
+              />
+              {t("createAnother")}
+            </label>
+          )}
+          <div className="flex items-center gap-2">
+            <DialogClose render={<Button type="button" variant="ghost" />}>
+              {t("cancel")}
+            </DialogClose>
+            <Button type="submit" form="contact-form" disabled={isSubmitting || !canMutate}>
+              {isSubmitting && <Loader2 className="size-4 animate-spin" />}
+              {isEdit ? t("save") : t("create")}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -2,6 +2,7 @@ import { baseApi } from "./baseApi";
 import type {
   Communication,
   Contact,
+  ContactDetail,
   CreateContactRequest,
   Paginated,
   UpdateContactRequest,
@@ -11,6 +12,8 @@ export type ContactsQueryArgs = {
   search?: string;
   tag?: string;
   ownerId?: string;
+  branchId?: string;
+  includeArchived?: boolean;
   page?: number;
   limit?: number;
 };
@@ -27,7 +30,7 @@ export const contactsApi = baseApi.injectEndpoints({
             ]
           : [{ type: "Contacts" as const, id: "LIST" }],
     }),
-    getContact: builder.query<Contact, string>({
+    getContact: builder.query<ContactDetail, string>({
       query: (id) => `/contacts/${id}`,
       providesTags: (_result, _error, id) => [{ type: "Contacts", id }],
     }),
@@ -49,6 +52,35 @@ export const contactsApi = baseApi.injectEndpoints({
       query: (id) => ({ url: `/contacts/${id}`, method: "DELETE" }),
       invalidatesTags: [{ type: "Contacts", id: "LIST" }],
     }),
+    bulkDeleteContacts: builder.mutation<void, string[]>({
+      query: (ids) => ({ url: "/contacts/bulk-delete", method: "POST", body: { ids } }),
+      invalidatesTags: [{ type: "Contacts", id: "LIST" }],
+    }),
+    bulkUpdateContacts: builder.mutation<
+      void,
+      { ids: string[]; patch: UpdateContactRequest }
+    >({
+      query: (body) => ({ url: "/contacts/bulk-update", method: "POST", body }),
+      invalidatesTags: [{ type: "Contacts", id: "LIST" }],
+    }),
+    archiveContact: builder.mutation<void, string>({
+      query: (id) => ({ url: `/contacts/${id}/archive`, method: "PATCH" }),
+      invalidatesTags: (_r, _e, id) => [
+        { type: "Contacts", id },
+        { type: "Contacts", id: "LIST" },
+      ],
+    }),
+    restoreContact: builder.mutation<void, string>({
+      query: (id) => ({ url: `/contacts/${id}/restore`, method: "POST" }),
+      invalidatesTags: (_r, _e, id) => [
+        { type: "Contacts", id },
+        { type: "Contacts", id: "LIST" },
+      ],
+    }),
+    importContacts: builder.mutation<{ importedCount: number; skippedCount: number }, FormData>({
+      query: (body) => ({ url: "/contacts/import", method: "POST", body }),
+      invalidatesTags: [{ type: "Contacts", id: "LIST" }],
+    }),
     getContactTimeline: builder.query<Communication[], string>({
       query: (id) => `/contacts/${id}/timeline`,
       providesTags: (_result, _error, id) => [{ type: "Communications", id }],
@@ -62,5 +94,10 @@ export const {
   useCreateContactMutation,
   useUpdateContactMutation,
   useRemoveContactMutation,
+  useBulkDeleteContactsMutation,
+  useBulkUpdateContactsMutation,
+  useArchiveContactMutation,
+  useRestoreContactMutation,
+  useImportContactsMutation,
   useGetContactTimelineQuery,
 } = contactsApi;
