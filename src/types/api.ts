@@ -736,6 +736,7 @@ export type Contact = {
   isArchived?: boolean;
   branchId?: string | null;
   branchName?: string | null;
+  rowVersion?: string;
 };
 
 export type ContactDealSummary = {
@@ -782,7 +783,7 @@ export type CreateContactRequest = {
   branchId?: string;
 };
 
-export type UpdateContactRequest = Partial<CreateContactRequest>;
+export type UpdateContactRequest = Partial<CreateContactRequest> & { rowVersion?: string };
 
 // ---- Deals ----
 
@@ -807,6 +808,8 @@ export type Deal = {
   stageType?: PipelineStageType | null;
   stageColor?: string | null;
   lostReason?: string | null;
+  // Opaque optimistic-concurrency token; send it back on update/move (409 record_modified if stale).
+  rowVersion?: string;
 };
 
 export type PipelineStageType = "Open" | "Won" | "Lost";
@@ -862,6 +865,7 @@ export type UpdateDealRequest = Partial<
   Omit<CreateDealRequest, "contactId" | "stage" | "pipelineId" | "stageId">
 > & {
   contactId?: string;
+  rowVersion?: string;
 };
 
 // ---- Tasks & Time Tracking ----
@@ -1339,6 +1343,7 @@ export type Invoice = {
   notes: string | null;
   createdAt: string;
   updatedAt: string;
+  rowVersion?: string;
 };
 
 // GET /invoices/:id (and create/update responses) embed the related
@@ -1358,7 +1363,7 @@ export type CreateInvoiceRequest = {
   notes?: string;
 };
 
-export type UpdateInvoiceRequest = Partial<Omit<CreateInvoiceRequest, "contactId">>;
+export type UpdateInvoiceRequest = Partial<Omit<CreateInvoiceRequest, "contactId">> & { rowVersion?: string };
 
 export type UpdateInvoiceStatusRequest = { status: InvoiceStatus };
 

@@ -37,6 +37,7 @@ import {
 } from "@/lib/schemas/contact.schema";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { cn } from "@/lib/utils";
+import { isRecordModified } from "@/lib/errorMessages";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
 import type { Contact } from "@/types/api";
 
@@ -180,7 +181,7 @@ export function ContactFormSheet({
 
     try {
       if (isEdit && contact) {
-        await updateContact({ id: contact.id, body }).unwrap();
+        await updateContact({ id: contact.id, body: { ...body, rowVersion: contact.rowVersion } }).unwrap();
         onOpenChange(false);
       } else {
         await createContact(body).unwrap();
@@ -192,8 +193,9 @@ export function ContactFormSheet({
           onOpenChange(false);
         }
       }
-    } catch {
-      // errorToastMiddleware already surfaces this via a toast
+    } catch (error) {
+      // Edited by someone else: close the stale sheet (the toast explains; reopening shows the latest).
+      if (isRecordModified(error)) onOpenChange(false);
     }
   };
 

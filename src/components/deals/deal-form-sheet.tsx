@@ -30,6 +30,7 @@ import {
 import { useGetPipelinesQuery } from "@/lib/api/pipelines.api";
 import { createDealSchema, type DealFormValues } from "@/lib/schemas/deal.schema";
 import { cn } from "@/lib/utils";
+import { isRecordModified } from "@/lib/errorMessages";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
 import type { Contact, Deal } from "@/types/api";
 
@@ -159,12 +160,14 @@ export function DealFormSheet({
 
     try {
       if (isEdit && deal) {
-        await updateDeal({ id: deal.id, body }).unwrap();
+        // The PATCH changes the version, so the follow-up move must carry the one it returned.
+        const updated = await updateDeal({ id: deal.id, body: { ...body, rowVersion: deal.rowVersion } }).unwrap();
         if (newStageId && newStageId !== deal.stageId) {
           await moveDeal({
             id: deal.id,
             stageId: newStageId,
             lostReason: movesToLost ? lostReason : undefined,
+            rowVersion: updated.rowVersion,
           }).unwrap();
         }
       } else {
@@ -175,8 +178,10 @@ export function DealFormSheet({
         }).unwrap();
       }
       onOpenChange(false);
-    } catch {
-      // errorToastMiddleware already surfaces this via a toast
+    } catch (error) {
+      // errorToastMiddleware already surfaces this via a toast. Edited by someone else: the sheet
+      // holds a stale copy, so close it - reopening shows the refreshed record.
+      if (isRecordModified(error)) onOpenChange(false);
     }
   };
 

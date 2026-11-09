@@ -11,6 +11,7 @@ export function ErrorToastSync() {
     setErrorMessages({
       generic: t("generic"),
       conflict: t("conflict"),
+      recordModified: t("recordModified"),
       forbidden: t("forbidden"),
       aiUnavailable: t("aiUnavailable"),
       aiPlanRequired: t("aiPlanRequired"),

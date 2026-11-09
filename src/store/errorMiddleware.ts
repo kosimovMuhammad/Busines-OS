@@ -4,7 +4,9 @@ import {
   aiPlanRequiredMessage,
   aiUnavailableMessage,
   integrationUnavailableMessage,
+  isRecordModified,
   messageForStatus,
+  recordModifiedMessage,
 } from "@/lib/errorMessages";
 
 // auth.api.ts endpoints already show their own inline error messages
@@ -112,7 +114,9 @@ export const errorToastMiddleware: Middleware = () => (next) => (action) => {
       .meta?.arg?.endpointName;
     const status = (action.payload as { status?: number | string })?.status;
 
-    if (endpointName && status === 403 && AI_PLAN_GATED_ENDPOINTS.has(endpointName)) {
+    if (isRecordModified(action.payload)) {
+      toast.error(recordModifiedMessage());
+    } else if (endpointName && status === 403 && AI_PLAN_GATED_ENDPOINTS.has(endpointName)) {
       toast.error(aiPlanRequiredMessage());
     } else if (endpointName && AI_DEGRADED_ENDPOINTS.has(endpointName)) {
       toast.info(aiUnavailableMessage());

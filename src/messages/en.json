@@ -9,7 +9,8 @@
       "forbidden": "You don't have permission to do that.",
       "aiUnavailable": "AI features are being activated. Try again later.",
       "aiPlanRequired": "AI features require a Pro plan.",
-      "integrationUnavailable": "This integration isn't set up yet. Try again later."
+      "integrationUnavailable": "This integration isn't set up yet. Try again later.",
+      "recordModified": "This was changed by someone else, so your changes were not saved. Reopen it to see the latest version."
     },
     "logout": "Log out",
     "profile": "Profile",

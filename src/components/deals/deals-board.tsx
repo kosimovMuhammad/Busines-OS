@@ -221,7 +221,7 @@ export function DealsBoard() {
 
   const submitMove = async (deal: Deal, stageId: string, lostReason?: string) => {
     try {
-      await moveDeal({ id: deal.id, stageId, lostReason }).unwrap();
+      await moveDeal({ id: deal.id, stageId, lostReason, rowVersion: deal.rowVersion }).unwrap();
     } catch {
       // errorToastMiddleware already surfaces this via a toast; put the card back
       resetLocalOrder();
@@ -264,7 +264,7 @@ export function DealsBoard() {
     if (!pendingLost) return;
     const { deal, stageId } = pendingLost;
     try {
-      await moveDeal({ id: deal.id, stageId, lostReason: reason }).unwrap();
+      await moveDeal({ id: deal.id, stageId, lostReason: reason, rowVersion: deal.rowVersion }).unwrap();
       setPendingLost(null);
     } catch {
       setPendingLost(null);

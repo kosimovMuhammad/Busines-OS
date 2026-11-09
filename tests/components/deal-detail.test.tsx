@@ -45,6 +45,7 @@ const deal = {
   stageType: "Open",
   stageColor: "#94a3b8",
   lostReason: null,
+  rowVersion: "v1",
   tasks: [],
 };
 
@@ -157,7 +158,7 @@ describe("Deal detail page", () => {
 
     await waitFor(() => {
       const move = calls.find((c) => c.method === "POST" && c.url.pathname === "/deals/d1/move");
-      expect(move?.body).toEqual({ stageId: "s3", lostReason: "No budget" });
+      expect(move?.body).toEqual({ stageId: "s3", lostReason: "No budget", rowVersion: "v1" });
     });
   });
 });

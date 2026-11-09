@@ -83,7 +83,7 @@ export function DealDetailContent({ id }: { id: string }) {
 
   const changeStage = async (stageId: string, lostReason?: string) => {
     try {
-      await moveDeal({ id: deal.id, stageId, lostReason }).unwrap();
+      await moveDeal({ id: deal.id, stageId, lostReason, rowVersion: deal.rowVersion }).unwrap();
       setPendingLost(null);
     } catch {
       // errorToastMiddleware already surfaces this via a toast

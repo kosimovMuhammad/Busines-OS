@@ -82,11 +82,11 @@ export const dealsApi = baseApi.injectEndpoints({
     }),
     // Stage changes on the pipeline-aware API. lostReason is required by the
     // server when the target stage has type "Lost".
-    moveDeal: builder.mutation<Deal, { id: string; stageId: string; lostReason?: string }>({
-      query: ({ id, stageId, lostReason }) => ({
+    moveDeal: builder.mutation<Deal, { id: string; stageId: string; lostReason?: string; rowVersion?: string }>({
+      query: ({ id, stageId, lostReason, rowVersion }) => ({
         url: `/deals/${id}/move`,
         method: "POST",
-        body: { stageId, lostReason },
+        body: { stageId, lostReason, rowVersion },
       }),
       transformResponse: normalizeDeal,
       invalidatesTags: (_result, _error, { id }) => [

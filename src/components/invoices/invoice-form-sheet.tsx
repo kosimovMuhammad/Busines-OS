@@ -26,6 +26,7 @@ import { useCreateInvoiceMutation, useUpdateInvoiceMutation } from "@/lib/api/in
 import { createInvoiceSchema, type InvoiceFormValues } from "@/lib/schemas/invoice.schema";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
 import { INVOICE_MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
+import { isRecordModified } from "@/lib/errorMessages";
 import type { Invoice } from "@/types/api";
 
 const NONE = "__none__";
@@ -96,13 +97,14 @@ export function InvoiceFormSheet({
 
     try {
       if (isEdit && invoice) {
-        await updateInvoice({ id: invoice.id, body }).unwrap();
+        await updateInvoice({ id: invoice.id, body: { ...body, rowVersion: invoice.rowVersion } }).unwrap();
       } else {
         await createInvoice(body).unwrap();
       }
       onOpenChange(false);
-    } catch {
-      // errorToastMiddleware already surfaces this via a toast
+    } catch (error) {
+      // Edited by someone else: close the stale sheet (the toast explains; reopening shows the latest).
+      if (isRecordModified(error)) onOpenChange(false);
     }
   };
 
