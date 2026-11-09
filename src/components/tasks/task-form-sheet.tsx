@@ -32,12 +32,14 @@ export function TaskFormSheet({
   onOpenChange,
   task,
   defaultContactId,
+  defaultDealId,
   defaultDueDate,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   task: Task | null;
   defaultContactId?: string;
+  defaultDealId?: string;
   defaultDueDate?: Date | null;
 }) {
   const t = useTranslations("pages.tasks.create");
@@ -73,10 +75,10 @@ export function TaskFormSheet({
     setPriority(task?.priority ?? "Medium");
     setAssignedTo(task?.assignedTo ?? "");
     setDue(task?.dueDate ? new Date(task.dueDate) : (defaultDueDate ?? null));
-    setDealId(task?.dealId ?? "");
+    setDealId(task?.dealId ?? defaultDealId ?? "");
     setContactId(task?.contactId ?? defaultContactId ?? "");
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [open, task, defaultContactId, defaultDueDate]);
+  }, [open, task, defaultContactId, defaultDealId, defaultDueDate]);
 
   const submitting = isCreating || isUpdating;
   const canSubmit = canMutate && !!title.trim() && !submitting;

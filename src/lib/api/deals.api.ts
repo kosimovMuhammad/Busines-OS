@@ -3,6 +3,7 @@ import type {
   CreateDealRequest,
   Deal,
   DealStageHistoryEntry,
+  TaskTimelineEvent,
   UpdateDealRequest,
 } from "@/types/api";
 import type { DealStage } from "@/types/enums";
@@ -98,6 +99,11 @@ export const dealsApi = baseApi.injectEndpoints({
       query: (id) => `/deals/${id}/stage-history`,
       providesTags: (_result, _error, id) => [{ type: "Deals", id }],
     }),
+    // Activity-log + communications merged by the server (same shape as the task timeline).
+    getDealTimeline: builder.query<TaskTimelineEvent[], string>({
+      query: (id) => `/deals/${id}/timeline`,
+      providesTags: (_result, _error, id) => [{ type: "Deals", id }, { type: "Deals", id: `TIMELINE_${id}` }],
+    }),
     removeDeal: builder.mutation<void, string>({
       query: (id) => ({ url: `/deals/${id}`, method: "DELETE" }),
       invalidatesTags: [{ type: "Deals", id: "LIST" }],
@@ -113,5 +119,6 @@ export const {
   useUpdateDealStageMutation,
   useMoveDealMutation,
   useGetDealStageHistoryQuery,
+  useGetDealTimelineQuery,
   useRemoveDealMutation,
 } = dealsApi;

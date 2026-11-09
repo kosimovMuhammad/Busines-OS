@@ -38,11 +38,13 @@ export function InvoiceFormSheet({
   onOpenChange,
   invoice,
   defaultContactId,
+  defaultDealId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   invoice: Invoice | null;
   defaultContactId?: string;
+  defaultDealId?: string;
 }) {
   const t = useTranslations("pages.invoices.form");
   const tValidation = useTranslations("validation");
@@ -71,13 +73,13 @@ export function InvoiceFormSheet({
     if (!open) return;
     reset({
       contactId: invoice?.contactId ?? defaultContactId ?? "",
-      dealId: invoice?.dealId ?? "",
+      dealId: invoice?.dealId ?? defaultDealId ?? "",
       amount: invoice ? String(invoice.amount) : "",
       currency: invoice?.currency ?? "TJS",
       dueDate: invoice?.dueDate?.slice(0, 10) ?? "",
       notes: invoice?.notes ?? "",
     });
-  }, [open, invoice, defaultContactId, reset]);
+  }, [open, invoice, defaultContactId, defaultDealId, reset]);
 
   const contactId = watch("contactId");
   const dealId = watch("dealId");

@@ -67,3 +67,13 @@ shows "That colleague is offline."). Also for `busy` / `already_in_call`.
 Frontend-only switch: `@e2e.test` users are removed from `GET /users` based lists unless
 `NEXT_PUBLIC_SHOW_E2E_USERS=true` (the e2e runs start the dev server with it). Other endpoints that return users
 (org chart, audit log, presence) are not filtered; a server-side `isE2e` flag or a dev-only exclusion would be cleaner.
+
+### L. `GET /conversations` has no `contactId` filter (2026-11-09)
+The deal page (`/deals/[id]`) lists the conversations of the deal's contact, and the chat panel lists a contact's threads.
+Today the frontend fetches `linked=true` (limit 100) and filters by `contactId` on the client, which misses threads beyond the first page.
+Please add `contactId` to `QueryConversationsRequest` (tenant + branch scoping unchanged).
+
+### M. No deal-level notes (2026-11-09)
+The deal Activity tab writes notes with `POST /communications/notes` on the deal's **contact** (the deal timeline already merges the contact's
+communications). A note that belongs to the deal itself (e.g. `dealId` on the note, shown only in that deal's timeline) would need a backend field; not requested for the MVP, noted here so the behaviour is not a surprise.
+

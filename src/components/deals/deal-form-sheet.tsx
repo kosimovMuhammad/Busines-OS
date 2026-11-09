@@ -4,7 +4,8 @@ import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { Loader2, Trash2 } from "lucide-react";
+import { ExternalLink, Loader2, Trash2 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import {
   Sheet,
   SheetContent,
@@ -46,6 +47,7 @@ export function DealFormSheet({
   defaultStageId,
   defaultContactId,
   onDelete,
+  showOpenLink = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -55,6 +57,8 @@ export function DealFormSheet({
   defaultStageId?: string;
   defaultContactId?: string;
   onDelete?: () => void;
+  // Board only: link from the quick-edit sheet to the full deal page.
+  showOpenLink?: boolean;
 }) {
   const t = useTranslations("pages.deals.form");
   const tValidation = useTranslations("validation");
@@ -181,6 +185,15 @@ export function DealFormSheet({
       <SheetContent className="overflow-y-auto">
         <SheetHeader>
           <SheetTitle>{isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
+          {isEdit && showOpenLink && deal && (
+            <Link
+              href={`/deals/${deal.id}`}
+              className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+            >
+              <ExternalLink className="size-3.5" />
+              {t("openDeal")}
+            </Link>
+          )}
         </SheetHeader>
 
         <form

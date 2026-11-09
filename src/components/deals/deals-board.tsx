@@ -366,6 +366,7 @@ export function DealsBoard() {
         open={sheetOpen}
         onOpenChange={setSheetOpen}
         deal={editingDeal}
+        showOpenLink
         defaultPipelineId={pipeline?.id}
         defaultStageId={createStageId}
         contacts={contactsPage?.data ?? []}

@@ -359,7 +359,8 @@
         "save": "Save",
         "create": "Create",
         "pipeline": "Pipeline",
-        "lostReason": "Lost reason"
+        "lostReason": "Lost reason",
+        "openDeal": "Open deal page"
       },
       "deleteDialog": {
         "title": "Delete deal?",
@@ -374,6 +375,54 @@
         "reasonPlaceholder": "e.g. Too expensive, chose a competitor, no budget",
         "cancel": "Cancel",
         "confirm": "Mark as lost"
+      },
+      "detail": {
+        "title": "Deal",
+        "subtitle": "Stage, activity and everything linked to this deal",
+        "notFound": "This deal does not exist or you cannot see it.",
+        "backToDeals": "Back to deals",
+        "edit": "Edit",
+        "value": "Value",
+        "stage": "Stage",
+        "owner": "Owner",
+        "unassigned": "Unassigned",
+        "probability": "Probability",
+        "closeDate": "Expected close",
+        "none": "-",
+        "lostReason": "Lost: {reason}",
+        "tabs": {
+          "activity": "Activity",
+          "conversations": "Conversations",
+          "tasks": "Tasks",
+          "invoices": "Invoices",
+          "files": "Files",
+          "meetings": "Meetings"
+        },
+        "activity": {
+          "notePlaceholder": "Add a note about this deal's customer...",
+          "addNote": "Add note",
+          "empty": "No activity yet.",
+          "stageMoved": "Moved from {from} to {to}",
+          "stageStarted": "Created in {to}",
+          "reason": "Reason: {reason}"
+        },
+        "conversations": {
+          "empty": "No conversations with this contact yet."
+        },
+        "tasks": {
+          "add": "New task",
+          "empty": "No tasks for this deal."
+        },
+        "invoices": {
+          "add": "New invoice",
+          "empty": "No invoices for this deal."
+        },
+        "files": {
+          "empty": "No files attached to this deal."
+        },
+        "meetings": {
+          "empty": "No meetings for this deal."
+        }
       }
     },
     "tasks": {
