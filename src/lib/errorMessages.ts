@@ -3,6 +3,7 @@ type ErrorMessages = {
   conflict: string;
   recordModified: string;
   forbidden: string;
+  rateLimited: string;
   aiUnavailable: string;
   aiPlanRequired: string;
   integrationUnavailable: string;
@@ -13,6 +14,7 @@ let current: ErrorMessages = {
   conflict: "That already exists.",
   recordModified: "This was changed by someone else, so your changes were not saved. Reopen it to see the latest version.",
   forbidden: "You don't have permission to do that.",
+  rateLimited: "Too many requests. Please wait a moment and try again.",
   aiUnavailable: "AI features are being activated.",
   aiPlanRequired: "AI features require a Pro plan.",
   integrationUnavailable: "This integration isn't set up yet. Try again later.",
@@ -25,6 +27,7 @@ export function setErrorMessages(messages: ErrorMessages) {
 export function messageForStatus(status: number | string | undefined): string {
   if (status === 403) return current.forbidden;
   if (status === 409) return current.conflict;
+  if (status === 429) return current.rateLimited;
   return current.generic;
 }
 

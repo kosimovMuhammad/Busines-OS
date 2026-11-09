@@ -24,6 +24,7 @@ beforeEach(() => {
     conflict: "exists",
     recordModified: enMessages.common.error.recordModified,
     forbidden: "forbidden",
+    rateLimited: "slow down",
     aiUnavailable: "",
     aiPlanRequired: "",
     integrationUnavailable: "",
@@ -125,6 +126,21 @@ describe("optimistic concurrency in the deal form", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("exists"));
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+  });
+});
+
+describe("rate limiting (429)", () => {
+  it("shows the calm translated 'too many requests' toast", async () => {
+    mockApi([
+      ...baseRoutes,
+      { match: /^PATCH \/deals\/d1$/, status: 429, body: { statusCode: 429, message: "Too many requests", error: "Too Many Requests", retryAfter: 12 } },
+    ]);
+    const onOpenChange = renderForm();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("slow down"));
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
 });

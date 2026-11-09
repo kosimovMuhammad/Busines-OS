@@ -10,7 +10,8 @@
       "aiUnavailable": "AI features are being activated. Try again later.",
       "aiPlanRequired": "AI features require a Pro plan.",
       "integrationUnavailable": "This integration isn't set up yet. Try again later.",
-      "recordModified": "This was changed by someone else, so your changes were not saved. Reopen it to see the latest version."
+      "recordModified": "This was changed by someone else, so your changes were not saved. Reopen it to see the latest version.",
+      "rateLimited": "Too many requests. Please wait a moment and try again."
     },
     "logout": "Log out",
     "profile": "Profile",

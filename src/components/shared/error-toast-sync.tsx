@@ -13,6 +13,7 @@ export function ErrorToastSync() {
       conflict: t("conflict"),
       recordModified: t("recordModified"),
       forbidden: t("forbidden"),
+      rateLimited: t("rateLimited"),
       aiUnavailable: t("aiUnavailable"),
       aiPlanRequired: t("aiPlanRequired"),
       integrationUnavailable: t("integrationUnavailable"),
