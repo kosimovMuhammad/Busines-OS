@@ -1,28 +1,18 @@
 import type { LucideIcon } from "lucide-react";
 import type { UserRole } from "@/types/enums";
 import {
-  Bell,
   Bot,
-  Building2,
   Calendar,
   ChartColumn,
   CircleCheck,
   Contact,
-  CreditCard,
-  Crown,
   FileSignature,
   FileText,
   Gem,
   LayoutGrid,
   MessagesSquare,
-  Network,
   PackageSearch,
-  Palette,
-  Plug,
   Receipt,
-  Shield,
-  ShieldCheck,
-  Users,
   Workflow,
 } from "lucide-react";
 
@@ -116,23 +106,36 @@ export const navEntries: NavEntry[] = [
   { kind: "group", group: insightsGroup },
 ];
 
-export type SettingsTabLabelKey =
+export type SettingsItemKey =
+  | "profile"
+  | "notifications"
+  | "accountSecurity"
   | "preferences"
-  | "company"
+  | "general"
+  | "branding"
+  | "branches"
+  | "departments"
   | "team"
-  | "organization"
-  | "rolesPermissions"
-  | "security"
+  | "roles"
   | "integrations"
   | "plan"
-  | "notifications"
-  | "aiUsage"
+  | "usage"
+  | "securityPolicy"
+  | "sessions"
+  | "auditLog"
   | "platformAdmin";
 
+export type SettingsGroupKey =
+  | "personal"
+  | "company"
+  | "channels"
+  | "plan"
+  | "security"
+  | "other";
+
 export type SettingsNavItem = {
+  key: SettingsItemKey;
   href: string;
-  labelKey: SettingsTabLabelKey;
-  icon: LucideIcon;
   roles?: readonly UserRole[];
   // IsPlatformAdmin is an internal-ops-only flag, not a tenant RBAC role -
   // kept separate from `roles` so it can't be widened to a real role by
@@ -140,16 +143,52 @@ export type SettingsNavItem = {
   platformAdminOnly?: boolean;
 };
 
-export const settingsNavItems: SettingsNavItem[] = [
-  { href: "/settings", labelKey: "company", icon: Building2 },
-  { href: "/settings/preferences", labelKey: "preferences", icon: Palette },
-  { href: "/settings/team", labelKey: "team", icon: Users },
-  { href: "/settings/organization", labelKey: "organization", icon: Network, roles: ["Owner", "Admin", "Manager"] },
-  { href: "/settings/roles", labelKey: "rolesPermissions", icon: Shield, roles: ["Owner", "Admin"] },
-  { href: "/settings/security", labelKey: "security", icon: ShieldCheck, roles: ["Owner", "Admin"] },
-  { href: "/settings/integrations", labelKey: "integrations", icon: Plug, roles: ["Owner", "Admin"] },
-  { href: "/settings/plan", labelKey: "plan", icon: CreditCard, roles: ["Owner", "Admin"] },
-  { href: "/settings/ai-usage", labelKey: "aiUsage", icon: Bot, roles: ["Owner", "Admin"] },
-  { href: "/settings/notifications", labelKey: "notifications", icon: Bell },
-  { href: "/settings/platform", labelKey: "platformAdmin", icon: Crown, platformAdminOnly: true },
+export type SettingsNavGroup = { key: SettingsGroupKey; items: SettingsNavItem[] };
+
+const ADMIN = ["Owner", "Admin"] as const;
+
+export const settingsNavGroups: SettingsNavGroup[] = [
+  {
+    key: "personal",
+    items: [
+      { key: "profile", href: "/settings/profile" },
+      { key: "notifications", href: "/settings/notifications" },
+      { key: "accountSecurity", href: "/settings/account-security" },
+      { key: "preferences", href: "/settings/preferences" },
+    ],
+  },
+  {
+    key: "company",
+    items: [
+      { key: "general", href: "/settings" },
+      { key: "branding", href: "/settings/branding", roles: ADMIN },
+      { key: "branches", href: "/settings/branches", roles: [...ADMIN, "Manager"] },
+      { key: "departments", href: "/settings/departments", roles: [...ADMIN, "Manager"] },
+      { key: "team", href: "/settings/team" },
+      { key: "roles", href: "/settings/roles", roles: ADMIN },
+    ],
+  },
+  {
+    key: "channels",
+    items: [{ key: "integrations", href: "/settings/integrations", roles: ADMIN }],
+  },
+  {
+    key: "plan",
+    items: [
+      { key: "plan", href: "/settings/plan", roles: ADMIN },
+      { key: "usage", href: "/settings/ai-usage", roles: ADMIN },
+    ],
+  },
+  {
+    key: "security",
+    items: [
+      { key: "securityPolicy", href: "/settings/security-policy", roles: ADMIN },
+      { key: "sessions", href: "/settings/security", roles: ADMIN },
+      { key: "auditLog", href: "/settings/audit-log", roles: ADMIN },
+    ],
+  },
+  {
+    key: "other",
+    items: [{ key: "platformAdmin", href: "/settings/platform", platformAdminOnly: true }],
+  },
 ];

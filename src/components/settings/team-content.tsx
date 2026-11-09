@@ -2,7 +2,8 @@
 
 import { CallButtons } from "@/components/calls/call-buttons";
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useGetUsageQuery } from "@/lib/api/subscription.api";
 import { UserPlus, Users as UsersIcon, UserX } from "lucide-react";
 import {
   Table,
@@ -62,9 +63,26 @@ export function TeamContent() {
   const [removeUser] = useRemoveUserMutation();
 
   const [sheetOpen, setSheetOpen] = useState(false);
+  const locale = useLocale();
+  const dateFmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const { data: usage } = useGetUsageQuery();
+  const seats = usage?.find((m) => m.metricKey === "max_users");
 
   return (
     <div className="space-y-4">
+      {seats && !seats.isUnlimited && seats.limit ? (
+        <div className="max-w-xs space-y-1.5">
+          <p className="text-sm text-text-secondary">
+            {t("seats", { used: seats.currentValue, total: seats.limit })}
+          </p>
+          <div className="h-1.5 overflow-hidden rounded-full bg-surface-elevated">
+            <div
+              className="h-full rounded-full bg-accent-primary"
+              style={{ width: `${Math.min(100, (seats.currentValue / seats.limit) * 100)}%` }}
+            />
+          </div>
+        </div>
+      ) : null}
       {canManage && (
         <div className="flex justify-end">
           <Button type="button" onClick={() => setSheetOpen(true)}>
@@ -90,6 +108,7 @@ export function TeamContent() {
                 <TableHead>{t("columnUser")}</TableHead>
                 <TableHead>{t("columnRole")}</TableHead>
                 <TableHead>{t("columnStatus")}</TableHead>
+                <TableHead>{t("columnLastLogin")}</TableHead>
                 <TableHead className="w-24">{tCalls("title")}</TableHead>
                 <TableHead className="w-16 text-right">{t("columnActions")}</TableHead>
               </TableRow>
@@ -129,7 +148,18 @@ export function TeamContent() {
                         <span className="text-sm text-text-secondary">{tRole(u.role)}</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-text-secondary">{tStatus(u.status)}</TableCell>
+                    <TableCell>
+                      <span className="flex items-center gap-2 text-sm text-text-primary">
+                        <span
+                          className={`size-2 rounded-full ${u.status === "Active" ? "bg-success" : "bg-text-tertiary"}`}
+                          aria-hidden
+                        />
+                        {tStatus(u.status)}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-sm text-text-secondary">
+                      {u.lastLoginAt ? dateFmt.format(new Date(u.lastLoginAt)) : "—"}
+                    </TableCell>
                     <TableCell>
                       {!suspended && u.status === "Active" && <CallButtons userId={u.id} name={u.name} />}
                     </TableCell>

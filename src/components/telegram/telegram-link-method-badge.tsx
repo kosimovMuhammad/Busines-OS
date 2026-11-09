@@ -4,6 +4,7 @@ import type { TelegramChatLink } from "@/types/api";
 
 const LINK_METHOD_CLASSES: Record<TelegramChatLink["linkMethod"], string> = {
   AutoMatchedByPhone: "bg-success/10 text-success",
+  AutoCreated: "bg-success/10 text-success",
   ManuallyLinked: "bg-accent-secondary/10 text-accent-secondary",
   Unlinked: "bg-warning/10 text-warning",
 };

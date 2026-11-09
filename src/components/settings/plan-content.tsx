@@ -8,12 +8,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useRole } from "@/lib/hooks/useRole";
 import {
   useGetSubscriptionQuery,
-  useGetUsageQuery,
 } from "@/lib/api/subscription.api";
 import { useGetFeaturesQuery } from "@/lib/api/company.api";
 import { SubscriptionStatusBadge } from "./subscription-status-badge";
 import { PlanUpgradeDialog } from "./plan-upgrade-dialog";
 import { CancelSubscriptionDialog } from "./cancel-subscription-dialog";
+import { UsageBars } from "./usage-bars";
 import { InvoiceHistoryTable } from "./invoice-history-table";
 import { NoActivePlanCard } from "./no-active-plan-card";
 
@@ -31,34 +31,6 @@ const KNOWN_FEATURE_KEYS = [
   "automation_workflows",
 ];
 
-function UsageBar({ label, current, limit, isUnlimited, unlimitedLabel }: {
-  label: string;
-  current: number;
-  limit: number | null;
-  isUnlimited: boolean;
-  unlimitedLabel: string;
-}) {
-  const pct = isUnlimited || !limit ? 0 : Math.min(100, (current / limit) * 100);
-  return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-text-secondary">{label}</span>
-        <span className="text-text-tertiary">
-          {current} / {isUnlimited ? unlimitedLabel : (limit ?? 0)}
-        </span>
-      </div>
-      <div className="h-2 overflow-hidden rounded-full bg-surface-elevated">
-        {!isUnlimited && (
-          <div
-            className="h-full rounded-full bg-accent-primary"
-            style={{ width: `${pct}%` }}
-          />
-        )}
-      </div>
-    </div>
-  );
-}
-
 export function PlanContent() {
   const t = useTranslations("pages.settingsPlan");
   const tFeature = useTranslations("pages.settingsPlan.featureKey");
@@ -68,7 +40,6 @@ export function PlanContent() {
   const isOwner = hasRole(["Owner"]);
 
   const { data: subscription, isLoading: isSubLoading } = useGetSubscriptionQuery();
-  const { data: usage, isLoading: isUsageLoading } = useGetUsageQuery();
   const { data: features, isLoading: isFeaturesLoading } = useGetFeaturesQuery();
 
   const [upgradeOpen, setUpgradeOpen] = useState(false);
@@ -96,7 +67,7 @@ export function PlanContent() {
   const isCanceled = subscription.status === "Canceled";
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="max-w-4xl space-y-6">
       {isCanceled ? (
         <NoActivePlanCard isOwner={isOwner} onChoosePlan={() => setUpgradeOpen(true)} />
       ) : (
@@ -150,24 +121,9 @@ export function PlanContent() {
       )}
 
       {!isCanceled && (
-        <div className="space-y-3 rounded-2xl border border-border-subtle bg-surface p-5">
+        <div className="space-y-3">
           <p className="text-sm font-semibold text-text-primary">{t("usage.title")}</p>
-          {isUsageLoading || !usage ? (
-            <Skeleton className="h-24 w-full" />
-          ) : (
-            <div className="space-y-3">
-              {usage.map((metric) => (
-                <UsageBar
-                  key={metric.metricKey}
-                  label={featureLabel(metric.metricKey)}
-                  current={metric.currentValue}
-                  limit={metric.limit}
-                  isUnlimited={metric.isUnlimited}
-                  unlimitedLabel={t("usage.unlimited")}
-                />
-              ))}
-            </div>
-          )}
+          <UsageBars />
         </div>
       )}
 

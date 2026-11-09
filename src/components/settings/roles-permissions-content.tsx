@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { Loader2, Pencil, Plus, Shield, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -26,6 +25,7 @@ import {
   useRemoveRoleMutation,
 } from "@/lib/api/roles.api";
 import { useGetPermissionsQuery } from "@/lib/api/permissions.api";
+import { PermissionMatrix } from "./permission-matrix";
 import { RoleFormSheet } from "./role-form-sheet";
 import type { RbacRole } from "@/types/api";
 
@@ -43,16 +43,6 @@ function RolesPermissionsInner() {
   const [deletingRole, setDeletingRole] = useState<RbacRole | null>(null);
 
   const selectedRole = roles?.find((r) => r.id === selectedId) ?? roles?.[0] ?? null;
-
-  const grouped = useMemo(() => {
-    const map = new Map<string, typeof permissions>();
-    for (const p of permissions ?? []) {
-      const list = map.get(p.module) ?? [];
-      list.push(p);
-      map.set(p.module, list);
-    }
-    return Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b));
-  }, [permissions]);
 
   const rolePermissionIds = useMemo(
     () => new Set((selectedRole?.permissions ?? []).map((p) => p.id)),
@@ -192,35 +182,12 @@ function RolesPermissionsInner() {
                 <p className="text-xs text-text-tertiary">{t("systemRoleHint")}</p>
               )}
 
-              <div className="space-y-5">
-                {grouped.map(([module, modulePermissions]) => (
-                  <div key={module} className="space-y-2">
-                    <p className="text-xs font-semibold tracking-wide text-text-tertiary uppercase">
-                      {module}
-                    </p>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {modulePermissions?.map((permission) => (
-                        <label
-                          key={permission.id}
-                          className={cn(
-                            "flex items-center gap-2 rounded-lg border border-border-subtle px-3 py-2 text-sm text-text-secondary",
-                            !selectedRole.isSystemRole && "cursor-pointer hover:bg-surface-elevated"
-                          )}
-                        >
-                          <Checkbox
-                            checked={rolePermissionIds.has(permission.id)}
-                            disabled={selectedRole.isSystemRole}
-                            onCheckedChange={(checked) =>
-                              togglePermission(permission.id, checked === true)
-                            }
-                          />
-                          {permission.description}
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <PermissionMatrix
+                permissions={permissions ?? []}
+                selectedIds={rolePermissionIds}
+                readOnly={selectedRole.isSystemRole}
+                onToggle={togglePermission}
+              />
             </div>
           )}
         </div>

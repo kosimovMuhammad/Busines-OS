@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Camera, CreditCard, Mail, MessageCircle, Send, Wallet } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetIntegrationsQuery } from "@/lib/api/company.api";
@@ -14,60 +16,59 @@ import { InstagramConversationLinksPanel } from "@/components/instagram/instagra
 import { EmailConnectionCards } from "@/components/email/email-connection-cards";
 import type { IntegrationStatus } from "@/types/api";
 
-function ProviderRow({
+function ChannelRow({
   icon: Icon,
   name,
   status,
+  onOpen,
 }: {
   icon: typeof Mail;
   name: string;
   status: IntegrationStatus | undefined;
+  onOpen?: () => void;
 }) {
   const t = useTranslations("pages.settingsIntegrations");
   const connected = status?.connected ?? false;
+  const soon = status?.comingSoon ?? false;
 
   return (
-    <div className="flex items-center justify-between rounded-2xl border border-border-subtle bg-surface p-4">
-      <div className="flex items-center gap-3">
-        <div
-          className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
-            connected
-              ? "bg-success/10 text-success"
-              : "bg-surface-elevated text-text-tertiary"
-          }`}
-        >
-          <Icon className="size-4" />
-        </div>
-        <p className="text-sm font-medium text-text-primary">{name}</p>
+    <div className="flex items-center gap-4 border-b border-border-subtle px-5 py-4 last:border-b-0">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-elevated text-text-secondary">
+        <Icon className="size-[18px]" />
       </div>
-      <span className="text-xs text-text-tertiary">
-        {status?.comingSoon ? t("comingSoon") : connected ? t("connected") : t("notConnected")}
+      <p className="min-w-0 flex-1 truncate text-sm font-medium text-text-primary">{name}</p>
+      <span className="flex items-center gap-2 text-sm text-text-primary">
+        <span
+          className={`size-2 rounded-full ${connected ? "bg-success" : "bg-text-tertiary"}`}
+          aria-hidden
+        />
+        {soon ? t("comingSoon") : connected ? t("active") : t("notConnected")}
       </span>
+      {onOpen && !soon && (
+        <Button type="button" variant="outline" size="sm" onClick={onOpen}>
+          {connected ? t("manage") : t("connect")}
+        </Button>
+      )}
     </div>
   );
 }
 
-function IntegrationsOverview() {
+function IntegrationsOverview({ onOpen }: { onOpen: (tab: string) => void }) {
   const { data: integrations, isLoading } = useGetIntegrationsQuery();
 
   if (isLoading || !integrations) {
-    return (
-      <div className="space-y-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-16 w-full" />
-        ))}
-      </div>
-    );
+    return <Skeleton className="h-96 w-full" />;
   }
 
   return (
-    <div className="space-y-3">
-      <ProviderRow icon={MessageCircle} name="WhatsApp" status={integrations.whatsapp} />
-      <ProviderRow icon={Mail} name="Gmail" status={integrations.gmail} />
-      <ProviderRow icon={Send} name="Outlook" status={integrations.outlook} />
-      <ProviderRow icon={Send} name="Telegram" status={integrations.telegram} />
-      <ProviderRow icon={CreditCard} name="Stripe" status={integrations.stripe} />
-      <ProviderRow icon={Wallet} name="PayPal" status={integrations.paypal} />
+    <div className="max-w-4xl overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+      <ChannelRow icon={MessageCircle} name="WhatsApp Business" status={integrations.whatsapp} onOpen={() => onOpen("whatsapp")} />
+      <ChannelRow icon={Send} name="Telegram" status={integrations.telegram} onOpen={() => onOpen("telegram")} />
+      <ChannelRow icon={Camera} name="Instagram" status={undefined} onOpen={() => onOpen("instagram")} />
+      <ChannelRow icon={Mail} name="Gmail" status={integrations.gmail} onOpen={() => onOpen("email")} />
+      <ChannelRow icon={Send} name="Outlook" status={integrations.outlook} onOpen={() => onOpen("email")} />
+      <ChannelRow icon={CreditCard} name="Stripe" status={integrations.stripe} />
+      <ChannelRow icon={Wallet} name="PayPal" status={integrations.paypal} />
     </div>
   );
 }
@@ -85,10 +86,13 @@ export function IntegrationsContent() {
   const defaultTab =
     searchParams.has("connected") || searchParams.has("error") ? "instagram" : "overview";
 
+  const [tab, setTab] = useState(defaultTab);
+
   return (
     <Tabs
-      defaultValue={defaultTab}
-      onValueChange={() => {
+      value={tab}
+      onValueChange={(value) => {
+        setTab(String(value));
         if (searchParams.size > 0) router.replace(pathname);
       }}
     >
@@ -113,7 +117,7 @@ export function IntegrationsContent() {
       </TabsList>
 
       <TabsContent value="overview" className="mt-4">
-        <IntegrationsOverview />
+        <IntegrationsOverview onOpen={setTab} />
       </TabsContent>
 
       <TabsContent value="whatsapp" className="mt-4">
