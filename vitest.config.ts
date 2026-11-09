@@ -11,5 +11,7 @@ export default defineConfig({
     include: ["tests/components/**/*.test.tsx"],
     setupFiles: ["tests/components/setup.ts"],
     css: false,
+    // First render of a heavy component can take a few seconds on a busy machine or a small CI runner.
+    testTimeout: 15_000,
   },
 });
