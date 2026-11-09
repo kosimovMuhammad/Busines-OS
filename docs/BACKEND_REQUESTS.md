@@ -68,10 +68,8 @@ Frontend-only switch: `@e2e.test` users are removed from `GET /users` based list
 `NEXT_PUBLIC_SHOW_E2E_USERS=true` (the e2e runs start the dev server with it). Other endpoints that return users
 (org chart, audit log, presence) are not filtered; a server-side `isE2e` flag or a dev-only exclusion would be cleaner.
 
-### L. `GET /conversations` has no `contactId` filter (2026-11-09)
-The deal page (`/deals/[id]`) lists the conversations of the deal's contact, and the chat panel lists a contact's threads.
-Today the frontend fetches `linked=true` (limit 100) and filters by `contactId` on the client, which misses threads beyond the first page.
-Please add `contactId` to `QueryConversationsRequest` (tenant + branch scoping unchanged).
+### L. `GET /conversations?contactId=` (2026-11-09) - closed
+Added by the backend (handoff section 18). The deal page's Conversations tab now asks the server for exactly that contact's threads.
 
 ### M. No deal-level notes (2026-11-09)
 The deal Activity tab writes notes with `POST /communications/notes` on the deal's **contact** (the deal timeline already merges the contact's

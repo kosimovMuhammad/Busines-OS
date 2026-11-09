@@ -64,6 +64,8 @@ export type ConversationsQuery = {
   unreadOnly?: boolean;
   archived?: boolean;
   linked?: boolean;
+  /** Only the conversations of this contact (all channels). */
+  contactId?: string;
   cursor?: string;
   limit?: number;
 };

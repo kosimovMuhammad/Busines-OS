@@ -154,11 +154,8 @@ export function ActivityTab({ deal, canMutate }: { deal: Deal; canMutate: boolea
 export function ConversationsTab({ deal }: { deal: Deal }) {
   const t = useTranslations("pages.deals.detail.conversations");
   const fmt = useDateFormatter("long");
-  // GET /conversations has no contactId filter yet (docs/BACKEND_REQUESTS.md #L), so linked
-  // threads are fetched and narrowed here. Never shows another contact's chat, but only
-  // finds threads within the first page.
-  const { data, isLoading } = useGetConversationsQuery({ linked: true, limit: 100 });
-  const items = (data?.items ?? []).filter((c) => c.contactId === deal.contactId);
+  const { data, isLoading } = useGetConversationsQuery({ contactId: deal.contactId, limit: 100 });
+  const items = data?.items ?? [];
 
   return (
     <div className={card}>

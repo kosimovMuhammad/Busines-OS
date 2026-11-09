@@ -66,7 +66,18 @@ const routes = () => [
   { match: /^GET \/invoices/, body: { data: [{ id: "i1", invoiceNumber: "INV-001", amount: "500", currency: "TJS", status: "Sent" }], total: 1, page: 1, limit: 20 } },
   { match: /^GET \/files/, body: [{ id: "f1", filename: "offer.pdf", sizeBytes: 2048, downloadUrl: "https://files.test/offer.pdf" }] },
   { match: /^GET \/meetings/, body: [] },
-  { match: /^GET \/conversations/, body: { items: [{ id: "cv1", channel: "Telegram", contactId: "k1", displayName: "Anna", lastMessagePreview: "Hi", lastMessageAt: null }, { id: "cv2", channel: "Telegram", contactId: "other", displayName: "Someone else", lastMessagePreview: "x", lastMessageAt: null }], nextCursor: null, hasMore: false } },
+  {
+    // The server filters by contactId now; the mock honours it so the test proves the query is sent.
+    match: /^GET \/conversations/,
+    body: ({ url }: { url: URL }) => {
+      const all = [
+        { id: "cv1", channel: "Telegram", contactId: "k1", displayName: "Anna", lastMessagePreview: "Hi", lastMessageAt: null },
+        { id: "cv2", channel: "Telegram", contactId: "other", displayName: "Someone else", lastMessagePreview: "x", lastMessageAt: null },
+      ];
+      const wanted = url.searchParams.get("contactId");
+      return { items: wanted ? all.filter((c) => c.contactId === wanted) : all, nextCursor: null, hasMore: false };
+    },
+  },
 ];
 
 function renderDetail(role: User["role"]) {
