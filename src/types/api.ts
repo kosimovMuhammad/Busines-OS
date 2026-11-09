@@ -697,6 +697,21 @@ export type UpdateCompanyRequest = {
   timezone?: string;
 };
 
+// GET/PATCH /settings/company (separate from /company): name, locale, currency and automation flags.
+export type CompanySettings = {
+  name: string;
+  timezone: string;
+  locale: string;
+  currency: string;
+  // Open a Lead deal (round-robin to Sales) for every contact created by a first inbound message.
+  autoCreateLeadDeals: boolean;
+};
+
+export type UpdateCompanySettingsRequest = Partial<Omit<CompanySettings, "name" | "timezone">> & {
+  name?: string;
+  timezone?: string;
+};
+
 export type PlanInfo = { plan: Plan };
 
 export type UpdatePlanRequest = { plan: Plan };

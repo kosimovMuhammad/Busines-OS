@@ -5,6 +5,8 @@ import type {
   CompanyIntegrations,
   CompanyInvoice,
   CompanyInvoicesQueryArgs,
+  CompanySettings,
+  UpdateCompanySettingsRequest,
   Paginated,
   PlanInfo,
   UpdateCompanyRequest,
@@ -23,6 +25,14 @@ export const companyApi = baseApi.injectEndpoints({
     }),
     updateCompany: builder.mutation<Company, UpdateCompanyRequest>({
       query: (body) => ({ url: "/company", method: "PATCH", body }),
+      invalidatesTags: ["Company"],
+    }),
+    getCompanySettings: builder.query<CompanySettings, void>({
+      query: () => "/settings/company",
+      providesTags: ["Company"],
+    }),
+    updateCompanySettings: builder.mutation<CompanySettings, UpdateCompanySettingsRequest>({
+      query: (body) => ({ url: "/settings/company", method: "PATCH", body }),
       invalidatesTags: ["Company"],
     }),
     getPlan: builder.query<PlanInfo, void>({
@@ -48,6 +58,8 @@ export const {
   useGetIntegrationsQuery,
   useGetCompanyQuery,
   useUpdateCompanyMutation,
+  useGetCompanySettingsQuery,
+  useUpdateCompanySettingsMutation,
   useGetPlanQuery,
   useUpdatePlanMutation,
   useGetFeaturesQuery,

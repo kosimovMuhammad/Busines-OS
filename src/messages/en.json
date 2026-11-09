@@ -1712,6 +1712,10 @@
             "subtitle": "Stages, probabilities and colors of your deal pipelines"
           }
         }
+      },
+      "autoLead": {
+        "title": "Create a lead for new contacts",
+        "description": "When someone writes for the first time, open a Lead deal and assign it to your Sales team in turn."
       }
     },
     "settingsPlatform": {

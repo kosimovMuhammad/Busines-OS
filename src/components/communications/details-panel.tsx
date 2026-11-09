@@ -6,6 +6,7 @@ import {
   Building2,
   CalendarClock,
   CalendarPlus,
+  Plus,
   Check,
   ExternalLink,
   Handshake,
@@ -268,8 +269,12 @@ export function DetailsPanel({
   const [meetingOpen, setMeetingOpen] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
 
-  const openDeal = useMemo(
-    () => (deals ?? []).find((d) => d.stage !== "Won" && d.stage !== "Lost") ?? null,
+  // Every open deal of the contact (a Won/Lost stage closes it; stageType covers custom stages).
+  const openDeals = useMemo(
+    () =>
+      (deals ?? []).filter((d) =>
+        d.stageType ? d.stageType === "Open" : d.stage !== "Won" && d.stage !== "Lost"
+      ),
     [deals]
   );
   const checklist = useMemo(
@@ -371,34 +376,53 @@ export function DetailsPanel({
 
         {contactId && contact && (
           <>
-            {/* Open deal */}
+            {/* Open deals */}
             <section>
-              <SectionTitle>{t("openDeal")}</SectionTitle>
-              {openDeal ? (
-                <button
-                  type="button"
-                  onClick={() => router.push(`/deals/${openDeal.id}`)}
-                  className="w-full rounded-xl border border-border-subtle bg-surface-elevated/60 p-3 text-left transition-colors hover:border-border-glow"
-                  data-testid="deal-card"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-text-primary">
-                      {openDeal.title}
-                    </span>
-                    <span
-                      className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
-                      style={{
-                        color: STAGE_COLOR[openDeal.stage],
-                        background: `color-mix(in srgb, ${STAGE_COLOR[openDeal.stage]} 18%, transparent)`,
-                      }}
-                    >
-                      {t(`stage.${openDeal.stage}`)}
-                    </span>
-                  </div>
-                  <div className="mt-1 text-lg font-semibold text-text-primary">
-                    {formatCurrency(openDeal.value, openDeal.currency, loc)}
-                  </div>
-                </button>
+              <div className="flex items-center justify-between">
+                <SectionTitle>{t("openDeals")}</SectionTitle>
+                {canMutate && (
+                  <button
+                    type="button"
+                    onClick={() => setDealOpen(true)}
+                    className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-primary hover:bg-surface-elevated"
+                    data-testid="create-deal"
+                  >
+                    <Plus className="size-3.5" />
+                    {t("createDeal")}
+                  </button>
+                )}
+              </div>
+              {openDeals.length ? (
+                <ul className="space-y-2" data-testid="deal-list">
+                  {openDeals.map((deal) => {
+                    const color = deal.stageColor ?? STAGE_COLOR[deal.stage];
+                    return (
+                      <li key={deal.id}>
+                        <button
+                          type="button"
+                          onClick={() => router.push(`/deals/${deal.id}`)}
+                          className="w-full rounded-xl border border-border-subtle bg-surface-elevated/60 p-3 text-left transition-colors hover:border-border-glow"
+                          data-testid="deal-card"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="min-w-0 flex-1 truncate text-sm font-medium text-text-primary">
+                              {deal.title}
+                            </span>
+                            <span
+                              className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
+                              style={{ color, background: `color-mix(in srgb, ${color} 18%, transparent)` }}
+                            >
+                              {deal.stageName ?? t(`stage.${deal.stage}`)}
+                            </span>
+                          </div>
+                          <div className="mt-1 text-lg font-semibold text-text-primary">
+                            {formatCurrency(deal.value, deal.currency, loc)}
+                          </div>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               ) : (
                 <p className="text-xs text-text-tertiary">{t("noDeals")}</p>
               )}

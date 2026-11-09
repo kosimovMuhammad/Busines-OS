@@ -358,7 +358,9 @@
     "createdOk": "Тамос сохта ва пайваст шуд.",
     "linkFailed": "Пайваст кардан муяссар нашуд.",
     "agentPresenceOnline": "онлайн",
-    "assignee": "Масъул"
+    "assignee": "Масъул",
+    "openDeals": "Созишҳои кушода",
+    "createDeal": "Сохтани созиш"
   },
   "calls": {
     "title": "Занг",

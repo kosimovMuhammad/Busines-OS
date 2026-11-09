@@ -358,7 +358,9 @@
     "createdOk": "Contact created and linked.",
     "linkFailed": "Could not link the contact.",
     "agentPresenceOnline": "online",
-    "assignee": "Assigned to"
+    "assignee": "Assigned to",
+    "openDeals": "Open deals",
+    "createDeal": "Create deal"
   },
   "calls": {
     "title": "Call",

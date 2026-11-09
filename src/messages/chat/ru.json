@@ -358,7 +358,9 @@
     "createdOk": "Контакт создан и привязан.",
     "linkFailed": "Не удалось привязать контакт.",
     "agentPresenceOnline": "в сети",
-    "assignee": "Ответственный"
+    "assignee": "Ответственный",
+    "openDeals": "Открытые сделки",
+    "createDeal": "Создать сделку"
   },
   "calls": {
     "title": "Звонок",
