@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Stray nested build artifact (gitignored); linting its compiled chunks only produces noise.
+    "business-os-frontend/**",
   ]),
 ]);
 

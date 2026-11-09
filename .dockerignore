@@ -1,0 +1,29 @@
+node_modules
+.next
+out
+build
+coverage
+test-results
+playwright-report
+e2e/.auth
+e2e/report
+.git
+.github
+.claude
+.agents
+
+# stray nested build artifact (already gitignored)
+business-os-frontend
+
+# local env, certificates and keys never go into an image
+.env
+.env.*
+!.env.example
+compose.env
+certificates
+*.pem
+*.tsbuildinfo
+
+Dockerfile
+.dockerignore
+docker-compose.yml
