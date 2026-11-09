@@ -36,38 +36,59 @@ const AUTH_FLOW_ENDPOINTS = new Set([
   "refresh",
 ]);
 
+// Single-flight refresh: when several requests 401 at once they all await this one
+// promise instead of each calling /auth/refresh (the refresh token rotates, so a second
+// concurrent call would present an already-used token and kill the session).
+let refreshInFlight: Promise<boolean> | null = null;
+
 const baseQueryWithReauth: BaseQueryFn<
   string | FetchArgs,
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
-  const hadSession = !!(api.getState() as RootState).auth.accessToken;
+  const tokenUsed = (api.getState() as RootState).auth.accessToken;
   let result = await rawBaseQuery(args, api, extraOptions);
 
   const shouldAttemptReauth =
     result.error?.status === 401 &&
-    hadSession &&
+    !!tokenUsed &&
     !AUTH_FLOW_ENDPOINTS.has(api.endpoint);
 
   if (shouldAttemptReauth) {
-    const refreshResult = await rawBaseQuery(
-      { url: "/auth/refresh", method: "POST" },
-      api,
-      extraOptions
-    );
+    const currentToken = (api.getState() as RootState).auth.accessToken;
+    // Token already rotated by a sibling request's refresh (or the session was
+    // cleared): don't refresh again, just retry with whatever we have now.
+    let refreshed = currentToken !== null && currentToken !== tokenUsed;
 
-    if (refreshResult.data) {
-      api.dispatch(setCredentials(refreshResult.data as AuthResponse));
+    if (!refreshed && currentToken !== null) {
+      refreshInFlight ??= (async () => {
+        try {
+          const refreshResult = await rawBaseQuery(
+            { url: "/auth/refresh", method: "POST" },
+            api,
+            extraOptions
+          );
+          if (refreshResult.data) {
+            api.dispatch(setCredentials(refreshResult.data as AuthResponse));
+            return true;
+          }
+          // Single logout for the whole burst. Navigation to /login happens in
+          // SessionProvider (next-intl router, with ?next=) once status flips.
+          api.dispatch(clearAuth());
+          return false;
+        } finally {
+          refreshInFlight = null;
+        }
+      })();
+      refreshed = await refreshInFlight;
+    }
+
+    if (refreshed) {
       result = await rawBaseQuery(args, api, extraOptions);
-    } else {
-      api.dispatch(clearAuth());
-      if (typeof window !== "undefined") {
-        window.location.assign("/login");
-      }
     }
   }
 
-return result;
+  return result;
 };
 
 export const baseApi = createApi({

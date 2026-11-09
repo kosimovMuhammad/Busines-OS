@@ -25,6 +25,7 @@ import { useLoginMutation, useLoginWithCodeMutation, useResendInviteCodeMutation
 import { baseApi } from "@/lib/api/baseApi";
 import { useAppDispatch } from "@/store/hooks";
 import { setCredentials } from "@/store/authSlice";
+import { safeNextPath } from "@/lib/auth/safe-next";
 import { cn } from "@/lib/utils";
 
 const RESEND_COOLDOWN_SEC = 45;
@@ -112,7 +113,8 @@ function LoginForm() {
         : await login({ email: values.email, password: secret }).unwrap();
       dispatch(baseApi.util.resetApiState());
       dispatch(setCredentials(result));
-      router.push("/dashboard");
+      // ?next= is attacker-controllable; safeNextPath only lets internal paths through.
+      router.push(safeNextPath(new URLSearchParams(window.location.search).get("next")));
     } catch (error) {
       const status = (error as { status?: number })?.status;
       toast.error(status === 401 ? t("invalidCredentials") : tCommon("error.generic"));

@@ -9,7 +9,7 @@ import { FullScreenLoading } from "@/components/shared/full-screen-loading";
 import type { UserRole } from "@/types/enums";
 
 // Page-level gate: redirects instead of rendering a fallback in place.
-// Mirrors SessionProvider's initialized-gate + effect-redirect pattern so a
+// Mirrors SessionProvider's status-gate (never redirects while auth is "loading") + effect-redirect pattern so a
 // disallowed user never flashes the protected content before being sent away.
 export function RouteGuard({
   permission,
@@ -28,7 +28,7 @@ export function RouteGuard({
   children: ReactNode;
 }) {
   const router = useRouter();
-  const initialized = useAppSelector((s) => s.auth.initialized);
+  const authenticated = useAppSelector((s) => s.auth.status === "authenticated");
   const isPlatformAdmin = useAppSelector(selectIsPlatformAdmin);
   const { hasRole, hasPermission } = useRole();
   const allowed = platformAdminOnly
@@ -38,12 +38,12 @@ export function RouteGuard({
       : !!roles && hasRole(roles);
 
   useEffect(() => {
-    if (initialized && !allowed) {
+    if (authenticated && !allowed) {
       router.replace(redirectTo);
     }
-  }, [initialized, allowed, redirectTo, router]);
+  }, [authenticated, allowed, redirectTo, router]);
 
-  if (!initialized || !allowed) {
+  if (!authenticated || !allowed) {
     return <FullScreenLoading />;
   }
 

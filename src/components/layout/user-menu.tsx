@@ -14,7 +14,7 @@ import {
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { useLogoutMutation } from "@/lib/api/auth.api";
 import { baseApi } from "@/lib/api/baseApi";
-import { clearAuth } from "@/store/authSlice";
+import { signOut } from "@/store/authSlice";
 import { useRouter } from "@/i18n/navigation";
 
 export function UserMenu() {
@@ -28,7 +28,7 @@ export function UserMenu() {
     try {
       await logout().unwrap();
     } finally {
-      dispatch(clearAuth());
+      dispatch(signOut());
       dispatch(baseApi.util.resetApiState());
       router.push("/login");
     }
