@@ -1,6 +1,9 @@
 import { baseApi } from "./baseApi";
 import type {
   ActiveTimeEntry,
+  BulkTaskResult,
+  TaskImportResult,
+  TaskTimelineEvent,
   CreateTaskRequest,
   Task,
   TimeEntry,
@@ -13,6 +16,7 @@ export type TasksQueryArgs = {
   assignedTo?: string;
   dealId?: string;
   contactId?: string;
+  includeArchived?: boolean;
 };
 
 // GET /tasks/time/active returns 200 with an empty body when there is no
@@ -59,6 +63,42 @@ export const tasksApi = baseApi.injectEndpoints({
         { type: "Tasks", id },
         { type: "Tasks", id: "LIST" },
       ],
+    }),
+    bulkUpdateTasks: builder.mutation<
+      BulkTaskResult,
+      { ids: string[]; patch: UpdateTaskRequest }
+    >({
+      query: (body) => ({ url: "/tasks/bulk-update", method: "POST", body }),
+      invalidatesTags: [{ type: "Tasks", id: "LIST" }],
+    }),
+    bulkDeleteTasks: builder.mutation<BulkTaskResult, string[]>({
+      query: (ids) => ({ url: "/tasks/bulk-delete", method: "POST", body: { ids } }),
+      invalidatesTags: [{ type: "Tasks", id: "LIST" }],
+    }),
+    archiveTask: builder.mutation<void, string>({
+      query: (id) => ({ url: `/tasks/${id}/archive`, method: "PATCH" }),
+      invalidatesTags: (_r, _e, id) => [
+        { type: "Tasks", id },
+        { type: "Tasks", id: "LIST" },
+      ],
+    }),
+    restoreTask: builder.mutation<void, string>({
+      query: (id) => ({ url: `/tasks/${id}/restore`, method: "POST" }),
+      invalidatesTags: (_r, _e, id) => [
+        { type: "Tasks", id },
+        { type: "Tasks", id: "LIST" },
+      ],
+    }),
+    getTaskTimeline: builder.query<TaskTimelineEvent[], string>({
+      query: (id) => `/tasks/${id}/timeline`,
+      providesTags: (_r, _e, id) => [
+        { type: "Tasks", id: `TIMELINE_${id}` },
+        { type: "Tasks", id },
+      ],
+    }),
+    importTasks: builder.mutation<TaskImportResult, FormData>({
+      query: (body) => ({ url: "/tasks/import", method: "POST", body }),
+      invalidatesTags: [{ type: "Tasks", id: "LIST" }],
     }),
     removeTask: builder.mutation<void, string>({
       query: (id) => ({ url: `/tasks/${id}`, method: "DELETE" }),
@@ -112,6 +152,12 @@ export const {
   useUpdateTaskMutation,
   useUpdateTaskStatusMutation,
   useRemoveTaskMutation,
+  useBulkUpdateTasksMutation,
+  useBulkDeleteTasksMutation,
+  useArchiveTaskMutation,
+  useRestoreTaskMutation,
+  useGetTaskTimelineQuery,
+  useImportTasksMutation,
   useGetActiveTimeEntryQuery,
   useStartTimerMutation,
   useStopTimerMutation,
