@@ -44,6 +44,16 @@ export type NavItem = {
   // to reach /ai but whose company plan lacks ai_features sees a locked
   // state (upsell) rather than the item vanishing entirely.
   requiresAiFeature?: boolean;
+  // Hidden from the sidebar unless the flag is on. The pages and code stay.
+  featureFlag?: FeatureFlag;
+};
+
+// Inventory, Contracts and Files are out of scope for the current MVP.
+// Set NEXT_PUBLIC_ENABLE_EXTRA_MODULES=true to show them again.
+export type FeatureFlag = "extraModules";
+
+export const featureFlags: Record<FeatureFlag, boolean> = {
+  extraModules: process.env.NEXT_PUBLIC_ENABLE_EXTRA_MODULES === "true",
 };
 
 export type NavGroupLabelKey =
@@ -63,13 +73,15 @@ export type NavEntry =
   | { kind: "link"; item: NavItem }
   | { kind: "group"; group: NavGroup };
 
+const enabled = (item: NavItem) => !item.featureFlag || featureFlags[item.featureFlag];
+
 const financeGroup: NavGroup = {
   key: "finance",
   titleKey: "financeSection",
   icon: Receipt,
   items: [
     { href: "/invoices", labelKey: "invoicing", icon: Receipt },
-    { href: "/contracts", labelKey: "contracts", icon: FileSignature },
+    { href: "/contracts", labelKey: "contracts", icon: FileSignature, featureFlag: "extraModules" },
   ],
 };
 
@@ -78,8 +90,8 @@ const operationsGroup: NavGroup = {
   titleKey: "operationsSection",
   icon: PackageSearch,
   items: [
-    { href: "/inventory", labelKey: "inventory", icon: PackageSearch },
-    { href: "/files", labelKey: "files", icon: FileText },
+    { href: "/inventory", labelKey: "inventory", icon: PackageSearch, featureFlag: "extraModules" },
+    { href: "/files", labelKey: "files", icon: FileText, featureFlag: "extraModules" },
     { href: "/automation", labelKey: "automation", icon: Workflow },
   ],
 };
@@ -94,7 +106,7 @@ const insightsGroup: NavGroup = {
   ],
 };
 
-export const navEntries: NavEntry[] = [
+const allNavEntries: NavEntry[] = [
   { kind: "link", item: { href: "/dashboard", labelKey: "dashboard", icon: LayoutGrid } },
   { kind: "link", item: { href: "/communications", labelKey: "communications", icon: MessagesSquare } },
   { kind: "link", item: { href: "/ai", labelKey: "aiAssistant", icon: Bot, requiresAiFeature: true } },
@@ -106,13 +118,19 @@ export const navEntries: NavEntry[] = [
   { kind: "group", group: insightsGroup },
 ];
 
+export const navEntries: NavEntry[] = allNavEntries
+  .map((entry): NavEntry | null => {
+    if (entry.kind === "link") return enabled(entry.item) ? entry : null;
+    const items = entry.group.items.filter(enabled);
+    return items.length ? { kind: "group", group: { ...entry.group, items } } : null;
+  })
+  .filter((e): e is NavEntry => e !== null);
+
 export type SettingsItemKey =
   | "profile"
   | "notifications"
-  | "accountSecurity"
   | "preferences"
   | "general"
-  | "branding"
   | "branches"
   | "departments"
   | "team"
@@ -120,7 +138,6 @@ export type SettingsItemKey =
   | "integrations"
   | "plan"
   | "usage"
-  | "securityPolicy"
   | "sessions"
   | "auditLog"
   | "platformAdmin";
@@ -153,7 +170,6 @@ export const settingsNavGroups: SettingsNavGroup[] = [
     items: [
       { key: "profile", href: "/settings/profile" },
       { key: "notifications", href: "/settings/notifications" },
-      { key: "accountSecurity", href: "/settings/account-security" },
       { key: "preferences", href: "/settings/preferences" },
     ],
   },
@@ -161,7 +177,6 @@ export const settingsNavGroups: SettingsNavGroup[] = [
     key: "company",
     items: [
       { key: "general", href: "/settings" },
-      { key: "branding", href: "/settings/branding", roles: ADMIN },
       { key: "branches", href: "/settings/branches", roles: [...ADMIN, "Manager"] },
       { key: "departments", href: "/settings/departments", roles: [...ADMIN, "Manager"] },
       { key: "team", href: "/settings/team" },
@@ -182,7 +197,6 @@ export const settingsNavGroups: SettingsNavGroup[] = [
   {
     key: "security",
     items: [
-      { key: "securityPolicy", href: "/settings/security-policy", roles: ADMIN },
       { key: "sessions", href: "/settings/security", roles: ADMIN },
       { key: "auditLog", href: "/settings/audit-log", roles: ADMIN },
     ],

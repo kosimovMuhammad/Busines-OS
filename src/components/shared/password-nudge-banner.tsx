@@ -18,7 +18,7 @@ export function PasswordNudgeBanner() {
       <KeyRound className="size-4 shrink-0" />
       <p className="flex-1">{t("message")}</p>
       <Link
-        href="/profile"
+        href="/settings/profile"
         className="shrink-0 font-medium underline-offset-2 hover:underline"
       >
         {t("cta")}

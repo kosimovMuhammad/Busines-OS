@@ -51,7 +51,7 @@ export function UserMenu() {
             <DropdownMenuSeparator />
           </>
         )}
-        <DropdownMenuItem onClick={() => router.push("/profile")}>
+        <DropdownMenuItem onClick={() => router.push("/settings/profile")}>
           <User className="size-4" />
           {t("profile")}
         </DropdownMenuItem>

@@ -1,10 +1,8 @@
-import { SettingsPageShell } from "@/components/settings/settings-page-shell";
-import { ProfileSettingsContent } from "@/components/settings/profile-settings-content";
+import { redirect } from "@/i18n/navigation";
 
-export default function Page() {
-  return (
-    <SettingsPageShell itemKey="accountSecurity">
-        <ProfileSettingsContent />
-    </SettingsPageShell>
-  );
+// Profile lives at /settings/profile. This route only keeps old links and
+// bookmarks working.
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  redirect({ href: "/settings/profile", locale });
 }

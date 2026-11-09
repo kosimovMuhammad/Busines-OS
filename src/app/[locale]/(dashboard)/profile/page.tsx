@@ -1,14 +1,8 @@
-import { getTranslations } from "next-intl/server";
-import { PageHeader } from "@/components/layout/page-header";
-import { ProfileSettingsContent } from "@/components/settings/profile-settings-content";
+import { redirect } from "@/i18n/navigation";
 
-export default async function ProfilePage() {
-  const t = await getTranslations("pages.settingsProfile");
-
-  return (
-    <>
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
-      <ProfileSettingsContent />
-    </>
-  );
+// Profile lives at /settings/profile. This route only keeps old links and
+// bookmarks working.
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  redirect({ href: "/settings/profile", locale });
 }

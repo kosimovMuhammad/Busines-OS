@@ -1599,10 +1599,6 @@
             "title": "Notifications",
             "subtitle": "Choose what to be notified about and where"
           },
-          "accountSecurity": {
-            "title": "Account security",
-            "subtitle": "Password and protection of your account"
-          },
           "preferences": {
             "title": "Appearance & language",
             "subtitle": "Theme, language and personal preferences"
@@ -1610,10 +1606,6 @@
           "general": {
             "title": "General",
             "subtitle": "Core company details. Visible to employees"
-          },
-          "branding": {
-            "title": "Branding",
-            "subtitle": "Company logo and brand colors"
           },
           "branches": {
             "title": "Branches",
@@ -1642,10 +1634,6 @@
           "usage": {
             "title": "Usage",
             "subtitle": "Current consumption of plan limits"
-          },
-          "securityPolicy": {
-            "title": "Security policy",
-            "subtitle": "Sign-in rules for all company employees"
           },
           "sessions": {
             "title": "Sessions",
