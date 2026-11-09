@@ -147,6 +147,7 @@ is still emitted for every stored message. Richer events arrive with Part H.
 | `AddSmsAccounts` | `sms_accounts` table |
 | `AddInboundEmail` | mailbox sync cursor columns, email subject/html/Message-ID on communications |
 | `AddCallLogs` | `call_logs` table |
+| `AddUserLastSeenAt` | `users.lastSeenAt` (nullable) for presence |
 
 ## 6. Part D - message actions
 
@@ -324,6 +325,96 @@ Full description: `docs/CALLS.md`. Summary for the client:
 - **Hub methods:** `CallInvite(toUserId, video) -> { ok, callId, reason, timeoutSec }`, `CallAccept(callId)`, `CallReject(callId)`, `CallBusy(callId)`, `CallEnd(callId)`, `SdpOffer(callId, sdp) -> bool`, `SdpAnswer(callId, sdp) -> bool`, `IceCandidate(callId, candidate) -> bool`.
 - **Events:** `CallInvite {callId, fromUserId, fromName, video, at, timeoutSec}` (ring!), `CallAccept {callId, byUserId}`, `CallReject {callId, userId}`, `CallBusy {callId, userId}`, `CallEnd {callId, reason, durationSec?, by}`, `CallTimeout {callId, reason, by}`, `CallAnsweredElsewhere {callId}` (stop ringing on this tab), and relayed `SdpOffer` / `SdpAnswer` / `IceCandidate` as `{ callId, fromUserId, data }` (`data` = `{ sdp }` or the candidate object).
 - **Who sends the offer:** the caller, after `CallAccept`. Callee answers with `SdpAnswer`. Both trickle `IceCandidate`s.
-- `GET /calls/ice-servers` -> `{ iceServers, ttlSeconds, expiresAt }` for `RTCPeerConnection`. `GET /calls/history?withUserId=&before=&limit=` for the call list. A missed call also creates an in-app notification of type `MissedCall` (`relatedEntityType: "CallLog"`).
+- `GET /calls/ice-servers` -> `{ iceServers, ttlSeconds, expiresAt }` for `RTCPeerConnection`. `GET /calls/history?withUserId=&before=&limit=&all=` for the call list (fix 2026-11-07: both `/calls/*` routes used to answer 403 `Role does not have this permission` for every role, including Owner, because the controller declared no permission module; they now need `communications.read`, which all roles have). By default it returns only the caller's own calls (participant view: `direction`, `outcome` from the caller's side). `all=true` returns every call of the company and is Owner/Admin only (others get 403); calls the viewer is not part of read from the caller's side (`direction: "Outgoing"`, `otherUser*` = the callee). Every item now also has `callerUserId` / `calleeUserId` to show who called whom. A missed call also creates an in-app notification of type `MissedCall` (`relatedEntityType: "call"`, see section 13 for the ringing notification).
 - Calling customers on Telegram/Instagram/WhatsApp is not possible through their APIs.
 - Migration: `AddCallLogs` (`call_logs`).
+
+## 12. Round 2 - items from BACKEND_REQUESTS.md (2026-11-07)
+
+### Link a conversation to a contact (all channels) - request #2
+- `POST /conversations/{id}/link-contact` body `{ contactId }` -> `ConversationDto` (re-linking to another contact is allowed; idempotent for the same one). Telegram/Instagram threads also update their chat-link row, so the old `/telegram/chat-links/{id}/link-contact` and `/instagram/conversation-links/{id}/link-contact` keep working and stay consistent.
+- `POST /conversations/{id}/create-contact` body `{ firstName, lastName?, phone?, email? }` -> `{ conversation, contact }` (contact is created in the caller's company/branch like `POST /contacts`, then linked).
+- Both emit `ConversationUpdated`. Errors: 404 (conversation/contact not visible), 422 `conversation_not_linkable` (notes belong to their contact).
+
+### Presence - request #3
+- CRM users: SignalR event **`PresenceChanged`** `{ userId, isOnline, lastSeenAt }` to the whole company when a user's first tab connects (`isOnline:true, lastSeenAt:null`) or last tab closes (`isOnline:false, lastSeenAt:<utc>`). Initial state: `GET /presence/users` -> `[{ userId, name, isOnline, lastSeenAt }]`, `GET /presence/users/{id}`. Online state is per API instance (single instance today); `lastSeenAt` is persisted.
+- Customers: `GET /conversations/{id}/presence` -> `{ conversationId, channel, supported, isOnline, lastSeenAt, lastActivityAt }`. **No channel provider exposes customer presence** (Telegram bots, Instagram, WhatsApp Cloud API, SMS, email), so `supported:false, isOnline:false, lastSeenAt:null` - show the channel name. `lastActivityAt` is the time of the customer's last inbound message (real data; "last wrote ...").
+
+### Search inside one conversation - request #5
+`GET /conversations/{id}/messages/search?q=&cursor=&limit=20` -> `{ items: [{ id, conversationId, timestamp, content, direction, senderName, hasAttachments, jumpTo }], nextCursor, hasMore }`, newest first, case-insensitive substring, deleted messages excluded. `jumpTo` is the value for `?around=`.
+
+### Jump to an old message - request #9
+`GET /conversations/{id}/messages?around=<messageId>&limit=N` -> a window centred on the message (about N/2 older, the message, the rest newer), oldest-first, same `MessageDto`s. `MessagePageDto` now also has **`nextAfter`** and **`hasNewer`**: `hasMore`/`nextBefore` keep meaning "older exist" (`?before=`), `hasNewer`/`nextAfter` mean "newer exist" (`?after=<messageId>&limit=` returns the next newer page, oldest-first). Use at most one of `before`/`after`/`around` (400 otherwise); unknown/hidden/other-conversation id -> 404 (`around`) or 400 (`before`/`after`).
+
+### WhatsApp templates - request #7
+- `GET /whatsapp/templates?accountId=` -> approved templates only (from Meta, cached ~5 min): `[{ name, languageCode, category, status, bodyText, variables[], variableFormat: "positional"|"named", headerFormat, headerText, headerVariables[], footerText, buttons[{type,text,url}] }]`. `variables` = body placeholders in order (`["1","2"]` or `["first_name","code"]`).
+- Send: `POST /conversations/{id}/messages { whatsAppTemplate: { name, languageCode, variables?: string[], headerVariables?: string[], headerMediaUrl?: string } }`. `variables` are the values in the order of the template's `variables`. If any of the three is given the server validates against the approved template: 422 `whatsapp_template_not_found`, `whatsapp_template_variables_mismatch`, `whatsapp_template_header_media_required` (IMAGE/VIDEO/DOCUMENT header needs a public https URL). The stored message text is the body with the values filled in. A template without variables can still be sent as just `{ name, languageCode }` (no validation lookup). Button URL variables and quick-reply payloads are not supported yet.
+- 422 `no_whatsapp_account` when none is connected.
+
+### GIFs - request #6
+- `GET /gifs/search?q=&limit=24&pos=` and `GET /gifs/trending?limit=&pos=` -> `{ items: [{ id, previewUrl, url, mp4Url, width, height }], next }` (`next` = value for `pos`, null at the end). Provider: GIPHY, key in user-secrets `GIPHY_API_KEY` (optional `GIPHY_RATING`, default `pg-13`). Without a key: 422 `gifs_not_configured`.
+- Send: `POST /conversations/{id}/messages { gifUrl: item.mp4Url }` (server downloads it from the GIPHY CDN only, sends it as a video; WhatsApp/Instagram do not accept `.gif`, so send the **mp4Url**). 422 `gif_url_not_allowed`, `gif_download_failed`, `channel_feature_not_supported`.
+- `GET /communications/channels/{channel}/capabilities` has new **`canSendGif`**: true only for Telegram/WhatsApp/Instagram **and** when `GIPHY_API_KEY` is set. Hide the GIFs tab when false.
+
+### Instagram folders - request #1
+**Not available.** Neither the messaging webhooks nor (as far as the provider docs can be verified) the Instagram-Login API give the Primary/General/Requests folder. `GET /conversations?folder=...` answers 422 `channel_feature_not_supported`; `ConversationDto.folder` exists and is always `null`. Keep the sub-tabs hidden.
+
+### Swagger typing - request #10
+`swagger.json` now has real success schemas on every action that returns a body (`ConversationDto`, `MessageDto`, `ChannelCapabilitiesDto`, ... 293 of 382 operations; the rest are 204/CSV/webhook endpoints), and every operation documents the error envelope `ApiErrorDto { statusCode, message, error }` for 400/401/403/404/409/422/500. `message` is a string, a `string[]` (validation) or `{ code, message }` (coded errors, see section 3/6). Former anonymous bodies are now named: `SuccessDto { success }`, `ConnectedDto { connected }`, `CountDto { count }`, `CompanyPlanDto { plan }`, `AuthSessionDto { accessToken, user }` (JSON shape unchanged).
+
+## 13. Notifications for every incoming event (2026-11-07)
+
+Every inbound customer message (Telegram, WhatsApp, Instagram, Email; SMS has no inbound path yet) and every internal call creates an in-app notification. No polling needed: use the three SignalR events below on `/hubs/messaging`.
+
+### One row per chat
+While a chat's notification is unread, the next message **updates that row** (latest preview, sender name, avatar, `updatedAt`, `count`++) instead of adding another. Once the user reads the chat the row is read; the next message starts a new unread row with `count: 1`. Sort the list by `updatedAt` desc (`GET /notifications` already does).
+
+### `NotificationDto` (new fields appended; old fields unchanged)
+`id, type, title, body, relatedEntityType, relatedEntityId, isRead, createdAt, readAt` +
+`channel` ("Telegram" | "Whatsapp" | "Instagram" | "Email" | "Sms" | null), `avatarUrl` (presigned, may be null; refetch via the list when it expires), `updatedAt`, `count` (messages this row stands for), `messageId` (newest message), `deepLink`.
+
+| type | title | body | relatedEntityType / relatedEntityId | deepLink |
+|---|---|---|---|---|
+| `NewMessage` | sender display name | message preview (`[Photo]`, email subject, ...) | `conversation` / conversationId | `/communications?channel=telegram&conversation={id}&message={messageId}` |
+| `IncomingCall` | caller name | "Incoming call" / "Incoming video call" | `call` / callId | `/calls?call={callId}` |
+| `MissedCall` | caller name | "Missed call" / "Missed video call" | `call` / callId | `/calls?call={callId}` |
+
+`IncomingCall` is read automatically when the call is answered or declined; if nobody answers the **same row** becomes `MissedCall` (unread, moved to the top). `NotificationType` gained `IncomingCall` at the end of the enum (existing numbers unchanged). Older rows (deal assigned, task due, ...) have `channel/avatarUrl/messageId/deepLink = null`, `count = 1`.
+
+### Who gets it
+Only users who may see the conversation: unlinked chat -> Owner/Admin; contact with a branch -> Owners + that branch; contact without a branch -> everyone active in the company. Suspended/invited users get nothing. A user who switched off **InApp** for `NewMessage` (`PUT /users/me/notification-preferences`) gets no rows and no events for chat messages.
+
+### SignalR events (sent only to the affected user's own tabs)
+| Event | Payload |
+|---|---|
+| `NotificationCreated` | `NotificationDto` - add to the top of the list |
+| `NotificationUpdated` | `NotificationDto` - replace the row with the same `id` (new message in the same chat, or it was marked read) |
+| `UnreadNotificationCountChanged` | `{ unreadCount }` - number of unread **rows** (one per chat), use it for the bell badge |
+
+All the other notification types (deal assigned, task due, ...) also fire `NotificationCreated` now. Marking one read (`PATCH /notifications/{id}/read`) fires `NotificationUpdated`; `PATCH /notifications/read-all` fires only `UnreadNotificationCountChanged` with `0` (mark every row read locally).
+
+### Read on open
+`POST /conversations/{id}/read` (and the hub's `MarkRead`) also marks that chat's notification read for the caller and fires `NotificationUpdated` + `UnreadNotificationCountChanged`. If a specific older `messageId` is passed and newer messages are still unread, the notification stays unread.
+
+## 14. Read-only legacy threads, AI rate limit, voice capability (2026-11-07)
+
+### Read-only conversations (`canSend`)
+`ConversationDto` (list, detail) gained `canSend: boolean` (default `true`) and `readOnlyReason: string | null`. Backfilled threads whose chat/recipient could not be recovered (`legacy:*` threads) are `canSend = false`; reasons: `no_telegram_chat`, `no_phone_number`, `no_instagram_recipient`, `no_email_address`. Disable the composer for them and show a translated hint. History stays readable.
+Sending (or edit/delete/react for the customer) on such a thread answers **422** `{ message: { code: "conversation_read_only", message } }` - no message row is created. A legacy thread that is only a duplicate of a chat which has its own conversation still sends (it is routed to the contact's chat), so it stays `canSend = true`. Where the contact's chat link was unclaimed it is re-attached automatically on server start.
+
+### AI quota (Gemini free tier, 20 requests/day)
+When the model quota is exhausted `POST /ai/suggest-reply` (and other AI calls) answer **429** with the `Retry-After` header **and** `retryAfter` (seconds) in the body: `{ statusCode: 429, error, message, retryAfter }`. Disable the "suggest" button until then. Provider outage / bad server key -> **503** (not 401). Suggestions are cached for 6 h per conversation + last message (+ guidance text): clicking again without a new message returns the same suggestions and is not metered.
+
+### Voice capability
+`GET /communications/channels/{channel}/capabilities` returns `canSendVoice = false` when the server has no ffmpeg (Telegram/WhatsApp voice needs OGG/Opus). Hide the microphone then; a voice send would answer 422 `voice_transcoder_unavailable`.
+
+### Other
+Built-in stickers are now pre-rendered static WebP files shipped with the server (same ids, URLs and behaviour; nothing changes for the client).
+
+| code | status | meaning |
+|---|---|---|
+| `conversation_read_only` | 422 | the thread has no chat/recipient to send to (see `readOnlyReason` on the conversation) |
+| `voice_transcoder_unavailable` | 422 | server cannot convert the voice note (no ffmpeg) |
+
+### Migrations
+No new migration in this round. **Pending on the dev database** (apply together, in order): `AddGroupedChatNotifications` (adds `notifications.avatarStorageKey` etc.; without it every `/notifications` call fails).
