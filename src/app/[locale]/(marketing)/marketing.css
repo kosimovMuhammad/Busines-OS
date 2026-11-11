@@ -338,3 +338,23 @@
   .mk .mk-hd [data-swap="inv-new"] { animation-name: mk-hd-inv-new; }
   .mk .mk-hd [data-step="amount"] { animation-name: mk-hd-amount; }
 }
+
+/* ── Pricing: show only the price for the selected billing cycle (pricing-cycle.tsx) ── */
+.mk [data-cycle="monthly"] [data-price="yearly"],
+.mk [data-cycle="yearly"] [data-price="monthly"] {
+  display: none;
+}
+
+/* ── FAQ disclosure marker ── */
+.mk .mk-faq summary::-webkit-details-marker {
+  display: none;
+}
+.mk .mk-faq summary {
+  list-style: none;
+}
+.mk .mk-faq[open] .mk-faq-icon {
+  transform: rotate(45deg);
+}
+.mk .mk-faq-icon {
+  transition: transform 0.2s ease-out;
+}

@@ -8,6 +8,12 @@ import { Bento } from "@/components/marketing/sections/bento";
 import { Automation } from "@/components/marketing/sections/automation";
 import { AiAssistant } from "@/components/marketing/sections/ai-assistant";
 import { Analytics } from "@/components/marketing/sections/analytics";
+import { Security } from "@/components/marketing/sections/security";
+import { CentralAsia } from "@/components/marketing/sections/central-asia";
+import { Testimonials } from "@/components/marketing/sections/testimonials";
+import { Pricing } from "@/components/marketing/sections/pricing";
+import { Faq } from "@/components/marketing/sections/faq";
+import { FinalCta } from "@/components/marketing/sections/final-cta";
 import { htmlLang, locales, siteUrl } from "@/lib/marketing/site";
 
 export async function generateMetadata({
@@ -50,6 +56,12 @@ export default async function MarketingPage({
       <Automation />
       <AiAssistant />
       <Analytics />
+      <Security />
+      <CentralAsia />
+      <Testimonials />
+      <Pricing />
+      <Faq />
+      <FinalCta />
     </>
   );
 }

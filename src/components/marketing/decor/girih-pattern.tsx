@@ -9,10 +9,13 @@ export function GirihPattern({
   id = "mk-girih",
   size = 96,
   className,
+  style,
 }: {
   id?: string;
   size?: number;
   className?: string;
+  /** inline overrides (colour, mask) — marketing.css is unlayered, so utilities can't */
+  style?: React.CSSProperties;
 }) {
   const c = 48;
   const h = 20; // half side of the upright square
@@ -21,6 +24,7 @@ export function GirihPattern({
     <svg
       aria-hidden
       focusable="false"
+      style={style}
       className={cn("mk-girih pointer-events-none absolute inset-0 size-full", className)}
     >
       <defs>

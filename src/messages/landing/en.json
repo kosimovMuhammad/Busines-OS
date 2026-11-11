@@ -342,5 +342,162 @@
     "e2": "Madina",
     "e3": "Farrukh",
     "summary": "Example report: revenue for the period 248,600 TJS, 12% above the previous period; win rate 34%; 3 overdue tasks. Monthly revenue grows from 31,000 TJS in June to 52,400 TJS in November. A per-employee table shows deals won and lost and tasks completed."
+  },
+  "security": {
+    "eyebrow": "Team and security",
+    "title": "Everyone sees only their part",
+    "lead": "Roles with permissions per module, branches and departments, and a log of every action. Managers know who changed what, and when.",
+    "p1": {
+      "title": "Roles and permissions",
+      "text": "A permission matrix: view, create, edit, delete and export, set separately for each module."
+    },
+    "p2": {
+      "title": "Branches and departments",
+      "text": "Employees work within their branch. Departments, teams and the org chart live in settings."
+    },
+    "p3": {
+      "title": "Audit log",
+      "text": "Who changed what and when, plus login and permission history. Export to CSV."
+    },
+    "p4": {
+      "title": "Sessions and keys",
+      "text": "Active sessions you can end remotely. An API key is shown only once."
+    },
+    "matrix": {
+      "role": "Role: Sales manager",
+      "module": "Module",
+      "view": "View",
+      "create": "Create",
+      "edit": "Edit",
+      "del": "Delete",
+      "export": "Export",
+      "m1": "Contacts",
+      "m2": "Deals",
+      "m3": "Invoices",
+      "m4": "Reports",
+      "m5": "Settings"
+    },
+    "audit": {
+      "title": "Audit log",
+      "e1": "changed the stage of \"40 chairs\"",
+      "e2": "added a 4,400 TJS payment",
+      "e3": "changed permissions of \"Sales manager\"",
+      "u1": "Dilshod",
+      "u2": "Madina",
+      "u3": "Administrator"
+    },
+    "summary": "Example: the permission matrix of the Sales manager role by module, and the latest audit log entries."
+  },
+  "region": {
+    "eyebrow": "Made for Central Asia",
+    "title": "Speaks your language. Counts in your currency",
+    "lead": "Business OS was built for companies in Tajikistan and its neighbours: the channels your customers use, and an interface your team is comfortable with.",
+    "f1": {
+      "k": "Interface languages",
+      "v": "Russian, Tajik, English: each employee picks their own"
+    },
+    "f2": {
+      "k": "Currency",
+      "v": "Plans in TJS; deals and invoices in TJS or USD"
+    },
+    "f3": {
+      "k": "Channels",
+      "v": "Telegram and Instagram today; WhatsApp after Meta's review"
+    },
+    "f4": {
+      "k": "Time zone",
+      "v": "Set per company: Dushanbe, Tashkent, Almaty"
+    },
+    "sample": "Ҳисобҳо, қарордодҳо, ғайра — ҷамъ ӯ ӣ",
+    "sampleNote": "Every letter of the Tajik alphabet, in every font on this page."
+  },
+  "pricing": {
+    "eyebrow": "Pricing",
+    "title": "Clear pricing in somoni",
+    "lead": "Sign up and get 14 days of the Pro plan free, no card required.",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "cycleLabel": "Billing period",
+    "perMonth": "/mo",
+    "perYear": "/yr",
+    "yearlySave": "{months} months free",
+    "free": "Free",
+    "popular": "14 days free",
+    "cta": "Get started",
+    "ctaTrial": "Try Pro",
+    "unlimited": "Unlimited",
+    "users": "{n, plural, one {# user} other {# users}}",
+    "usersUnlimited": "Unlimited users",
+    "contacts": "{n, plural, one {# contact} other {# contacts}}",
+    "contactsUnlimited": "Unlimited contacts",
+    "workflows": "{n, plural, one {# active workflow} other {# active workflows}}",
+    "workflowsUnlimited": "Unlimited workflows",
+    "storage": "{n} GB storage",
+    "storageMb": "{n} MB storage",
+    "storageUnlimited": "Unlimited storage",
+    "channels": "Telegram and Instagram",
+    "ai": "AI assistant and forecast",
+    "analytics": "Advanced analytics",
+    "api": "API and webhooks",
+    "branding": "Custom branding",
+    "whatsapp": "WhatsApp after Meta's review",
+    "plans": {
+      "plan-free": {
+        "name": "Free",
+        "description": "To try it out with a small team"
+      },
+      "plan-starter": {
+        "name": "Starter",
+        "description": "For a small team getting organized"
+      },
+      "plan-pro": {
+        "name": "Pro",
+        "description": "For a growing team: automation and insight"
+      },
+      "plan-enterprise": {
+        "name": "Enterprise",
+        "description": "For larger companies: full control and API"
+      }
+    },
+    "note": "Prices are in Tajik somoni (TJS)."
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Common questions",
+    "q1": {
+      "q": "Is there a free trial?",
+      "a": "Yes. After signing up your company gets 14 days of the Pro plan with all its features. No card needed."
+    },
+    "q2": {
+      "q": "Which messengers can I connect?",
+      "a": "Telegram and Instagram today. The WhatsApp integration is built; connecting numbers opens once Meta finishes its review."
+    },
+    "q3": {
+      "q": "Is the interface available in Tajik?",
+      "a": "Yes. Business OS is fully translated into Tajik, Russian and English, and each employee picks their own language."
+    },
+    "q4": {
+      "q": "Can I bring my contacts over from Excel?",
+      "a": "Yes, contacts and tasks import from CSV and XLSX files. Afterwards you see how many rows were imported and how many were skipped."
+    },
+    "q5": {
+      "q": "How do I limit what employees can access?",
+      "a": "Create roles with permissions per module and assign employees to branches. Every change shows up in the audit log."
+    },
+    "q6": {
+      "q": "Which plan includes AI?",
+      "a": "The AI assistant, email drafts, proposals and revenue forecast are on the Pro and Enterprise plans. Every request shows up in the usage report."
+    },
+    "q7": {
+      "q": "Can Business OS connect to my website or 1C?",
+      "a": "Yes, through API keys and webhooks. API access is on the Enterprise plan."
+    }
+  },
+  "cta": {
+    "title": "First message today. First payment right after",
+    "lead": "Signing up takes a couple of minutes. 14 days of Pro, free.",
+    "primary": "Try it free",
+    "secondary": "Log in",
+    "receipt": "INV-1042 · Paid"
   }
 }
