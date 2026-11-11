@@ -68,5 +68,169 @@
     "language": "Language",
     "register": "Sign up",
     "rights": "© {year} Business OS"
+  },
+  "problem": {
+    "eyebrow": "How it usually goes",
+    "title": "A customer writes on Telegram. Then it splits into five places",
+    "lead": "Between the first message and the payment, a request passes through phones, spreadsheets and documents. Customers and money get lost on the way.",
+    "where": "Where it lives now",
+    "r1": {
+      "what": "Customer conversations",
+      "where": "on a manager's personal phone"
+    },
+    "r2": {
+      "what": "Deals and stages",
+      "where": "in Excel, or in someone's head"
+    },
+    "r3": {
+      "what": "Invoices and payments",
+      "where": "in Word and the bank statement"
+    },
+    "r4": {
+      "what": "Tasks and meetings",
+      "where": "in a notebook and a messenger"
+    },
+    "outro": "Business OS links it into one chain: message → deal → invoice → payment."
+  },
+  "inbox": {
+    "eyebrow": "Inbox",
+    "title": "Every conversation in one window",
+    "lead": "Telegram and Instagram messages land in your team's shared inbox. The customer's card sits next to the chat, so you reply with context.",
+    "p1": {
+      "title": "Shared inbox",
+      "text": "An owner for every conversation and teammates' online status. Conversations stay with the company even when a manager leaves."
+    },
+    "p2": {
+      "title": "Context alongside",
+      "text": "The customer's open deals, tasks and next meeting, without switching tabs."
+    },
+    "p3": {
+      "title": "Deals from chat",
+      "text": "Create a deal or link a contact right from the conversation."
+    },
+    "p4": {
+      "title": "Templates and AI",
+      "text": "Saved replies and an AI reply suggestion: insert, edit, send."
+    },
+    "whatsapp": "WhatsApp: the integration is built; connecting numbers opens once Meta finishes its review.",
+    "demo": {
+      "search": "Search",
+      "c1": "Bahor Café",
+      "m1": "How much with delivery?",
+      "c2": "Nilufar Karimova",
+      "m2": "Do you have it in blue?",
+      "c3": "Somon Trade",
+      "m3": "Got the invoice, paying today",
+      "c4": "Farrukh",
+      "m4": "Thank you!",
+      "yesterday": "Yesterday",
+      "incoming": "Hi! We need 40 chairs for our café. How much with delivery?",
+      "outgoing": "Hello! 40 chairs with delivery come to 12,400 TJS. I'll send the invoice right here.",
+      "composer": "Write a message…",
+      "details": "Customer",
+      "owner": "Owner",
+      "ownerName": "Dilshod",
+      "deal": "Open deal",
+      "dealName": "40 chairs",
+      "stage": "Proposal",
+      "task": "Task",
+      "taskName": "Call before 3 pm",
+      "meeting": "Meeting",
+      "meetingName": "Thu, 11:00 — sample showing",
+      "online": "online",
+      "summary": "Example of the Inbox screen: a list of Telegram and Instagram conversations, the open chat with Bahor Café, and the customer card with the owner, the open \"40 chairs\" deal at the Proposal stage, a task and a meeting."
+    }
+  },
+  "pipeline": {
+    "eyebrow": "Deals",
+    "title": "A pipeline shaped like your sales process",
+    "lead": "Your own pipelines and stages for each line of business. Drag deals between stages; amount, probability and owner stay in view.",
+    "p1": {
+      "title": "Several pipelines",
+      "text": "Wholesale, retail, projects: each with its own stages."
+    },
+    "p2": {
+      "title": "Probability and dates",
+      "text": "An expected close date and probability on every deal."
+    },
+    "p3": {
+      "title": "Lost reasons",
+      "text": "See at which step, and why, customers walk away."
+    },
+    "p4": {
+      "title": "Conversations in the deal",
+      "text": "The customer's chats open right on the deal page."
+    },
+    "demo": {
+      "pipelineName": "Wholesale",
+      "stageLead": "Lead",
+      "stageProposal": "Proposal",
+      "stageNegotiation": "Negotiation",
+      "stageWon": "Won",
+      "d1": "Chairs for a school",
+      "d2": "Hotel lobby furniture",
+      "d3": "40 chairs",
+      "d4": "Warehouse tables",
+      "d5": "Office, 30 desk chairs",
+      "k1": "School No. 12",
+      "k2": "Pomir Hotel",
+      "k3": "Bahor Café",
+      "k4": "Somon Trade",
+      "k5": "Vatan Group",
+      "summary": "Example \"Wholesale\" pipeline with four stages: Lead, Proposal, Negotiation, Won. Each stage shows its total; each deal shows amount, probability and owner."
+    }
+  },
+  "bento": {
+    "eyebrow": "After the deal",
+    "title": "Invoices, tasks and meetings, right where the conversation is",
+    "lead": "Everything is tied to the customer and the deal, so nobody hunts for \"which invoice was that\".",
+    "invoices": {
+      "title": "Invoices and partial payments",
+      "text": "Invoice from a deal, record payments as they arrive, download a PDF.",
+      "number": "INV-1042",
+      "item1": "Vienna chair, 40 × 280",
+      "item2": "Delivery",
+      "total": "Total",
+      "payments": "Payments",
+      "pay1": "Card",
+      "pay2": "Bank transfer",
+      "status": "Paid",
+      "pdf": "PDF"
+    },
+    "tasks": {
+      "title": "Tasks with a timer",
+      "text": "Priority, due date, assignee and time tracking.",
+      "t1": "Proposal for the hotel",
+      "t2": "Call Somon Trade",
+      "t3": "Send samples",
+      "high": "High",
+      "urgent": "Urgent",
+      "today": "Today",
+      "done": "Done"
+    },
+    "meetings": {
+      "title": "Meetings",
+      "text": "A team calendar linked to customers and deals.",
+      "d1": "Mon",
+      "d2": "Tue",
+      "d3": "Wed",
+      "d4": "Thu",
+      "d5": "Fri",
+      "e1": "Sample showing",
+      "e2": "Call with the hotel"
+    },
+    "contacts": {
+      "title": "Contacts and branches",
+      "text": "Tags, owner and branch. Duplicates by phone number are caught on creation.",
+      "name": "Nilufar Karimova",
+      "tag1": "wholesale",
+      "tag2": "Khujand",
+      "branch": "Branch: Khujand",
+      "duplicate": "A contact with this number already exists"
+    },
+    "api": {
+      "title": "API and webhooks",
+      "text": "API keys and webhooks on events, to connect your website, 1C or your own services."
+    }
   }
 }

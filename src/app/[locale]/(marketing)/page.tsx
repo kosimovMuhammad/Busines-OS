@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Hero } from "@/components/marketing/hero/hero";
+import { Problem } from "@/components/marketing/sections/problem";
+import { Inbox } from "@/components/marketing/sections/inbox";
+import { Pipeline } from "@/components/marketing/sections/pipeline";
+import { Bento } from "@/components/marketing/sections/bento";
 import { htmlLang, locales, siteUrl } from "@/lib/marketing/site";
 
 export async function generateMetadata({
@@ -33,5 +37,13 @@ export default async function MarketingPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <Hero />;
+  return (
+    <>
+      <Hero />
+      <Problem />
+      <Inbox />
+      <Pipeline />
+      <Bento />
+    </>
+  );
 }
