@@ -10,6 +10,7 @@ import { useAiFeatureEnabled } from "@/lib/hooks/useAiFeatureEnabled";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { navEntries, type NavGroup, type NavItem } from "./nav-config";
 import { filterNavEntries } from "./nav-filter";
+import { GirihPattern } from "@/components/marketing/decor/girih-pattern";
 
 function NavLink({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
   const t = useTranslations("nav");
@@ -161,10 +162,18 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "sticky top-3 ml-3 my-3 hidden h-[calc(100vh-24px)] shrink-0 flex-col rounded-3xl bg-surface-elevated border border-border-subtle transition-[width] duration-200 md:flex",
+        "sticky top-3 ml-3 my-3 hidden h-[calc(100vh-24px)] shrink-0 flex-col rounded-3xl bg-surface-elevated border border-border-subtle transition-[width] duration-200 md:flex isolate overflow-hidden",
         collapsed ? "w-19" : "w-[260px]"
       )}
     >
+      {/* Saffron girih as on the public pages: it lives in the empty lower part of
+          the sidebar and fades out before it reaches the menu items. */}
+      <GirihPattern
+        id="app-sidebar-girih"
+        size={96}
+        className="-z-10 text-[#8a5a14]/30 dark:text-[#e8b96a]/25"
+        style={{ maskImage: "linear-gradient(to top, #000 0%, rgba(0,0,0,0.55) 30%, transparent 60%)" }}
+      />
       <div
         className={cn(
           "flex items-center gap-3 px-6 py-6",
