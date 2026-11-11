@@ -11,7 +11,7 @@ export async function Hero() {
 
   return (
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
-      <GirihPattern className="-z-10" />
+      <GirihPattern className="mk-girih-fade-left -z-10" />
       <ThreadStation kind="message" label={t("thread.message")} className="top-28" />
       <div className="mk-container grid items-center gap-14 pb-20 pt-16 md:pb-28 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,540px)] lg:gap-12">
         <div className="flex flex-col gap-6">

@@ -18,7 +18,7 @@ export async function FinalCta() {
       <ThreadStation kind="paid" label={tThread("paid")} className="top-32" />
       <div className="mk-container">
         <div className="relative isolate overflow-hidden rounded-3xl border border-mk-border bg-mk-s1 px-6 py-14 md:px-14 md:py-20">
-          <GirihPattern id="mk-girih-cta" className="-z-10" />
+          <GirihPattern id="mk-girih-cta" className="mk-girih-fade-left -z-10" />
           <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
             <div className="flex flex-col gap-5">
               <h2 id="cta-title" className="mk-display text-3xl font-semibold leading-[1.08] text-mk-text md:text-5xl">

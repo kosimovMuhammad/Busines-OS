@@ -397,7 +397,30 @@
 }
 .mk .mk-auth-bg .mk-girih {
   color: var(--mk-auth-pattern);
+  /* small screens: the card covers the middle; fade out over the bottom 30% */
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, #000 35%, #000 70%, transparent 100%);
+}
+@media (min-width: 1024px) {
+  /* Keep the text clean (as in the Central Asia section): no pattern behind the
+     slogan on the left, full between the slogan and the card, and the bottom 30%
+     fading out. Two masks, intersected. */
+  .mk .mk-auth-bg .mk-girih {
+    mask-image:
+      linear-gradient(to right, transparent 0%, transparent 24%, #000 48%, #000 100%),
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, #000 35%, #000 70%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
+/* Hero and final CTA: text on the left stays clean, the pattern lives on the right
+   (behind the product fragment / receipt); on small screens it sits at the bottom. */
+.mk .mk-girih.mk-girih-fade-left {
+  mask-image: linear-gradient(to top, #000 0%, transparent 55%);
+}
+@media (min-width: 1024px) {
+  .mk .mk-girih.mk-girih-fade-left {
+    mask-image: linear-gradient(to left, #000 15%, transparent 62%);
+  }
 }
 .mk {
   --mk-auth-pattern: color-mix(in srgb, var(--mk-warm) 22%, transparent);
