@@ -5,7 +5,7 @@ export function AuthBrand() {
   const t = useTranslations("brand");
 
   return (
-    <div className="mb-0 flex  justify-center items-center gap-3 mb-3 text-center">
+    <div data-auth-brand className="mb-0 flex  justify-center items-center gap-3 mb-3 text-center">
       <div className="bg-accent-gradient glow-accent mb-1  flex size-10 items-center justify-center rounded-xl text-white">
         <Layers className="size-5" />
       </div>

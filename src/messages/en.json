@@ -117,6 +117,8 @@
       "fullNamePlaceholder": "John Doe",
       "emailLabel": "Email address",
       "emailPlaceholder": "name@company.com",
+      "phoneLabel": "Phone",
+      "phonePlaceholder": "+992 90 123 45 67",
       "roleLabel": "Your role",
       "rolePlaceholder": "Select your role",
       "roles": {

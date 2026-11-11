@@ -38,7 +38,9 @@ export type RegisterRequest = {
   name: string;
   email: string;
   password: string;
-  role: OnboardingRole;
+  phone: string;
+  /** Optional onboarding survey answer; the registrant is always the company Owner. */
+  role?: OnboardingRole;
 };
 
 export type LoginRequest = {

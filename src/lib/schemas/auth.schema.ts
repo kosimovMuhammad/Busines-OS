@@ -1,14 +1,4 @@
 import { z } from "zod";
-import type { OnboardingRole } from "@/types/enums";
-
-const ONBOARDING_ROLES = [
-  "Founder",
-  "Sales",
-  "Marketing",
-  "Operations",
-  "Support",
-  "Other",
-] as const satisfies readonly OnboardingRole[];
 
 type Messages = {
   required: string;
@@ -18,6 +8,15 @@ type Messages = {
   passwordMin: string;
   agreeToTerms: string;
   passwordMismatch: string;
+  invalidPhone: string;
+};
+
+// Same rule as the API (RegisterRequestValidator / CompleteProfileRequest):
+// digits, spaces, dashes, brackets and an optional leading +, 9–15 digits in total.
+const PHONE_RE = /^\+?[0-9\s\-()]{9,20}$/;
+const isPhone = (v: string) => {
+  const digits = v.replace(/\D/g, "").length;
+  return PHONE_RE.test(v) && digits >= 9 && digits <= 15;
 };
 
 export function createLoginUnifiedSchema(m: Pick<Messages, "invalidEmail" | "required">) {
@@ -59,15 +58,23 @@ export function createChangePasswordSchema(
 export function createRegisterSchema(
   m: Pick<
     Messages,
-    "companyNameMin" | "nameMin" | "invalidEmail" | "passwordMin" | "required" | "agreeToTerms"
+    | "companyNameMin"
+    | "nameMin"
+    | "invalidEmail"
+    | "passwordMin"
+    | "required"
+    | "agreeToTerms"
+    | "invalidPhone"
   >
 ) {
+  // No role field: whoever registers the company becomes its Owner and invites the
+  // rest of the team with their roles from inside the app.
   return z.object({
     companyName: z.string().min(2, m.companyNameMin),
     name: z.string().min(2, m.nameMin),
     email: z.email(m.invalidEmail),
+    phone: z.string().trim().min(1, m.required).refine(isPhone, m.invalidPhone),
     password: z.string().min(8, m.passwordMin),
-    role: z.enum(ONBOARDING_ROLES, { error: m.required }),
     agreeToTerms: z.boolean().refine((v) => v === true, m.agreeToTerms),
   });
 }

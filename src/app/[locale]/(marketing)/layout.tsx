@@ -1,19 +1,11 @@
-import { Onest } from "next/font/google";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Header } from "@/components/marketing/chrome/header";
 import { Footer } from "@/components/marketing/chrome/footer";
 import { ThreadLine } from "@/components/marketing/decor/thread-line";
+import { onest } from "@/lib/marketing/fonts";
 import { htmlLang } from "@/lib/marketing/site";
 import type { AppLocale } from "@/i18n/routing";
 import "./marketing.css";
-
-// Display face. Unbounded / JetBrains Mono / Manrope lack the Tajik letters
-// (ғ ӣ қ ӯ ҳ ҷ); Onest has them in its cyrillic-ext subset.
-const onest = Onest({
-  subsets: ["latin", "cyrillic", "cyrillic-ext"],
-  variable: "--font-mk-display",
-  display: "swap",
-});
 
 export default async function MarketingLayout({
   children,

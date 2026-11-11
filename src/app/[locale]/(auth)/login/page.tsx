@@ -38,7 +38,7 @@ export default function LoginPage() {
     <div className="mx-auto w-full max-w-[420px]">
       <AuthBrand />
 
-      <div className="rounded-xl border border-border-subtle bg-surface p-8">
+      <div className="rounded-2xl border border-border-subtle bg-surface p-6 sm:p-7">
         <h2 className="text-xl font-semibold text-text-primary">{t("title")}</h2>
         <p className="mt-1 text-[14px] text-text-tertiary">{t("subtitle")}</p>
 

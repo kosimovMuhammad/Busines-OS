@@ -117,6 +117,8 @@
       "fullNamePlaceholder": "Исм Насаб",
       "emailLabel": "Суроғаи почтаи электронӣ",
       "emailPlaceholder": "name@company.com",
+      "phoneLabel": "Рақами телефон",
+      "phonePlaceholder": "+992 90 123 45 67",
       "roleLabel": "Мавқеи шумо",
       "rolePlaceholder": "Мавқеи худро интихоб кунед",
       "roles": {

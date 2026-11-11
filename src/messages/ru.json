@@ -117,6 +117,8 @@
       "fullNamePlaceholder": "Иван Иванов",
       "emailLabel": "Электронная почта",
       "emailPlaceholder": "name@company.com",
+      "phoneLabel": "Телефон",
+      "phonePlaceholder": "+992 90 123 45 67",
       "roleLabel": "Ваша роль",
       "rolePlaceholder": "Выберите вашу роль",
       "roles": {

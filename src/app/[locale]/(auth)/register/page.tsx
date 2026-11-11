@@ -8,26 +8,19 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
   ArrowRight,
-  Briefcase,
   Building2,
   Eye,
   EyeOff,
   Loader2,
   Lock,
   Mail,
+  Phone,
   RefreshCw,
   ShieldCheck,
   User,
 } from "lucide-react";
 import { AuthBrand } from "@/components/layout/auth-brand";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
   createRegisterSchema,
@@ -44,16 +37,6 @@ import { baseApi } from "@/lib/api/baseApi";
 import { useAppDispatch } from "@/store/hooks";
 import { setCredentials } from "@/store/authSlice";
 import { cn } from "@/lib/utils";
-import type { OnboardingRole } from "@/types/enums";
-
-const ONBOARDING_ROLES: OnboardingRole[] = [
-  "Founder",
-  "Sales",
-  "Marketing",
-  "Operations",
-  "Support",
-  "Other",
-];
 
 export default function RegisterPage() {
   return (
@@ -89,6 +72,7 @@ function RegisterForm() {
         nameMin: tValidation("nameMin"),
         passwordMin: tValidation("passwordMin"),
         agreeToTerms: tValidation("agreeToTerms"),
+        invalidPhone: tValidation("invalidPhone"),
       })
     ),
     defaultValues: { agreeToTerms: false },
@@ -104,7 +88,7 @@ function RegisterForm() {
         name: values.name,
         email: values.email,
         password: values.password,
-        role: values.role,
+        phone: values.phone,
       }).unwrap();
       router.replace({ pathname: "/register", query: { email: values.email } });
     } catch (error) {
@@ -120,16 +104,16 @@ function RegisterForm() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md">
+    <div className="mx-auto w-full max-w-[420px]">
       <AuthBrand />
 
-      <div className="rounded-3xl border border-border-subtle bg-surface p-8 shadow-2xl shadow-black/20">
+      <div className="rounded-2xl border border-border-subtle bg-surface p-6 sm:p-7">
         <div className="text-center">
           <h2 className="text-xl font-semibold text-text-primary">{t("title")}</h2>
           <p className="mt-1 text-sm text-text-secondary">{t("subtitle")}</p>
         </div>
 
-        <form className="mt-6 space-y-5" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form className="mt-5 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className="space-y-2">
             <label className="text-xs font-medium tracking-wide text-text-tertiary uppercase">
               {t("companyNameLabel")}
@@ -197,36 +181,27 @@ function RegisterForm() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-medium tracking-wide text-text-tertiary uppercase">
-              {t("roleLabel")}
+            <label htmlFor="register-phone" className="text-xs font-medium tracking-wide text-text-tertiary uppercase">
+              {t("phoneLabel")}
             </label>
-            <Controller
-              control={control}
-              name="role"
-              render={({ field }) => (
-                <Select value={field.value ?? ""} onValueChange={field.onChange}>
-                  <SelectTrigger
-                    className={cn("w-full", errors.role && "border-danger/60")}
-                  >
-                    <Briefcase className="mr-1 size-4 text-text-tertiary" />
-                    <SelectValue placeholder={t("rolePlaceholder")}>
-                      {(value: string | null) =>
-                        value ? t(`roles.${value}`) : t("rolePlaceholder")
-                      }
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {ONBOARDING_ROLES.map((role) => (
-                      <SelectItem key={role} value={role}>
-                        {t(`roles.${role}`)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-            {errors.role && (
-              <p className="text-xs text-danger">{errors.role.message}</p>
+            <div className="relative">
+              <Phone className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-tertiary" />
+              <input
+                id="register-phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder={t("phonePlaceholder")}
+                aria-invalid={errors.phone ? true : undefined}
+                className={cn(
+                  "w-full rounded-xl border border-border-subtle bg-background py-2.5 pr-4 pl-10 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none",
+                  errors.phone && "border-danger/60"
+                )}
+                {...register("phone")}
+              />
+            </div>
+            {errors.phone && (
+              <p className="text-xs text-danger">{errors.phone.message}</p>
             )}
           </div>
 
@@ -367,10 +342,10 @@ function VerifyEmailStep({ email }: { email: string }) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-md">
+    <div className="mx-auto w-full max-w-[420px]">
       <AuthBrand />
 
-      <div className="rounded-3xl border border-border-subtle bg-surface p-8 shadow-2xl shadow-black/20">
+      <div className="rounded-2xl border border-border-subtle bg-surface p-6 sm:p-7">
         <div className="text-center">
           <ShieldCheck className="mx-auto size-8 text-accent-secondary" />
           <h2 className="mt-3 text-xl font-semibold text-text-primary">
@@ -381,7 +356,7 @@ function VerifyEmailStep({ email }: { email: string }) {
           </p>
         </div>
 
-        <form className="mt-6 space-y-5" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form className="mt-5 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className="space-y-2">
             <label className="text-xs font-medium tracking-wide text-text-tertiary uppercase">
               {t("codeLabel")}

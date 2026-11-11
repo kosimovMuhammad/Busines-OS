@@ -366,3 +366,73 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 1000px;
 }
+
+/* ── Sign-in / sign-up shell (components/auth-shell) ─────────────────────────── */
+/* The pages' own small brand block is replaced by the shell's panel / top bar. */
+.mk-auth [data-auth-brand] {
+  display: none;
+}
+
+.mk .mk-slogan {
+  text-wrap: balance;
+  background-image: linear-gradient(
+    100deg,
+    var(--mk-text) 0%,
+    var(--mk-text) 55%,
+    var(--mk-accent-text) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Thread: the ink draws across, each stop lights up as it passes, hold, restart. */
+@keyframes mk-auth-ink {
+  0% { transform: scaleX(0); opacity: 1; }
+  60%, 88% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes mk-auth-dot-0 {
+  0% { background-color: var(--mk-surface-1); border-color: var(--mk-border-strong); }
+  3%, 88% { background-color: var(--mk-accent); border-color: var(--mk-accent); }
+  100% { background-color: var(--mk-surface-1); border-color: var(--mk-border-strong); }
+}
+@keyframes mk-auth-dot-1 {
+  0%, 20% { background-color: var(--mk-surface-1); border-color: var(--mk-border-strong); }
+  23%, 88% { background-color: var(--mk-accent); border-color: var(--mk-accent); }
+  100% { background-color: var(--mk-surface-1); border-color: var(--mk-border-strong); }
+}
+@keyframes mk-auth-dot-2 {
+  0%, 40% { background-color: var(--mk-surface-1); border-color: var(--mk-border-strong); }
+  43%, 88% { background-color: var(--mk-accent); border-color: var(--mk-accent); }
+  100% { background-color: var(--mk-surface-1); border-color: var(--mk-border-strong); }
+}
+@keyframes mk-auth-dot-3 {
+  0%, 60% { background-color: var(--mk-surface-1); border-color: var(--mk-border-strong); }
+  63%, 88% { background-color: var(--mk-accent-2); border-color: var(--mk-accent-2); }
+  100% { background-color: var(--mk-surface-1); border-color: var(--mk-border-strong); }
+}
+
+/* Final state without animation: thread drawn, every stop lit, the last one "paid". */
+.mk .mk-auth-dot {
+  background-color: var(--mk-accent);
+  border-color: var(--mk-accent);
+}
+.mk .mk-auth-dot[data-last] {
+  background-color: var(--mk-accent-2);
+  border-color: var(--mk-accent-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mk .mk-auth-thread-ink {
+    animation: mk-auth-ink 7s cubic-bezier(0.4, 0, 0.2, 1) infinite both;
+  }
+  /* one shared 7s clock; each stop has its own keyframes so all stay in sync */
+  .mk .mk-auth-dot {
+    animation: 7s linear infinite both;
+  }
+  .mk .mk-auth-stop:nth-child(3) .mk-auth-dot { animation-name: mk-auth-dot-0; }
+  .mk .mk-auth-stop:nth-child(4) .mk-auth-dot { animation-name: mk-auth-dot-1; }
+  .mk .mk-auth-stop:nth-child(5) .mk-auth-dot { animation-name: mk-auth-dot-2; }
+  .mk .mk-auth-stop:nth-child(6) .mk-auth-dot { animation-name: mk-auth-dot-3; }
+}
