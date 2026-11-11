@@ -20,6 +20,7 @@
   --mk-danger: #c8243a;
   /* girih lines in the saffron accent, as in the Central Asia section */
   --mk-pattern: color-mix(in srgb, var(--mk-warm) 20%, transparent);
+  --mk-pattern-region: color-mix(in srgb, var(--mk-warm) 28%, transparent);
   --mk-thread: rgba(91, 72, 240, 0.55);
 
   --mk-container: 1200px;
@@ -46,7 +47,9 @@
   --mk-accent-2: #22d3b6;
   --mk-warm: #e8b96a;
   --mk-danger: #ff5d6c;
-  --mk-pattern: color-mix(in srgb, var(--mk-warm) 24%, transparent);
+  /* dark: half the strength of before, so the gold stays quiet on black */
+  --mk-pattern: color-mix(in srgb, var(--mk-warm) 12%, transparent);
+  --mk-pattern-region: color-mix(in srgb, var(--mk-warm) 14%, transparent);
   --mk-thread: rgba(161, 150, 255, 0.5);
 
   color-scheme: dark;
@@ -400,7 +403,7 @@
   --mk-auth-pattern: color-mix(in srgb, var(--mk-warm) 22%, transparent);
 }
 .dark .mk {
-  --mk-auth-pattern: color-mix(in srgb, var(--mk-warm) 28%, transparent);
+  --mk-auth-pattern: color-mix(in srgb, var(--mk-warm) 14%, transparent);
 }
 
 .mk .mk-auth-panel {

@@ -16,7 +16,7 @@ export async function CentralAsia() {
             id="mk-girih-region"
             size={120}
             style={{
-              color: "color-mix(in srgb, var(--mk-warm) 28%, transparent)",
+              color: "var(--mk-pattern-region)",
               maskImage: "linear-gradient(to left, #000 20%, transparent 95%)",
             }}
           />
