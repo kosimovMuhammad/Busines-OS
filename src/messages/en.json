@@ -2049,7 +2049,7 @@
       "themeLight": "Light",
       "themeDark": "Dark",
       "girih": "Girih pattern",
-      "girihHint": "An Eastern geometric pattern in the sidebar and the top bar.",
+      "girihHint": "An Eastern geometric pattern. Choose where it shows and in which colour.",
       "girihShow": "Show the pattern",
       "girihColor": "Pattern colour",
       "girihRandom": "Random colour",
@@ -2061,6 +2061,14 @@
         "teal": "Teal",
         "emerald": "Emerald",
         "rose": "Rose"
+      },
+      "girihPlaces": "Where to show it",
+      "girihPlace": {
+        "sidebar": "Sidebar",
+        "topbar": "Top bar",
+        "login": "Sign-in page",
+        "register": "Sign-up page",
+        "landing": "Website home page"
       }
     },
     "settingsNotifications": {

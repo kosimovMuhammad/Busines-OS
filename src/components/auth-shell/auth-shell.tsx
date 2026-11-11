@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { Layers } from "lucide-react";
 import { ThemeToggle } from "@/components/marketing/chrome/theme-toggle";
 import { GirihPattern } from "@/components/marketing/decor/girih-pattern";
+import { GirihGate } from "@/components/marketing/decor/girih-gate";
 import { AuthLocaleSwitcher } from "./auth-locale-switcher";
 
 /**
@@ -53,7 +54,9 @@ export async function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="mk-auth">
       <div className="mk-auth-bg" aria-hidden>
-        <GirihPattern id="mk-girih-auth" size={104} />
+        <GirihGate place="auth">
+          <GirihPattern id="mk-girih-auth" size={104} />
+        </GirihGate>
       </div>
 
       <aside className="mk-auth-panel">

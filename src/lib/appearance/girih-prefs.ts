@@ -3,14 +3,19 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Per-device appearance preference for the girih pattern in the app chrome
- * (sidebar, top bar): on/off and its colour. Stored in localStorage; every
- * component using the hook updates together (same tab and other tabs).
+ * Per-device appearance preference for the girih pattern: a master on/off, where
+ * it shows (sidebar, top bar, sign-in, sign-up, the public site) and its colour.
+ * Stored in localStorage; every component using the hook updates together (same
+ * tab and other tabs).
  */
+export const GIRIH_PLACES = ["sidebar", "topbar", "login", "register", "landing"] as const;
+export type GirihPlace = (typeof GIRIH_PLACES)[number];
+
 export type GirihPrefs = {
   enabled: boolean;
   /** null = the default saffron gold; otherwise a hue 0–359 */
   hue: number | null;
+  places: Record<GirihPlace, boolean>;
 };
 
 export const GIRIH_PRESETS = [
@@ -23,7 +28,8 @@ export const GIRIH_PRESETS = [
 ] as const;
 
 const KEY = "bos.girih";
-const DEFAULT: GirihPrefs = { enabled: true, hue: null };
+const ALL_ON = Object.fromEntries(GIRIH_PLACES.map((p) => [p, true])) as Record<GirihPlace, boolean>;
+const DEFAULT: GirihPrefs = { enabled: true, hue: null, places: ALL_ON };
 const listeners = new Set<() => void>();
 let cache: GirihPrefs | null = null;
 let cacheRaw: string | null | undefined;
@@ -42,6 +48,9 @@ function read(): GirihPrefs {
     cache = {
       enabled: typeof v.enabled === "boolean" ? v.enabled : DEFAULT.enabled,
       hue: typeof v.hue === "number" && v.hue >= 0 && v.hue < 360 ? Math.round(v.hue) : null,
+      places: Object.fromEntries(
+        GIRIH_PLACES.map((pl) => [pl, typeof v.places?.[pl] === "boolean" ? v.places[pl] : true]),
+      ) as Record<GirihPlace, boolean>,
     };
   } catch {
     cache = DEFAULT;
@@ -61,6 +70,16 @@ function subscribe(cb: () => void) {
 
 export function useGirihPrefs(): GirihPrefs {
   return useSyncExternalStore(subscribe, read, () => DEFAULT);
+}
+
+/** Whether the pattern should show in this place (master switch and per-place). */
+export function useGirihVisible(place: GirihPlace | "preview"): boolean {
+  const { enabled, places } = useGirihPrefs();
+  return enabled && (place === "preview" || places[place]);
+}
+
+export function setGirihPlace(place: GirihPlace, on: boolean) {
+  setGirihPrefs({ places: { ...read().places, [place]: on } });
 }
 
 export function setGirihPrefs(next: Partial<GirihPrefs>) {

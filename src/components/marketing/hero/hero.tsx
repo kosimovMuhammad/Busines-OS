@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { CtaAnchor, CtaLink } from "@/components/marketing/primitives/cta-link";
 import { Eyebrow } from "@/components/marketing/primitives/section";
 import { GirihPattern } from "@/components/marketing/decor/girih-pattern";
+import { GirihGate } from "@/components/marketing/decor/girih-gate";
 import { ThreadStation } from "@/components/marketing/decor/thread-line";
 import { HeroDemo } from "./hero-demo";
 
@@ -11,7 +12,9 @@ export async function Hero() {
 
   return (
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
-      <GirihPattern className="mk-girih-fade-left -z-10" />
+      <GirihGate place="landing">
+        <GirihPattern className="mk-girih-fade-left -z-10" />
+      </GirihGate>
       <ThreadStation kind="message" label={t("thread.message")} className="top-28" />
       <div className="mk-container grid items-center gap-14 pb-20 pt-16 md:pb-28 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,540px)] lg:gap-12">
         <div className="flex flex-col gap-6">

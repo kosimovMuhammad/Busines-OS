@@ -170,6 +170,7 @@ export function Sidebar() {
           fading out before the menu items. On/off and colour: Settings → Preferences. */}
       <AppGirih
         id="app-sidebar-girih"
+        place="sidebar"
         className="-z-10"
         mask="linear-gradient(to top, #000 0%, rgba(0,0,0,0.55) 30%, transparent 60%)"
       />

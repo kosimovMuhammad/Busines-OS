@@ -8,9 +8,11 @@ import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 import { AppGirih } from "@/components/layout/app-girih";
 import {
+  GIRIH_PLACES,
   GIRIH_PRESETS,
   girihSwatch,
   randomGirihHue,
+  setGirihPlace,
   setGirihPrefs,
   useGirihPrefs,
 } from "@/lib/appearance/girih-prefs";
@@ -35,7 +37,7 @@ export function PreferencesSettingsContent() {
 
 function GirihCard() {
   const t = useTranslations("pages.settingsPreferences");
-  const { enabled, hue } = useGirihPrefs();
+  const { enabled, hue, places } = useGirihPrefs();
   const isPreset = GIRIH_PRESETS.some((p) => p.hue === hue);
 
   return (
@@ -49,7 +51,7 @@ function GirihCard() {
       {/* live preview in the chosen colour */}
       <div className="relative isolate mt-4 h-16 overflow-hidden rounded-xl border border-border-subtle bg-surface-elevated">
         {enabled && (
-          <AppGirih id="settings-girih-preview" size={64} mask="linear-gradient(to right, #000, #000)" />
+          <AppGirih id="settings-girih-preview" place="preview" size={64} mask="linear-gradient(to right, #000, #000)" />
         )}
       </div>
 
@@ -63,6 +65,25 @@ function GirihCard() {
           onCheckedChange={(checked) => setGirihPrefs({ enabled: checked })}
         />
       </div>
+
+      <fieldset disabled={!enabled} className="mt-4 disabled:opacity-50">
+        <legend className="mb-2 text-xs font-medium text-text-secondary">{t("girihPlaces")}</legend>
+        <div className="divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle">
+          {GIRIH_PLACES.map((place) => (
+            <div key={place} className="flex items-center justify-between px-3.5 py-2">
+              <label htmlFor={`girih-place-${place}`} className="text-sm text-text-primary">
+                {t(`girihPlace.${place}`)}
+              </label>
+              <Switch
+                id={`girih-place-${place}`}
+                checked={places[place]}
+                disabled={!enabled}
+                onCheckedChange={(checked) => setGirihPlace(place, checked)}
+              />
+            </div>
+          ))}
+        </div>
+      </fieldset>
 
       <fieldset disabled={!enabled} className="mt-4 disabled:opacity-50">
         <legend className="mb-2 text-xs font-medium text-text-secondary">{t("girihColor")}</legend>

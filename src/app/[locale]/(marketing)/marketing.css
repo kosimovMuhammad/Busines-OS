@@ -672,3 +672,11 @@
   .mk .mk-auth-stop:nth-child(5) .mk-auth-dot { animation-name: mk-auth-dot-2; }
   .mk .mk-auth-stop:nth-child(6) .mk-auth-dot { animation-name: mk-auth-dot-3; }
 }
+
+/* ── User-chosen girih colour (Settings → Preferences, components/marketing/decor/girih-gate) ── */
+.mk [data-girih-custom] .mk-girih {
+  color: var(--girih-light) !important;
+}
+.dark .mk [data-girih-custom] .mk-girih {
+  color: var(--girih-dark) !important;
+}

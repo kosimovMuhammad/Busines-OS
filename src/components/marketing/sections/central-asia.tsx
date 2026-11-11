@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Section, SectionHeader } from "@/components/marketing/primitives/section";
 import { GirihPattern } from "@/components/marketing/decor/girih-pattern";
+import { GirihGate } from "@/components/marketing/decor/girih-gate";
 
 const facts = ["f1", "f2", "f3", "f4"] as const;
 
@@ -12,14 +13,16 @@ export async function CentralAsia() {
     <Section id="region" labelledBy="region-title">
       <div className="relative isolate overflow-hidden rounded-3xl border border-mk-border bg-mk-s1">
         <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-full md:w-3/5">
-          <GirihPattern
-            id="mk-girih-region"
-            size={120}
-            style={{
-              color: "var(--mk-pattern-region)",
-              maskImage: "linear-gradient(to left, #000 20%, transparent 95%)",
-            }}
-          />
+          <GirihGate place="landing">
+            <GirihPattern
+              id="mk-girih-region"
+              size={120}
+              style={{
+                color: "var(--mk-pattern-region)",
+                maskImage: "linear-gradient(to left, #000 20%, transparent 95%)",
+              }}
+            />
+          </GirihGate>
         </div>
 
         <div className="grid gap-12 p-6 md:p-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">

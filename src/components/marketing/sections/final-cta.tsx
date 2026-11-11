@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { CtaLink } from "@/components/marketing/primitives/cta-link";
 import { LedgerNumber } from "@/components/marketing/primitives/ledger-number";
 import { GirihPattern } from "@/components/marketing/decor/girih-pattern";
+import { GirihGate } from "@/components/marketing/decor/girih-gate";
 import { ThreadStation } from "@/components/marketing/decor/thread-line";
 
 /** The thread ends here: the hero's invoice, paid. */
@@ -18,7 +19,9 @@ export async function FinalCta() {
       <ThreadStation kind="paid" label={tThread("paid")} className="top-32" />
       <div className="mk-container">
         <div className="relative isolate overflow-hidden rounded-3xl border border-mk-border bg-mk-s1 px-6 py-14 md:px-14 md:py-20">
-          <GirihPattern id="mk-girih-cta" className="mk-girih-fade-left -z-10" />
+          <GirihGate place="landing">
+            <GirihPattern id="mk-girih-cta" className="mk-girih-fade-left -z-10" />
+          </GirihGate>
           <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
             <div className="flex flex-col gap-5">
               <h2 id="cta-title" className="mk-display text-3xl font-semibold leading-[1.08] text-mk-text md:text-5xl">

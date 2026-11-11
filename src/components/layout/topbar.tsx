@@ -34,6 +34,7 @@ export function Topbar() {
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <AppGirih
           id="app-topbar-girih"
+          place="topbar"
           size={72}
           mask="linear-gradient(to right, transparent 0%, transparent 34%, #000 52%, #000 62%, transparent 82%)"
         />
