@@ -358,3 +358,11 @@
 .mk .mk-faq-icon {
   transition: transform 0.2s ease-out;
 }
+
+/* ── Performance: skip style/layout/paint of below-the-fold sections until they near
+   the viewport. `auto` intrinsic size remembers the real height once rendered, so the
+   scrollbar and in-page anchors stay stable. */
+.mk main > section:not(:first-of-type) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1000px;
+}

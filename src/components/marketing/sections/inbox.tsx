@@ -76,7 +76,7 @@ export async function Inbox() {
             </p>
             <p className="max-w-[80%] self-end rounded-xl rounded-tr-sm bg-mk-accent px-3 py-2 leading-snug text-mk-on-accent">
               {d("outgoing")}
-              <span className="mk-ledger ms-2 text-[10px] opacity-80">10:42 ✓✓</span>
+              <span className="mk-ledger ms-2 text-[10px]">10:42 ✓✓</span>
             </p>
           </div>
           <div className="flex items-center gap-2 border-t border-mk-border px-4 py-3">
