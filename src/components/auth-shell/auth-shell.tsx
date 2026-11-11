@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Logo } from "@/components/marketing/chrome/logo";
+import { Layers } from "lucide-react";
 import { ThemeToggle } from "@/components/marketing/chrome/theme-toggle";
 import { GirihPattern } from "@/components/marketing/decor/girih-pattern";
 import { AuthLocaleSwitcher } from "./auth-locale-switcher";
@@ -23,6 +23,19 @@ export async function AuthShell({ children }: { children: ReactNode }) {
   ]);
   const stations = [t("thread.message"), t("thread.deal"), t("thread.invoice"), t("thread.paid")];
 
+  // The app's own brand lockup (same mark as inside the app), top-left of the frame.
+  const lockup = (
+    <span className="mk-auth-lockup">
+      <span className="mk-auth-lockup-mark">
+        <Layers aria-hidden className="size-5" />
+      </span>
+      <span className="mk-auth-lockup-text">
+        <span className="mk-auth-lockup-name">{tBrand("name")}</span>
+        <span className="mk-auth-lockup-tag">{tBrand("tagline")}</span>
+      </span>
+    </span>
+  );
+
   const controls = (
     <div className="mk-auth-controls">
       <AuthLocaleSwitcher current={locale} label={t("a11y.language")} />
@@ -39,13 +52,12 @@ export async function AuthShell({ children }: { children: ReactNode }) {
       <aside className="mk-auth-panel">
         <div className="mk-auth-bar">
           <Link href="/" prefetch={false} aria-label={t("a11y.home")} className="rounded-md">
-            <Logo />
+            {lockup}
           </Link>
           {controls}
         </div>
 
         <div className="mk-auth-brand">
-          <p className="mk-ledger mk-auth-kicker">{tBrand("name")}</p>
           <p className="mk-display mk-slogan mk-auth-slogan">{tBrand("tagline")}</p>
           <p className="mk-auth-lead">{t("hero.title")}</p>
 
@@ -68,7 +80,7 @@ export async function AuthShell({ children }: { children: ReactNode }) {
       <div className="mk-auth-side">
         <div className="mk-auth-bar mk-auth-bar-mobile">
           <Link href="/" prefetch={false} aria-label={t("a11y.home")} className="rounded-md">
-            <Logo />
+            {lockup}
           </Link>
           {controls}
         </div>

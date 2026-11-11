@@ -19,7 +19,6 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
-import { AuthBrand } from "@/components/layout/auth-brand";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
@@ -109,8 +108,6 @@ function RegisterForm() {
 
   return (
     <div className="mx-auto w-full max-w-[520px]">
-      <AuthBrand />
-
       <div className="rounded-2xl border border-border-subtle bg-surface p-5 shadow-[0_24px_60px_-36px_rgba(0,0,0,0.45)] sm:p-7">
         <h2 className="text-lg font-semibold text-text-primary">{t("title")}</h2>
         <p className="mt-0.5 text-sm text-text-secondary">{t("subtitle")}</p>
@@ -338,8 +335,6 @@ function VerifyEmailStep({ email }: { email: string }) {
 
   return (
     <div className="mx-auto w-full max-w-[420px]">
-      <AuthBrand />
-
       <div className="rounded-2xl border border-border-subtle bg-surface p-6 sm:p-7">
         <div className="text-center">
           <ShieldCheck className="mx-auto size-8 text-accent-secondary" />

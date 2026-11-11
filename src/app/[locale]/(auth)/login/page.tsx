@@ -14,7 +14,6 @@ import {
   Mail,
   RefreshCw,
 } from "lucide-react";
-import { AuthBrand } from "@/components/layout/auth-brand";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
@@ -36,8 +35,6 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto w-full max-w-[420px]">
-      <AuthBrand />
-
       <div className="rounded-2xl border border-border-subtle bg-surface p-6 sm:p-7">
         <h2 className="text-xl font-semibold text-text-primary">{t("title")}</h2>
         <p className="mt-1 text-[14px] text-text-tertiary">{t("subtitle")}</p>

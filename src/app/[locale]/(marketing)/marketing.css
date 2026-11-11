@@ -382,7 +382,8 @@
   }
 }
 
-/* One girih over the whole page, stronger towards the bottom. */
+/* One girih over the whole page: lighter at the top, full in the middle, fading out
+   over the bottom 30%. Both halves share it, so they read as one surface. */
 .mk .mk-auth-bg {
   position: absolute;
   inset: 0;
@@ -392,7 +393,7 @@
 }
 .mk .mk-auth-bg .mk-girih {
   color: var(--mk-auth-pattern);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, #000 55%, #000 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, #000 35%, #000 70%, transparent 100%);
 }
 .mk {
   --mk-auth-pattern: rgba(21, 21, 28, 0.11);
@@ -415,7 +416,8 @@
     gap: 32px;
     padding: 40px 48px;
     border-right: 1px solid var(--mk-border);
-    background: color-mix(in srgb, var(--mk-surface-1) 45%, transparent);
+    /* no fill: same background as the form side */
+    background: transparent;
   }
 }
 @media (min-width: 1440px) {
@@ -429,6 +431,38 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+.mk .mk-auth-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.mk .mk-auth-lockup-mark {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: #fff;
+  background-image: linear-gradient(135deg, #6a45f0 0%, #3f74e6 100%);
+  box-shadow: 0 0 0 1px rgba(124, 92, 255, 0.25), 0 8px 24px -8px rgba(106, 69, 240, 0.55);
+}
+.mk .mk-auth-lockup-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.mk .mk-auth-lockup-name {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--mk-text);
+}
+.mk .mk-auth-lockup-tag {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--mk-text-muted);
 }
 .mk .mk-auth-controls {
   display: flex;
