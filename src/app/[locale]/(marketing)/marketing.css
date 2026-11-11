@@ -396,10 +396,10 @@
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, #000 35%, #000 70%, transparent 100%);
 }
 .mk {
-  --mk-auth-pattern: rgba(21, 21, 28, 0.11);
+  --mk-auth-pattern: rgba(21, 21, 28, 0.055);
 }
 .dark .mk {
-  --mk-auth-pattern: rgba(255, 255, 255, 0.09);
+  --mk-auth-pattern: rgba(255, 255, 255, 0.045);
 }
 
 .mk .mk-auth-panel {
@@ -448,6 +448,11 @@
   color: #fff;
   background-image: linear-gradient(135deg, #6a45f0 0%, #3f74e6 100%);
   box-shadow: 0 0 0 1px rgba(124, 92, 255, 0.25), 0 8px 24px -8px rgba(106, 69, 240, 0.55);
+}
+.mk .mk-auth-lockup-mark-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
 }
 .mk .mk-auth-lockup-text {
   display: flex;

@@ -36,6 +36,13 @@ export async function AuthShell({ children }: { children: ReactNode }) {
     </span>
   );
 
+  // Small screens: only the mark, so no brand block sits over the form.
+  const mark = (
+    <span className="mk-auth-lockup-mark mk-auth-lockup-mark-sm">
+      <Layers aria-hidden className="size-4" />
+    </span>
+  );
+
   const controls = (
     <div className="mk-auth-controls">
       <AuthLocaleSwitcher current={locale} label={t("a11y.language")} />
@@ -80,7 +87,7 @@ export async function AuthShell({ children }: { children: ReactNode }) {
       <div className="mk-auth-side">
         <div className="mk-auth-bar mk-auth-bar-mobile">
           <Link href="/" prefetch={false} aria-label={t("a11y.home")} className="rounded-md">
-            {lockup}
+            {mark}
           </Link>
           {controls}
         </div>
