@@ -11,9 +11,11 @@ export default getRequestConfig(async ({ requestLocale }) => {
   // The chat (Communications) strings live in their own file per locale.
   const base = (await import(`../messages/${locale}.json`)).default;
   const chat = (await import(`../messages/chat/${locale}.json`)).default;
+  // Public marketing page (`landing.*`), also kept apart from the dashboard strings.
+  const landing = (await import(`../messages/landing/${locale}.json`)).default;
 
   return {
     locale,
-    messages: { ...base, chat },
+    messages: { ...base, chat, landing },
   };
 });

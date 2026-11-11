@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "title": "Business OS — from message to money in one system",
+    "description": "A CRM for Central Asian businesses: Telegram and Instagram conversations, deals, invoices, tasks and reports in one shared workspace for your team."
+  },
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "primaryNav": "Main navigation",
+    "footerNav": "Footer navigation",
+    "home": "Business OS — home",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language"
+  },
+  "nav": {
+    "inbox": "Inbox",
+    "pipeline": "Deals",
+    "automation": "Automation",
+    "ai": "AI",
+    "pricing": "Pricing",
+    "faq": "FAQ"
+  },
+  "header": {
+    "login": "Log in",
+    "tryFree": "Try it free"
+  },
+  "theme": {
+    "toggle": "Toggle theme",
+    "light": "Light theme",
+    "dark": "Dark theme"
+  },
+  "hero": {
+    "eyebrow": "A CRM built for Central Asia",
+    "title": "From message to money, in one system",
+    "lead": "Telegram and Instagram conversations, deals, invoices and tasks in one workspace for your team. No spreadsheets, no copying things between apps.",
+    "primaryCta": "Try it free",
+    "secondaryCta": "See pricing"
+  },
+  "thread": {
+    "message": "Message",
+    "deal": "Deal",
+    "invoice": "Invoice",
+    "paid": "Paid"
+  },
+  "footer": {
+    "tagline": "A workspace for sales and service: conversations, deals and invoices in one place.",
+    "product": "Product",
+    "account": "Account",
+    "language": "Language",
+    "register": "Sign up",
+    "rights": "© {year} Business OS"
+  }
+}

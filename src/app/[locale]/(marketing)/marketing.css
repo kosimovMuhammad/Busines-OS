@@ -1,0 +1,237 @@
+/* Marketing landing "Silk Road Ledger" — tokens and decor scoped to `.mk`.
+   Loaded only by the (marketing) layout. Tailwind utilities for these tokens
+   (bg-mk-bg, text-mk-muted, …) are declared in globals.css (@theme inline).
+   Contrast (WCAG): every text token is >= 4.5:1 on bg, surface-1 and surface-2. */
+
+.mk {
+  /* Light (used when <html> has no .dark class) */
+  --mk-bg: #f6f5f1;
+  --mk-surface-1: #ffffff;
+  --mk-surface-2: #eeede7;
+  --mk-border: rgba(21, 21, 28, 0.09);
+  --mk-border-strong: rgba(21, 21, 28, 0.16);
+  --mk-text: #15151c;
+  --mk-text-muted: #55556a;
+  --mk-accent: #5b48f0;
+  --mk-accent-text: #4f3ce0;
+  --mk-on-accent: #ffffff;
+  --mk-accent-2: #0a7262; /* money / success only */
+  --mk-warm: #8a5a14; /* rare highlights */
+  --mk-danger: #c8243a;
+  --mk-pattern: rgba(21, 21, 28, 0.07);
+  --mk-thread: rgba(91, 72, 240, 0.55);
+
+  --mk-container: 1200px;
+  --mk-gutter: 16px;
+  /* x of the vertical thread line, shared by the line and its stations */
+  --mk-thread-x: max(12px, calc(50% - var(--mk-container) / 2 - 28px));
+
+  color-scheme: light;
+  background-color: var(--mk-bg);
+  color: var(--mk-text);
+}
+
+.dark .mk {
+  --mk-bg: #0b0b10;
+  --mk-surface-1: #12121a;
+  --mk-surface-2: #1a1a25;
+  --mk-border: rgba(255, 255, 255, 0.07);
+  --mk-border-strong: rgba(255, 255, 255, 0.13);
+  --mk-text: #ededf3;
+  --mk-text-muted: #8b8b9e;
+  --mk-accent: #6d5bff;
+  --mk-accent-text: #a196ff;
+  --mk-on-accent: #ffffff;
+  --mk-accent-2: #22d3b6;
+  --mk-warm: #e8b96a;
+  --mk-danger: #ff5d6c;
+  --mk-pattern: rgba(255, 255, 255, 0.05);
+  --mk-thread: rgba(161, 150, 255, 0.5);
+
+  color-scheme: dark;
+}
+
+@media (min-width: 768px) {
+  .mk {
+    --mk-gutter: 32px;
+  }
+}
+
+.mk ::selection {
+  background: color-mix(in srgb, var(--mk-accent) 35%, transparent);
+}
+
+/* Visible focus ring on every interactive element */
+.mk :focus-visible {
+  outline: 2px solid var(--mk-accent-text);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.mk .mk-container {
+  width: 100%;
+  max-width: calc(var(--mk-container) + 2 * var(--mk-gutter));
+  margin-inline: auto;
+  padding-inline: var(--mk-gutter);
+}
+
+/* Ledger numerals: tabular, slashed-zero-free, mono */
+.mk .mk-ledger {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -0.01em;
+}
+
+.mk .mk-display {
+  font-family: var(--font-mk-display), var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* ── Girih background: faded towards the edges, never behind body copy at full strength ── */
+.mk .mk-girih {
+  color: var(--mk-pattern);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 0%, transparent 75%);
+}
+
+/* ── Thread line ──────────────────────────────────────────────────────────────
+   One 1px line down the page. With scroll-driven animations it is drawn as you
+   scroll (no JS); without support, or with reduced motion, it is simply shown. */
+.mk .mk-thread {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--mk-thread-x);
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0,
+    var(--mk-border-strong) 120px,
+    var(--mk-border-strong) calc(100% - 120px),
+    transparent 100%
+  );
+}
+
+.mk .mk-thread-ink {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 0, var(--mk-thread) 160px);
+  transform-origin: top;
+}
+
+/* Zero-width anchor on the line: the dot sits centred on it, the label hangs to the
+   LEFT in the page margin so it never overlaps content (shown only when there is room). */
+.mk .mk-station {
+  position: absolute;
+  left: calc(var(--mk-thread-x) + 0.5px);
+  width: 0;
+  height: 9px;
+  pointer-events: none;
+}
+
+.mk .mk-station-label {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  white-space: nowrap;
+}
+
+.mk .mk-station-dot {
+  position: absolute;
+  left: -4.5px;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: var(--mk-bg);
+  border: 1px solid var(--mk-border-strong);
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease;
+}
+
+.mk .mk-station[data-kind="paid"] .mk-station-dot {
+  border-color: var(--mk-accent-2);
+}
+
+@keyframes mk-thread-draw {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes mk-station-on {
+  from {
+    background-color: var(--mk-bg);
+    border-color: var(--mk-border-strong);
+  }
+  to {
+    background-color: var(--mk-accent);
+    border-color: var(--mk-accent);
+  }
+}
+
+@keyframes mk-station-paid {
+  from {
+    background-color: var(--mk-bg);
+  }
+  to {
+    background-color: var(--mk-accent-2);
+    border-color: var(--mk-accent-2);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mk .mk-thread-ink {
+      animation: mk-thread-draw linear both;
+      animation-timeline: scroll(root block);
+    }
+    .mk .mk-station .mk-station-dot {
+      animation: mk-station-on linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+    }
+    .mk .mk-station[data-kind="paid"] .mk-station-dot {
+      animation-name: mk-station-paid;
+    }
+  }
+}
+
+/* ── Reveal on scroll (InView sets data-inview) ── */
+@media (prefers-reduced-motion: no-preference) {
+  .mk [data-inview="false"] {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  .mk [data-inview="true"] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.6s ease-out,
+      transform 0.6s ease-out;
+  }
+}
+
+/* No off-screen work: anything marked as a loop pauses until it is visible */
+.mk [data-loop][data-inview="false"],
+.mk [data-loop][data-inview="false"] * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk *,
+  .mk *::before,
+  .mk *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
