@@ -34,7 +34,26 @@
     "title": "From message to money, in one system",
     "lead": "Telegram and Instagram conversations, deals, invoices and tasks in one workspace for your team. No spreadsheets, no copying things between apps.",
     "primaryCta": "Try it free",
-    "secondaryCta": "See pricing"
+    "secondaryCta": "See pricing",
+    "demo": {
+      "label": "How it works in Business OS",
+      "inbox": "Inbox",
+      "oneThread": "One thread",
+      "soon": "soon",
+      "customer": "Bahor Café",
+      "channelVia": "via Telegram",
+      "incoming": "Hi! We need 40 chairs for our café. How much with delivery?",
+      "aiTitle": "AI reply suggestion",
+      "aiText": "Hello! 40 chairs with delivery come to 12,400 TJS. Shall I send the invoice?",
+      "insert": "Insert",
+      "dealTitle": "40 chairs",
+      "stageLead": "Lead",
+      "stageWon": "Won",
+      "invoiceTitle": "Invoice INV-1042",
+      "statusDraft": "Draft",
+      "statusPaid": "Paid",
+      "summary": "Example: a customer writes on Telegram and the message lands in the shared inbox. AI suggests a reply, the manager inserts it and sends it. The \"40 chairs\" deal moves from Lead to Won, and invoice INV-1042 for 12,400 TJS goes from draft to paid."
+    }
   },
   "thread": {
     "message": "Message",

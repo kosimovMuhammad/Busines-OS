@@ -235,3 +235,106 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Hero demo "Message → Money" (hero-demo.tsx) ─────────────────────────────
+   One 8s loop. Markup is the final state; each keyframe starts from the earlier
+   state and ends on the final one, then everything fades out at 94–100% to restart.
+   0–14% message arrives · 20–30% AI suggestion · 30–34% Insert · 36–42% reply sent
+   44–64% deal appears, Lead → Won · 66–80% invoice appears, Draft → Paid · hold. */
+.mk .mk-hd {
+  --mk-hd-t: 8s;
+}
+
+.mk .mk-hd-swap {
+  display: inline-grid;
+  justify-items: end;
+}
+.mk .mk-hd-swap > * {
+  grid-area: 1 / 1;
+}
+.mk .mk-hd [data-swap$="-old"] {
+  opacity: 0;
+}
+
+@keyframes mk-hd-tg {
+  0%, 6% { box-shadow: 0 0 0 0 rgba(42, 171, 238, 0); }
+  10% { box-shadow: 0 0 0 4px rgba(42, 171, 238, 0.35); }
+  16%, 100% { box-shadow: 0 0 0 0 rgba(42, 171, 238, 0); }
+}
+@keyframes mk-hd-1 {
+  0%, 8% { opacity: 0; transform: translateY(8px); }
+  14%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes mk-hd-2 {
+  0%, 20% { opacity: 0; transform: translateY(8px); }
+  26%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes mk-hd-press {
+  0%, 30% { background-color: transparent; color: var(--mk-text); }
+  32% { background-color: var(--mk-accent); color: var(--mk-on-accent); transform: scale(0.96); }
+  36%, 100% { background-color: transparent; color: var(--mk-text); transform: none; }
+}
+@keyframes mk-hd-3 {
+  0%, 36% { opacity: 0; transform: translateY(8px); }
+  42%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes mk-hd-4 {
+  0%, 44% { opacity: 0; transform: translateY(8px); }
+  50%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes mk-hd-fill {
+  0%, 54% { transform: scaleX(0.2); }
+  62%, 100% { transform: scaleX(1); }
+}
+@keyframes mk-hd-deal-old {
+  0%, 56% { opacity: 1; }
+  60%, 100% { opacity: 0; }
+}
+@keyframes mk-hd-deal-new {
+  0%, 56% { opacity: 0; }
+  60%, 100% { opacity: 1; }
+}
+@keyframes mk-hd-5 {
+  0%, 64% { opacity: 0; transform: translateY(8px); }
+  70%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes mk-hd-inv-old {
+  0%, 76% { opacity: 1; }
+  80%, 100% { opacity: 0; }
+}
+@keyframes mk-hd-inv-new {
+  0%, 76% { opacity: 0; }
+  80%, 100% { opacity: 1; }
+}
+@keyframes mk-hd-amount {
+  0%, 76% { color: var(--mk-text); }
+  80%, 100% { color: var(--mk-accent-2); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mk .mk-hd [data-step],
+  .mk .mk-hd [data-swap] {
+    animation-duration: var(--mk-hd-t);
+    animation-iteration-count: infinite;
+    animation-fill-mode: both;
+    animation-timing-function: ease-out;
+  }
+  .mk .mk-hd [data-step="tg"] { animation-name: mk-hd-tg; }
+  .mk .mk-hd [data-step="1"] { animation-name: mk-hd-1; }
+  .mk .mk-hd [data-step="2"] { animation-name: mk-hd-2; }
+  .mk .mk-hd [data-step="press"] { animation-name: mk-hd-press; }
+  .mk .mk-hd [data-step="3"] { animation-name: mk-hd-3; }
+  .mk .mk-hd [data-step="4"] { animation-name: mk-hd-4; }
+  .mk .mk-hd [data-step="fill"] { animation-name: mk-hd-fill; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .mk .mk-hd [data-swap="deal-old"] { animation-name: mk-hd-deal-old; }
+  .mk .mk-hd [data-swap="deal-new"] { animation-name: mk-hd-deal-new; }
+  .mk .mk-hd [data-step="5"] { animation-name: mk-hd-5; }
+  .mk .mk-hd [data-swap="inv-old"] { animation-name: mk-hd-inv-old; }
+  .mk .mk-hd [data-swap="inv-new"] { animation-name: mk-hd-inv-new; }
+  .mk .mk-hd [data-step="amount"] { animation-name: mk-hd-amount; }
+}
