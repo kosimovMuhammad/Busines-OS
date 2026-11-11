@@ -232,5 +232,115 @@
       "title": "API and webhooks",
       "text": "API keys and webhooks on events, to connect your website, 1C or your own services."
     }
+  },
+  "automation": {
+    "eyebrow": "Automation",
+    "title": "Routine work that runs itself",
+    "lead": "A workflow is a trigger, conditions and actions. You build it in a form in a couple of minutes, no developer needed. The run history shows what fired and when.",
+    "recipesLabel": "Ready-made workflows",
+    "trigger": "Trigger",
+    "condition": "Condition",
+    "actions": "Actions",
+    "history": "Run history",
+    "success": "Success",
+    "active": "Active",
+    "r1": {
+      "tab": "New deal",
+      "name": "New deal → owner and task",
+      "trigger": "Record created · Deal",
+      "condition": "Pipeline = Wholesale",
+      "a1": "Assign owner · Dilshod",
+      "a2": "Create task · \"Get in touch within an hour\"",
+      "run": "today, 10:43"
+    },
+    "r2": {
+      "tab": "Deal won",
+      "name": "Deal won → the invoice isn't forgotten",
+      "trigger": "Record status changed · Deal",
+      "condition": "Stage = Won",
+      "a1": "Send notification · to accounting",
+      "a2": "Create task · \"Issue the invoice\"",
+      "run": "yesterday, 16:20"
+    },
+    "r3": {
+      "tab": "Invoice overdue",
+      "name": "Invoice overdue → reminder",
+      "trigger": "Field value matches · Invoice",
+      "condition": "Status = Overdue",
+      "a1": "Send email · to the customer",
+      "a2": "Create task · \"Call about payment\"",
+      "run": "Mon, 09:00"
+    },
+    "more": "Also: scheduled runs (cron), field updates, webhooks on events.",
+    "summary": "Example workflow: a trigger, a condition and two actions, plus an entry in the run history with status Success."
+  },
+  "ai": {
+    "eyebrow": "AI assistant",
+    "title": "Ask your CRM in plain words",
+    "lead": "The AI knows your contacts, deals and invoices. It finds, counts and drafts; the decision stays with you.",
+    "p1": {
+      "title": "Questions about your data",
+      "text": "\"Which customers haven't replied in 14 days?\" A list with dates, no filters or exports."
+    },
+    "p2": {
+      "title": "Emails and proposals",
+      "text": "A draft email to a customer and a commercial proposal from the deal's line items."
+    },
+    "p3": {
+      "title": "Revenue forecast",
+      "text": "30 days ahead from open deal stages and invoices due, with a confidence level."
+    },
+    "p4": {
+      "title": "Reply suggestions in chat",
+      "text": "A suggested reply to the customer, right in the inbox."
+    },
+    "plan": "AI features are available on the Pro plan and above. Every request shows up in the usage report.",
+    "demo": {
+      "question": "Which customers haven't replied in over 14 days?",
+      "answer": "Found 3 customers with open deals:",
+      "c1": "Pomir Hotel",
+      "c2": "School No. 12",
+      "c3": "Vatan Group",
+      "days": "{n} days without a reply",
+      "draft": "Draft email",
+      "forecastTitle": "30-day forecast",
+      "confidence": "Confidence",
+      "actual": "Actual",
+      "forecast": "Forecast",
+      "range": "Range",
+      "basis": "From open deal stages and invoices due",
+      "summary": "Example: asked \"Which customers haven't replied in over 14 days?\", the assistant returns three customers with open deals. Next to it, a 30-day revenue forecast: 86,400 TJS at 72% confidence, ranging from 71,000 to 98,000 TJS."
+    }
+  },
+  "analytics": {
+    "eyebrow": "Reports",
+    "title": "See what works and what doesn't",
+    "lead": "Sales, revenue, tasks, customers and each employee's performance, for any period, with CSV export. Build your own reports without SQL.",
+    "tabs": {
+      "sales": "Sales",
+      "revenue": "Revenue",
+      "tasks": "Tasks",
+      "team": "Team"
+    },
+    "revenue": "Revenue",
+    "vsPrev": "+12% vs previous period",
+    "winRate": "Win rate",
+    "overdue": "Overdue tasks",
+    "byMonth": "Revenue by month",
+    "export": "Export CSV",
+    "m1": "Jun",
+    "m2": "Jul",
+    "m3": "Aug",
+    "m4": "Sep",
+    "m5": "Oct",
+    "m6": "Nov",
+    "employee": "Employee",
+    "won": "Won",
+    "lost": "Lost",
+    "tasksDone": "Tasks",
+    "e1": "Dilshod",
+    "e2": "Madina",
+    "e3": "Farrukh",
+    "summary": "Example report: revenue for the period 248,600 TJS, 12% above the previous period; win rate 34%; 3 overdue tasks. Monthly revenue grows from 31,000 TJS in June to 52,400 TJS in November. A per-employee table shows deals won and lost and tasks completed."
   }
 }

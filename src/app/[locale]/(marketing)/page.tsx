@@ -5,6 +5,9 @@ import { Problem } from "@/components/marketing/sections/problem";
 import { Inbox } from "@/components/marketing/sections/inbox";
 import { Pipeline } from "@/components/marketing/sections/pipeline";
 import { Bento } from "@/components/marketing/sections/bento";
+import { Automation } from "@/components/marketing/sections/automation";
+import { AiAssistant } from "@/components/marketing/sections/ai-assistant";
+import { Analytics } from "@/components/marketing/sections/analytics";
 import { htmlLang, locales, siteUrl } from "@/lib/marketing/site";
 
 export async function generateMetadata({
@@ -44,6 +47,9 @@ export default async function MarketingPage({
       <Inbox />
       <Pipeline />
       <Bento />
+      <Automation />
+      <AiAssistant />
+      <Analytics />
     </>
   );
 }
