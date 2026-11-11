@@ -18,7 +18,8 @@
   --mk-accent-2: #0a7262; /* money / success only */
   --mk-warm: #8a5a14; /* rare highlights */
   --mk-danger: #c8243a;
-  --mk-pattern: rgba(21, 21, 28, 0.07);
+  /* girih lines in the saffron accent, as in the Central Asia section */
+  --mk-pattern: color-mix(in srgb, var(--mk-warm) 20%, transparent);
   --mk-thread: rgba(91, 72, 240, 0.55);
 
   --mk-container: 1200px;
@@ -45,7 +46,7 @@
   --mk-accent-2: #22d3b6;
   --mk-warm: #e8b96a;
   --mk-danger: #ff5d6c;
-  --mk-pattern: rgba(255, 255, 255, 0.05);
+  --mk-pattern: color-mix(in srgb, var(--mk-warm) 24%, transparent);
   --mk-thread: rgba(161, 150, 255, 0.5);
 
   color-scheme: dark;
@@ -396,10 +397,10 @@
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, #000 35%, #000 70%, transparent 100%);
 }
 .mk {
-  --mk-auth-pattern: rgba(21, 21, 28, 0.055);
+  --mk-auth-pattern: color-mix(in srgb, var(--mk-warm) 22%, transparent);
 }
 .dark .mk {
-  --mk-auth-pattern: rgba(255, 255, 255, 0.045);
+  --mk-auth-pattern: color-mix(in srgb, var(--mk-warm) 28%, transparent);
 }
 
 .mk .mk-auth-panel {
