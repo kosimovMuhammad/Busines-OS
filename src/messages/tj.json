@@ -2047,7 +2047,21 @@
       "language": "Забон",
       "theme": "Мавзӯъ",
       "themeLight": "Равшан",
-      "themeDark": "Торик"
+      "themeDark": "Торик",
+      "girih": "Нақши гирих",
+      "girihHint": "Нақши геометрии шарқӣ дар менюи паҳлӯ ва панели боло.",
+      "girihShow": "Нишон додани нақш",
+      "girihColor": "Ранги нақш",
+      "girihRandom": "Ранги тасодуфӣ",
+      "girihCustom": "Ранги худ",
+      "girihColors": {
+        "gold": "Тиллоӣ",
+        "violet": "Бунафш",
+        "blue": "Кабуд",
+        "teal": "Фирӯзаранг",
+        "emerald": "Зумуррадӣ",
+        "rose": "Гулобӣ"
+      }
     },
     "settingsNotifications": {
       "title": "Танзимоти огоҳиномаҳо",

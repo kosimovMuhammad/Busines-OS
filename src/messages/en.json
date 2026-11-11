@@ -2047,7 +2047,21 @@
       "language": "Language",
       "theme": "Theme",
       "themeLight": "Light",
-      "themeDark": "Dark"
+      "themeDark": "Dark",
+      "girih": "Girih pattern",
+      "girihHint": "An Eastern geometric pattern in the sidebar and the top bar.",
+      "girihShow": "Show the pattern",
+      "girihColor": "Pattern colour",
+      "girihRandom": "Random colour",
+      "girihCustom": "Custom colour",
+      "girihColors": {
+        "gold": "Gold",
+        "violet": "Violet",
+        "blue": "Blue",
+        "teal": "Teal",
+        "emerald": "Emerald",
+        "rose": "Rose"
+      }
     },
     "settingsNotifications": {
       "title": "Notification Preferences",

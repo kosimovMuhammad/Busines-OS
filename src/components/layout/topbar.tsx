@@ -10,6 +10,7 @@ import { LanguageSwitcher } from "./language-switcher";
 import { UserMenu } from "./user-menu";
 import { NotificationsPanel } from "./notifications-panel";
 import { GlobalSearchDialog } from "./global-search-dialog";
+import { AppGirih } from "./app-girih";
 
 export function Topbar() {
   const t = useTranslations("topbar");
@@ -27,7 +28,16 @@ export function Topbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-10 flex items-center gap-4 border-b border-border-subtle bg-background/80 px-4 py-4 backdrop-blur-sm md:px-8">
+    <header className="sticky top-0 z-10 isolate flex items-center gap-4 border-b border-border-subtle bg-background/80 px-4 py-4 backdrop-blur-sm md:px-8">
+      {/* Girih in the empty middle of the bar, clear of the search box and the
+          controls (its own clipped layer, so the header's popovers aren't cut). */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <AppGirih
+          id="app-topbar-girih"
+          size={72}
+          mask="linear-gradient(to right, transparent 0%, transparent 34%, #000 52%, #000 62%, transparent 82%)"
+        />
+      </div>
       <MobileNav />
 
       <button
