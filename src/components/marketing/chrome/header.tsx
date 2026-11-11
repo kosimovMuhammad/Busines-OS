@@ -14,7 +14,7 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-mk-border bg-[color-mix(in_srgb,var(--mk-bg)_86%,transparent)] backdrop-blur-md">
       <div className="mk-container relative flex h-16 items-center justify-between gap-6">
-        <Link href="/" aria-label={t("a11y.home")} className="rounded-md">
+        <Link href="/" prefetch={false} aria-label={t("a11y.home")} className="rounded-md">
           <Logo />
         </Link>
 

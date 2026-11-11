@@ -37,12 +37,12 @@ export async function Footer() {
             </h2>
             <ul className="flex flex-col gap-2.5">
               <li>
-                <Link href="/login" className={linkClass}>
+                <Link href="/login" prefetch={false} className={linkClass}>
                   {t("header.login")}
                 </Link>
               </li>
               <li>
-                <Link href="/register" className={linkClass}>
+                <Link href="/register" prefetch={false} className={linkClass}>
                   {t("footer.register")}
                 </Link>
               </li>

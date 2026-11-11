@@ -21,6 +21,7 @@ export function LocaleSwitcher({
             <li key={l}>
               <Link
                 href="/"
+                prefetch={false}
                 locale={l}
                 hrefLang={htmlLang[l]}
                 lang={htmlLang[l]}

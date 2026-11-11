@@ -14,13 +14,19 @@ const variants = {
 
 type Variant = keyof typeof variants;
 
-/** Locale-aware link styled as a call to action (app routes like /register). */
+/**
+ * Locale-aware link styled as a call to action (app routes like /register).
+ * No viewport prefetch: it would download the sign-up/login app bundles while the
+ * landing page is still loading. In the App Router `false` also turns off hover
+ * prefetch; the click just fetches the page then.
+ */
 export function CtaLink({
   variant = "primary",
   className,
+  prefetch = false,
   ...props
 }: ComponentProps<typeof Link> & { variant?: Variant }) {
-  return <Link className={cn(base, variants[variant], className)} {...props} />;
+  return <Link prefetch={prefetch} className={cn(base, variants[variant], className)} {...props} />;
 }
 
 /** Same look for in-page anchors (#pricing), which must not go through the i18n Link. */

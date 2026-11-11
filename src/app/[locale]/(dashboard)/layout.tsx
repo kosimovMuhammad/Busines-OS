@@ -5,13 +5,17 @@ import { SessionProvider } from "@/components/shared/session-provider";
 import { CallProvider } from "@/lib/calls/call-store";
 import { CallOverlay } from "@/components/communications/call-ui";
 import { PasswordNudgeBanner } from "@/components/shared/password-nudge-banner";
+import { AppIntlProvider } from "@/components/shared/app-intl-provider";
 
 export default function DashboardLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }) {
   return (
+    <AppIntlProvider params={params}>
     <SessionProvider>
       <CallProvider>
       <div className="flex min-h-screen bg-background">
@@ -27,5 +31,6 @@ export default function DashboardLayout({
         <CallOverlay />
       </CallProvider>
     </SessionProvider>
+    </AppIntlProvider>
   );
 }
