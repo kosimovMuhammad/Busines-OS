@@ -103,156 +103,119 @@ function RegisterForm() {
     return <VerifyEmailStep email={pendingEmail} />;
   }
 
+  // Compact inputs, two per row from sm up, so the whole form fits a laptop screen.
+  const input =
+    "h-10 w-full rounded-lg border border-border-subtle bg-background pr-3 pl-9 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+
   return (
-    <div className="mx-auto w-full max-w-[420px]">
+    <div className="mx-auto w-full max-w-[520px]">
       <AuthBrand />
 
-      <div className="rounded-2xl border border-border-subtle bg-surface p-6 sm:p-7">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold text-text-primary">{t("title")}</h2>
-          <p className="mt-1 text-sm text-text-secondary">{t("subtitle")}</p>
-        </div>
+      <div className="rounded-2xl border border-border-subtle bg-surface p-5 shadow-[0_24px_60px_-36px_rgba(0,0,0,0.45)] sm:p-7">
+        <h2 className="text-lg font-semibold text-text-primary">{t("title")}</h2>
+        <p className="mt-0.5 text-sm text-text-secondary">{t("subtitle")}</p>
 
-        <form className="mt-5 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
-          <div className="space-y-2">
-            <label className="text-xs font-medium tracking-wide text-text-tertiary uppercase">
-              {t("companyNameLabel")}
-            </label>
-            <div className="relative">
-              <Building2 className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-tertiary" />
-              <input
-                type="text"
-                autoComplete="organization"
-                placeholder={t("companyNamePlaceholder")}
-                className={cn(
-                  "w-full rounded-xl border border-border-subtle bg-background py-2.5 pr-4 pl-10 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none",
-                  errors.companyName && "border-danger/60"
-                )}
-                {...register("companyName")}
-              />
-            </div>
-            {errors.companyName && (
-              <p className="text-xs text-danger">{errors.companyName.message}</p>
-            )}
-          </div>
+        <form
+          className="mt-5 grid grid-cols-1 gap-x-3 gap-y-3.5 sm:grid-cols-2"
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+        >
+          <Field id="register-company" label={t("companyNameLabel")} icon={Building2} error={errors.companyName?.message}>
+            <input
+              id="register-company"
+              type="text"
+              autoComplete="organization"
+              placeholder={t("companyNamePlaceholder")}
+              aria-invalid={errors.companyName ? true : undefined}
+              className={cn(input, errors.companyName && "border-danger/60")}
+              {...register("companyName")}
+            />
+          </Field>
 
-          <div className="space-y-2">
-            <label className="text-xs font-medium tracking-wide text-text-tertiary uppercase">
-              {t("fullNameLabel")}
-            </label>
-            <div className="relative">
-              <User className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-tertiary" />
-              <input
-                type="text"
-                autoComplete="name"
-                placeholder={t("fullNamePlaceholder")}
-                className={cn(
-                  "w-full rounded-xl border border-border-subtle bg-background py-2.5 pr-4 pl-10 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none",
-                  errors.name && "border-danger/60"
-                )}
-                {...register("name")}
-              />
-            </div>
-            {errors.name && (
-              <p className="text-xs text-danger">{errors.name.message}</p>
-            )}
-          </div>
+          <Field id="register-name" label={t("fullNameLabel")} icon={User} error={errors.name?.message}>
+            <input
+              id="register-name"
+              type="text"
+              autoComplete="name"
+              placeholder={t("fullNamePlaceholder")}
+              aria-invalid={errors.name ? true : undefined}
+              className={cn(input, errors.name && "border-danger/60")}
+              {...register("name")}
+            />
+          </Field>
 
-          <div className="space-y-2">
-            <label className="text-xs font-medium tracking-wide text-text-tertiary uppercase">
-              {t("emailLabel")}
-            </label>
-            <div className="relative">
-              <Mail className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-tertiary" />
-              <input
-                type="email"
-                autoComplete="email"
-                placeholder={t("emailPlaceholder")}
-                className={cn(
-                  "w-full rounded-xl border border-border-subtle bg-background py-2.5 pr-4 pl-10 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none",
-                  errors.email && "border-danger/60"
-                )}
-                {...register("email")}
-              />
-            </div>
-            {errors.email && (
-              <p className="text-xs text-danger">{errors.email.message}</p>
-            )}
-          </div>
+          <Field id="register-email" label={t("emailLabel")} icon={Mail} error={errors.email?.message}>
+            <input
+              id="register-email"
+              type="email"
+              autoComplete="email"
+              placeholder={t("emailPlaceholder")}
+              aria-invalid={errors.email ? true : undefined}
+              className={cn(input, errors.email && "border-danger/60")}
+              {...register("email")}
+            />
+          </Field>
 
-          <div className="space-y-2">
-            <label htmlFor="register-phone" className="text-xs font-medium tracking-wide text-text-tertiary uppercase">
-              {t("phoneLabel")}
-            </label>
-            <div className="relative">
-              <Phone className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-tertiary" />
-              <input
-                id="register-phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder={t("phonePlaceholder")}
-                aria-invalid={errors.phone ? true : undefined}
-                className={cn(
-                  "w-full rounded-xl border border-border-subtle bg-background py-2.5 pr-4 pl-10 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none",
-                  errors.phone && "border-danger/60"
-                )}
-                {...register("phone")}
-              />
-            </div>
-            {errors.phone && (
-              <p className="text-xs text-danger">{errors.phone.message}</p>
-            )}
-          </div>
+          <Field id="register-phone" label={t("phoneLabel")} icon={Phone} error={errors.phone?.message}>
+            <input
+              id="register-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder={t("phonePlaceholder")}
+              aria-invalid={errors.phone ? true : undefined}
+              className={cn(input, errors.phone && "border-danger/60")}
+              {...register("phone")}
+            />
+          </Field>
 
-          <div className="space-y-2">
-            <label className="text-xs font-medium tracking-wide text-text-tertiary uppercase">
-              {t("passwordLabel")}
-            </label>
-            <div className="relative">
-              <Lock className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-tertiary" />
-              <input
-                type={showPassword ? "text" : "password"}
-                autoComplete="new-password"
-                placeholder="••••••••"
-                className={cn(
-                  "w-full rounded-xl border border-border-subtle bg-background py-2.5 pr-10 pl-10 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none",
-                  errors.password && "border-danger/60"
-                )}
-                {...register("password")}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute top-1/2 right-3 -translate-y-1/2 text-text-tertiary hover:text-text-secondary"
-              >
-                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              </button>
-            </div>
-            <div className="flex gap-1.5">
-              {[0, 1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className={cn(
-                    "h-1 flex-1 rounded-full transition-colors",
-                    i < strength ? "bg-accent-primary" : "bg-border-subtle"
-                  )}
-                />
-              ))}
-            </div>
-            {errors.password ? (
-              <p className="text-xs text-danger">{errors.password.message}</p>
-            ) : (
-              <p className="text-xs text-text-tertiary">{t("passwordHint")}</p>
-            )}
-          </div>
+          <Field
+            id="register-password"
+            label={t("passwordLabel")}
+            icon={Lock}
+            className="sm:col-span-2"
+            error={errors.password?.message}
+            hint={
+              <span className="flex items-center gap-3">
+                <span className="flex flex-1 gap-1">
+                  {[0, 1, 2, 3].map((i) => (
+                    <span
+                      key={i}
+                      className={cn(
+                        "h-1 flex-1 rounded-full transition-colors",
+                        i < strength ? "bg-accent-primary" : "bg-border-subtle"
+                      )}
+                    />
+                  ))}
+                </span>
+                <span className="shrink-0 text-xs text-text-tertiary">{t("passwordHint")}</span>
+              </span>
+            }
+          >
+            <input
+              id="register-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder="••••••••"
+              aria-invalid={errors.password ? true : undefined}
+              className={cn(input, "pr-10", errors.password && "border-danger/60")}
+              {...register("password")}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-text-tertiary hover:text-text-secondary"
+            >
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
+          </Field>
 
-          <div>
+          <div className="sm:col-span-2">
             <Controller
               control={control}
               name="agreeToTerms"
               render={({ field }) => (
-                <label className="flex cursor-pointer items-start gap-2 text-sm text-text-secondary">
+                <label className="flex cursor-pointer items-start gap-2 text-[13px] leading-snug text-text-secondary">
                   <Checkbox
                     className="mt-0.5"
                     checked={field.value === true}
@@ -279,7 +242,7 @@ function RegisterForm() {
           <button
             type="submit"
             disabled={isLoading}
-            className="bg-accent-gradient flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="bg-accent-gradient flex h-10 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 sm:col-span-2"
           >
             {isLoading ? (
               <Loader2 className="size-4 animate-spin" />
@@ -292,13 +255,45 @@ function RegisterForm() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-text-secondary">
+        <p className="mt-4 text-center text-sm text-text-secondary">
           {t("haveAccount")}{" "}
           <Link href="/login" className="font-medium text-accent-secondary hover:underline">
             {t("logIn")}
           </Link>
         </p>
       </div>
+    </div>
+  );
+}
+
+/** Label + icon-prefixed control + error (or hint) line, used by the sign-up form. */
+function Field({
+  id,
+  label,
+  icon: Icon,
+  error,
+  hint,
+  className,
+  children,
+}: {
+  id: string;
+  label: string;
+  icon: typeof Mail;
+  error?: string;
+  hint?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+      <label htmlFor={id} className="text-[12px] font-medium text-text-secondary">
+        {label}
+      </label>
+      <div className="relative">
+        <Icon aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-tertiary" />
+        {children}
+      </div>
+      {error ? <p className="text-xs text-danger">{error}</p> : hint}
     </div>
   );
 }

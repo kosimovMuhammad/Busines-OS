@@ -367,7 +367,177 @@
   contain-intrinsic-size: auto 1000px;
 }
 
-/* ── Sign-in / sign-up shell (components/auth-shell) ─────────────────────────── */
+/* ── Sign-in / sign-up shell (components/auth-shell) ───────────────────────────
+   Plain CSS on purpose: the frame must not depend on generated utilities. */
+.mk-auth {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100svh;
+}
+@media (min-width: 1024px) {
+  .mk-auth {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+  }
+}
+
+/* One girih over the whole page, stronger towards the bottom. */
+.mk .mk-auth-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mk .mk-auth-bg .mk-girih {
+  color: var(--mk-auth-pattern);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, #000 55%, #000 100%);
+}
+.mk {
+  --mk-auth-pattern: rgba(21, 21, 28, 0.11);
+}
+.dark .mk {
+  --mk-auth-pattern: rgba(255, 255, 255, 0.09);
+}
+
+.mk .mk-auth-panel {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .mk .mk-auth-panel {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 40px 48px;
+    border-right: 1px solid var(--mk-border);
+    background: color-mix(in srgb, var(--mk-surface-1) 45%, transparent);
+  }
+}
+@media (min-width: 1440px) {
+  .mk .mk-auth-panel {
+    padding: 48px 64px;
+  }
+}
+
+.mk .mk-auth-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.mk .mk-auth-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mk .mk-auth-bar-mobile {
+  padding: 16px 16px 0;
+}
+@media (min-width: 640px) {
+  .mk .mk-auth-bar-mobile {
+    padding: 20px 24px 0;
+  }
+}
+@media (min-width: 1024px) {
+  .mk .mk-auth-bar-mobile {
+    display: none;
+  }
+}
+
+.mk .mk-auth-brand {
+  display: flex;
+  max-width: 36rem;
+  flex-direction: column;
+  gap: 24px;
+}
+.mk .mk-auth-kicker {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mk-text-muted);
+}
+.mk .mk-auth-slogan {
+  font-size: clamp(2.75rem, 4.4vw, 4.75rem);
+  font-weight: 600;
+  line-height: 1.02;
+}
+.mk .mk-auth-lead {
+  max-width: 28rem;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--mk-text-muted);
+}
+.mk .mk-auth-foot {
+  font-size: 12px;
+  color: var(--mk-text-muted);
+}
+
+.mk .mk-auth-thread {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.mk .mk-auth-thread-line {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  right: calc(25% - 6px);
+  height: 1px;
+  background: var(--mk-border-strong);
+}
+.mk .mk-auth-thread-ink {
+  background: var(--mk-accent);
+  transform-origin: left;
+}
+.mk .mk-auth-stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mk .mk-auth-dot {
+  position: relative;
+  z-index: 1;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  border: 1px solid var(--mk-border-strong);
+}
+.mk .mk-auth-stop-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mk-text-muted);
+}
+
+.mk .mk-auth-side {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+}
+.mk .mk-auth-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+@media (min-width: 640px) {
+  .mk .mk-auth-main {
+    padding: 32px 24px;
+  }
+}
+.mk .mk-auth-form {
+  width: 100%;
+}
+
 /* The pages' own small brand block is replaced by the shell's panel / top bar. */
 .mk-auth [data-auth-brand] {
   display: none;
