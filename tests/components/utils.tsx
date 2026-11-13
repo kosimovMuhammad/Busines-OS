@@ -4,6 +4,8 @@ import { Provider } from "react-redux";
 import { NextIntlClientProvider } from "next-intl";
 import { vi } from "vitest";
 import { makeStore } from "@/store/store";
+import { setCredentials } from "@/store/authSlice";
+import type { User } from "@/types/api";
 import chatMessages from "@/messages/chat/en.json";
 import enMessages from "@/messages/en.json";
 
@@ -47,8 +49,15 @@ export function mockApi(routes: Route[]) {
   return { calls, fetchMock };
 }
 
-export function renderChat(ui: ReactElement) {
+export function renderChat(ui: ReactElement, role: User["role"] = "Owner") {
   const store = makeStore();
+  // Chat controls follow the user's permissions; by default render as an Owner (who holds everything).
+  store.dispatch(
+    setCredentials({
+      accessToken: "t",
+      user: { id: "me", companyId: "c1", name: "Me", email: "me@x.test", role } as User,
+    })
+  );
   const utils = render(
     <Provider store={store}>
       <NextIntlClientProvider locale="en" messages={{ chat: chatMessages, topbar: enMessages.topbar }}>

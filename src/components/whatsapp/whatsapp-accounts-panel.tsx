@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PermissionGuard } from "@/components/guards/permission-guard";
-import { MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import {
   useGetWhatsappAccountsQuery,
   useRetryWhatsappAccountMutation,
@@ -77,7 +76,7 @@ function ConnectedCard({
             {dateFormatter.format(new Date(account.onboardedAt ?? account.createdAt))}
           </p>
         </div>
-        <PermissionGuard permission="whatsapp.delete" fallbackRoles={MUTATION_ALLOWED_ROLES}>
+        <PermissionGuard module="whatsapp" action="delete">
           <Button type="button" variant="outline" size="sm" onClick={onDisconnect}>
             <Plug2 className="size-3.5" />
             {t("tab.disconnect")}

@@ -20,7 +20,7 @@ export function ActiveTimerWidget() {
     pollingInterval: 30000,
   });
   const [stopTimer, { isLoading }] = useStopTimerMutation();
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("tasks", "update");
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {

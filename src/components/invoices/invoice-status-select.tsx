@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/select";
 import { useUpdateInvoiceStatusMutation } from "@/lib/api/invoices.api";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
-import { INVOICE_MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import type { InvoiceStatus } from "@/types/enums";
 
 const STATUSES: InvoiceStatus[] = ["Draft", "Sent", "Paid", "Overdue", "Cancelled"];
@@ -24,7 +23,7 @@ export function InvoiceStatusSelect({
 }) {
   const t = useTranslations("enums.invoiceStatus");
   const [updateStatus, { isLoading }] = useUpdateInvoiceStatusMutation();
-  const canMutate = useCanMutate(INVOICE_MUTATION_ALLOWED_ROLES);
+  const canMutate = useCanMutate("invoices", "update");
 
   return (
     <Select

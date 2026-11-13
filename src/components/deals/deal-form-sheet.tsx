@@ -71,7 +71,8 @@ export function DealFormSheet({
   const [moveDeal, { isLoading: isMoving }] = useMoveDealMutation();
   const { data: pipelines } = useGetPipelinesQuery();
   const isSubmitting = isCreating || isUpdating || isMoving;
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("deals", isEdit ? "update" : "create");
+  const canDelete = useCanMutate("deals", "delete");
 
   const {
     register,
@@ -401,7 +402,7 @@ export function DealFormSheet({
         </form>
 
         <SheetFooter className={cn(isEdit && "flex-row justify-between")}>
-          {isEdit && onDelete && (
+          {isEdit && onDelete && canDelete && (
             <Button type="button" variant="destructive" onClick={onDelete} disabled={!canMutate}>
               <Trash2 className="size-4" />
               {t("delete")}

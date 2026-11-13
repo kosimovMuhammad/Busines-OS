@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { PermissionGuard } from "@/components/guards/permission-guard";
-import { INVOICE_MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import type { InvoiceStatus } from "@/types/enums";
 
 const ALL = "__all__";
@@ -51,7 +50,7 @@ export function InvoicesFilters({
         </SelectContent>
       </Select>
 
-      <PermissionGuard roles={INVOICE_MUTATION_ALLOWED_ROLES}>
+      <PermissionGuard module="invoices" action="create">
         <Button type="button" onClick={onCreate} className="ml-auto">
           {t("createInvoice")}
         </Button>

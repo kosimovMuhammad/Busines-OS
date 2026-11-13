@@ -15,7 +15,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { InvoiceStatusBadge } from "./invoice-status-badge";
 import { PermissionGuard } from "@/components/guards/permission-guard";
-import { INVOICE_MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import type { Contact, Invoice } from "@/types/api";
 
 export function InvoicesTable({
@@ -89,7 +88,7 @@ export function InvoicesTable({
                 <TableCell>
                   <div className="flex items-center justify-end gap-1">
                     {invoice.status === "Draft" && (
-                      <PermissionGuard roles={INVOICE_MUTATION_ALLOWED_ROLES}>
+                      <PermissionGuard module="invoices" action="delete">
                         <button
                           type="button"
                           onClick={() => onDelete(invoice)}

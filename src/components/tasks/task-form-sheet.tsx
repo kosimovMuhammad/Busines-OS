@@ -53,7 +53,7 @@ export function TaskFormSheet({
   const [createTask, { isLoading: isCreating }] = useCreateTaskMutation();
   const [updateTask, { isLoading: isUpdating }] = useUpdateTaskMutation();
   const [updateStatus] = useUpdateTaskStatusMutation();
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("tasks", isEdit ? "update" : "create");
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");

@@ -8,7 +8,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PermissionGuard } from "@/components/guards/permission-guard";
 import { ChannelIcon } from "@/components/communications/channel-icons";
-import { MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import { useContactActivity } from "@/lib/hooks/useContactActivity";
 import { intlLocale } from "@/lib/chat/format";
 import { cn } from "@/lib/utils";
@@ -333,7 +332,7 @@ export function ContactsTable({
                 )}
 
                 <span onClick={(e) => e.stopPropagation()}>
-                  <PermissionGuard roles={MUTATION_ALLOWED_ROLES}>
+                  <PermissionGuard module="contacts" action="update">
                     <span className="flex items-center justify-end gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
                       <button
                         type="button"
@@ -351,14 +350,16 @@ export function ContactsTable({
                       >
                         {contact.isArchived ? <Undo2 className="size-3.5" /> : <Archive className="size-3.5" />}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => onDelete(contact)}
-                        className="flex size-6 items-center justify-center rounded-md text-text-tertiary hover:bg-danger/10 hover:text-danger"
-                        aria-label={t("delete")}
-                      >
-                        <Trash2 className="size-3.5" />
-                      </button>
+                      <PermissionGuard module="contacts" action="delete">
+                        <button
+                          type="button"
+                          onClick={() => onDelete(contact)}
+                          className="flex size-6 items-center justify-center rounded-md text-text-tertiary hover:bg-danger/10 hover:text-danger"
+                          aria-label={t("delete")}
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </PermissionGuard>
                     </span>
                   </PermissionGuard>
                 </span>

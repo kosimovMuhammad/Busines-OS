@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { useGetContactsQuery } from "@/lib/api/contacts.api";
 import { useGetUsersQuery } from "@/lib/api/users.api";
 import { PermissionGuard } from "@/components/guards/permission-guard";
-import { MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 
 const ALL = "__all__";
 
@@ -86,7 +85,7 @@ export function CalendarFilters({
         </SelectContent>
       </Select>
 
-      <PermissionGuard roles={MUTATION_ALLOWED_ROLES}>
+      <PermissionGuard module="calendar" action="create">
         <Button type="button" onClick={onCreate} className="ml-auto">
           {t("createMeeting")}
         </Button>

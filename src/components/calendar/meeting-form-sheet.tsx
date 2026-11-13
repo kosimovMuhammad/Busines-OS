@@ -74,7 +74,8 @@ export function MeetingFormSheet({
   const [updateMeeting, { isLoading: isUpdating }] = useUpdateMeetingMutation();
   const [updateStatus, { isLoading: isUpdatingStatus }] = useUpdateMeetingStatusMutation();
   const isSubmitting = isCreating || isUpdating || isUpdatingStatus;
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("calendar", isEdit ? "update" : "create");
+  const canDelete = useCanMutate("calendar", "delete");
 
   const {
     register,
@@ -315,7 +316,7 @@ export function MeetingFormSheet({
         </form>
 
         <SheetFooter className={cn(isEdit && "flex-row justify-between")}>
-          {isEdit && onDelete && (
+          {isEdit && onDelete && canDelete && (
             <Button type="button" variant="destructive" onClick={onDelete} disabled={!canMutate}>
               <Trash2 className="size-4" />
               {t("delete")}

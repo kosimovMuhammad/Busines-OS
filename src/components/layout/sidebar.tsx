@@ -10,6 +10,7 @@ import { useAiFeatureEnabled } from "@/lib/hooks/useAiFeatureEnabled";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { navEntries, type NavGroup, type NavItem } from "./nav-config";
 import { filterNavEntries } from "./nav-filter";
+import { ALL_ROLES } from "@/lib/permissions/constants";
 import { AppGirih } from "./app-girih";
 
 function NavLink({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
@@ -142,8 +143,12 @@ export function Sidebar() {
   const t = useTranslations("nav");
   const brand = useTranslations("brand");
   const pathname = usePathname();
-  const { role } = useRole();
-  const visibleNavEntries = useMemo(() => filterNavEntries(navEntries, role), [role]);
+  const { role, hasPermission, permissionKeys } = useRole();
+  const visibleNavEntries = useMemo(
+    () => filterNavEntries(navEntries, role, (key) => hasPermission(key, ALL_ROLES)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hasPermission is rebuilt every render; the keys are what change
+    [role, permissionKeys]
+  );
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     for (const entry of navEntries) {
@@ -243,8 +248,12 @@ export function MobileNav() {
   const t = useTranslations("nav");
   const brand = useTranslations("brand");
   const pathname = usePathname();
-  const { role } = useRole();
-  const visibleNavEntries = useMemo(() => filterNavEntries(navEntries, role), [role]);
+  const { role, hasPermission, permissionKeys } = useRole();
+  const visibleNavEntries = useMemo(
+    () => filterNavEntries(navEntries, role, (key) => hasPermission(key, ALL_ROLES)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hasPermission is rebuilt every render; the keys are what change
+    [role, permissionKeys]
+  );
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     for (const entry of navEntries) {

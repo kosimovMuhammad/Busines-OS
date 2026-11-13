@@ -28,7 +28,7 @@ export function DealColumn({
   onQuickAdd: (stageId: string) => void;
 }) {
   const t = useTranslations("pages.deals");
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("deals", "create");
   const [collapsed, setCollapsed] = useState(false);
   const { setNodeRef, isOver } = useDroppable({ id: stage.id });
 

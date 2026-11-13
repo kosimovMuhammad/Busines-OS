@@ -29,7 +29,6 @@ import { CreateReportSheet } from "./create-report-sheet";
 import { RunReportDialog } from "./run-report-dialog";
 import { PermissionGuard } from "@/components/guards/permission-guard";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
-import { MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import type { SavedReport } from "@/types/api";
 
 export function CustomReportsTab() {
@@ -40,7 +39,7 @@ export function CustomReportsTab() {
 
   const { data: reports, isLoading } = useGetSavedReportsQuery();
   const [removeReport, { isLoading: isRemoving }] = useRemoveReportMutation();
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("analytics", "delete");
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [runningReport, setRunningReport] = useState<SavedReport | null>(null);
@@ -59,7 +58,7 @@ export function CustomReportsTab() {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <PermissionGuard roles={MUTATION_ALLOWED_ROLES}>
+        <PermissionGuard module="analytics" action="create">
           <Button type="button" onClick={() => setSheetOpen(true)}>
             <Plus className="size-3.5" />
             {t("createTitle")}
@@ -78,7 +77,7 @@ export function CustomReportsTab() {
           icon={TableProperties}
           title={t("empty")}
           action={
-            <PermissionGuard roles={MUTATION_ALLOWED_ROLES}>
+            <PermissionGuard module="analytics" action="create">
               <Button type="button" size="sm" onClick={() => setSheetOpen(true)}>
                 <Plus className="size-3.5" />
                 {t("createTitle")}
@@ -121,7 +120,7 @@ export function CustomReportsTab() {
                       >
                         <Play className="size-3.5" />
                       </button>
-                      <PermissionGuard roles={MUTATION_ALLOWED_ROLES}>
+                      <PermissionGuard module="analytics" action="delete">
                         <button
                           type="button"
                           onClick={() => setDeletingReport(report)}

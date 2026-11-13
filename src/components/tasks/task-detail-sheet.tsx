@@ -81,7 +81,8 @@ export function TaskDetailSheet({
   const dueLabel = useDueLabel();
   const { hasRole } = useRole();
   const canDeleteEntries = hasRole([...TIME_ENTRY_DELETE_ROLES]);
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("tasks", "update");
+  const canDelete = useCanMutate("tasks", "delete");
 
   const { data: users } = useGetUsersQuery();
   const { data: entries, isLoading: entriesLoading } = useGetTaskTimeEntriesQuery(task?.id ?? "", {
@@ -174,6 +175,7 @@ export function TaskDetailSheet({
                 <Button type="button" variant="ghost" size="icon-sm" onClick={copyLink} aria-label={t("copyLink")}>
                   <Link2 className="size-4" />
                 </Button>
+                {(canMutate || canDelete) && (
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     className="inline-flex size-7 items-center justify-center rounded-md hover:bg-surface-elevated"
@@ -182,30 +184,35 @@ export function TaskDetailSheet({
                     <MoreHorizontal className="size-4" />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-auto min-w-44">
-                    <DropdownMenuItem disabled={!canMutate} onClick={onEdit}>
-                      <Pencil /> {tc("save")}
-                    </DropdownMenuItem>
-                    {archived ? (
-                      <DropdownMenuItem disabled={!canMutate} onClick={() => restoreTask(task.id)}>
-                        <Undo2 /> {t("restore")}
-                      </DropdownMenuItem>
-                    ) : (
-                      <DropdownMenuItem
-                        disabled={!canMutate}
-                        onClick={() => {
-                          archiveTask(task.id);
-                          onOpenChange(false);
-                        }}
-                      >
-                        <Archive /> {t("archive")}
+                    {canMutate && (
+                      <DropdownMenuItem onClick={onEdit}>
+                        <Pencil /> {tc("save")}
                       </DropdownMenuItem>
                     )}
-                    <DropdownMenuItem variant="destructive" disabled={!canMutate} onClick={onDelete}>
-                      <Trash2 />
-                      <DeleteLabel />
-                    </DropdownMenuItem>
+                    {canMutate &&
+                      (archived ? (
+                        <DropdownMenuItem onClick={() => restoreTask(task.id)}>
+                          <Undo2 /> {t("restore")}
+                        </DropdownMenuItem>
+                      ) : (
+                        <DropdownMenuItem
+                          onClick={() => {
+                            archiveTask(task.id);
+                            onOpenChange(false);
+                          }}
+                        >
+                          <Archive /> {t("archive")}
+                        </DropdownMenuItem>
+                      ))}
+                    {canDelete && (
+                      <DropdownMenuItem variant="destructive" onClick={onDelete}>
+                        <Trash2 />
+                        <DeleteLabel />
+                      </DropdownMenuItem>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
+                )}
               </div>
             </div>
 

@@ -215,30 +215,82 @@ export function getAllowedRoles(moduleKey: ModuleKey): Role[] {
   return ALL_ROLES.filter((role) => ROLE_MODULE_MAP[role].includes(moduleKey));
 }
 
-// Action-level gating (Phase 6/7). Module-level access (ROLE_MODULE_MAP /
-// getAllowedRoles) already keeps a role that can't see a module out of it
-// entirely - e.g. Support has no "deals" module access at all, so no
-// deals-specific mutation-role list is needed. What's left, within a module
-// a role CAN reach, is: (1) ReadOnly never mutates anywhere, and (2) Sales
-// can view but not mutate Invoices specifically.
-export const MUTATION_ALLOWED_ROLES: Role[] = ALL_ROLES.filter((r) => r !== "ReadOnly");
+// Action-level gating uses the BACKEND's permission keys ("<module>.<action>", from
+// GET /users/{id}/permissions) - the exact set the API enforces - so a button is shown only when the
+// request behind it would succeed. Defaults per system role (backend SystemRoles):
+//   Owner/Admin  everything
+//   Manager      CRM + inbox + invoices: read/create/update/delete; no billing, API keys, roles, webhooks, audit
+//   Sales/Support/Employee ("Member")  CRM + inbox: read/create/update, never delete; invoices read-only;
+//                only the chats assigned to them plus the unassigned queue
+//   ReadOnly     read only
+// Admins can change any role in Settings -> Roles; the UI follows automatically.
+export type PermModule =
+  | "activity"
+  | "ai"
+  | "analytics"
+  | "apikeys"
+  | "audit"
+  | "automation"
+  | "billing"
+  | "calendar"
+  | "categories"
+  | "communications"
+  | "company"
+  | "contacts"
+  | "contracts"
+  | "dashboard"
+  | "deals"
+  | "email"
+  | "expenses"
+  | "files"
+  | "instagram"
+  | "inventory"
+  | "invoices"
+  | "notifications"
+  | "organization"
+  | "products"
+  | "profile"
+  | "purchaseorders"
+  | "rbac"
+  | "sessions"
+  | "settings"
+  | "suppliers"
+  | "tasks"
+  | "telegram"
+  | "templates"
+  | "users"
+  | "webhooks"
+  | "whatsapp";
 
-export const INVOICE_MUTATION_ALLOWED_ROLES: Role[] = MUTATION_ALLOWED_ROLES.filter(
-  (r) => r !== "Sales"
-);
+export type PermAction = "read" | "create" | "update" | "delete";
 
-// Action-level gating vocabulary, used by button-level guards (Phase 6/7).
-export type PermissionAction =
-  | "view"
-  | "create"
-  | "update"
-  | "delete"
-  | "archive"
-  | "restore"
-  | "invite"
-  | "manage";
-
-export const READ_ONLY_ALLOWED_ACTIONS: PermissionAction[] = ["view"];
+// The permission a page needs before RouteGuard / the sidebar show it at all.
+export const MODULE_READ_PERMISSION: Partial<Record<ModuleKey, string>> = {
+  dashboard: "dashboard.read",
+  aiAssistant: "ai.read",
+  contacts: "contacts.read",
+  deals: "deals.read",
+  tasks: "tasks.read",
+  communications: "communications.read",
+  whatsapp: "whatsapp.read",
+  telegram: "telegram.read",
+  instagram: "instagram.read",
+  email: "email.read",
+  invoicing: "invoices.read",
+  contracts: "contracts.read",
+  files: "files.read",
+  calendar: "calendar.read",
+  reports: "analytics.read",
+  automation: "automation.read",
+  inventory: "inventory.read",
+  settingsTeam: "users.read",
+  settingsOrganization: "organization.read",
+  settingsRoles: "rbac.read",
+  settingsSecurity: "sessions.read",
+  settingsIntegrations: "webhooks.read",
+  settingsPlan: "billing.read",
+  settingsAiUsage: "billing.read",
+};
 
 // Features that must check role === "Owner" directly, in addition to any
 // permission check - never grantable to non-owners even via a custom

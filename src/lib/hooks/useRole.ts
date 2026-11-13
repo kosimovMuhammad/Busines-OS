@@ -19,8 +19,10 @@ export function useRole() {
 
   // Falls back to the enum-based role matrix (via hasRole) while the live
   // permission set hasn't loaded yet, so gates still work on first paint.
+  // Only a well-formed answer counts (a failed or unexpected response must not hide or show everything).
+  const permissionKeys = Array.isArray(permissions?.permissionKeys) ? permissions.permissionKeys : null;
   const hasPermission = (key: string, fallbackRoles: UserRole[] = ["Owner", "Admin"]) => {
-    if (permissions) return hasPermissionUtil(permissions.permissionKeys, key);
+    if (permissionKeys) return hasPermissionUtil(permissionKeys, key);
     return hasRole(fallbackRoles);
   };
 
@@ -28,6 +30,6 @@ export function useRole() {
     role,
     hasRole,
     hasPermission,
-    permissionKeys: permissions?.permissionKeys ?? [],
+    permissionKeys: permissionKeys ?? [],
   };
 }

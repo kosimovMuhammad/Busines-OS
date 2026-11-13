@@ -15,7 +15,7 @@ export function TaskQuickAdd() {
   const t = useTranslations("pages.tasks.quick");
   const tPriority = useTranslations("enums.taskPriority");
   const locale = useLocale();
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("tasks", "create");
   const userId = useAppSelector((s) => s.auth.user?.id);
   const [createTask, { isLoading }] = useCreateTaskMutation();
   const [value, setValue] = useState("");

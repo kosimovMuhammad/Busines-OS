@@ -42,6 +42,7 @@ import { invokeHub } from "@/lib/chat/connection";
 import { cn } from "@/lib/utils";
 import { ChatPicker } from "./chat-picker";
 import { TemplatesPanel, type PickedWhatsAppTemplate } from "./templates-popover";
+import { useCan } from "@/lib/hooks/usePermissions";
 
 type PendingFile = {
   localId: string;
@@ -129,7 +130,9 @@ export function Composer({
   )}${t("composer.minutesShort")}`;
 
   const blocked = !!conversation.isBlocked;
-  const readOnly = conversation.canSend === false;
+  // Replying needs communications.create; a role without it reads the chat but gets no composer.
+  const canWrite = useCan("communications", "create");
+  const readOnly = conversation.canSend === false || !canWrite;
   const canUnblock = role === "Owner" || role === "Admin";
 
   // ---- text helpers ----
@@ -570,7 +573,7 @@ export function Composer({
 
   // Read-only legacy thread (canSend=false): history stays readable, nothing can be sent.
   if (readOnly) {
-    const reasonKey = conversation.readOnlyReason;
+    const reasonKey = canWrite ? conversation.readOnlyReason : "no_permission";
     const reason =
       reasonKey && t.has(`composer.readOnlyReason.${reasonKey}`) ? t(`composer.readOnlyReason.${reasonKey}`) : null;
     return (

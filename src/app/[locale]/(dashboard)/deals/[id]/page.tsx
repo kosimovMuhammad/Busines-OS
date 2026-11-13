@@ -2,7 +2,6 @@ import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/layout/page-header";
 import { RouteGuard } from "@/components/guards/route-guard";
 import { DealDetailContent } from "@/components/deals/detail/deal-detail-content";
-import { getAllowedRoles } from "@/lib/permissions/constants";
 
 export default async function DealDetailPage({
   params,
@@ -13,7 +12,7 @@ export default async function DealDetailPage({
   const t = await getTranslations("pages.deals.detail");
 
   return (
-    <RouteGuard roles={getAllowedRoles("deals")}>
+    <RouteGuard module="deals">
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <DealDetailContent id={id} />
     </RouteGuard>

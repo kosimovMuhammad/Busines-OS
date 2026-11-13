@@ -25,7 +25,6 @@ import { useGetDealsQuery } from "@/lib/api/deals.api";
 import { useCreateInvoiceMutation, useUpdateInvoiceMutation } from "@/lib/api/invoices.api";
 import { createInvoiceSchema, type InvoiceFormValues } from "@/lib/schemas/invoice.schema";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
-import { INVOICE_MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import { isRecordModified } from "@/lib/errorMessages";
 import type { Invoice } from "@/types/api";
 
@@ -56,7 +55,7 @@ export function InvoiceFormSheet({
   const [createInvoice, { isLoading: isCreating }] = useCreateInvoiceMutation();
   const [updateInvoice, { isLoading: isUpdating }] = useUpdateInvoiceMutation();
   const isSubmitting = isCreating || isUpdating;
-  const canMutate = useCanMutate(INVOICE_MUTATION_ALLOWED_ROLES);
+  const canMutate = useCanMutate("invoices", isEdit ? "update" : "create");
 
   const {
     register,

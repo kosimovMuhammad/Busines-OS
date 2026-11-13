@@ -10,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { PermissionGuard } from "@/components/guards/permission-guard";
-import { MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import { cn, initials } from "@/lib/utils";
 import {
   useGetInstagramAccountsQuery,
@@ -117,7 +116,7 @@ function AccountRow({
             {account.isActive ? t("accountRow.active") : t("accountRow.inactive")}
           </Badge>
 
-          <PermissionGuard roles={MUTATION_ALLOWED_ROLES}>
+          <PermissionGuard module="instagram" action="create">
             {needsReconnect && (
               <Button type="button" size="sm" variant="outline" onClick={onReconnect} disabled={isConnecting}>
                 {isConnecting && <Loader2 className="size-3.5 animate-spin" />}
@@ -245,7 +244,7 @@ export function InstagramAccountsPanel() {
           </span>
           <span className="flex items-center gap-2">
             {noticeInfo.retry && (
-              <PermissionGuard roles={MUTATION_ALLOWED_ROLES}>
+              <PermissionGuard module="instagram" action="create">
                 <Button type="button" size="sm" variant="outline" onClick={startConnect} disabled={connecting}>
                   {connecting && <Loader2 className="size-3.5 animate-spin" />}
                   {t("callback.retry")}
@@ -283,7 +282,7 @@ export function InstagramAccountsPanel() {
             <p className="text-sm font-medium text-text-primary">{t("notConnected.title")}</p>
             <p className="mt-1 text-xs text-text-secondary">{t("notConnected.description")}</p>
           </div>
-          <PermissionGuard roles={MUTATION_ALLOWED_ROLES}>
+          <PermissionGuard module="instagram" action="create">
             <Button type="button" onClick={startConnect} disabled={connecting}>
               {connecting && <Loader2 className="size-4 animate-spin" />}
               {t("notConnected.connect")}

@@ -20,7 +20,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { useAddPaymentMutation } from "@/lib/api/invoices.api";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
-import { INVOICE_MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import type { PaymentMethod } from "@/types/enums";
 
 const METHODS: PaymentMethod[] = ["Cash", "BankTransfer", "Card", "Other"];
@@ -40,7 +39,7 @@ export function AddPaymentSheet({
   const t = useTranslations("pages.invoices.paymentSheet");
   const tMethod = useTranslations("enums.paymentMethod");
   const [addPayment, { isLoading }] = useAddPaymentMutation();
-  const canMutate = useCanMutate(INVOICE_MUTATION_ALLOWED_ROLES);
+  const canMutate = useCanMutate("invoices", "update");
 
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("Cash");

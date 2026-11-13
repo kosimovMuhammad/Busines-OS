@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PermissionGuard } from "@/components/guards/permission-guard";
-import { MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import { cn } from "@/lib/utils";
 import { ContactAvatar } from "./contact-avatar";
 import type { Contact } from "@/types/api";
@@ -118,7 +117,7 @@ export function ContactCard({
         </div>
       </div>
 
-      <PermissionGuard roles={MUTATION_ALLOWED_ROLES}>
+      <PermissionGuard module="contacts" action="update">
         <span
           onClick={stop}
           className={cn(
@@ -144,9 +143,11 @@ export function ContactCard({
                 {contact.isArchived ? <Undo2 /> : <Archive />}
                 {contact.isArchived ? t("bulk.restore") : t("bulk.archive")}
               </DropdownMenuItem>
-              <DropdownMenuItem variant="destructive" onClick={() => onDelete(contact)}>
-                <Trash2 /> {t("delete")}
-              </DropdownMenuItem>
+              <PermissionGuard module="contacts" action="delete">
+                <DropdownMenuItem variant="destructive" onClick={() => onDelete(contact)}>
+                  <Trash2 /> {t("delete")}
+                </DropdownMenuItem>
+              </PermissionGuard>
             </DropdownMenuContent>
           </DropdownMenu>
         </span>
@@ -218,7 +219,7 @@ export function ContactCard({
             <span className="text-warning">{t("card.noOwner")}</span>
           )}
 
-          <PermissionGuard roles={MUTATION_ALLOWED_ROLES}>
+          <PermissionGuard module="contacts" action="read">
             <span
               onClick={stop}
               className="absolute inset-y-0 right-0 flex items-center gap-0.5 rounded-md bg-surface-elevated px-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100"

@@ -8,7 +8,6 @@ import { Download, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PermissionGuard } from "@/components/guards/permission-guard";
-import { MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import { useAppSelector } from "@/store/hooks";
 import {
   useGetActiveTimeEntryQuery,
@@ -196,7 +195,7 @@ export function TasksContent() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold tracking-tight text-text-primary">{t("title")}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <PermissionGuard roles={MUTATION_ALLOWED_ROLES}>
+          <PermissionGuard module="tasks" action="create">
             <input
               ref={fileRef}
               type="file"
@@ -217,7 +216,7 @@ export function TasksContent() {
             <Download className="size-3.5" />
             {t("actions.export")}
           </Button>
-          <PermissionGuard roles={MUTATION_ALLOWED_ROLES}>
+          <PermissionGuard module="tasks" action="create">
             <Button type="button" size="sm" onClick={() => openCreate()}>
               <Plus className="size-3.5" />
               {t("createTask")}

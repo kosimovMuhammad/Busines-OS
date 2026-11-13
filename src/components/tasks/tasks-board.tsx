@@ -21,7 +21,7 @@ export function TasksBoard({
   const t = useTranslations("pages.tasks.board");
   const tStatus = useTranslations("enums.taskStatus");
   const dueLabel = useDueLabel();
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("tasks", "update");
   const [updateStatus] = useUpdateTaskStatusMutation();
   const [overColumn, setOverColumn] = useState<string | null>(null);
 

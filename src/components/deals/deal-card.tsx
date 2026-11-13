@@ -34,7 +34,7 @@ export function DealCard({
   const locale = useLocale();
   const tStage = useTranslations("enums.dealStage");
   const tForm = useTranslations("pages.deals.form");
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("deals", "update");
 
   const {
     attributes,

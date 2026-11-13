@@ -19,6 +19,7 @@ import type { ChannelCapabilitiesDto, MessageDto } from "@/lib/chat/types";
 import { cn } from "@/lib/utils";
 import { Emoji } from "./emoji";
 import { EmojiPicker } from "./emoji-picker";
+import { useCan } from "@/lib/hooks/usePermissions";
 
 // Quick reactions, exactly as in the design reference.
 export const QUICK_REACTIONS = ["❤️", "😁", "👍", "👎", "🔥", "🥰"];
@@ -62,22 +63,27 @@ export function MessageContextMenu({
   const inbound = message.direction === "Inbound";
   const caps = capabilities;
 
-  const showReactions = !deleted && !!caps?.canReact;
+  // Only actions the API would accept for this user (communications.* permissions) are offered.
+  const canWrite = useCan("communications", "create");
+  const canChange = useCan("communications", "update");
+  const canRemove = useCan("communications", "delete");
+
+  const showReactions = !deleted && !!caps?.canReact && canWrite;
 
   const items: { action: MenuAction; label: string; Icon: typeof Pin; danger?: boolean }[] = [];
-  if (!deleted && caps?.canReply) items.push({ action: "reply", label: t("reply"), Icon: CornerUpLeft });
-  if (!deleted && caps?.canPin)
+  if (!deleted && caps?.canReply && canWrite) items.push({ action: "reply", label: t("reply"), Icon: CornerUpLeft });
+  if (!deleted && caps?.canPin && canWrite)
     items.push(
       message.isPinned
         ? { action: "unpin", label: t("unpin"), Icon: PinOff }
         : { action: "pin", label: t("pin"), Icon: Pin }
     );
   if (!deleted && message.content) items.push({ action: "copy", label: t("copy"), Icon: Copy });
-  if (!deleted && caps?.canForward) items.push({ action: "forward", label: t("forward"), Icon: CornerUpRight });
-  if (!deleted && canEdit) items.push({ action: "edit", label: t("edit"), Icon: Pencil });
-  if (caps?.canDeleteLocal || caps?.canDeleteForCustomer)
+  if (!deleted && caps?.canForward && canWrite) items.push({ action: "forward", label: t("forward"), Icon: CornerUpRight });
+  if (!deleted && canEdit && canChange) items.push({ action: "edit", label: t("edit"), Icon: Pencil });
+  if ((caps?.canDeleteLocal || caps?.canDeleteForCustomer) && canRemove)
     items.push({ action: "delete", label: t("delete"), Icon: Trash2 });
-  if (!deleted && inbound) items.push({ action: "report", label: t("report"), Icon: CircleAlert });
+  if (!deleted && inbound && canWrite) items.push({ action: "report", label: t("report"), Icon: CircleAlert });
   items.push({ action: "select", label: t("select"), Icon: CircleCheck });
 
   // Keep the menu inside the viewport.

@@ -37,7 +37,7 @@ import type { Deal } from "@/types/api";
 export function DealDetailContent({ id }: { id: string }) {
   const t = useTranslations("pages.deals.detail");
   const locale = useLocale();
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("deals", "update");
 
   const { data: deal, isLoading, isError } = useGetDealQuery(id);
   const { data: pipelines } = useGetPipelinesQuery();

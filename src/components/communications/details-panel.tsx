@@ -29,7 +29,6 @@ import { useGetMeetingsQuery } from "@/lib/api/calendar.api";
 import { useGetUsersQuery } from "@/lib/api/users.api";
 import { useGetBranchesQuery } from "@/lib/api/branches.api";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
-import { INVOICE_MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import { resolveDisplayName } from "@/lib/chat/channels";
 import { intlLocale } from "@/lib/chat/format";
 import type { ConversationDto } from "@/lib/chat/types";
@@ -71,7 +70,7 @@ const inputClass =
 
 function ContactCard({ conversation, contact }: { conversation: ConversationDto; contact: ContactWithBranch }) {
   const t = useTranslations("chat.details");
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("contacts", "update");
   const canEdit = canMutate;
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -252,8 +251,12 @@ export function DetailsPanel({
   const locale = useLocale();
   const router = useRouter();
   const contactId = conversation.contactId;
-  const canMutate = useCanMutate();
-  const canInvoice = useCanMutate(INVOICE_MUTATION_ALLOWED_ROLES);
+  const canMutate = useCanMutate("communications", "update");
+  const canCreateDeal = useCanMutate("deals", "create");
+  const canCreateTask = useCanMutate("tasks", "create");
+  const canUpdateTask = useCanMutate("tasks", "update");
+  const canCreateMeeting = useCanMutate("calendar", "create");
+  const canInvoice = useCanMutate("invoices", "create");
 
   const { data: contact, isLoading: contactLoading } = useGetContactQuery(contactId!, { skip: !contactId });
   const { data: deals } = useGetDealsQuery({ contactId: contactId! }, { skip: !contactId });
@@ -293,10 +296,10 @@ export function DetailsPanel({
   const loc = intlLocale(locale);
 
   const quickActions = [
-    { key: "deal", label: t("quick.deal"), Icon: Handshake, onClick: () => setDealOpen(true), show: canMutate },
-    { key: "task", label: t("quick.task"), Icon: ListTodo, onClick: () => setTaskOpen(true), show: canMutate },
+    { key: "deal", label: t("quick.deal"), Icon: Handshake, onClick: () => setDealOpen(true), show: canCreateDeal },
+    { key: "task", label: t("quick.task"), Icon: ListTodo, onClick: () => setTaskOpen(true), show: canCreateTask },
     { key: "invoice", label: t("quick.invoice"), Icon: Receipt, onClick: () => setInvoiceOpen(true), show: canInvoice },
-    { key: "meeting", label: t("quick.meeting"), Icon: CalendarPlus, onClick: () => setMeetingOpen(true), show: canMutate },
+    { key: "meeting", label: t("quick.meeting"), Icon: CalendarPlus, onClick: () => setMeetingOpen(true), show: canCreateMeeting },
   ].filter((a) => a.show);
 
   return (
@@ -380,7 +383,7 @@ export function DetailsPanel({
             <section>
               <div className="flex items-center justify-between">
                 <SectionTitle>{t("openDeals")}</SectionTitle>
-                {canMutate && (
+                {canCreateDeal && (
                   <button
                     type="button"
                     onClick={() => setDealOpen(true)}
@@ -441,7 +444,7 @@ export function DetailsPanel({
                           type="button"
                           role="checkbox"
                           aria-checked={done}
-                          disabled={!canMutate}
+                          disabled={!canUpdateTask}
                           onClick={() =>
                             updateTaskStatus({ id: task.id, status: done ? "Todo" : "Completed" })
                           }

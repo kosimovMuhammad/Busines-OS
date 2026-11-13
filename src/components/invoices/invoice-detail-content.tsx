@@ -13,7 +13,6 @@ import { InvoiceFormSheet } from "./invoice-form-sheet";
 import { DeleteInvoiceDialog } from "./delete-invoice-dialog";
 import { AddPaymentSheet } from "./add-payment-sheet";
 import { PermissionGuard } from "@/components/guards/permission-guard";
-import { INVOICE_MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import type { Invoice } from "@/types/api";
 
 export function InvoiceDetailContent({ id }: { id: string }) {
@@ -83,7 +82,7 @@ export function InvoiceDetailContent({ id }: { id: string }) {
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <InvoiceStatusSelect invoiceId={invoice.id} status={invoice.status} />
-          <PermissionGuard roles={INVOICE_MUTATION_ALLOWED_ROLES}>
+          <PermissionGuard module="invoices" action="update">
             <button
               type="button"
               onClick={() => setEditOpen(true)}
@@ -94,7 +93,7 @@ export function InvoiceDetailContent({ id }: { id: string }) {
             </button>
           </PermissionGuard>
           {invoice.status === "Draft" && (
-            <PermissionGuard roles={INVOICE_MUTATION_ALLOWED_ROLES}>
+            <PermissionGuard module="invoices" action="delete">
               <button
                 type="button"
                 onClick={() => setDeletingInvoice(invoice)}
@@ -143,7 +142,7 @@ export function InvoiceDetailContent({ id }: { id: string }) {
       <div>
         <div className="mb-2 flex items-center justify-between">
           <h4 className="text-sm font-medium text-text-primary">{t("payments")}</h4>
-          <PermissionGuard roles={INVOICE_MUTATION_ALLOWED_ROLES}>
+          <PermissionGuard module="invoices" action="update">
             <Button type="button" size="sm" variant="outline" onClick={() => setPaymentOpen(true)}>
               {t("addPayment")}
             </Button>

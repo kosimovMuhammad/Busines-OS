@@ -6,7 +6,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { useRemoveFileMutation } from "@/lib/api/files.api";
 import { PermissionGuard } from "@/components/guards/permission-guard";
-import { MUTATION_ALLOWED_ROLES } from "@/lib/permissions/constants";
 import type { FileAsset } from "@/types/api";
 
 function formatSize(bytes: number) {
@@ -65,7 +64,7 @@ export function FileList({
               {formatSize(file.sizeBytes)} · {formatter.format(new Date(file.createdAt))}
             </p>
           </a>
-          <PermissionGuard roles={MUTATION_ALLOWED_ROLES}>
+          <PermissionGuard module="files" action="delete">
             <button
               type="button"
               onClick={() => removeFile(file.id)}

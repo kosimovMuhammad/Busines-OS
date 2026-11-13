@@ -77,7 +77,7 @@ export function DealsBoard() {
   const { data: contactsPage } = useGetContactsQuery({ limit: 200 });
   const { data: users } = useGetUsersQuery();
   const [moveDeal, { isLoading: isMoving }] = useMoveDealMutation();
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("deals", "update");
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
   );

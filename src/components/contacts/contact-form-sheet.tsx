@@ -93,7 +93,7 @@ export function ContactFormSheet({
   const [createContact, { isLoading: isCreating }] = useCreateContactMutation();
   const [updateContact, { isLoading: isUpdating }] = useUpdateContactMutation();
   const isSubmitting = isCreating || isUpdating;
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("contacts", isEdit ? "update" : "create");
 
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");

@@ -1,6 +1,5 @@
 import { ContractDetailContent } from "@/components/contracts/contract-detail-content";
 import { RouteGuard } from "@/components/guards/route-guard";
-import { getAllowedRoles } from "@/lib/permissions/constants";
 
 export default async function ContractDetailPage({
   params,
@@ -9,7 +8,7 @@ export default async function ContractDetailPage({
 }) {
   const { id } = await params;
   return (
-    <RouteGuard roles={getAllowedRoles("contracts")}>
+    <RouteGuard module="contracts">
       <ContractDetailContent id={id} />
     </RouteGuard>
   );

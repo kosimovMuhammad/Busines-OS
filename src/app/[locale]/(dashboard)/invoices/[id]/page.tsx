@@ -1,6 +1,5 @@
 import { InvoiceDetailContent } from "@/components/invoices/invoice-detail-content";
 import { RouteGuard } from "@/components/guards/route-guard";
-import { getAllowedRoles } from "@/lib/permissions/constants";
 
 export default async function InvoiceDetailPage({
   params,
@@ -9,7 +8,7 @@ export default async function InvoiceDetailPage({
 }) {
   const { id } = await params;
   return (
-    <RouteGuard roles={getAllowedRoles("invoicing")}>
+    <RouteGuard module="invoicing">
       <InvoiceDetailContent id={id} />
     </RouteGuard>
   );

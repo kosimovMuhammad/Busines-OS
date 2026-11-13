@@ -193,7 +193,7 @@ function TaskRow({
   const tStatus = useTranslations("enums.taskStatus");
   const tDetail = useTranslations("pages.tasks.detail");
   const dueLabel = useDueLabel();
-  const canMutate = useCanMutate();
+  const canMutate = useCanMutate("tasks", "update");
   const [updateStatus] = useUpdateTaskStatusMutation();
   const [startTimer] = useStartTimerMutation();
   const [stopTimer] = useStopTimerMutation();
