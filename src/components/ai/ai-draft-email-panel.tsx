@@ -14,7 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useGetContactsQuery } from "@/lib/api/contacts.api";
 import { useDraftEmailMutation, useGetDraftEmailResultQuery } from "@/lib/api/ai.api";
-import { usePollUntilReady } from "@/lib/hooks/usePolling";
+import { AI_JOB_TIMEOUT_MS, usePollUntilReady } from "@/lib/hooks/usePolling";
 
 
 const inputClass =
@@ -35,7 +35,7 @@ export function AiDraftEmailPanel() {
     skip: !jobId,
     pollingInterval: jobId && isPending ? 1500 : 0,
   });
-  const status = usePollUntilReady({ id: jobId, data, error, timeoutMs: 30000 });
+  const status = usePollUntilReady({ id: jobId, data, error, timeoutMs: AI_JOB_TIMEOUT_MS });
 
   // Adjusted during render (not in an effect) per React's documented
   // pattern for deriving state from a changing value - this feeds back

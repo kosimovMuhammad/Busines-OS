@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useGetDealsQuery } from "@/lib/api/deals.api";
 import { useGenerateQuotationMutation, useGetQuotationResultQuery } from "@/lib/api/ai.api";
-import { usePollUntilReady } from "@/lib/hooks/usePolling";
+import { AI_JOB_TIMEOUT_MS, usePollUntilReady } from "@/lib/hooks/usePolling";
 import type { QuotationItem } from "@/types/api";
 
 const NO_DEAL = "__no_deal__";
@@ -37,7 +37,7 @@ export function AiQuotationPanel() {
     skip: !jobId,
     pollingInterval: jobId && isPending ? 1500 : 0,
   });
-  const status = usePollUntilReady({ id: jobId, data, error, timeoutMs: 30000 });
+  const status = usePollUntilReady({ id: jobId, data, error, timeoutMs: AI_JOB_TIMEOUT_MS });
 
   // Adjusted during render (not in an effect) per React's documented
   // pattern for deriving state from a changing value - this feeds back

@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 
+// How long an AI job panel waits before saying "taking too long". The API retries a busy Gemini model and then a
+// fallback model (a few seconds each normally, up to ~50 s under heavy load), so 30 s cut off answers that were coming.
+export const AI_JOB_TIMEOUT_MS = 75_000;
+
 export type PollStatus = "idle" | "pending" | "success" | "failed" | "timeout";
 
 // TZ §8.4 async AI job pattern: every AI result endpoint is

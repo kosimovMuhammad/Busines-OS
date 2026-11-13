@@ -6,7 +6,7 @@ import { Loader2, Send, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { useAiQueryMutation, useGetAiQueryResultQuery } from "@/lib/api/ai.api";
-import { usePollUntilReady } from "@/lib/hooks/usePolling";
+import { AI_JOB_TIMEOUT_MS, usePollUntilReady } from "@/lib/hooks/usePolling";
 
 type Exchange = { id: string; question: string };
 
@@ -19,7 +19,7 @@ function AnswerBubble({ jobId }: { jobId: string }) {
   const { data, error } = useGetAiQueryResultQuery(jobId, {
     pollingInterval: isPending ? 1500 : 0,
   });
-  const status = usePollUntilReady({ id: jobId, data, error, timeoutMs: 30000 });
+  const status = usePollUntilReady({ id: jobId, data, error, timeoutMs: AI_JOB_TIMEOUT_MS });
 
   // Adjusted during render (not in an effect) per React's documented
   // pattern for deriving state from a changing value - this feeds back
