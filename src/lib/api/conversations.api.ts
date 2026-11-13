@@ -124,13 +124,61 @@ export const conversationsApi = chatBaseApi.injectEndpoints({
         { type: "UnreadCounts", id: "LIST" },
       ],
     }),
+
+    // Deletes chats with their messages from the CRM for everyone (communications.delete). The rows leave
+    // every cached list as soon as the server confirms; lists and badges are then refetched.
+    deleteConversations: builder.mutation<{ deleted: number; failed: string[] }, string[]>({
+      query: (ids) =>
+        ids.length === 1
+          ? { url: `/conversations/${ids[0]}`, method: "DELETE" }
+          : { url: "/conversations/bulk-delete", method: "POST", body: { ids } },
+      transformResponse: (res: { deleted: number; failed: string[] } | null | undefined, _meta, ids) =>
+        res && typeof res.deleted === "number" ? res : { deleted: ids.length, failed: [] },
+      async onQueryStarted(ids, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          const failed = new Set(data.failed);
+          removeConversationsFromLists(dispatch, ids.filter((id) => !failed.has(id)));
+        } catch {
+          // errorToastMiddleware shows it; nothing was removed locally
+        }
+      },
+      invalidatesTags: [
+        { type: "Conversations", id: "LIST" },
+        { type: "UnreadCounts", id: "LIST" },
+      ],
+    }),
   }),
 });
+
+// Drops conversations from every cached page of GET /conversations (used after a delete, ours or a
+// colleague's ConversationDeleted event).
+export function removeConversationsFromLists(
+  dispatch: (action: unknown) => unknown,
+  ids: string[]
+) {
+  if (ids.length === 0) return;
+  const gone = new Set(ids);
+  dispatch((d: (action: unknown) => unknown, getState: () => unknown) => {
+    const cached = conversationsApi.util.selectCachedArgsForQuery(
+      getState() as Parameters<typeof conversationsApi.util.selectCachedArgsForQuery>[0],
+      "getConversations"
+    );
+    for (const args of cached) {
+      d(
+        conversationsApi.util.updateQueryData("getConversations", args, (draft) => {
+          draft.items = draft.items.filter((c) => !gone.has(c.id));
+        })
+      );
+    }
+  });
+}
 
 export const {
   useGetConversationsQuery,
   useLazyGetConversationsQuery,
   useGetConversationQuery,
+  useDeleteConversationsMutation,
   useGetUnreadCountsQuery,
   useMarkConversationReadMutation,
   useUpdateConversationMutation,

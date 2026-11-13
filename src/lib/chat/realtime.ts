@@ -1,9 +1,11 @@
 import type * as signalR from "@microsoft/signalr";
+import { baseApi } from "@/lib/api/baseApi";
 import { chatBaseApi } from "@/lib/api/chatBase";
-import { conversationsApi } from "@/lib/api/conversations.api";
+import { conversationsApi, removeConversationsFromLists } from "@/lib/api/conversations.api";
 import { messagesApi } from "@/lib/api/messages.api";
 import { notifyChatConnectionReady } from "./connection";
 import { noteTyping } from "./typing";
+import { notifyChatDeleted } from "./deleted-chats";
 import {
   applyPinEvent,
   patchConversation,
@@ -71,13 +73,34 @@ export function registerChatHandlers(
     refreshLists(dispatch);
   });
 
-  // Emitted once the background job fills the real name / avatar (Part C/H).
-  connection.on("ContactProfileUpdated", (e: { conversationId?: string }) => {
-    if (e?.conversationId) {
+  // Emitted once the server fetched the real name / avatar (right after a new customer's first message,
+  // then weekly). The payload is a full ConversationUpdateDto, so the chat list and header are patched
+  // straight away; the CRM contact (another API slice: details panel, /contacts) is refetched.
+  connection.on("ContactProfileUpdated", (e: ConversationUpdatedEvent) => {
+    if (!e?.conversationId) {
+      refreshLists(dispatch);
+      return;
+    }
+    const { conversationId, ...patch } = e;
+    patchConversation(dispatch, conversationId, patch);
+    dispatch(conversationsApi.util.invalidateTags([{ type: "Conversations", id: conversationId }]));
+    if (e.contactId) {
       dispatch(
-        conversationsApi.util.invalidateTags([{ type: "Conversations", id: e.conversationId }])
+        baseApi.util.invalidateTags([
+          { type: "Contacts", id: e.contactId },
+          { type: "Contacts", id: "LIST" },
+        ])
       );
     }
+    refreshLists(dispatch);
+  });
+
+  // Someone deleted a chat: it leaves every list at once and, if it is open, the page closes it.
+  // The chat itself is NOT refetched (it would only answer 404).
+  connection.on("ConversationDeleted", (e: { conversationId?: string }) => {
+    if (!e?.conversationId) return;
+    removeConversationsFromLists(dispatch, [e.conversationId]);
+    notifyChatDeleted(e.conversationId);
     refreshLists(dispatch);
   });
 

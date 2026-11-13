@@ -406,7 +406,11 @@ function MessageBubbleBase({
         {failed && (
           <span className="mt-1 px-1 text-[11px] text-danger">
             {t("message.failed")}
-            {m.errorCode ? ` (${m.errorCode})` : ""}
+            {m.errorCode
+              ? t.has(`errors.${m.errorCode}`)
+                ? ` · ${t(`errors.${m.errorCode}`)}`
+                : ` (${m.errorCode})`
+              : ""}
           </span>
         )}
 

@@ -54,7 +54,19 @@
     "newSearch": "Search contacts…",
     "newNone": "No contacts found.",
     "newFailed": "Could not open the conversation.",
-    "accountName": "Account"
+    "accountName": "Account",
+    "select": "Select chats",
+    "selectAll": "Select all",
+    "selectedCount": "{count} selected",
+    "cancelSelect": "Cancel",
+    "rowMenu": "Chat actions",
+    "delete": "Delete chat",
+    "deleteSelected": "Delete",
+    "deleteTitle": "{count, plural, one {Delete this chat?} other {Delete # chats?}}",
+    "deleteDescription": "The chat and all its messages are removed from the CRM for everyone. The customer still has them in their app. The contact stays. This cannot be undone.",
+    "deleteConfirm": "Delete",
+    "deleted": "{count, plural, one {Chat deleted} other {# chats deleted}}",
+    "deletePartial": "{failed} could not be deleted (already gone or not visible to you)"
   },
   "chat": {
     "selectConversation": "Select a conversation to start chatting",
@@ -193,7 +205,8 @@
       "no_telegram_chat": "The Telegram chat for this contact could not be recovered.",
       "no_phone_number": "There is no phone number for this contact.",
       "no_instagram_recipient": "The Instagram recipient could not be recovered.",
-      "no_email_address": "There is no email address for this contact."
+      "no_email_address": "There is no email address for this contact.",
+      "no_permission": "Your role can read this chat but not reply to it."
     }
   },
   "voice": {
@@ -295,7 +308,7 @@
     "voice_transcoder_unavailable": "Voice notes cannot be converted on the server right now.",
     "sticker_not_available": "Stickers are still being prepared. Try again in a minute.",
     "provider_unavailable": "The channel is unavailable right now.",
-    "provider_unauthorized": "The channel needs to be reconnected.",
+    "provider_unauthorized": "The account is disconnected. Reconnect it in Settings → Integrations.",
     "provider_rate_limited": "The channel is rate limiting requests.",
     "provider_rejected": "The channel rejected the change.",
     "telegram_delete_window_expired": "Telegram only allows deleting for the customer within 48 hours.",

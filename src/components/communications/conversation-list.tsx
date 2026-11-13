@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDown, Inbox, Loader2, Search, SquarePen } from "lucide-react";
+import { ChevronDown, Inbox, ListChecks, Loader2, Search, SquarePen, Trash2, X } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useCan } from "@/lib/hooks/usePermissions";
+import { DeleteChatsDialog } from "./delete-chats-dialog";
 import {
   useGetConversationsQuery,
   useLazyGetConversationsQuery,
@@ -51,16 +54,58 @@ export function ConversationList({
   channel,
   activeId,
   onSelect,
+  onActiveDeleted,
 }: {
   channel: ChatChannel;
   activeId: string | null;
   onSelect: (id: string) => void;
+  /** The open chat was just deleted: close it. */
+  onActiveDeleted?: () => void;
 }) {
   const t = useTranslations("chat");
   const [search, setSearch] = useState("");
   const [filterKey, setFilterKey] = useState<FilterKey>("all");
   const [composeOpen, setComposeOpen] = useState(false);
   const debounced = useDebounce(search.trim(), 300);
+
+  // Deleting chats (one from the row menu, or many in selection mode) needs communications.delete.
+  const canDelete = useCan("communications", "delete");
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [pendingDelete, setPendingDelete] = useState<string[] | null>(null);
+
+  const exitSelect = useCallback(() => {
+    setSelecting(false);
+    setSelected(new Set());
+  }, []);
+  const toggle = useCallback((id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+  const startSelect = useCallback((id?: string) => {
+    setSelecting(true);
+    setSelected(id ? new Set([id]) : new Set());
+  }, []);
+  const askDeleteOne = useCallback((id: string) => setPendingDelete([id]), []);
+
+  // A new channel tab is a different list: leave selection mode.
+  const [selectChannel, setSelectChannel] = useState(channel);
+  if (selectChannel !== channel) {
+    setSelectChannel(channel);
+    setSelecting(false);
+    setSelected(new Set());
+  }
+
+  useEffect(() => {
+    if (!selecting) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && exitSelect();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selecting, exitSelect]);
 
   const filterKeys = FILTERS_BY_CHANNEL[channel];
   const effectiveFilter = filterKeys.includes(filterKey) ? filterKey : "all";
@@ -128,6 +173,17 @@ export function ConversationList({
       ? `@${igUsername}`
       : t(`channels.${CHANNEL_LABEL_KEY[channel]}`);
 
+  // Selection applies to the chats on screen; ids that left the list (deleted elsewhere) drop out.
+  const visibleSelected = items.filter((c) => selected.has(c.id)).map((c) => c.id);
+  const allSelected = items.length > 0 && visibleSelected.length === items.length;
+  const toggleAll = () => setSelected(allSelected ? new Set() : new Set(items.map((c) => c.id)));
+
+  const onDeleted = (ids: string[]) => {
+    if (activeId && ids.includes(activeId)) onActiveDeleted?.();
+    setExtra((prev) => (prev ? { ...prev, items: prev.items.filter((c) => !ids.includes(c.id)) } : prev));
+    exitSelect();
+  };
+
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
       {/* Instagram Direct header: account name + chevron, compose icon */}
@@ -139,17 +195,70 @@ export function ConversationList({
           <span className="truncate">{title}</span>
           <ChevronDown className="size-4 shrink-0 text-text-secondary" aria-hidden />
         </h2>
-        <button
-          type="button"
-          aria-label={t("list.compose")}
-          title={t("list.compose")}
-          data-testid="compose-button"
-          onClick={() => setComposeOpen(true)}
-          className="flex size-9 shrink-0 items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface-elevated"
-        >
-          <SquarePen className="size-[22px]" />
-        </button>
+        <div className="flex shrink-0 items-center gap-1">
+          {canDelete && !selecting && items.length > 0 && (
+            <button
+              type="button"
+              aria-label={t("list.select")}
+              title={t("list.select")}
+              data-testid="select-chats-button"
+              onClick={() => startSelect()}
+              className="flex size-9 items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface-elevated"
+            >
+              <ListChecks className="size-[22px]" />
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label={t("list.compose")}
+            title={t("list.compose")}
+            data-testid="compose-button"
+            onClick={() => setComposeOpen(true)}
+            className="flex size-9 items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface-elevated"
+          >
+            <SquarePen className="size-[22px]" />
+          </button>
+        </div>
       </div>
+
+      {selecting && (
+        <div
+          data-testid="selection-bar"
+          className="mx-3 mb-2 flex items-center gap-2 rounded-xl border border-border-subtle bg-surface-elevated px-3 py-2"
+        >
+          <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-sm text-text-primary">
+            <Checkbox
+              checked={allSelected}
+              indeterminate={visibleSelected.length > 0 && !allSelected}
+              onCheckedChange={toggleAll}
+              aria-label={t("list.selectAll")}
+              data-testid="select-all"
+            />
+            <span className="truncate">
+              {visibleSelected.length > 0 ? t("list.selectedCount", { count: visibleSelected.length }) : t("list.selectAll")}
+            </span>
+          </label>
+          <button
+            type="button"
+            data-testid="delete-selected"
+            disabled={visibleSelected.length === 0}
+            onClick={() => setPendingDelete(visibleSelected)}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-danger/10 px-2.5 text-[13px] font-medium text-danger transition-colors hover:bg-danger/20 disabled:opacity-40"
+          >
+            <Trash2 className="size-3.5" />
+            {t("list.deleteSelected")}
+          </button>
+          <button
+            type="button"
+            aria-label={t("list.cancelSelect")}
+            title={t("list.cancelSelect")}
+            onClick={exitSelect}
+            className="flex size-8 items-center justify-center rounded-lg text-text-secondary hover:bg-surface hover:text-text-primary"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      )}
 
       {/* Tab row in the style of Primary / General / Requests, with real filters */}
       <div className="flex border-b border-border-subtle" role="tablist">
@@ -227,6 +336,11 @@ export function ConversationList({
                 active={c.id === activeId}
                 onSelect={onSelect}
                 showChannelBadge={false}
+                selecting={selecting}
+                selected={selected.has(c.id)}
+                onToggle={toggle}
+                onDelete={canDelete ? askDeleteOne : undefined}
+                onStartSelect={canDelete ? startSelect : undefined}
               />
             ))}
             <div ref={sentinelRef} className="flex h-10 items-center justify-center">
@@ -238,6 +352,11 @@ export function ConversationList({
         )}
       </div>
       <NewConversationDialog channel={channel} open={composeOpen} onOpenChange={setComposeOpen} onOpened={onSelect} />
+      <DeleteChatsDialog
+        ids={pendingDelete}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+        onDeleted={onDeleted}
+      />
     </div>
   );
 }

@@ -54,7 +54,19 @@
     "newSearch": "Поиск контактов…",
     "newNone": "Контакты не найдены.",
     "newFailed": "Не удалось открыть диалог.",
-    "accountName": "Аккаунт"
+    "accountName": "Аккаунт",
+    "select": "Выбрать чаты",
+    "selectAll": "Выбрать все",
+    "selectedCount": "Выбрано: {count}",
+    "cancelSelect": "Отмена",
+    "rowMenu": "Действия с чатом",
+    "delete": "Удалить чат",
+    "deleteSelected": "Удалить",
+    "deleteTitle": "{count, plural, one {Удалить этот чат?} few {Удалить # чата?} other {Удалить # чатов?}}",
+    "deleteDescription": "Чат и все его сообщения будут удалены из CRM для всех сотрудников. У клиента в его приложении они останутся. Контакт сохранится. Это действие нельзя отменить.",
+    "deleteConfirm": "Удалить",
+    "deleted": "{count, plural, one {Чат удалён} few {Удалено # чата} other {Удалено # чатов}}",
+    "deletePartial": "Не удалось удалить: {failed} (уже удалены или недоступны вам)"
   },
   "chat": {
     "selectConversation": "Выберите диалог, чтобы начать общение",
@@ -193,7 +205,8 @@
       "no_telegram_chat": "Не удалось восстановить Telegram-чат этого контакта.",
       "no_phone_number": "У контакта нет номера телефона.",
       "no_instagram_recipient": "Не удалось восстановить получателя в Instagram.",
-      "no_email_address": "У контакта нет адреса email."
+      "no_email_address": "У контакта нет адреса email.",
+      "no_permission": "Ваша роль может читать этот чат, но не отвечать в нём."
     }
   },
   "voice": {
@@ -295,7 +308,7 @@
     "voice_transcoder_unavailable": "Сервер сейчас не может конвертировать голосовые.",
     "sticker_not_available": "Стикеры ещё готовятся. Повторите через минуту.",
     "provider_unavailable": "Канал сейчас недоступен.",
-    "provider_unauthorized": "Канал нужно переподключить.",
+    "provider_unauthorized": "Аккаунт отключён. Переподключите его в Настройки → Интеграции.",
     "provider_rate_limited": "Канал ограничивает частоту запросов.",
     "provider_rejected": "Канал отклонил изменение.",
     "telegram_delete_window_expired": "Telegram позволяет удалять у клиента только в течение 48 часов.",

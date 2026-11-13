@@ -14,6 +14,7 @@ import { ChannelTabs } from "./channel-tabs";
 import { ChatPanel } from "./chat-panel";
 import { DetailsPanel } from "./details-panel";
 import { useGetConversationQuery } from "@/lib/api/conversations.api";
+import { onChatDeleted } from "@/lib/chat/deleted-chats";
 import { ConversationList } from "./conversation-list";
 
 const ALL_CHANNELS: ChatChannel[] = [...TAB_CHANNELS, "Sms"];
@@ -89,6 +90,15 @@ export function CommunicationsContent() {
   const [detailsOverlay, setDetailsOverlay] = useState(false);
   const [detailsCollapsed, setDetailsCollapsed] = useState(false);
   const { data: activeConversation } = useGetConversationQuery(activeId ?? "", { skip: !activeId });
+
+  // The open chat was deleted (by us or a colleague): close it instead of showing / refetching a dead chat.
+  useEffect(
+    () =>
+      onChatDeleted((deletedId) => {
+        if (deletedId === activeId) setParams({ channel: channel ?? undefined, c: null });
+      }),
+    [activeId, channel, setParams]
+  );
   const toggleDetails = () => {
     if (window.matchMedia("(min-width: 1280px)").matches) setDetailsCollapsed((v) => !v);
     else setDetailsOverlay((v) => !v);
@@ -113,7 +123,12 @@ export function CommunicationsContent() {
               activeId ? "hidden md:block" : "block"
             )}
           >
-            <ConversationList channel={channel} activeId={activeId} onSelect={handleSelect} />
+            <ConversationList
+              channel={channel}
+              activeId={activeId}
+              onSelect={handleSelect}
+              onActiveDeleted={() => setParams({ channel: channel ?? undefined, c: null })}
+            />
           </div>
         )}
 
