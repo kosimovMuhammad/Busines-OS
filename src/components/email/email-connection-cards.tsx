@@ -19,28 +19,35 @@ function ProviderCard({
   isConnecting: boolean;
 }) {
   const t = useTranslations("pages.email.connections");
+  const tIntegrations = useTranslations("pages.settingsIntegrations");
   const connected = status?.connected ?? false;
+  // The provider revoked access (e.g. Google expires refresh tokens of "Testing" apps after 7 days): offer reconnect.
+  const reconnect = connected && (status?.needsReconnect ?? false);
 
   return (
     <div className="flex items-center justify-between rounded-2xl border border-border-subtle bg-surface p-4">
       <div className="flex items-center gap-3">
         <div
           className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
-            connected ? "bg-success/10 text-success" : "bg-surface-elevated text-text-tertiary"
+            reconnect
+              ? "bg-warning/10 text-warning"
+              : connected
+                ? "bg-success/10 text-success"
+                : "bg-surface-elevated text-text-tertiary"
           }`}
         >
           <Mail className="size-4" />
         </div>
         <div>
           <p className="text-sm font-medium text-text-primary">{name}</p>
-          <p className="text-xs text-text-tertiary">
-            {connected ? t("connected") : t("notConnected")}
+          <p className={`text-xs ${reconnect ? "text-warning" : "text-text-tertiary"}`} data-testid={`email-status-${name.toLowerCase()}`}>
+            {reconnect ? tIntegrations("needsReconnect") : connected ? t("connected") : t("notConnected")}
           </p>
         </div>
       </div>
-      {!connected && (
-        <Button type="button" size="sm" variant="outline" onClick={onConnect} disabled={isConnecting}>
-          {t("connect")}
+      {(!connected || reconnect) && (
+        <Button type="button" size="sm" variant={reconnect ? "default" : "outline"} onClick={onConnect} disabled={isConnecting}>
+          {reconnect ? tIntegrations("reconnect") : t("connect")}
         </Button>
       )}
     </div>

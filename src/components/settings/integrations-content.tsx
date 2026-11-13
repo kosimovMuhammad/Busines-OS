@@ -30,6 +30,8 @@ function ChannelRow({
   const t = useTranslations("pages.settingsIntegrations");
   const connected = status?.connected ?? false;
   const soon = status?.comingSoon ?? false;
+  // Stored but refused by the provider (e.g. Google revoked the token): never show it as active.
+  const reconnect = connected && (status?.needsReconnect ?? false);
 
   return (
     <div className="flex items-center gap-4 border-b border-border-subtle px-5 py-4 last:border-b-0">
@@ -37,16 +39,19 @@ function ChannelRow({
         <Icon className="size-[18px]" />
       </div>
       <p className="min-w-0 flex-1 truncate text-sm font-medium text-text-primary">{name}</p>
-      <span className="flex items-center gap-2 text-sm text-text-primary">
+      <span
+        className={`flex items-center gap-2 text-sm ${reconnect ? "text-warning" : "text-text-primary"}`}
+        data-testid={`integration-status-${name.toLowerCase()}`}
+      >
         <span
-          className={`size-2 rounded-full ${connected ? "bg-success" : "bg-text-tertiary"}`}
+          className={`size-2 rounded-full ${reconnect ? "bg-warning" : connected ? "bg-success" : "bg-text-tertiary"}`}
           aria-hidden
         />
-        {soon ? t("comingSoon") : connected ? t("active") : t("notConnected")}
+        {soon ? t("comingSoon") : reconnect ? t("needsReconnect") : connected ? t("active") : t("notConnected")}
       </span>
       {onOpen && !soon && (
-        <Button type="button" variant="outline" size="sm" onClick={onOpen}>
-          {connected ? t("manage") : t("connect")}
+        <Button type="button" variant={reconnect ? "default" : "outline"} size="sm" onClick={onOpen}>
+          {reconnect ? t("reconnect") : connected ? t("manage") : t("connect")}
         </Button>
       )}
     </div>
