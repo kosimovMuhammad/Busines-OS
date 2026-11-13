@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Camera, CreditCard, Mail, MessageCircle, Send, Wallet } from "lucide-react";
@@ -88,10 +89,26 @@ export function IntegrationsContent() {
   // query string here (?connected=...&username=...&error=...&message=...) -
   // jump straight to that tab instead of leaving the result buried under
   // Overview.
-  const defaultTab =
-    searchParams.has("connected") || searchParams.has("error") ? "instagram" : "overview";
+  // Gmail / Outlook OAuth callbacks come back with ?mailbox=gmail|outlook&mailboxStatus=connected|error[&mailboxError=...].
+  const mailbox = searchParams.get("mailbox");
+  const defaultTab = mailbox
+    ? "email"
+    : searchParams.has("connected") || searchParams.has("error")
+      ? "instagram"
+      : "overview";
 
   const [tab, setTab] = useState(defaultTab);
+
+  // Say once how the mailbox connection went, then drop the query so a reload does not repeat it.
+  const mailboxStatus = searchParams.get("mailboxStatus");
+  const mailboxError = searchParams.get("mailboxError");
+  useEffect(() => {
+    if (!mailbox || !mailboxStatus) return;
+    const name = mailbox === "outlook" ? "Outlook" : "Gmail";
+    if (mailboxStatus === "connected") toast.success(t("mailbox.connected", { name }));
+    else toast.error(t(mailboxError === "access_denied" ? "mailbox.denied" : "mailbox.failed", { name }));
+    router.replace(pathname);
+  }, [mailbox, mailboxStatus, mailboxError, pathname, router, t]);
 
   return (
     <Tabs

@@ -2136,7 +2136,12 @@
       "manage": "Manage",
       "connect": "Connect",
       "needsReconnect": "Reconnect needed",
-      "reconnect": "Reconnect"
+      "reconnect": "Reconnect",
+      "mailbox": {
+        "connected": "{name} is connected. Emails will be sent from it.",
+        "denied": "{name} was not connected: access was not granted.",
+        "failed": "{name} could not be connected. Try again."
+      }
     },
     "settingsAiUsage": {
       "title": "AI Usage",
