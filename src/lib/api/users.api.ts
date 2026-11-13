@@ -3,6 +3,7 @@ import { updateUser as setAuthUser } from "@/store/authSlice";
 import { visibleUsers } from "@/lib/users/e2e";
 import type {
   ChangePasswordRequest,
+  CompleteProfileRequest,
   ConfirmEmailChangeRequest,
   ConfirmProfileMediaRequest,
   DeleteProfileMediaRequest,
@@ -33,6 +34,19 @@ export const usersApi = baseApi.injectEndpoints({
           dispatch(setAuthUser(data));
         } catch {
           // errorToastMiddleware / component-level catch already surface this
+        }
+      },
+    }),
+    // First sign-in after an invite (/welcome). The answer is the updated user (profileCompleted: true).
+    completeProfile: builder.mutation<User, CompleteProfileRequest>({
+      query: (body) => ({ url: "/users/me/complete-profile", method: "POST", body }),
+      invalidatesTags: ["Auth"],
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(setAuthUser(data));
+        } catch {
+          // the form shows the error
         }
       },
     }),
@@ -148,6 +162,7 @@ export const {
   useGetMeQuery,
   useUpdateMeMutation,
   useSetPasswordMutation,
+  useCompleteProfileMutation,
   useChangePasswordMutation,
   usePresignProfileMediaMutation,
   useConfirmProfileMediaMutation,

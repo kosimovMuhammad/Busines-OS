@@ -101,13 +101,31 @@ export type User = {
   lastLoginAt: string | null;
   createdAt: string;
   updatedAt: string;
+  /** false = invited user who still has to fill in their profile (/welcome). Missing = treat as done. */
+  profileCompleted?: boolean;
+  branchId?: string | null;
+  phone?: string | null;
+  /** yyyy-MM-dd */
+  birthDate?: string | null;
+  address?: string | null;
 };
 
+/** The inviter sets email, role and branch; the invited person fills in the rest on /welcome. */
 export type InviteUserRequest = {
-  name: string;
+  name?: string;
   email: string;
   role?: UserRole;
   rbacRoleId?: string;
+  branchId?: string;
+};
+
+export type CompleteProfileRequest = {
+  name: string;
+  phone: string;
+  /** yyyy-MM-dd */
+  birthDate: string;
+  address: string;
+  password: string;
 };
 
 export type UpdateUserRequest = {
@@ -785,6 +803,14 @@ export type CreateContactRequest = {
   branchId?: string;
 };
 
+// Result of the bulk-update / bulk-delete endpoints: per-record outcome. error "record_modified" = the record
+// changed after the client loaded it (stale rowVersion) and was not written.
+export type BulkOperationResult = {
+  successCount: number;
+  failureCount: number;
+  results: { id: string; success: boolean; error: string | null }[];
+};
+
 export type UpdateContactRequest = Partial<CreateContactRequest> & { rowVersion?: string };
 
 // ---- Deals ----
@@ -1126,7 +1152,8 @@ export type EmailConnectResponse = { url: string };
 
 // ---- Company Integrations ----
 
-export type IntegrationStatus = { connected: boolean; comingSoon?: boolean };
+/** needsReconnect: stored, but the provider no longer accepts it (show "Reconnect", not "Active"). */
+export type IntegrationStatus = { connected: boolean; comingSoon?: boolean; needsReconnect?: boolean };
 
 export type CompanyIntegrations = {
   whatsapp: IntegrationStatus;

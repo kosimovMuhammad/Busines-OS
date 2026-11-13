@@ -144,6 +144,39 @@
       "invalidCode": "Invalid or expired code. Please try again.",
       "resendCode": "Resend code",
       "resendSuccess": "A new code has been sent."
+    },
+    "acceptInvite": {
+      "title": "Join your team",
+      "subtitle": "Enter your email and the 6-digit code from the invite email.",
+      "email": "Email",
+      "code": "Code from the email",
+      "submit": "Continue",
+      "resend": "Send a new code",
+      "resent": "A new code was sent to {email}",
+      "invalid": "The code is wrong or has expired. Ask for a new one.",
+      "haveAccount": "Already have a password? Sign in"
+    },
+    "welcome": {
+      "title": "Welcome to the team",
+      "subtitle": "Fill in your details once. Your email, role and branch were set by whoever invited you.",
+      "email": "Email",
+      "role": "Role",
+      "branch": "Branch",
+      "noBranch": "Whole company",
+      "name": "Full name",
+      "phone": "Phone number",
+      "phonePlaceholder": "+992 90 123 4567",
+      "birthDate": "Date of birth",
+      "address": "Address",
+      "addressPlaceholder": "City, street, house",
+      "password": "Password",
+      "passwordHint": "At least 8 characters. You will use it to sign in next time.",
+      "confirm": "Repeat password",
+      "mismatch": "The passwords do not match",
+      "ageInvalid": "Age must be between 14 and 100",
+      "phoneInvalid": "Enter a valid phone number (9 to 15 digits)",
+      "required": "Required",
+      "save": "Save and start"
     }
   },
   "pages": {
@@ -328,7 +361,8 @@
         "restore": "Restore",
         "delete": "Delete",
         "clear": "Clear selection",
-        "failed": "Failed to process"
+        "failed": "Failed to process",
+        "changedByOthers": "{count, plural, one {# contact was} other {# contacts were}} changed by someone else and not updated. The list was refreshed."
       },
       "filtersLabel": {
         "branch": "Branch",
@@ -1827,8 +1861,10 @@
         "rbacRoleSummary": "{count} permissions included",
         "invite": "Send Invite",
         "inviteSentTitle": "An invite code was sent to {email}",
-        "inviteSentHint": "They'll enter it in the password field on the login screen to join your workspace.",
-        "done": "Done"
+        "inviteSentHint": "They get an email with a button and a 6-digit code. They open the link, enter the code, fill in their details and start working in this branch.",
+        "done": "Done",
+        "branch": "Branch",
+        "branchNone": "No branch (whole company)"
       },
       "columnLastLogin": "Last sign-in",
       "seats": "{used} of {total} seats"
@@ -2098,7 +2134,9 @@
       },
       "active": "Active",
       "manage": "Manage",
-      "connect": "Connect"
+      "connect": "Connect",
+      "needsReconnect": "Reconnect needed",
+      "reconnect": "Reconnect"
     },
     "settingsAiUsage": {
       "title": "AI Usage",

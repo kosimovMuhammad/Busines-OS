@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useInviteUserMutation } from "@/lib/api/users.api";
 import { useGetRolesQuery } from "@/lib/api/roles.api";
+import { useGetBranchesQuery } from "@/lib/api/branches.api";
 import { useRole } from "@/lib/hooks/useRole";
 import type { UserRole } from "@/types/enums";
 
@@ -55,8 +56,9 @@ export function InviteUserSheet({
   const canInvite = hasRole(["Owner", "Admin"]);
   const { data: roles } = useGetRolesQuery();
   const customRoles = (roles ?? []).filter((r) => !r.isSystemRole);
+  const { data: branches } = useGetBranchesQuery();
 
-  const [name, setName] = useState("");
+  const [branchId, setBranchId] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<UserRole>("Employee");
   const [rbacRoleId, setRbacRoleId] = useState("");
@@ -66,7 +68,7 @@ export function InviteUserSheet({
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setName("");
+      setBranchId("");
       setEmail("");
       setRole("Employee");
       setRbacRoleId("");
@@ -75,13 +77,14 @@ export function InviteUserSheet({
   }
 
   const selectedCustomRole = customRoles.find((r) => r.id === rbacRoleId);
-  const canSubmit = name.trim().length >= 2 && email.trim();
+  // The inviter only sets email, role and branch; the person fills in their own details on /welcome.
+  const canSubmit = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
     try {
       await inviteUser({
-        name: name.trim(),
+        branchId: branchId || undefined,
         email: email.trim(),
         role,
         rbacRoleId: rbacRoleId || undefined,
@@ -119,13 +122,6 @@ export function InviteUserSheet({
           <>
             <div className="flex flex-col gap-4 px-4">
               <div className="space-y-1.5">
-                <label htmlFor="invite-name" className="text-xs font-medium text-text-tertiary uppercase">
-                  {t("name")}
-                </label>
-                <input id="invite-name" className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
-              </div>
-
-              <div className="space-y-1.5">
                 <label htmlFor="invite-email" className="text-xs font-medium text-text-tertiary uppercase">
                   {t("email")}
                 </label>
@@ -150,6 +146,31 @@ export function InviteUserSheet({
                     {ROLES.map((r) => (
                       <SelectItem key={r} value={r}>
                         {tRole(r)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="invite-branch" className="text-xs font-medium text-text-tertiary uppercase">
+                  {t("branch")}
+                </label>
+                <Select value={branchId || NONE} onValueChange={(value) => setBranchId(value === NONE ? "" : (value ?? ""))}>
+                  <SelectTrigger id="invite-branch" className="w-full">
+                    <SelectValue>
+                      {(value: string) =>
+                        value === NONE || !value
+                          ? t("branchNone")
+                          : ((branches ?? []).find((b) => b.id === value)?.name ?? t("branchNone"))
+                      }
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE}>{t("branchNone")}</SelectItem>
+                    {(branches ?? []).map((b) => (
+                      <SelectItem key={b.id} value={b.id}>
+                        {b.name}
                       </SelectItem>
                     ))}
                   </SelectContent>

@@ -15,6 +15,8 @@ import { RealtimeProvider } from "./realtime-provider";
 // /auth/refresh - the refresh token rotates, a duplicate call would log us out.
 let bootstrapInFlight: Promise<void> | null = null;
 
+const WELCOME_PATH = "/welcome";
+
 // /auth/refresh (once) -> GET /users/me -> "authenticated". Only a failed
 // refresh ends in "unauthenticated"; a failed /users/me falls back to the user
 // the refresh response already carried.
@@ -67,7 +69,18 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     router.replace(`/login?next=${encodeURIComponent(next)}`);
   }, [status, endReason, pathname, router]);
 
-  if (status !== "authenticated") {
+  // An invited person must fill in their profile (/welcome) before using anything else; once done, /welcome
+  // is not reachable any more. profileCompleted missing (older API) counts as done.
+  const needsProfile = useAppSelector((s) => s.auth.user?.profileCompleted === false);
+  const onWelcome = pathname === WELCOME_PATH;
+  const wrongPlace = status === "authenticated" && needsProfile !== onWelcome;
+
+  useEffect(() => {
+    if (!wrongPlace) return;
+    router.replace(needsProfile ? WELCOME_PATH : "/dashboard");
+  }, [wrongPlace, needsProfile, router]);
+
+  if (status !== "authenticated" || wrongPlace) {
     return <FullScreenLoading />;
   }
 
