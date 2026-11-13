@@ -53,11 +53,11 @@ export const dealsApi = baseApi.injectEndpoints({
         { type: "Deals", id: "LIST" },
       ],
     }),
-    updateDealStage: builder.mutation<Deal, { id: string; stage: DealStage }>({
-      query: ({ id, stage }) => ({
+    updateDealStage: builder.mutation<Deal, { id: string; stage: DealStage; rowVersion?: string }>({
+      query: ({ id, stage, rowVersion }) => ({
         url: `/deals/${id}/stage`,
         method: "PATCH",
-        body: { stage },
+        body: { stage, rowVersion },
       }),
       transformResponse: normalizeDeal,
       // Optimistic per TZ §8.3 (drag-and-drop should feel instant); roll

@@ -1,5 +1,6 @@
 import { baseApi } from "./baseApi";
 import type {
+  BulkOperationResult,
   Communication,
   Contact,
   ContactDetail,
@@ -57,8 +58,9 @@ export const contactsApi = baseApi.injectEndpoints({
       invalidatesTags: [{ type: "Contacts", id: "LIST" }],
     }),
     bulkUpdateContacts: builder.mutation<
-      void,
-      { ids: string[]; patch: UpdateContactRequest }
+      BulkOperationResult,
+      // rowVersions: id -> the version the client last saw; stale records are skipped and reported as failed.
+      { ids: string[]; patch: UpdateContactRequest; rowVersions?: Record<string, string> }
     >({
       query: (body) => ({ url: "/contacts/bulk-update", method: "POST", body }),
       invalidatesTags: [{ type: "Contacts", id: "LIST" }],

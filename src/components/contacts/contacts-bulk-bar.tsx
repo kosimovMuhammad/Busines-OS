@@ -10,6 +10,7 @@ import {
   useRestoreContactMutation,
 } from "@/lib/api/contacts.api";
 import { OptionMenu } from "@/components/tasks/task-menus";
+import { PermissionGuard } from "@/components/guards/permission-guard";
 import type { Contact } from "@/types/api";
 
 const btn =
@@ -36,7 +37,14 @@ export function ContactsBulkBar({
 
   const patch = async (body: { ownerId?: string; branchId?: string }) => {
     try {
-      await bulkUpdate({ ids, patch: body }).unwrap();
+      // Send the versions the list was showing so a contact someone else edited meanwhile is skipped, not overwritten.
+      const rowVersions = Object.fromEntries(
+        selected.filter((c) => c.rowVersion).map((c) => [c.id, c.rowVersion as string])
+      );
+      const result = await bulkUpdate({ ids, patch: body, rowVersions }).unwrap();
+      const stale = result.results.filter((r) => !r.success && r.error === "record_modified").length;
+      if (stale > 0) toast.error(t("changedByOthers", { count: stale }));
+      else if (result.failureCount > 0) toast.error(t("failed"));
     } catch {
       // errorToastMiddleware already surfaces this via a toast
     }
@@ -73,9 +81,11 @@ export function ContactsBulkBar({
       <button type="button" className={btn} onClick={() => void toggleArchive()}>
         {allArchived ? t("restore") : t("archive")}
       </button>
-      <button type="button" className={`${btn} text-danger hover:text-danger`} onClick={onDelete}>
-        {t("delete")}
-      </button>
+      <PermissionGuard module="contacts" action="delete">
+        <button type="button" className={`${btn} text-danger hover:text-danger`} onClick={onDelete}>
+          {t("delete")}
+        </button>
+      </PermissionGuard>
       <button type="button" className={btn} onClick={onClear}>
         {t("clear")}
       </button>
