@@ -21,7 +21,10 @@ const ENDPOINT_LABEL_KEYS: Record<string, string> = {
   summarize: "summarize",
   query: "query",
   draftEmail: "draftEmail",
+  "draft-email": "draftEmail",
   quotation: "quotation",
+  "generate-quotation": "quotation",
+  "suggest-reply": "suggestReply",
   forecast: "forecast",
   assistant: "assistant",
 };

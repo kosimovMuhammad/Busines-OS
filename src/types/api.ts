@@ -1204,19 +1204,49 @@ export type AiSummaryRecord = {
   generatedAt: string;
 };
 
-// `resultRows` shape varies by `intent` (e.g. REVENUE_BY_PERIOD above) -
-// the UI only relies on `answer`, a ready-to-display sentence.
+// GET /ai/query/result/{id}: 200 = done, 404 = still working, 422 = failed. resultRowsJson holds an
+// AiDataAnswer (camelCase JSON) computed from the database; answer is the model's 1-2 sentence comment.
 export type AiQueryResult = {
   id: string;
-  companyId: string;
   question: string;
-  intent: string;
-  status: "COMPLETED";
-  resultRows: unknown;
-  answer: string;
+  intent: string | null;
+  resultType: string;
+  status: "Pending" | "Completed" | "Failed";
+  resultRowsJson: string | null;
+  answer: string | null;
   errorMessage: string | null;
-  createdAt: string;
-  completedAt: string;
+};
+
+export type AiDataPoint = { label: string; value: number };
+
+/** unit: "money" | "count" | ... ; series drives the chart, columns/rows the table. */
+export type AiDataAnswer = {
+  report: string;
+  metric: string;
+  period: string | null;
+  grouping: string | null;
+  headline: number | null;
+  headlineLabel: string | null;
+  unit: string;
+  series: AiDataPoint[];
+  columns: string[];
+  rows: string[][];
+};
+
+export type AiQueryHistoryItem = { id: string; question: string; status: string; createdAt: string };
+
+export type AiAssistantConversationSummary = { id: string; title: string; updatedAt: string };
+
+export type AiConversationSummary = {
+  conversationId: string;
+  contactId: string | null;
+  contactName: string;
+  channel: string;
+  messageCount: number;
+  summary: string;
+  sentiment: "Positive" | "Neutral" | "Negative";
+  tasks: string[];
+  followUpDate: string | null;
 };
 
 export type AiDraftEmailResult = {
@@ -1246,7 +1276,10 @@ export type AiQuotationResult = {
   errorMessage: string | null;
 };
 
+/** period: week | month | quarter | year (rolling from today) or yyyy-MM. */
 export type AiForecastRequest = { period?: string };
+
+export type AiForecastPoint = { label: string; amount: number };
 
 // Response shape inferred from the feature spec, not yet observed as a live
 // 200 (swagger has no response schema for /ai/forecast - request body only).
@@ -1263,6 +1296,13 @@ export type AiForecastResult = {
   confidencePercent: number;
   period: string;
   topExpectedPayments: AiForecastPayment[];
+  /** Money received in the previous periods, oldest first. */
+  history?: AiForecastPoint[] | null;
+  low?: number | null;
+  high?: number | null;
+  /** Forecast vs the last finished period; null when that period had no revenue. */
+  changePercent?: number | null;
+  periodKind?: string | null;
 };
 
 export type AiAssistantMessageRequest = { conversationId?: string; message: string };

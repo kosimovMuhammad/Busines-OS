@@ -65,8 +65,11 @@ export function ChatPanel({
   onBack,
   onToggleDetails,
   detailsOpen,
+  initialDraft,
 }: {
   conversationId: string;
+  /** AI Hub "insert into chat" (?draft=): the text lands in the composer, nothing is sent. */
+  initialDraft?: string | null;
   /** Deep link (?message=): scroll to / load this message once the history is shown. */
   focusMessageId?: string | null;
   onFocusHandled?: () => void;
@@ -120,7 +123,9 @@ export function ChatPanel({
   const [deleteIds, setDeleteIds] = useState<string[] | null>(null);
   const [reportMsg, setReportMsg] = useState<MessageDto | null>(null);
   const listRef = useRef<MessageListHandle>(null);
-  const [aiInsert, setAiInsert] = useState<{ text: string; token: number } | null>(null);
+  const [aiInsert, setAiInsert] = useState<{ text: string; token: number } | null>(
+    initialDraft ? { text: initialDraft, token: -1 } : null
+  );
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");

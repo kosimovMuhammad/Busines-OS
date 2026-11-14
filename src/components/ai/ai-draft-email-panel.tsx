@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { Loader2, Mail, Sparkles } from "lucide-react";
+import { Copy, Loader2, Mail, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 import {
   Select,
   SelectContent,
@@ -136,10 +137,27 @@ export function AiDraftEmailPanel() {
             <p className="text-xs font-medium text-text-tertiary uppercase">{t("body")}</p>
             <p className="whitespace-pre-wrap text-sm text-text-secondary">{data.body}</p>
           </div>
-          <Button type="button" size="sm" variant="outline" onClick={openInEmailCompose}>
-            <Mail className="size-3.5" />
-            {t("openInEmail")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" size="sm" onClick={openInEmailCompose}>
+              <Mail className="size-3.5" />
+              {t("openInEmail")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                navigator.clipboard
+                  .writeText(`${data.subject}
+
+${data.body}`)
+                  .then(() => toast.success(t("copied")), () => toast.error(t("copyFailed")))
+              }
+            >
+              <Copy className="size-3.5" />
+              {t("copy")}
+            </Button>
+          </div>
         </div>
       )}
     </div>
