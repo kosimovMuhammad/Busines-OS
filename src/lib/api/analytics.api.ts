@@ -1,7 +1,9 @@
 import { baseApi } from "./baseApi";
 import type {
   ActivityFeedItem,
+  DashboardHome,
   DashboardOverview,
+  InvoiceRemindResult,
   FinanceAnalytics,
   ForecastAnalytics,
   RevenueAnalytics,
@@ -12,6 +14,14 @@ import type {
 
 export const analyticsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getDashboardHome: builder.query<DashboardHome, { branchId?: string } | void>({
+      query: (arg) => ({ url: "/dashboard/home", params: arg?.branchId ? { branchId: arg.branchId } : undefined }),
+      providesTags: ["Analytics", "Invoicing", "Tasks", "Deals", "Calendar"],
+    }),
+    remindInvoice: builder.mutation<InvoiceRemindResult, string>({
+      query: (id) => ({ url: `/invoices/${id}/remind`, method: "POST" }),
+      invalidatesTags: ["Analytics"],
+    }),
     getDashboardOverview: builder.query<DashboardOverview, void>({
       query: () => "/dashboard",
       providesTags: ["Analytics"],
@@ -48,6 +58,8 @@ export const analyticsApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useGetDashboardHomeQuery,
+  useRemindInvoiceMutation,
   useGetDashboardOverviewQuery,
   useGetSalesAnalyticsQuery,
   useGetRevenueAnalyticsQuery,

@@ -28,7 +28,7 @@ export function Topbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-10 isolate flex items-center gap-4 border-b border-border-subtle bg-background/80 px-4 py-4 backdrop-blur-sm md:px-8">
+    <header className="app-topbar sticky top-0 z-10 isolate flex items-center gap-4 border-b border-border-subtle bg-background/80 px-4 py-4 backdrop-blur-sm md:px-8">
       {/* Girih in the empty middle of the bar, clear of the search box and the
           controls (its own clipped layer, so the header's popovers aren't cut). */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">

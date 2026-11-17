@@ -6,7 +6,9 @@ import type {
   Workflow,
   WorkflowExecution,
   WorkflowExecutionsArgs,
+  WorkflowOverview,
   WorkflowSummary,
+  WorkflowTestResult,
 } from "@/types/api";
 
 export const workflowsApi = baseApi.injectEndpoints({
@@ -20,6 +22,18 @@ export const workflowsApi = baseApi.injectEndpoints({
               { type: "Workflows" as const, id: "LIST" },
             ]
           : [{ type: "Workflows" as const, id: "LIST" }],
+    }),
+    getWorkflowsOverview: builder.query<WorkflowOverview, void>({
+      query: () => "/workflows/overview",
+      providesTags: [{ type: "Workflows", id: "LIST" }],
+    }),
+    // Dry run against the newest matching record; sends nothing.
+    testWorkflow: builder.mutation<WorkflowTestResult, string>({
+      query: (id) => ({ url: `/workflows/${id}/test`, method: "POST" }),
+    }),
+    // "AI helper": a description -> an unsaved draft (same shape as the create body).
+    aiDraftWorkflow: builder.mutation<CreateWorkflowRequest, { prompt: string }>({
+      query: (body) => ({ url: "/workflows/ai-draft", method: "POST", body }),
     }),
     getWorkflow: builder.query<Workflow, string>({
       query: (id) => `/workflows/${id}`,
@@ -66,4 +80,7 @@ export const {
   useToggleWorkflowMutation,
   useGetWorkflowExecutionsQuery,
   useGetWorkflowExecutionQuery,
+  useGetWorkflowsOverviewQuery,
+  useTestWorkflowMutation,
+  useAiDraftWorkflowMutation,
 } = workflowsApi;

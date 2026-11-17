@@ -317,27 +317,40 @@
 [data-channel="Sms"] { --chat-out-bg: #0f766e; --chat-send: #0f766e; --chat-accent: #0f766e; }
 .dark [data-channel="Sms"] { --chat-out-bg: #0f766e; --chat-send: #0f766e; --chat-accent: #2dd4bf; }
 
-/* Chat wallpaper behind the message list, one per channel (the bubbles keep their own colours).
-   Instagram stays plain; WhatsApp gets a faint doodle tile; Telegram a soft gradient with dots. */
-.chat-wallpaper { background-color: var(--background); }
-[data-channel="Whatsapp"] .chat-wallpaper {
-  background-color: #f0ebe3;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%23000' stroke-opacity='.07' stroke-width='1.5' stroke-linecap='round'><circle cx='22' cy='24' r='7'/><path d='M70 18l10 10M80 18L70 28'/><path d='M96 62c0-6 10-6 10 0s-10 10-10 10-10-4-10-10 10-6 10 0z' transform='translate(-22 -8)'/><path d='M20 84h16M28 76v16'/><rect x='64' y='84' width='16' height='12' rx='3'/><path d='M100 96l6 6M106 96l-6 6'/></svg>");
+/* Chat wallpaper behind the message list: one fine girih lattice for every channel. The lines are drawn in
+   the app accent (violet in the classic design, the chosen colour in the Tajik one) through a mask, so the
+   chat always matches the rest of the design; small 56px tiles keep it delicate. */
+.chat-wallpaper-frame {
+  --chat-girih: color-mix(in oklab, var(--accent-primary) 8%, transparent);
+  background-color: color-mix(in oklab, var(--accent-primary) 3%, var(--surface));
 }
-.dark [data-channel="Whatsapp"] .chat-wallpaper {
-  background-color: #0b141a;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%23fff' stroke-opacity='.045' stroke-width='1.5' stroke-linecap='round'><circle cx='22' cy='24' r='7'/><path d='M70 18l10 10M80 18L70 28'/><path d='M96 62c0-6 10-6 10 0s-10 10-10 10-10-4-10-10 10-6 10 0z' transform='translate(-22 -8)'/><path d='M20 84h16M28 76v16'/><rect x='64' y='84' width='16' height='12' rx='3'/><path d='M100 96l6 6M106 96l-6 6'/></svg>");
+.dark .chat-wallpaper-frame {
+  --chat-girih: color-mix(in oklab, var(--accent-primary) 11%, transparent);
+  background-color: color-mix(in oklab, var(--accent-primary) 4%, var(--background));
 }
-[data-channel="Telegram"] .chat-wallpaper {
-  background-color: #c9dff0;
-  background-image: radial-gradient(rgba(30,111,184,.12) 1.2px, transparent 1.4px), linear-gradient(160deg, #cfe6f5 0%, #b9d4ea 55%, #c8dcef 100%);
-  background-size: 22px 22px, auto;
+.chat-wallpaper-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--chat-girih);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'96' height%3D'96' viewBox%3D'0 0 96 96'%3E%3Cg fill%3D'none' stroke%3D'%23000' stroke-width%3D'1.15'%3E%3Crect x%3D'28' y%3D'28' width%3D'40' height%3D'40'%2F%3E%3Cpolygon points%3D'48%2C19.72 76.28%2C48 48%2C76.28 19.72%2C48'%2F%3E%3Cpath d%3D'M48 19.72V0M76.28 48H96M48 76.28V96M19.72 48H0'%2F%3E%3Cpath d%3D'M28 28L0 0M68 28L96 0M68 68L96 96M28 68L0 96'%2F%3E%3Ccircle cx%3D'48' cy%3D'48' r%3D'6'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center / 56px 56px repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'96' height%3D'96' viewBox%3D'0 0 96 96'%3E%3Cg fill%3D'none' stroke%3D'%23000' stroke-width%3D'1.15'%3E%3Crect x%3D'28' y%3D'28' width%3D'40' height%3D'40'%2F%3E%3Cpolygon points%3D'48%2C19.72 76.28%2C48 48%2C76.28 19.72%2C48'%2F%3E%3Cpath d%3D'M48 19.72V0M76.28 48H96M48 76.28V96M19.72 48H0'%2F%3E%3Cpath d%3D'M28 28L0 0M68 28L96 0M68 68L96 96M28 68L0 96'%2F%3E%3Ccircle cx%3D'48' cy%3D'48' r%3D'6'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center / 56px 56px repeat;
 }
-.dark [data-channel="Telegram"] .chat-wallpaper {
-  background-color: #0e1621;
-  background-image: radial-gradient(rgba(77,179,238,.07) 1.2px, transparent 1.4px), linear-gradient(160deg, #101c2b 0%, #0b1420 55%, #14202f 100%);
-  background-size: 22px 22px, auto;
+/* soft light in the middle so the bubbles read cleanly */
+.chat-wallpaper-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in oklab, var(--surface) 70%, transparent) 0%, transparent 70%);
 }
+.dark .chat-wallpaper-frame::after {
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in oklab, var(--accent-primary) 6%, transparent) 0%, transparent 70%);
+}
+.chat-wallpaper { background: transparent; }
 
 /* No native spin arrows on number inputs, anywhere. */
 input[type="number"]::-webkit-outer-spin-button,
@@ -349,3 +362,342 @@ input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+/* AI Hub: teal second accent, eight-point-star pattern, violet->teal gradient border. */
+:root {
+  --ai-teal: #0f9f8c;
+  --ai-star: rgba(23, 23, 31, 0.06);
+}
+.dark {
+  --ai-teal: #42d6c1;
+  --ai-star: rgba(255, 255, 255, 0.045);
+}
+@layer utilities {
+  .text-ai-teal {
+    color: var(--ai-teal);
+  }
+  .bg-ai-teal {
+    background-color: var(--ai-teal);
+  }
+  .ai-stars {
+    position: relative;
+    isolation: isolate;
+  }
+  .ai-stars::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-color: var(--ai-star);
+    --ai-star-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Cg fill='none' stroke='black' stroke-width='1.3'%3E%3Cpath d='M19 19h50v50H19z'/%3E%3Cpath d='M44 8.6 79.4 44 44 79.4 8.6 44z'/%3E%3C/g%3E%3C/svg%3E");
+    -webkit-mask: var(--ai-star-svg) 0 0 / 88px 88px repeat;
+    mask: var(--ai-star-svg) 0 0 / 88px 88px repeat;
+  }
+  .ai-gradient-border {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(135deg, var(--accent-primary), var(--ai-teal)) border-box;
+  }
+  .ai-glow {
+    box-shadow: 0 8px 28px -8px color-mix(in srgb, var(--accent-primary) 70%, transparent);
+  }
+}
+
+/* Automation editor canvas: a faint diamond lattice. */
+@layer utilities {
+  .auto-lattice {
+    background-color: color-mix(in srgb, var(--background) 70%, var(--surface));
+    background-image:
+      repeating-linear-gradient(45deg, var(--ai-star) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(-45deg, var(--ai-star) 0 1px, transparent 1px 44px);
+  }
+}
+
+/* Home dashboard: money green, plan amber/brown, lavender funnel steps. */
+:root {
+  --dash-money: #0d7a63;
+  --dash-money-soft: rgba(13, 122, 99, 0.1);
+  --dash-brown: #9a6a12;
+  --dash-red: #d0213f;
+  --dash-red-soft: rgba(208, 33, 63, 0.1);
+  --dash-lost: #e8a7b5;
+}
+.dark {
+  --dash-money: #3fd0ad;
+  --dash-money-soft: rgba(63, 208, 173, 0.12);
+  --dash-brown: #e0a945;
+  --dash-red: #ff6b81;
+  --dash-red-soft: rgba(255, 107, 129, 0.14);
+  --dash-lost: #b46a7c;
+}
+@layer utilities {
+  .text-dash-money {
+    color: var(--dash-money);
+  }
+  .bg-dash-money {
+    background-color: var(--dash-money);
+  }
+  .text-dash-brown {
+    color: var(--dash-brown);
+  }
+  .bg-dash-brown {
+    background-color: var(--dash-brown);
+  }
+  .text-dash-red {
+    color: var(--dash-red);
+  }
+  .bg-dash-red {
+    background-color: var(--dash-red);
+  }
+}
+
+
+/* =====================================================================
+   Tajik design (Settings -> Preferences -> Design). <html data-design="tajik">
+   Carpet: Tekke main carpet, The Met, CC0 (public/design/tajik/CREDITS.md).
+   Unlayered on purpose: these rules must beat the Tailwind utilities.
+   ===================================================================== */
+:root {
+  /* Tajik design colours; the boot script / Settings overwrite them inline on <html> */
+  --tj-accent: #9c1c2b;
+  --tj-bg-light: #f2ebdf;
+  --tj-bg-dark: #111214;
+  --tj-carpet-filter: none;
+  --tj-shade: 1;
+  --tj-torn-v: url("data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'18' height%3D'240'%3E%3Cpath d%3D'M0 0 H11 L4.0 3 L4.5 6 L10.2 9 L7.4 12 L5.7 16 L13.9 20 L6.6 22 L10.7 26 L7.7 28 L6.3 30 L4.2 34 L13.3 39 L15.5 43 L4.2 48 L15.4 53 L13.6 55 L16.0 59 L7.1 62 L15.4 64 L17.5 67 L15.4 71 L10.1 75 L15.1 78 L13.7 81 L7.6 83 L5.3 88 L8.5 92 L8.5 94 L10.6 98 L15.8 100 L10.8 105 L11.8 110 L10.4 113 L10.8 118 L5.9 120 L7.5 124 L14.5 127 L9.8 131 L14.5 136 L8.1 141 L7.0 144 L10.7 146 L7.8 151 L9.9 156 L11.8 158 L7.2 160 L9.5 164 L13.1 167 L13.8 171 L6.6 175 L5.3 178 L6.4 181 L8.7 186 L14.0 191 L7.4 193 L15.0 196 L9.1 200 L15.9 203 L16.4 208 L9.8 213 L14.1 215 L7.0 220 L9.7 223 L9.6 228 L11.3 232 L5.0 235 L11 240 H0 Z'%2F%3E%3C%2Fsvg%3E");
+  --tj-torn-h: url("data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'240' height%3D'14'%3E%3Cpath d%3D'M0 0 V9 L3 11.5 L5 9.2 L9 11.7 L12 7.3 L14 12.2 L18 5.2 L22 7.1 L26 11.6 L28 9.1 L33 11.3 L38 5.4 L40 10.7 L45 4.9 L49 11.6 L52 7.1 L56 5.8 L58 8.7 L63 12.9 L67 12.6 L72 7.3 L77 8.3 L81 10.3 L86 5.3 L91 4.2 L94 12.9 L98 12.4 L103 4.1 L105 8.6 L107 8.6 L111 8.6 L114 6.3 L116 11.2 L118 4.4 L123 7.6 L128 7.2 L131 12.0 L134 8.3 L137 6.6 L142 9.5 L144 8.9 L148 9.8 L150 5.2 L152 5.0 L157 10.2 L159 8.5 L162 9.5 L167 5.0 L171 11.8 L176 9.1 L178 7.7 L183 9.9 L187 9.9 L190 7.3 L195 9.6 L199 8.5 L203 10.3 L206 7.5 L211 4.8 L214 9.6 L218 9.2 L223 7.0 L226 12.5 L228 5.2 L231 8.4 L236 7.8 L240 9 V0 Z'%2F%3E%3C%2Fsvg%3E");
+  --tj-grain: url("data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width%3D'220' height%3D'220'%3E%3Cfilter id%3D'n'%3E%3CfeTurbulence type%3D'fractalNoise' baseFrequency%3D'.8' numOctaves%3D'2' stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix values%3D'0 0 0 0 .38  0 0 0 0 .26  0 0 0 0 .16  0 0 0 .09 0'%2F%3E%3C%2Ffilter%3E%3Crect width%3D'100%25' height%3D'100%25' filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E");
+}
+:root[data-design="tajik"] {
+  /* everything below is derived from the user colours (Settings -> Preferences -> Design) */
+  --background: var(--tj-bg-light);
+  --surface: color-mix(in oklab, var(--tj-bg-light) 30%, white);
+  --surface-elevated: color-mix(in oklab, var(--tj-bg-light) 82%, white);
+  --vs-track: var(--surface-elevated);
+  --vs-line: color-mix(in oklab, var(--tj-bg-light) 90%, black);
+  --vs-tile: color-mix(in oklab, var(--tj-bg-light) 82%, black);
+  --vs-hover: color-mix(in oklab, var(--tj-bg-light) 92%, black);
+  --vs-icon: #6f6a66;
+  --vs-icon-active: #1f1b19;
+  --border-subtle: color-mix(in oklab, var(--tj-bg-light) 88%, black);
+  /* hover/focus borders are a plain darker line, not a coloured glow */
+  --border-glow: color-mix(in oklab, var(--tj-bg-light) 70%, black);
+  --ring: color-mix(in oklab, var(--tj-accent) 45%, transparent);
+  --radius: 0.625rem;
+  /* solid buttons: the accent itself, a touch deeper on hover */
+  --tj-btn: var(--tj-accent);
+  --tj-btn-hover: color-mix(in oklab, var(--tj-accent) 86%, black);
+
+  --accent-primary: var(--tj-accent);
+  --accent-secondary: #b7862e;
+  --accent-gradient: linear-gradient(var(--tj-btn), var(--tj-btn));
+  --accent-text: color-mix(in oklab, var(--tj-accent) 86%, black);
+  --tj-pill-text: color-mix(in oklab, var(--tj-accent) 86%, black);
+
+  --text-primary: #24201d;
+  --text-secondary: #57504a;
+  --text-tertiary: #716962;
+
+  --success: #2f7a52;
+  --warning: #b7862e;
+  --danger: #b42323;
+
+  --chart-1: var(--tj-accent);
+  --chart-2: #2f4a7a;
+  --chart-3: #3d7a5a;
+  --chart-4: #c8922e;
+  --chart-5: #b5562b;
+
+  --ai-teal: #1f7a6a;
+  --dash-money: #2d6a50;
+  --dash-money-soft: rgba(45, 106, 80, 0.11);
+  --dash-brown: #9a6a12;
+  --dash-lost: #d9a2a8;
+}
+:root.dark[data-design="tajik"] {
+  /* a neutral dark (or the colour the user picked), never brown by default */
+  --background: var(--tj-bg-dark);
+  --surface: color-mix(in oklab, var(--tj-bg-dark) 94%, white);
+  --surface-elevated: color-mix(in oklab, var(--tj-bg-dark) 89%, white);
+  --vs-track: var(--surface-elevated);
+  --vs-line: color-mix(in oklab, var(--tj-bg-dark) 82%, white);
+  --vs-tile: color-mix(in oklab, var(--tj-bg-dark) 74%, white);
+  --vs-hover: color-mix(in oklab, var(--tj-bg-dark) 84%, white);
+  --vs-icon: #9a99a3;
+  --vs-icon-active: #f1f0f3;
+  --border-subtle: color-mix(in oklab, var(--tj-bg-dark) 84%, white);
+  --border-glow: color-mix(in oklab, var(--tj-bg-dark) 66%, white);
+  --ring: color-mix(in oklab, var(--tj-accent) 50%, white);
+  /* in the dark a solid button stays a deep dyed colour with white text (the light accent is for text/icons) */
+  --tj-btn: color-mix(in oklab, var(--tj-accent) 86%, white);
+  --tj-btn-hover: color-mix(in oklab, var(--tj-accent) 76%, white);
+
+  --accent-primary: color-mix(in oklab, var(--tj-accent) 72%, white);
+  --accent-secondary: #d6a54a;
+  --accent-gradient: linear-gradient(var(--tj-btn), var(--tj-btn));
+  --accent-text: color-mix(in oklab, var(--tj-accent) 52%, white);
+
+  --text-primary: #f0eff2;
+  --text-secondary: #b3b2bb;
+  --text-tertiary: #908f99;
+
+  --success: #5fb38a;
+  --warning: #e2b14f;
+  --danger: #f07167;
+
+  --chart-1: color-mix(in oklab, var(--tj-accent) 72%, white);
+  --chart-2: #6f8fd0;
+  --chart-3: #5fb38a;
+  --chart-4: #e2b14f;
+  --chart-5: #d77a45;
+
+  --ai-teal: #4fc2ad;
+  --dash-money: #5fc29a;
+  --dash-money-soft: rgba(95, 194, 154, 0.13);
+  --dash-brown: #e0a945;
+  --dash-lost: #9b5560;
+}
+
+/* Paper pages */
+:root[data-design="tajik"] .app-shell {
+  background-color: var(--background);
+  background-image: var(--tj-grain);
+}
+:root[data-design="tajik"] h1 {
+  font-family: var(--font-mk-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Sidebar: the whole panel is carpet, flush to the screen edge, torn on the right into the paper */
+:root[data-design="tajik"] .app-sidebar {
+  top: 0;
+  margin: 0;
+  height: 100vh;
+  width: 280px;
+  padding-right: 18px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  -webkit-mask:
+    linear-gradient(#000 0 0) left top / calc(100% - 15px) 100% no-repeat,
+    var(--tj-torn-v) right top / 18px 240px repeat-y;
+  mask:
+    linear-gradient(#000 0 0) left top / calc(100% - 15px) 100% no-repeat,
+    var(--tj-torn-v) right top / 18px 240px repeat-y;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 10px rgba(20, 4, 6, 0.75);
+
+  /* the menu sits on carpet: light ivory text, an ivory pill for the open page */
+  --text-primary: #fbf1e1;
+  --text-secondary: #f0dfc7;
+  --text-tertiary: #dcc3a3;
+  --surface: #f7ecd9;
+  --surface-elevated: rgba(255, 240, 220, 0.14);
+  --border-subtle: rgba(255, 232, 205, 0.24);
+  --accent-text: var(--tj-pill-text);
+  --accent-primary: #e9bd63;
+  --accent-gradient: linear-gradient(135deg, #ecc46f 0%, #b7862e 100%);
+}
+/* the carpet itself (dyed by the palette) under a light shade; text keeps a shadow for contrast */
+:root[data-design="tajik"] .app-sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgb(20 8 10 / calc(0.42 * var(--tj-shade))) 0%,
+      rgb(20 8 10 / calc(0.18 * var(--tj-shade))) 34%,
+      rgb(20 8 10 / calc(0.22 * var(--tj-shade))) 70%,
+      rgb(20 8 10 / calc(0.5 * var(--tj-shade))) 100%
+    ),
+    url("/design/tajik/carpet-sidebar.webp") left top / 560px auto repeat-y;
+  filter: var(--tj-carpet-filter);
+}
+:root[data-design="tajik"] .app-sidebar[data-collapsed] {
+  width: 94px;
+}
+:root[data-design="tajik"] .app-sidebar .bg-surface {
+  text-shadow: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+:root[data-design="tajik"] .app-sidebar a:hover,
+:root[data-design="tajik"] .app-sidebar button:hover {
+  background-color: rgba(255, 240, 220, 0.14);
+}
+:root[data-design="tajik"] .app-sidebar a.bg-surface:hover,
+:root[data-design="tajik"] .app-sidebar button.bg-surface:hover {
+  background-color: var(--surface);
+}
+:root[data-design="tajik"] .app-girih {
+  display: none;
+}
+
+/* Top bar: paper, with a carpet ribbon torn along its lower edge */
+:root[data-design="tajik"] .app-topbar {
+  border-bottom-color: transparent;
+  background-color: color-mix(in oklab, var(--background) 90%, transparent);
+}
+:root[data-design="tajik"] .app-topbar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -13px 0;
+  height: 14px;
+  pointer-events: none;
+  background: url("/design/tajik/carpet-band.webp") center / auto 54px repeat-x;
+  filter: var(--tj-carpet-filter);
+  -webkit-mask: var(--tj-torn-h) left top / 240px 14px repeat-x;
+  mask: var(--tj-torn-h) left top / 240px 14px repeat-x;
+}
+
+/* Page titles: a small torn carpet swatch before the title */
+:root[data-design="tajik"] .page-title-mark {
+  display: inline-block;
+  width: 14px;
+  height: 1.1em;
+  flex-shrink: 0;
+  background: url("/design/tajik/carpet-sidebar.webp") center / 220px auto;
+  filter: var(--tj-carpet-filter);
+  -webkit-mask: var(--tj-torn-v) left top / 14px 120px repeat-y;
+  mask: var(--tj-torn-v) left top / 14px 120px repeat-y;
+}
+
+/* Calm, hand-made feel: flat dyed buttons, no neon glows or two-tone gradient borders, smaller corners,
+   cards that lift with a quiet surface change instead of a glowing outline. */
+:root[data-design="tajik"] .bg-primary:not(.app-sidebar *),
+:root[data-design="tajik"] .bg-accent-primary:not(.app-sidebar *) {
+  background-color: var(--tj-btn);
+}
+:root[data-design="tajik"] :is(a, button, [role="button"]):is(.bg-primary, .bg-accent-primary, .bg-accent-gradient):hover:not(:disabled, .app-sidebar *) {
+  background-color: var(--tj-btn-hover);
+  background-image: none;
+  opacity: 1;
+}
+:root[data-design="tajik"] .glow-accent,
+:root[data-design="tajik"] .ai-glow {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 2px 6px -2px rgb(0 0 0 / 0.18);
+}
+:root[data-design="tajik"] .ai-gradient-border {
+  border-color: var(--border-subtle);
+  background: var(--surface);
+}
+:root[data-design="tajik"] .rounded-\[28px\],
+:root[data-design="tajik"] .rounded-3xl {
+  border-radius: 16px;
+}
+:root.dark[data-design="tajik"] [data-slot="card"] {
+  --tw-ring-color: var(--border-subtle);
+}
+/* cards and tiles that react to the pointer: one step lighter (dark) / whiter (light), same quiet border */
+:root.dark[data-design="tajik"] :is(a, button, [role="button"], .cursor-pointer).bg-surface:hover:not(.app-sidebar *) {
+  background-color: color-mix(in oklab, var(--tj-bg-dark) 90%, white);
+}
+:root[data-design="tajik"]:not(.dark) :is(a, button, [role="button"], .cursor-pointer).bg-surface:hover:not(.app-sidebar *) {
+  background-color: color-mix(in oklab, var(--tj-bg-light) 12%, white);
+}
+
+

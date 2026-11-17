@@ -242,9 +242,7 @@ export function ContactsContent() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-text-primary">{t("title")}</h1>
-        </div>
+        <h1 className="text-xl font-bold tracking-tight text-text-primary">{t("title")}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <PermissionGuard module="contacts" action="create">
             <input
@@ -300,18 +298,6 @@ export function ContactsContent() {
             {tab === id && !showSkeleton && <span className="ml-1.5 text-text-tertiary">{id === "archive" ? contacts.length : total}</span>}
           </button>
         ))}
-      </div>
-
-      <div className="flex flex-wrap gap-x-6 gap-y-1 text-[13px] text-text-tertiary">
-        <span>
-          {t("stats.total")} <b className="text-text-primary">{total}</b>
-        </span>
-        <span className="text-warning">
-          {t("stats.unassigned")} <b>{contacts.filter((c) => !c.ownerId).length}</b>
-        </span>
-        <span>
-          {t("stats.withEmail")} <b className="text-text-primary">{contacts.filter((c) => !!c.email).length}</b>
-        </span>
       </div>
 
       <ContactsFilters
@@ -378,6 +364,8 @@ export function ContactsContent() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         {showSkeleton ? (
           <Skeleton className="h-4 w-40" />
+        ) : totalPages <= 1 ? (
+          <span />
         ) : (
           <p className="text-sm text-text-tertiary tabular-nums">
             {t("shown", { from, to, total })}

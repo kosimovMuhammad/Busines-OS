@@ -19,7 +19,6 @@ export function TaskQuickAdd() {
   const userId = useAppSelector((s) => s.auth.user?.id);
   const [createTask, { isLoading }] = useCreateTaskMutation();
   const [value, setValue] = useState("");
-  const [focused, setFocused] = useState(false);
 
   const parsed = useMemo(() => parseQuickAdd(value), [value]);
   const dueFmt = new Intl.DateTimeFormat(locale, {
@@ -54,8 +53,6 @@ export function TaskQuickAdd() {
         <input
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
@@ -65,7 +62,6 @@ export function TaskQuickAdd() {
           placeholder={t("placeholder")}
           className="min-w-0 flex-1 bg-transparent text-[13px] text-text-primary outline-none placeholder:text-text-tertiary"
         />
-        {(focused || value) && <span className="text-xs text-text-tertiary">{t("enter")}</span>}
       </div>
       {parsed.title && (
         <div className="mt-2 flex flex-wrap gap-2 pl-7">

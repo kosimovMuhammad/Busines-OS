@@ -26,13 +26,20 @@ import {
 } from "@/lib/api/roles.api";
 import { useGetPermissionsQuery } from "@/lib/api/permissions.api";
 import { PermissionMatrix } from "./permission-matrix";
+import { useAiFeatureEnabled } from "@/lib/hooks/useAiFeatureEnabled";
 import { RoleFormSheet } from "./role-form-sheet";
 import type { RbacRole } from "@/types/api";
 
 function RolesPermissionsInner() {
   const t = useTranslations("pages.settingsRoles");
   const { data: roles, isLoading: rolesLoading } = useGetRolesQuery();
-  const { data: permissions, isLoading: permissionsLoading } = useGetPermissionsQuery();
+  const { data: allPermissions, isLoading: permissionsLoading } = useGetPermissionsQuery();
+  const aiEnabled = useAiFeatureEnabled();
+  // AI is a Pro feature: without it the AI permissions are not offered at all.
+  const permissions = useMemo(
+    () => (aiEnabled ? allPermissions : allPermissions?.filter((p) => p.module.toLowerCase() !== "ai")),
+    [aiEnabled, allPermissions]
+  );
   const [removeRole, { isLoading: isRemoving }] = useRemoveRoleMutation();
   const [attachPermission] = useAttachPermissionMutation();
   const [detachPermission] = useDetachPermissionMutation();

@@ -34,7 +34,7 @@ export function AppGirih({
     <GirihPattern
       id={id}
       size={size}
-      className={cn("text-(--girih-light) dark:text-(--girih-dark)", className)}
+      className={cn("app-girih text-(--girih-light) dark:text-(--girih-dark)", className)}
       style={{ "--girih-light": light, "--girih-dark": dark, maskImage: mask } as CSSProperties}
     />
   );

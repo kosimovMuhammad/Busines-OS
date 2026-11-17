@@ -15,13 +15,12 @@ import { AiChatSummaryPanel } from "./ai-chat-summary-panel";
 import { AiDraftEmailPanel } from "./ai-draft-email-panel";
 import { AiQuotationPanel } from "./ai-quotation-panel";
 import { AiForecastPanel } from "./ai-forecast-panel";
-import { AiUsagePanel } from "@/components/settings/ai-usage-content";
-import { AiToolFrame } from "./ai-tool-frame";
-import { AI_TOOLS, AI_TOOL_ICONS, isAiTool, type AiTool } from "./ai-tools";
+import { AiUsageTool } from "./ai-usage-tool";
+import { AI_TOOLS, AI_TOOL_ICONS, AiMark, isAiTool, type AiTool } from "./ai-tools";
 
-// AI Hub: one page, a tool list on the left (a scrollable strip on phones), the tool picked via ?tool=.
-// Plan without ai_features -> the upgrade card instead of the tools; each tool shows its own
-// empty / loading / result / error states from the real API.
+// AI Hub: a tool list on the left (a scrollable strip on phones), the tool picked via ?tool=.
+// A plan without ai_features shows the upgrade card; each tool shows its own
+// empty / loading / result / error state from the real API.
 export function AiContent() {
   const t = useTranslations("pages.ai.hub");
   const { data: features, isLoading } = useGetFeaturesQuery();
@@ -31,26 +30,27 @@ export function AiContent() {
 
   const param = searchParams.get("tool");
   const tool: AiTool = isAiTool(param) ? param : "overview";
+  const question = searchParams.get("q");
 
   const open = useCallback(
-    (next: AiTool) => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (next === "overview") params.delete("tool");
-      else params.set("tool", next);
+    (next: AiTool, extra?: Record<string, string>) => {
+      const params = new URLSearchParams();
+      if (next !== "overview") params.set("tool", next);
+      Object.entries(extra ?? {}).forEach(([k, v]) => params.set(k, v));
       const qs = params.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
-    [pathname, router, searchParams]
+    [pathname, router]
   );
 
-  if (isLoading) return <Skeleton className="h-96 w-full rounded-2xl" />;
+  if (isLoading) return <Skeleton className="h-[32rem] w-full rounded-2xl" />;
   if (!features?.ai_features) return <AiUpgradeBanner />;
 
   return (
-    <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-stretch">
       <nav
         aria-label={t("navLabel")}
-        className="-mx-1 flex shrink-0 gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-4 lg:mx-0 lg:w-60 lg:flex-col lg:overflow-visible lg:rounded-2xl lg:border lg:border-border-subtle lg:bg-surface lg:p-2"
+        className="-mx-1 flex shrink-0 gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:w-64 lg:flex-col lg:overflow-visible lg:border-r lg:border-border-subtle lg:pr-4 lg:pb-0"
       >
         {AI_TOOLS.map((key) => {
           const Icon = AI_TOOL_ICONS[key];
@@ -62,14 +62,29 @@ export function AiContent() {
               onClick={() => open(key)}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm whitespace-nowrap transition-colors",
-                active
-                  ? "bg-accent-primary/10 font-medium text-accent-primary"
-                  : "text-text-secondary hover:bg-surface-elevated hover:text-text-primary"
+                "flex shrink-0 items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors",
+                active ? "bg-surface-elevated" : "hover:bg-surface-elevated/60"
               )}
             >
-              <Icon className="size-4 shrink-0" />
-              {t(`tools.${key}.title`)}
+              <span
+                className={cn(
+                  "flex size-9 shrink-0 items-center justify-center rounded-full",
+                  active ? "bg-accent-primary/20 text-text-primary" : "text-text-secondary"
+                )}
+              >
+                <Icon className="size-[18px]" />
+              </span>
+              <span className="min-w-0">
+                <span
+                  className={cn(
+                    "block truncate text-sm whitespace-nowrap lg:text-[15px]",
+                    active ? "font-semibold text-text-primary" : "text-text-secondary"
+                  )}
+                >
+                  {t(`tools.${key}.title`)}
+                </span>
+                <span className="hidden truncate text-xs text-text-tertiary lg:block">{t(`tools.${key}.hint`)}</span>
+              </span>
             </button>
           );
         })}
@@ -79,16 +94,27 @@ export function AiContent() {
         {tool === "overview" ? (
           <AiOverview onOpen={open} />
         ) : (
-          <AiToolFrame tool={tool}>
-            {tool === "assistant" && <AiAssistantPanel />}
+          <div className="space-y-6">
+            <header>
+              <p className="flex items-center gap-1.5 text-sm text-text-secondary">
+                <AiMark />
+                AI Hub
+              </p>
+              <h1 className="mt-1 text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
+                {t(`tools.${tool}.title`)}
+              </h1>
+            </header>
+            {tool === "assistant" && (
+              <AiAssistantPanel initialQuestion={question} onQuestionConsumed={() => open("assistant")} />
+            )}
             {tool === "query" && <AiQueryPanel />}
             {tool === "reply" && <AiSmartReplyPanel />}
             {tool === "summary" && <AiChatSummaryPanel />}
             {tool === "email" && <AiDraftEmailPanel />}
             {tool === "quotation" && <AiQuotationPanel />}
             {tool === "forecast" && <AiForecastPanel />}
-            {tool === "usage" && <AiUsagePanel />}
-          </AiToolFrame>
+            {tool === "usage" && <AiUsageTool />}
+          </div>
         )}
       </section>
     </div>

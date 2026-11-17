@@ -40,12 +40,7 @@ export function TasksTodayView({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-semibold text-text-primary capitalize">{heading}</h2>
-        <p className="text-sm text-text-tertiary">
-          {t("summary", { today: today.length + overdue.length, overdue: overdue.length })}
-        </p>
-      </div>
+      <h2 className="text-2xl font-semibold text-text-primary capitalize">{heading}</h2>
 
       {sections.length === 0 && <p className="text-sm text-text-tertiary">{t("empty")}</p>}
 

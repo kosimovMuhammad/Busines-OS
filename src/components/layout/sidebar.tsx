@@ -74,9 +74,12 @@ function NavGroupSection({
         className={cn(
           "group relative mx-3 flex items-center justify-between rounded-2xl px-4 py-3 text-[14px] font-medium transition-all",
           "w-[calc(100%-24px)]",
-          hasActiveChild
-            ? "text-accent-text"
-            : "text-text-secondary hover:bg-black/5 hover:text-text-primary dark:hover:bg-white/5"
+          // same pill as an open top-level page while the group is folded; when open, the pill moves to the sub-page
+          hasActiveChild && !expanded
+            ? "bg-surface text-accent-text shadow-sm"
+            : hasActiveChild
+              ? "font-semibold text-text-primary hover:bg-black/5 dark:hover:bg-white/5"
+              : "text-text-secondary hover:bg-black/5 hover:text-text-primary dark:hover:bg-white/5"
         )}
       >
         <span className="flex min-w-0 items-center gap-3">
@@ -85,7 +88,8 @@ function NavGroupSection({
         </span>
         <ChevronDown
           className={cn(
-            "size-4 shrink-0 text-text-tertiary transition-transform",
+            "size-4 shrink-0 transition-transform",
+            hasActiveChild && !expanded ? "text-accent-text" : "text-text-tertiary",
             !expanded && "-rotate-90"
           )}
         />
@@ -101,7 +105,7 @@ function NavGroupSection({
                 className={cn(
                   "block truncate rounded-lg px-3 py-2 text-[13px] transition-colors",
                   active
-                    ? "font-medium text-accent-text"
+                    ? "bg-surface font-medium text-accent-text shadow-sm"
                     : "text-text-tertiary hover:text-text-primary"
                 )}
               >
@@ -167,9 +171,10 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "sticky top-3 ml-3 my-3 hidden h-[calc(100vh-24px)] shrink-0 flex-col rounded-3xl bg-surface-elevated border border-border-subtle transition-[width] duration-200 md:flex isolate overflow-hidden",
+        "app-sidebar sticky top-3 ml-3 my-3 hidden h-[calc(100vh-24px)] shrink-0 flex-col rounded-3xl bg-surface-elevated border border-border-subtle transition-[width] duration-200 md:flex isolate overflow-hidden",
         collapsed ? "w-19" : "w-[260px]"
       )}
+      data-collapsed={collapsed || undefined}
     >
       {/* Girih as on the public pages, in the empty lower part of the sidebar,
           fading out before the menu items. On/off and colour: Settings → Preferences. */}

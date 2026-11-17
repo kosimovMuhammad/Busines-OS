@@ -40,6 +40,7 @@ export function BranchFormSheet({
   const [country, setCountry] = useState("");
   const [timezone, setTimezone] = useState("");
   const [isHeadquarters, setIsHeadquarters] = useState(false);
+  const [target, setTarget] = useState("");
 
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
@@ -51,10 +52,12 @@ export function BranchFormSheet({
       setCountry(branch?.country ?? "");
       setTimezone(branch?.timezone ?? "");
       setIsHeadquarters(branch?.isHeadquarters ?? false);
+      setTarget(branch?.monthlyRevenueTarget ? String(branch.monthlyRevenueTarget) : "");
     }
   }
 
-  const canSubmit = name.trim().length >= 2;
+  const targetValue = target.trim() === "" ? 0 : Number(target.replace(/s/g, "").replace(",", "."));
+  const canSubmit = name.trim().length >= 2 && Number.isFinite(targetValue) && targetValue >= 0;
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
@@ -65,6 +68,8 @@ export function BranchFormSheet({
       country: country.trim() || undefined,
       timezone: timezone.trim() || undefined,
       isHeadquarters,
+      // 0 removes the plan; the dashboard then shows no "к плану" bar for this branch.
+      monthlyRevenueTarget: targetValue,
     };
     try {
       if (isEdit && branch) {
@@ -126,6 +131,21 @@ export function BranchFormSheet({
               onChange={(e) => setTimezone(e.target.value)}
               placeholder="Asia/Dushanbe"
             />
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="branch-target" className="text-xs font-medium text-text-tertiary uppercase">
+              {t("monthlyTarget")}
+            </label>
+            <input
+              id="branch-target"
+              inputMode="decimal"
+              className={inputClass}
+              value={target}
+              onChange={(e) => setTarget(e.target.value)}
+              placeholder="100000"
+            />
+            <p className="text-xs text-text-tertiary">{t("monthlyTargetHint")}</p>
           </div>
 
           <label className="flex items-center gap-2 text-sm text-text-secondary">

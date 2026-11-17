@@ -1,15 +1,14 @@
-import { getTranslations } from "next-intl/server";
-import { PageHeader } from "@/components/layout/page-header";
-import { AutomationContent } from "@/components/automation/automation-content";
 import { RouteGuard } from "@/components/guards/route-guard";
+import { RequireRole } from "@/components/shared/require-role";
+import { AutomationList } from "@/components/automation/automation-list";
 
-export default async function AutomationPage() {
-  const t = await getTranslations("pages.automation");
-
+// The list draws its own header (title, templates, new automation).
+export default function AutomationPage() {
   return (
     <RouteGuard module="automation">
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
-      <AutomationContent />
+      <RequireRole roles={["Owner", "Admin"]}>
+        <AutomationList />
+      </RequireRole>
     </RouteGuard>
   );
 }

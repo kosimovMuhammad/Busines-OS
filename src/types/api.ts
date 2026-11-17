@@ -286,6 +286,8 @@ export type Branch = {
   isHeadquarters: boolean;
   createdAt: string;
   updatedAt: string;
+  /** Monthly revenue plan for the dashboard; null = no plan. */
+  monthlyRevenueTarget?: number | null;
 };
 
 export type CreateBranchRequest = {
@@ -295,6 +297,8 @@ export type CreateBranchRequest = {
   country?: string;
   timezone?: string;
   isHeadquarters?: boolean;
+  /** 0 removes the plan. */
+  monthlyRevenueTarget?: number;
 };
 
 export type UpdateBranchRequest = Partial<CreateBranchRequest>;
@@ -638,21 +642,77 @@ export type CreateWorkflowRequest = {
 
 export type UpdateWorkflowRequest = Partial<CreateWorkflowRequest>;
 
-export type WorkflowExecutionsArgs = { id: string; page?: number; limit?: number };
+/** status/days narrow the run history ("errors in the last 7 days"). */
+export type WorkflowExecutionsArgs = {
+  id: string;
+  page?: number;
+  limit?: number;
+  status?: WorkflowExecutionStatus;
+  days?: number;
+};
 
 // Inferred from domain convention and the confirmed {data,page,limit,total}
 // pagination envelope - no workflow ever produced a real execution in this
 // environment (the automation engine doesn't appear to be wired up yet),
 // so the exact field set here is a best-effort guess, not verified live.
-export type WorkflowExecutionStatus = "Success" | "Failed" | "Skipped";
+export type WorkflowExecutionStatus = "Success" | "PartialFailure" | "Failed" | "Skipped";
 
+/** error: the first failed step's message (or why the run was skipped); entityType/entityId: the record that started it. */
 export type WorkflowExecution = {
   id: string;
   workflowId: string;
+  triggeredBy: "System" | "User" | "Schedule";
   status: WorkflowExecutionStatus;
   startedAt: string;
   completedAt: string | null;
-  errorMessage: string | null;
+  error?: string | null;
+  entityType?: string | null;
+  entityId?: string | null;
+  stepCount?: number;
+};
+
+// GET /workflows/overview: headline numbers + every workflow with its run stats.
+export type WorkflowOverviewStats = {
+  active: number;
+  total: number;
+  runs7d: number;
+  runsPrev7d: number;
+  successRate: number | null;
+  errors7d: number;
+  workflowsWithErrors: number;
+};
+
+export type WorkflowOverviewItem = {
+  id: string;
+  name: string;
+  description: string | null;
+  isActive: boolean;
+  createdBy: string;
+  createdByName: string | null;
+  createdAt: string;
+  updatedAt: string;
+  triggerType: WorkflowTriggerType | null;
+  entityType: string | null;
+  cronExpression: string | null;
+  nextRunAtUtc: string | null;
+  conditionCount: number;
+  actionTypes: WorkflowActionType[];
+  runCount: number;
+  runs7d: number;
+  failed7d: number;
+  lastRunAt: string | null;
+  lastStatus: WorkflowExecutionStatus | null;
+};
+
+export type WorkflowOverview = { stats: WorkflowOverviewStats; items: WorkflowOverviewItem[] };
+
+/** POST /workflows/{id}/test - a dry run, nothing is sent. problem: no_contact | needs_record | missing_user | missing_field. */
+export type WorkflowTestResult = {
+  entityType: string | null;
+  recordId: string | null;
+  recordLabel: string | null;
+  conditionsPassed: boolean;
+  actions: { type: WorkflowActionType; summary: string | null; problem: string | null }[];
 };
 
 // ---- Webhooks ----
@@ -1513,6 +1573,86 @@ export type CalendarConnectionStatus = {
 export type CalendarConnectResponse = { url: string };
 
 // ---- Analytics / Dashboard ----
+
+// GET /dashboard/home: the whole home dashboard in one response (company currency and time zone).
+export type DashboardKpiKey = "revenue" | "received" | "outstanding" | "overdue";
+export type DashboardKpi = {
+  key: DashboardKpiKey;
+  value: number;
+  /** vs the previous month; null when there is nothing to compare with */
+  changePercent: number | null;
+  count: number;
+  /** last 8 weeks, oldest first */
+  trend: number[];
+};
+export type DashboardMonth = { period: string; revenue: number; paid: number };
+export type DashboardFunnelDeal = { id: string; title: string; client: string | null; value: number };
+export type DashboardFunnelStage = { stage: string; value: number; count: number; topDeals: DashboardFunnelDeal[] };
+export type DashboardBranch = { id: string; name: string; revenue: number; target: number | null; percent: number | null };
+export type DashboardMeeting = {
+  id: string;
+  title: string;
+  startAt: string;
+  endAt: string;
+  client: string | null;
+  contactName: string | null;
+  ownerName: string | null;
+  location: string | null;
+  description: string | null;
+  dealId: string | null;
+  branchName: string | null;
+  status: string;
+};
+export type DashboardMyTask = { id: string; title: string; dueDate: string | null; priority: string; overdue: boolean };
+export type DashboardOverdueInvoice = {
+  id: string;
+  number: string;
+  client: string;
+  amount: number;
+  daysOverdue: number;
+  lastRemindedAt: string | null;
+};
+export type DashboardActivityKind = "payment" | "deal" | "task" | "message" | "contract";
+export type DashboardActivity = {
+  kind: DashboardActivityKind;
+  group: "money" | "deals" | "team";
+  title: string;
+  subtitle: string | null;
+  amount: number | null;
+  channel: string | null;
+  entityId: string;
+  at: string;
+};
+export type DashboardHome = {
+  currency: string;
+  timeZone: string;
+  greeting: { meetingsToday: number; overdueInvoices: number; forecast: number };
+  kpis: DashboardKpi[];
+  revenue: { total: number; changePercent: number | null; months: DashboardMonth[] };
+  forecast: {
+    amount: number;
+    growthPercent: number | null;
+    confidencePercent: number;
+    dealsCount: number;
+    finalStageDeals: number;
+    repeatClients: number;
+    topClient: string | null;
+  };
+  funnel: { openValue: number; conversionPercent: number; stages: DashboardFunnelStage[] };
+  branches: DashboardBranch[];
+  meetings: DashboardMeeting[];
+  tasks: {
+    total: number;
+    byStatus: Record<string, number>;
+    byPriority: Record<string, number>;
+    overdue: number;
+    myToday: DashboardMyTask[];
+  };
+  finance: { paid: number; outstanding: number; overdue: number; overdueInvoices: DashboardOverdueInvoice[] };
+  activity: DashboardActivity[];
+  footer: { contacts: number; openTasks: number; timeTodaySec: number };
+};
+export type InvoiceRemindResult = { channel: "email" | "whatsapp"; remindedAt: string };
 
 export type DashboardOverview = {
   contactsCount: number;

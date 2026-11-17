@@ -218,6 +218,195 @@
         "title": "30-Day Forecast",
         "confidence": "Confidence",
         "summary": "Weighted by open deal stages and invoices due within 30 days"
+      },
+      "home": {
+        "allBranches": "All branches",
+        "overview": "Overview",
+        "branch": "Branch",
+        "customize": "Customize",
+        "customizeHint": "Blocks to show",
+        "widgets": {
+          "revenue": "Revenue",
+          "forecast": "30-day forecast",
+          "funnel": "Sales funnel",
+          "meetings": "Meetings",
+          "tasks": "Tasks",
+          "finance": "Finance",
+          "activity": "Recent activity"
+        },
+        "greeting": {
+          "morning": "Good morning, {name}",
+          "day": "Good afternoon, {name}",
+          "evening": "Good evening, {name}",
+          "night": "Good night, {name}",
+          "morningAnon": "Good morning",
+          "dayAnon": "Good afternoon",
+          "eveningAnon": "Good evening",
+          "nightAnon": "Good night"
+        },
+        "summary": "Today: {meetings, plural, =0 {no meetings} one {# meeting} other {# meetings}}, {overdue, plural, =0 {no overdue invoices} one {# invoice overdue} other {# invoices overdue}}, 30-day forecast —",
+        "actions": {
+          "deal": "Deal",
+          "task": "Task",
+          "invoice": "Invoice",
+          "askAi": "Ask AI"
+        },
+        "error": {
+          "title": "Couldn't load the dashboard",
+          "body": "Check your connection and try again.",
+          "oldApi": "The API server is out of date: restart it to get the new dashboard.",
+          "retry": "Retry"
+        },
+        "menu": {
+          "label": "Actions",
+          "report": "Open report",
+          "export": "Export",
+          "hide": "Hide"
+        },
+        "kpi": {
+          "revenue": {
+            "title": "Revenue",
+            "caption": "{count, plural, =0 {no won deals} one {# won deal} other {# won deals}}"
+          },
+          "received": {
+            "title": "Received this month",
+            "caption": "{count, plural, =0 {no payments yet} one {# paid invoice} other {# paid invoices}}"
+          },
+          "outstanding": {
+            "title": "To be paid",
+            "caption": "{count, plural, =0 {nothing waiting} one {# invoice awaiting payment} other {# invoices awaiting payment}}"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "caption": "{count, plural, =0 {everything paid on time} one {# needs attention today} other {# need attention today}}"
+          }
+        },
+        "revenue": {
+          "title": "Revenue",
+          "subtitle": "{branch} · 12 months",
+          "revenue": "Revenue",
+          "paid": "Paid",
+          "empty": "No data for the last 12 months yet."
+        },
+        "forecast": {
+          "title": "30-day forecast",
+          "subtitle": "Open deals and invoices due",
+          "subtitleAi": "Business AI · Deals in the final stage",
+          "confidence": "Confidence",
+          "basis": "{deals, plural, one {# deal} other {# deals}} · {clients, plural, =0 {no repeat clients} one {# repeat client} other {# repeat clients}}",
+          "growth": "Expected growth of {percent}%.",
+          "decline": "Expected decline of {percent}%.",
+          "finalStage": "{count, plural, one {# deal in the final stage} other {# deals in the final stage}}",
+          "repeatClient": "regular payments from “{client}”",
+          "drivers": "{list}.",
+          "noStory": "The forecast counts open deals (weighted by probability) and invoices due.",
+          "more": "More in AI"
+        },
+        "funnel": {
+          "title": "Sales funnel",
+          "subtitle": "30 days",
+          "inWork": "In progress",
+          "conversion": "Conversion",
+          "empty": "No deals yet.",
+          "deals": "{count, plural, one {# deal} other {# deals}}",
+          "branches": "Branches",
+          "toPlan": "vs plan",
+          "setPlan": "Set a monthly plan for branches",
+          "lagging": "{name} is behind plan · {percent}%",
+          "stages": {
+            "Lead": "New",
+            "Qualified": "Qualified",
+            "Proposal": "Proposal",
+            "Negotiation": "Negotiation",
+            "Won": "Won",
+            "Lost": "Lost"
+          }
+        },
+        "meetings": {
+          "title": "Meetings",
+          "subtitle": "Today",
+          "empty": "No meetings today.",
+          "inMinutes": "in {minutes} min",
+          "now": "happening now",
+          "join": "Join",
+          "open": "Open"
+        },
+        "meetingDialog": {
+          "title": "Meeting",
+          "client": "Client",
+          "contact": "Contact",
+          "owner": "Owner",
+          "time": "Time",
+          "place": "Place",
+          "branch": "Branch",
+          "notes": "Notes",
+          "deal": "Deal",
+          "calendar": "Open calendar"
+        },
+        "tasks": {
+          "title": "Tasks",
+          "subtitle": "30 days",
+          "status": {
+            "Todo": "To do",
+            "InProgress": "In progress",
+            "Completed": "Done"
+          },
+          "priority": {
+            "Low": "Low",
+            "Medium": "Medium",
+            "High": "High",
+            "Urgent": "Urgent"
+          },
+          "myToday": "My tasks for today",
+          "emptyMine": "No tasks for today.",
+          "completed": "Task completed",
+          "markDone": "Mark “{title}” as done"
+        },
+        "finance": {
+          "title": "Finance",
+          "subtitle": "30 days",
+          "paid": "Paid",
+          "outstanding": "To be paid",
+          "overdue": "Overdue",
+          "empty": "No overdue invoices.",
+          "daysOverdue": "{days} days overdue",
+          "remind": "Remind",
+          "reminded": "Reminded",
+          "sent": "Reminder sent ({channel})",
+          "noChannel": "Couldn't remind: the client has no e-mail or phone, or Gmail/Outlook and WhatsApp aren't connected."
+        },
+        "activity": {
+          "title": "Recent activity",
+          "subtitle": "30 days",
+          "tabs": {
+            "all": "All",
+            "money": "Money",
+            "deals": "Deals",
+            "team": "Team"
+          },
+          "kinds": {
+            "payment": "Invoice paid",
+            "deal": "New deal",
+            "task": "Task completed",
+            "message": "New message",
+            "contract": "Contract signed"
+          },
+          "empty": "No activity in the last 30 days."
+        },
+        "footer": {
+          "contacts": "Contacts",
+          "openTasks": "Open tasks",
+          "timeToday": "Time today",
+          "duration": "{hours} h {minutes} min",
+          "unread": "Unread"
+        },
+        "aiDialog": {
+          "title": "More in AI",
+          "subtitle": "{branch} · 30 days",
+          "placeholder": "Ask about the forecast…",
+          "send": "Ask",
+          "defaultQuestion": "Explain the 30-day sales forecast and what to do to hit it"
+        }
       }
     },
     "contacts": {
@@ -328,11 +517,6 @@
         "mine": "Mine",
         "archive": "Archive"
       },
-      "stats": {
-        "total": "Total contacts",
-        "unassigned": "Unassigned on page",
-        "withEmail": "With email on page"
-      },
       "import": "Import",
       "importDone": "Imported: {imported}, skipped: {skipped}",
       "emptyTab": "No contacts in this section.",
@@ -347,7 +531,6 @@
       },
       "quickAdd": {
         "placeholder": "Quick add: Shahrom Nazarov +992 90 123 45 67 shahrom@mail.tj",
-        "enter": "Enter",
         "name": "Name: {value}",
         "phone": "Phone: {value}",
         "email": "Email: {value}",
@@ -552,12 +735,6 @@
         "done": "Done",
         "archive": "Archive"
       },
-      "stats": {
-        "todo": "To do",
-        "inProgress": "In progress",
-        "overdue": "Overdue",
-        "doneWeek": "Done this week"
-      },
       "filters": {
         "search": "Search by title or description",
         "status": "Status",
@@ -597,8 +774,7 @@
         "exportFailed": "Export failed"
       },
       "quick": {
-        "placeholder": "New task, e.g. Call Farzon tomorrow 11:00",
-        "enter": "Enter",
+        "placeholder": "New task: “call Farzon tomorrow 11:00”",
         "assigneeMe": "Assignee: me",
         "priorityChip": "Priority: {value}"
       },
@@ -644,7 +820,6 @@
         "cancel": "Cancel"
       },
       "today": {
-        "summary": "{today, plural, one {# task} other {# tasks}} for today, {overdue} overdue",
         "overdue": "Overdue",
         "today": "Today",
         "important": "No due date, but important",
@@ -939,154 +1114,75 @@
     "ai": {
       "title": "AI Hub",
       "subtitle": "Assistant, customer replies, analytics and forecasts on your data",
-      "tabs": {
-        "query": "Ask",
-        "draftEmail": "Draft Email",
-        "quotation": "Quotation",
-        "forecast": "Forecast",
-        "assistant": "Assistant"
-      },
-      "query": {
-        "empty": "Ask a question about your contacts, deals, or revenue.",
-        "placeholder": "Show clients who haven't replied in 14 days...",
-        "send": "Ask",
-        "working": "AI is working...",
-        "failed": "AI features are being activated. Try again later."
-      },
-      "draftEmail": {
-        "contact": "Contact",
-        "selectContact": "Select a contact",
-        "context": "Context (optional)",
-        "contextPlaceholder": "e.g. follow up about the unpaid invoice",
-        "draft": "Draft Email",
-        "working": "AI is working...",
-        "failed": "AI features are being activated. Try again later.",
-        "subject": "Subject",
-        "body": "Body",
-        "openInEmail": "Open in Email compose",
-        "copy": "Copy",
-        "copied": "Copied",
-        "copyFailed": "Could not copy"
-      },
-      "quotation": {
-        "deal": "Deal",
-        "selectDeal": "Select a deal",
-        "items": "Line items",
-        "description": "Description",
-        "quantity": "Qty",
-        "unitPrice": "Unit price",
-        "addItem": "Add item",
-        "removeItem": "Remove item",
-        "subtotal": "Subtotal",
-        "generate": "Generate Quotation",
-        "working": "AI is working...",
-        "failed": "Quotation generation isn't available yet. Try again later.",
-        "tryAgain": "Try again",
-        "total": "Total",
-        "download": "Download quotation"
-      },
-      "forecast": {
-        "title": "Revenue forecast",
-        "period": "Period",
-        "confidence": "Confidence",
-        "topExpected": "Top expected payments",
-        "empty": "No expected payments for this period."
-      },
-      "assistant": {
-        "empty": "Ask the AI assistant anything about your business.",
-        "placeholder": "Type a message...",
-        "send": "Send",
-        "messageFailed": "AI features are being activated. Try again later."
-      },
-      "upgradeRequired": {
-        "title": "AI features require the Pro plan",
-        "description": "Ask questions, draft emails, generate quotations, and forecast revenue with AI. Upgrade your plan to unlock these tools.",
-        "cta": "Upgrade to Pro"
-      },
       "hub": {
         "navLabel": "AI tools",
-        "tools": {
-          "overview": {
-            "title": "Overview",
-            "description": "All AI tools and recent activity"
-          },
-          "assistant": {
-            "title": "Assistant",
-            "description": "Ask about sales, customers and tasks — answers from your data"
-          },
-          "query": {
-            "title": "Ask your data",
-            "description": "A plain-language question — numbers, a chart and a table from the database"
-          },
-          "reply": {
-            "title": "Smart reply",
-            "description": "Three reply options for a customer in the tone you choose"
-          },
-          "summary": {
-            "title": "Chat summary",
-            "description": "A short recap of a chat, the customer's mood and next steps"
-          },
-          "email": {
-            "title": "Customer email",
-            "description": "An email draft based on your history with the customer"
-          },
-          "quotation": {
-            "title": "Quotation",
-            "description": "A PDF quotation for a deal with your line items"
-          },
-          "forecast": {
-            "title": "Sales forecast",
-            "description": "Expected revenue from deals, invoices and payment history"
-          },
-          "usage": {
-            "title": "AI usage",
-            "description": "Requests, tokens and cost this month"
-          }
-        },
         "overview": {
-          "badge": "AI for your business",
-          "title": "What shall we do today?",
-          "subtitle": "AI sees your deals, invoices, payments and chats and answers with real numbers.",
-          "askAssistant": "Ask the assistant",
-          "askData": "Ask your data",
-          "requests": "Requests",
-          "tokens": "Tokens",
-          "cost": "Cost",
-          "thisMonth": "this month",
-          "recentChats": "Recent assistant chats",
+          "greeting": "How can I help today, {name}?",
+          "greetingNoName": "How can I help today?",
+          "askPlaceholder": "Ask anything about your business...",
+          "recentChats": "Recent chats",
           "noChats": "No chats yet",
-          "recentQuestions": "Recent data questions",
-          "noQuestions": "No questions yet"
+          "requests": "requests"
         },
         "assistant": {
           "newChat": "New chat",
+          "recent": "Recent chats",
           "noChats": "Your chats will appear here",
           "untitled": "Untitled",
+          "emptyTitle": "What shall we ask your business?",
           "suggestions": [
-            "What is this month's revenue?",
-            "Which invoices are unpaid?",
-            "What tasks are due today?",
-            "Compare branch revenue"
-          ]
+            "Which deals are stuck in Proposal?",
+            "Which customers haven't paid for over 30 days?",
+            "Compare branch revenue this month",
+            "Plan tomorrow's calls"
+          ],
+          "placeholder": "Ask about deals, customers, money...",
+          "send": "Send",
+          "thinking": "Thinking...",
+          "failed": "The AI could not answer. Please try again."
         },
         "query": {
           "placeholder": "For example: revenue by month for six months",
           "ask": "Ask",
-          "empty": "Ask a question or pick an example above",
+          "empty": "Ask a question — the AI computes it from your database and shows a chart and a table",
           "working": "Crunching your data...",
           "failed": "Could not answer this question. Try rephrasing it.",
           "timeout": "The AI is taking too long. Please try again.",
-          "csv": "Download CSV",
+          "view": "View",
+          "chart": "Chart",
+          "table": "Table",
+          "csv": "Export CSV",
           "noRows": "No data for this period.",
           "recent": "Recent questions",
           "noRecent": "No questions yet",
           "examples": [
-            "Revenue by month for six months",
-            "Revenue by branch",
-            "Top 10 customers",
-            "Unpaid invoices",
-            "Deals by stage"
-          ]
+            "Revenue by month",
+            "Top 5 customers",
+            "Average check",
+            "Unpaid invoices"
+          ],
+          "badges": {
+            "period": "Period: {value}",
+            "groupBy": "Grouped by: {value}",
+            "months": "{count} mo",
+            "days": "{count} d",
+            "moreThan": "over {value}",
+            "metric": {
+              "revenue": "Revenue",
+              "average_check": "Average check",
+              "receivables": "Receivables",
+              "deals": "Deals",
+              "won_deals": "Won deals",
+              "contacts": "Customers"
+            },
+            "grouping": {
+              "month": "month",
+              "branch": "branch",
+              "client": "customer",
+              "stage": "stage",
+              "employee": "employee"
+            }
+          }
         },
         "picker": {
           "search": "Search chats",
@@ -1094,23 +1190,25 @@
           "error": "Could not load chats"
         },
         "reply": {
-          "pickChat": "Pick a chat on the left",
+          "pickChat": "Pick a chat on the left — the AI will suggest three replies",
           "tone": "Tone",
           "tones": {
-            "friendly": "Friendly",
-            "formal": "Formal",
+            "polite": "Polite",
             "short": "Short",
-            "sales": "Sales"
+            "formal": "Formal",
+            "tajik": "In Tajik",
+            "russian": "In Russian"
           },
           "toneInstruction": {
-            "friendly": "Friendly, warm tone",
-            "formal": "Formal, polite tone",
+            "polite": "Polite and friendly",
             "short": "Very short, one or two sentences",
-            "sales": "Gently move the customer towards buying"
+            "formal": "Formal business tone",
+            "tajik": "Reply in Tajik",
+            "russian": "Reply in Russian"
           },
-          "extraPlaceholder": "Extra (optional): e.g. offer a 5% discount",
-          "generate": "Suggest a reply",
-          "again": "Other options",
+          "extraPlaceholder": "Instruction (optional): mention free delivery",
+          "generate": "Replies",
+          "variant": "Option {n}",
           "insert": "Insert into chat",
           "copy": "Copy",
           "copied": "Copied",
@@ -1120,9 +1218,11 @@
           "failed": "Could not prepare a reply. Please try again."
         },
         "summary": {
-          "pickChat": "Pick a chat on the left",
-          "generate": "Summarize",
-          "again": "Refresh summary",
+          "client": "Customer",
+          "conversation": "Conversation",
+          "noChats": "No chats",
+          "generate": "Summary",
+          "hint": "Pick a customer and a conversation — the AI pulls out the gist, the mood and the tasks",
           "nothing": "This chat has no messages yet.",
           "rateLimited": "Request limit reached. Try again in a minute.",
           "failed": "Could not summarize. Please try again.",
@@ -1131,16 +1231,68 @@
             "Neutral": "Neutral",
             "Negative": "Negative"
           },
-          "messages": "{count, plural, one {# message} other {# messages}}",
-          "nextSteps": "Next steps",
+          "messages": "{count, plural, one {# message} other {# messages}} in the conversation",
+          "tasks": "Tasks",
           "noTasks": "No action needed",
           "createTask": "Create task",
           "added": "Added",
           "taskCreated": "Task created",
-          "followUp": "Follow up",
+          "followUp": "Follow-up: {date}",
           "addToCalendar": "Add to calendar",
           "meetingTitle": "Follow up: {name}",
           "meetingCreated": "Meeting added to the calendar"
+        },
+        "email": {
+          "contact": "Customer",
+          "selectContact": "Pick a customer",
+          "contextPlaceholder": "What is it about: a gentle reminder to pay the invoice",
+          "presets": {
+            "payment": "Payment reminder",
+            "thanks": "Thank you",
+            "offer": "New offer",
+            "apology": "Sorry for the delay"
+          },
+          "presetText": {
+            "payment": "Gently remind them to pay the invoice",
+            "thanks": "Thank them for the purchase and the partnership",
+            "offer": "Offer a new product or service",
+            "apology": "Apologize for the delivery delay"
+          },
+          "write": "Write",
+          "hint": "Pick a customer and a topic — the AI writes the email using your history",
+          "working": "The AI is writing...",
+          "failed": "Could not write the email.",
+          "retry": "Retry",
+          "to": "To",
+          "subject": "Subject",
+          "copy": "Copy",
+          "copied": "Copied",
+          "copyFailed": "Could not copy",
+          "openInEmail": "Open in email",
+          "regenerate": "Regenerate"
+        },
+        "quotation": {
+          "deal": "Deal",
+          "selectDeal": "Pick a deal",
+          "item": "Item",
+          "itemPlaceholder": "Product or service name",
+          "qty": "Qty",
+          "price": "Price",
+          "sum": "Amount",
+          "addItem": "Item",
+          "removeItem": "Remove item",
+          "generate": "Create quotation",
+          "working": "Building the PDF...",
+          "failed": "Could not create the quotation. Please try again.",
+          "number": "Quotation",
+          "for": "For",
+          "noDeal": "Pick a deal",
+          "total": "Total",
+          "download": "Download PDF",
+          "send": "Send to customer",
+          "previewHint": "The preview updates as you type; the PDF appears after “Create quotation”.",
+          "emailSubject": "Quotation — {company}",
+          "emailBody": "Hello!\n\nHere is our quotation: {link}\n\nHappy to answer any questions."
         },
         "forecast": {
           "period": "Period",
@@ -1150,17 +1302,88 @@
             "quarter": "Quarter",
             "year": "Year"
           },
-          "expected": "Expected revenue for the {period}",
+          "expected": "Expected revenue · {period}",
           "vsLast": "vs last period",
-          "confidence": "Confidence",
-          "range": "Range: {low} — {high}",
-          "history": "History and forecast",
+          "confidence": "confidence",
+          "range": "Range: {low} — {high} {currency}",
           "next": "Forecast",
+          "actual": "Actual",
+          "band": "Range",
           "topExpected": "Expected payments",
           "empty": "No expected payments for this period.",
           "failed": "Could not build the forecast.",
           "retry": "Retry"
+        },
+        "usage": {
+          "requests": "Requests",
+          "tokens": "Tokens",
+          "cost": "Cost",
+          "tool": "Tool",
+          "empty": "No AI usage this month yet.",
+          "failed": "Could not load usage.",
+          "retry": "Retry",
+          "endpoints": {
+            "assistant": "Assistant",
+            "reply": "Smart reply",
+            "query": "Data",
+            "email": "Emails",
+            "quotation": "Quotes",
+            "forecast": "Forecast",
+            "summary": "Summary"
+          }
+        },
+        "tools": {
+          "overview": {
+            "title": "Overview",
+            "hint": "All tools",
+            "description": "All AI tools and recent activity"
+          },
+          "assistant": {
+            "title": "Assistant",
+            "hint": "Talk about your business",
+            "description": "Ask about sales, customers and tasks — answers from your data"
+          },
+          "query": {
+            "title": "Ask your data",
+            "hint": "Numbers in words",
+            "description": "A plain-language question — numbers, a chart and a table from the database"
+          },
+          "reply": {
+            "title": "Smart reply",
+            "hint": "3 reply options",
+            "description": "Three reply options for a customer in the tone you choose"
+          },
+          "summary": {
+            "title": "Chat summary",
+            "hint": "Gist and tasks",
+            "description": "A recap of a chat, the customer's mood and next steps"
+          },
+          "email": {
+            "title": "Customer email",
+            "hint": "Ready-made text",
+            "description": "An email draft based on your history with the customer"
+          },
+          "quotation": {
+            "title": "Quotation",
+            "hint": "A quote in a minute",
+            "description": "A PDF quotation for a deal with your line items"
+          },
+          "forecast": {
+            "title": "Sales forecast",
+            "hint": "Money ahead",
+            "description": "Expected revenue from deals, invoices and payment history"
+          },
+          "usage": {
+            "title": "AI usage",
+            "hint": "Requests and costs",
+            "description": "Requests, tokens and cost this month"
+          }
         }
+      },
+      "upgradeRequired": {
+        "title": "AI features require the Pro plan",
+        "description": "Ask questions, draft emails, generate quotations, and forecast revenue with AI. Upgrade your plan to unlock these tools.",
+        "cta": "Upgrade to Pro"
       }
     },
     "invoices": {
@@ -1469,91 +1692,396 @@
     },
     "automation": {
       "title": "Automation",
-      "subtitle": "Automate repetitive work with workflows and webhooks",
+      "subtitle": "Let the routine run itself",
+      "chips": {
+        "schedule": "On schedule",
+        "conditions": "{count, plural, one {# condition} other {# conditions}}"
+      },
+      "entities": {
+        "Deal": "Deal",
+        "Contact": "Contact",
+        "TaskItem": "Task",
+        "Invoice": "Invoice"
+      },
+      "actionShort": {
+        "CreateTask": "Task",
+        "AssignOwner": "Manager",
+        "SendNotification": "Notification",
+        "SendEmail": "Email",
+        "SendWhatsAppMessage": "WhatsApp",
+        "UpdateField": "Field"
+      },
+      "triggers": {
+        "RecordCreated": {
+          "title": "Record created"
+        },
+        "RecordUpdated": {
+          "title": "Record updated"
+        },
+        "RecordStatusChanged": {
+          "title": "Status changed"
+        },
+        "TimeBased": {
+          "title": "On schedule"
+        },
+        "FieldValueMatches": {
+          "title": "Field matches"
+        }
+      },
+      "actions": {
+        "CreateTask": {
+          "title": "Create a task"
+        },
+        "AssignOwner": {
+          "title": "Assign a manager"
+        },
+        "SendNotification": {
+          "title": "Send a notification"
+        },
+        "SendEmail": {
+          "title": "Send an email"
+        },
+        "SendWhatsAppMessage": {
+          "title": "Send WhatsApp"
+        },
+        "UpdateField": {
+          "title": "Update a field"
+        }
+      },
+      "operators": {
+        "Equals": "equals",
+        "NotEquals": "does not equal",
+        "GreaterThan": "greater than",
+        "LessThan": "less than",
+        "Contains": "contains",
+        "IsEmpty": "is empty",
+        "IsNotEmpty": "is filled"
+      },
+      "fields": {
+        "Deal": {
+          "Value": "Amount",
+          "Stage": "Stage",
+          "Probability": "Probability",
+          "Title": "Title"
+        },
+        "Contact": {
+          "FirstName": "First name",
+          "Email": "Email",
+          "Phone": "Phone",
+          "CompanyName": "Company"
+        },
+        "TaskItem": {
+          "Status": "Status",
+          "Priority": "Priority",
+          "Title": "Title"
+        },
+        "Invoice": {
+          "Amount": "Amount",
+          "Status": "Status"
+        }
+      },
+      "values": {
+        "Lead": "Lead",
+        "Qualified": "Qualified",
+        "Proposal": "Proposal",
+        "Negotiation": "Negotiation",
+        "Won": "Won",
+        "Lost": "Lost",
+        "Todo": "To do",
+        "InProgress": "In progress",
+        "Completed": "Completed",
+        "Archived": "Archived",
+        "Low": "Low",
+        "Medium": "Medium",
+        "High": "High",
+        "Urgent": "Urgent",
+        "Draft": "Draft",
+        "Sent": "Sent",
+        "Paid": "Paid",
+        "Overdue": "Overdue",
+        "Cancelled": "Cancelled"
+      },
+      "cities": {
+        "Dushanbe": "Dushanbe",
+        "Tashkent": "Tashkent",
+        "Almaty": "Almaty",
+        "Moscow": "Moscow"
+      },
+      "list": {
+        "menu": "Actions",
+        "edit": "Open",
+        "history": "Run history",
+        "delete": "Delete",
+        "neverRan": "Has not run yet",
+        "turnedOn": "Automation turned on",
+        "turnedOff": "Automation turned off",
+        "webhooks": "Webhooks",
+        "templates": "Templates",
+        "create": "New automation",
+        "stats": {
+          "active": "Active scenarios",
+          "activeHint": "Running right now",
+          "runs": "Runs in 7 days",
+          "runsHint": "vs. the previous week",
+          "success": "Success rate",
+          "noRuns": "No runs yet",
+          "stable": "Stable, as it should be",
+          "unstable": "Some runs failed — check the history",
+          "errors": "Errors in 7 days",
+          "needAttention": "{count, plural, one {# scenario needs} other {# scenarios need}} attention",
+          "noErrors": "Everything runs without errors"
+        },
+        "filterLabel": "Filter",
+        "filters": {
+          "all": "All",
+          "active": "Active",
+          "off": "Off",
+          "errors": "With errors"
+        },
+        "search": "Search automations...",
+        "view": {
+          "grid": "Cards",
+          "list": "List"
+        },
+        "loadFailed": "Could not load automations.",
+        "retry": "Retry",
+        "emptyTitle": "No automations yet — start from a template",
+        "nothingFound": "Nothing found",
+        "toggle": "Turn “{name}” on or off",
+        "runs": "{count, plural, one {# run} other {# runs}}",
+        "background": "Automations run in the background. You can focus on what matters.",
+        "banner": {
+          "title": "Less routine. More possibilities.",
+          "text": "Ready-made scenarios for sales, finance and your team.",
+          "cta": "Browse templates"
+        }
+      },
+      "history": {
+        "title": "Run history",
+        "subtitle": "{name} · last 7 days",
+        "tabs": {
+          "all": "All",
+          "Success": "Succeeded",
+          "Failed": "Errors",
+          "PartialFailure": "Partial"
+        },
+        "emptyTitle": "No runs yet",
+        "emptyText": "The history appears after the first run.",
+        "status": {
+          "Success": "Succeeded",
+          "Failed": "Failed",
+          "PartialFailure": "Partly done",
+          "Skipped": "Skipped"
+        },
+        "source": {
+          "System": "Event",
+          "User": "Manual",
+          "Schedule": "Schedule"
+        },
+        "entity": {
+          "Deal": "Deal",
+          "Contact": "Contact",
+          "TaskItem": "Task",
+          "Invoice": "Invoice"
+        }
+      },
+      "templates": {
+        "title": "Start from a ready-made scenario",
+        "subtitle": "Proven ideas for your team's everyday processes.",
+        "use": "Use template",
+        "categories": {
+          "sales": "Sales",
+          "finance": "Finance",
+          "clients": "Customers",
+          "team": "Team"
+        },
+        "items": {
+          "newLead": {
+            "title": "New lead — in safe hands",
+            "description": "Assign a manager and create a task for the first contact.",
+            "task": "Contact the customer: {{deal.title}}"
+          },
+          "paymentReminder": {
+            "title": "Payments without extra reminders",
+            "description": "Remind about an overdue invoice with a WhatsApp message.",
+            "message": "Hello! A reminder about invoice #{{invoice.invoiceNumber}} for {{invoice.amount}} TJS. Thank you!"
+          },
+          "dealWon": {
+            "title": "A win everyone hears about",
+            "description": "Notify the team when a deal is closed won.",
+            "notification": "Deal won 🎉"
+          },
+          "onboarding": {
+            "title": "From contract to onboarding",
+            "description": "Create an onboarding task once a deal is won.",
+            "task": "Customer onboarding: {{deal.title}}"
+          },
+          "bigDeal": {
+            "title": "Key customer — special attention",
+            "description": "Notify the manager about deals over 10,000 TJS.",
+            "notification": "Big deal",
+            "emailSubject": "Thank you for your interest!",
+            "emailBody": "Hello! Your personal manager will contact you shortly."
+          },
+          "weeklyPlan": {
+            "title": "Weekly sales plan",
+            "description": "Every Monday at 09:00 — a new task for the team.",
+            "task": "Weekly sales plan"
+          },
+          "welcome": {
+            "title": "Welcome",
+            "description": "A welcome message for new contacts.",
+            "message": "Hi {{contact.firstName}}! Nice to meet you — write here if you have any questions.",
+            "emailSubject": "Welcome!"
+          }
+        }
+      },
+      "editor": {
+        "back": "All automations",
+        "loadFailed": "Could not load the automation.",
+        "newTitle": "New automation",
+        "name": "Name",
+        "description": "Description",
+        "descriptionPlaceholder": "A new scenario for your team",
+        "notSaved": "Not saved yet",
+        "unsaved": "Unsaved changes",
+        "allSaved": "All changes saved",
+        "active": "Automation on",
+        "test": "Test run",
+        "saveFirst": "Save your changes first",
+        "history": "Run history",
+        "save": "Save",
+        "fixProblems": "Fill in the highlighted fields",
+        "saved": "Saved",
+        "created": "Automation created",
+        "problems": {
+          "name": "Enter a name",
+          "noActions": "Add at least one action",
+          "triggerField": "Pick a field for the trigger",
+          "conditionField": "Pick a field in every condition",
+          "assignUser": "Pick a manager in “Assign a manager”",
+          "updateField": "Pick a field in “Update a field”",
+          "taskTitle": "Enter the task title",
+          "whatsappText": "Write the WhatsApp message",
+          "emailSubject": "Enter the email subject",
+          "notificationTitle": "Enter the notification title"
+        },
+        "when": "When",
+        "if": "If",
+        "then": "Then",
+        "addStep": "Add a step",
+        "onlyCondition": "The only condition",
+        "actionMenu": "Action",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "removeAction": "Remove action",
+        "addAction": "Add action",
+        "addCondition": "Condition",
+        "anySource": "Any source",
+        "anyField": "Any field",
+        "anyStatus": "Any status",
+        "noTitle": "untitled",
+        "noText": "no text",
+        "toClient": "To the customer",
+        "nobody": "Nobody",
+        "pickUser": "Pick an employee",
+        "recordOwner": "The record's owner",
+        "panel": {
+          "trigger": "Trigger settings",
+          "conditions": "Conditions",
+          "action": "Action settings"
+        },
+        "event": "Event",
+        "recordType": "Record type",
+        "forEachRecord": "The scenario runs for every record that matches the conditions (up to 200).",
+        "watchField": "Watch field",
+        "toStatus": "New status",
+        "matchRule": "Rule",
+        "field": "Field",
+        "pickField": "Pick a field",
+        "operator": "Operator",
+        "value": "Value",
+        "repeat": "Repeat",
+        "repeats": {
+          "daily": "Every day",
+          "weekly": "Every week",
+          "monthly": "Every month"
+        },
+        "weekday": "Day of the week",
+        "weekdays": {
+          "0": "Sunday",
+          "1": "Monday",
+          "2": "Tuesday",
+          "3": "Wednesday",
+          "4": "Thursday",
+          "5": "Friday",
+          "6": "Saturday"
+        },
+        "monthDay": "Day of the month",
+        "time": "Time · {zone}",
+        "timeLabel": "Time",
+        "nextRun": "Next run: {when}",
+        "schedule": {
+          "daily": "Every day, {time}",
+          "weekly": "{day}, {time}",
+          "monthly": "Day {day}, {time}"
+        },
+        "logic": "Logic",
+        "logics": {
+          "And": "And",
+          "Or": "Or"
+        },
+        "conditionN": "Condition {n}",
+        "removeCondition": "Remove condition",
+        "taskTitle": "Task title",
+        "assignee": "Assignee",
+        "recipient": "To",
+        "notificationTitle": "Title",
+        "text": "Text",
+        "subject": "Subject",
+        "message": "Message",
+        "newValue": "New value",
+        "manager": "Manager",
+        "emailHint": "The email goes to the record's customer from the automation author's mailbox.",
+        "whatsappHint": "The message goes to the record's customer via the connected WhatsApp.",
+        "createdBy": "Created by: {name}",
+        "createdAt": "Created: {date}",
+        "updatedAt": "Updated: {date}",
+        "testResult": {
+          "title": "Test run",
+          "dry": "A dry run: nothing was sent or changed.",
+          "record": "Checked on “{name}” ({entity})",
+          "noRecord": "No matching record — only the settings were checked.",
+          "passed": "Conditions met — the actions would run",
+          "notPassed": "Conditions not met — the actions would not run for this record",
+          "problems": {
+            "no_contact": "The record has no customer to send to",
+            "needs_record": "This action needs a record",
+            "missing_user": "No employee picked",
+            "missing_field": "No field picked"
+          }
+        },
+        "ai": {
+          "button": "AI helper",
+          "title": "AI helper",
+          "text": "Describe what should happen — the AI builds the scenario. You can review and adjust it before saving.",
+          "placeholder": "For example: every Monday at 9:00 remind on WhatsApp about overdue invoices over 1000 TJS",
+          "generate": "Build scenario",
+          "applied": "Scenario built — review and save it",
+          "noPlan": "AI is available on the Pro plan",
+          "invalid": "Could not understand the request. Try describing it differently.",
+          "failed": "AI is unavailable right now. Try again later."
+        }
+      },
+      "webhooksPage": {
+        "title": "Webhooks",
+        "subtitle": "Send events to other systems",
+        "back": "All automations"
+      },
       "tabs": {
         "workflows": "Workflows",
         "webhooks": "Webhooks",
         "logs": "Logs"
-      },
-      "workflows": {
-        "create": "New Workflow",
-        "empty": "No workflows yet.",
-        "edit": "Edit",
-        "delete": "Delete",
-        "viewHistory": "View history",
-        "deleteDialog": {
-          "title": "Delete workflow?",
-          "description": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
-          "cancel": "Cancel"
-        },
-        "executions": {
-          "empty": "This workflow hasn't run yet.",
-          "status": {
-            "Success": "Success",
-            "Failed": "Failed",
-            "Skipped": "Skipped"
-          }
-        },
-        "form": {
-          "createTitle": "New Workflow",
-          "editTitle": "Edit Workflow",
-          "name": "Name",
-          "description": "Description",
-          "isActive": "Active",
-          "triggerSection": "Trigger",
-          "cronExpression": "Cron expression",
-          "conditionsSection": "Conditions",
-          "conditionFieldPlaceholder": "Field",
-          "conditionValuePlaceholder": "Value",
-          "removeCondition": "Remove condition",
-          "addCondition": "Add condition",
-          "actionsSection": "Actions",
-          "moveUp": "Move up",
-          "moveDown": "Move down",
-          "removeAction": "Remove action",
-          "addAction": "Add action",
-          "save": "Save",
-          "create": "Create"
-        },
-        "triggerType": {
-          "RecordCreated": "Record created",
-          "RecordUpdated": "Record updated",
-          "RecordStatusChanged": "Record status changed",
-          "TimeBased": "Scheduled (cron)",
-          "FieldValueMatches": "Field value matches"
-        },
-        "actionType": {
-          "SendNotification": "Send notification",
-          "SendEmail": "Send email",
-          "SendWhatsAppMessage": "Send WhatsApp message",
-          "CreateTask": "Create task",
-          "UpdateField": "Update field",
-          "AssignOwner": "Assign owner"
-        },
-        "operator": {
-          "Equals": "Equals",
-          "NotEquals": "Not equals",
-          "GreaterThan": "Greater than",
-          "LessThan": "Less than",
-          "Contains": "Contains",
-          "IsEmpty": "Is empty",
-          "IsNotEmpty": "Is not empty"
-        },
-        "logic": {
-          "And": "AND",
-          "Or": "OR"
-        },
-        "configField": {
-          "entityType": "Entity type",
-          "field": "Field",
-          "value": "Value",
-          "title": "Title",
-          "body": "Body",
-          "subject": "Subject",
-          "message": "Message",
-          "description": "Description",
-          "userId": "User"
-        }
       },
       "webhooks": {
         "create": "New Webhook",
@@ -1592,6 +2120,14 @@
           "columnStatus": "Status",
           "columnStatusCode": "Status Code",
           "columnDate": "Date"
+        }
+      },
+      "workflows": {
+        "delete": "Delete",
+        "deleteDialog": {
+          "title": "Delete workflow?",
+          "description": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
+          "cancel": "Cancel"
         }
       }
     },
@@ -2143,7 +2679,9 @@
           "timezone": "Timezone",
           "isHeadquarters": "This is the headquarters",
           "save": "Save",
-          "create": "Create"
+          "create": "Create",
+          "monthlyTarget": "Monthly plan",
+          "monthlyTargetHint": "How much money the branch should receive per month. Empty = no plan."
         },
         "deleteDialog": {
           "title": "Delete branch?",
@@ -2267,6 +2805,48 @@
         "login": "Sign-in page",
         "register": "Sign-up page",
         "landing": "Website home page"
+      },
+      "design": "Design",
+      "designHint": "How the whole app looks on this device.",
+      "designs": {
+        "classic": {
+          "name": "Classic",
+          "hint": "Light, violet accents"
+        },
+        "tajik": {
+          "name": "Tajik",
+          "hint": "Carpet, paper, madder red and saffron"
+        }
+      },
+      "tajikColors": "Tajik design colours",
+      "tajikColorsHint": "Ready colours or any of your own. Applied right away.",
+      "tajikReset": "Reset",
+      "tajikAccent": "Main colour and carpet",
+      "tajikBgLight": "Background, light theme",
+      "tajikBgDark": "Background, dark theme",
+      "tajikCustom": "Custom",
+      "tajikShade": "Shade over the carpet",
+      "tajikShades": {
+        "light": "Light",
+        "medium": "Medium",
+        "dark": "Deep"
+      },
+      "tajikAccents": {
+        "madder": "Madder",
+        "lapis": "Lapis",
+        "emerald": "Emerald",
+        "saffron": "Saffron",
+        "plum": "Plum"
+      },
+      "tajikBgs": {
+        "paper": "Paper",
+        "milk": "Milk",
+        "stone": "Stone",
+        "sky": "Sky",
+        "night": "Night",
+        "ink": "Ink",
+        "graphite": "Graphite",
+        "walnut": "Walnut"
       }
     },
     "settingsNotifications": {

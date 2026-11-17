@@ -11,7 +11,7 @@ import { AiContent } from "@/components/ai/ai-content";
 import { AiQueryPanel, parseDataAnswer, toCsv } from "@/components/ai/ai-query-panel";
 import { AiSmartReplyPanel } from "@/components/ai/ai-smart-reply-panel";
 import { AiChatSummaryPanel, followUpSlot } from "@/components/ai/ai-chat-summary-panel";
-import { AiForecastPanel } from "@/components/ai/ai-forecast-panel";
+import { AiForecastPanel, forecastChartData } from "@/components/ai/ai-forecast-panel";
 import { mockApi } from "./utils";
 
 // AI Hub: tool navigation, plan lock and the tools wired to the real endpoints.
@@ -32,7 +32,7 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn(), info: vi.fn(), success: vi.f
 // recharts needs layout measurements jsdom does not have; the numbers/table are what we assert on.
 vi.mock("recharts", () => {
   const Box = ({ children }: { children?: React.ReactNode }) => <div>{children}</div>;
-  return { ResponsiveContainer: Box, BarChart: Box, Bar: Box, Cell: () => null, CartesianGrid: () => null, XAxis: () => null, YAxis: () => null, Tooltip: () => null };
+  return { ResponsiveContainer: Box, BarChart: Box, ComposedChart: Box, Bar: Box, YAxis: () => null, Area: () => null, Line: () => null, Cell: () => null, CartesianGrid: () => null, XAxis: () => null, Tooltip: () => null };
 });
 
 afterEach(() => {
@@ -83,7 +83,7 @@ describe("AI Hub", () => {
       { match: /^GET \/ai\/query\/history\?/, body: [] },
     ]);
     renderHub(<AiContent />);
-    expect(await screen.findByText("What shall we do today?")).toBeInTheDocument();
+    expect(await screen.findByText("How can I help today, Me?")).toBeInTheDocument();
     expect(await screen.findByText("42")).toBeInTheDocument();
     expect(await screen.findByText("Revenue question")).toBeInTheDocument();
     expect(screen.getAllByText("Sales forecast").length).toBeGreaterThan(0);
@@ -105,12 +105,17 @@ describe("AI Hub", () => {
     ]);
     renderHub(<AiQueryPanel />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Revenue by branch" }));
+    await userEvent.click(screen.getByRole("button", { name: "Revenue by month" }));
 
     expect(await screen.findByText("Dushanbe leads.")).toBeInTheDocument();
+    expect(screen.getByText("Revenue")).toBeInTheDocument();
+    expect(screen.getByText("Period: 12 mo")).toBeInTheDocument();
+    expect(screen.getByText("Grouped by: branch")).toBeInTheDocument();
+    expect(screen.getByText("15,000")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: "Table" }));
     expect(screen.getByText("Khujand")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Download CSV/ })).toBeInTheDocument();
-    expect(calls.find((c) => c.method === "POST")?.body).toEqual({ question: "Revenue by branch" });
+    expect(screen.getByRole("button", { name: /Export CSV/ })).toBeInTheDocument();
+    expect(calls.find((c) => c.method === "POST")?.body).toEqual({ question: "Revenue by month" });
   });
 
   it("smart reply: sends the tone as an instruction and inserts the reply into the chat", async () => {
@@ -122,10 +127,10 @@ describe("AI Hub", () => {
 
     await userEvent.click(await screen.findByText("Anna"));
     await userEvent.click(screen.getByRole("button", { name: "Formal" }));
-    await userEvent.click(screen.getByRole("button", { name: /Suggest a reply/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Replies/ }));
 
     expect(await screen.findByText("Delivery is free.")).toBeInTheDocument();
-    expect(calls.find((c) => c.method === "POST")?.body).toEqual({ conversationId: "c1", instruction: "Formal, polite tone" });
+    expect(calls.find((c) => c.method === "POST")?.body).toEqual({ conversationId: "c1", instruction: "Formal business tone" });
 
     await userEvent.click(screen.getAllByRole("button", { name: /Insert into chat/ })[0]);
     expect(push).toHaveBeenCalledWith("/communications?c=c1&draft=Delivery+is+free.");
@@ -143,15 +148,15 @@ describe("AI Hub", () => {
     ]);
     renderHub(<AiChatSummaryPanel />);
 
-    await userEvent.click(await screen.findByText("Anna"));
-    await userEvent.click(screen.getByRole("button", { name: /Summarize/ }));
+    expect(await screen.findByRole("option", { name: "Anna" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^Summary$/ }));
 
     expect(await screen.findByText("Anna wants a sofa.")).toBeInTheDocument();
     expect(screen.getByText("Positive")).toBeInTheDocument();
-    expect(screen.getByText("6 messages")).toBeInTheDocument();
+    expect(screen.getByText("6 messages in the conversation")).toBeInTheDocument();
 
     await userEvent.click(await screen.findByRole("button", { name: /Create task/ }));
-    await waitFor(() => expect(screen.getByText("Added")).toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("button", { name: /Create task/ })).toBeNull());
     expect(calls.find((c) => c.method === "POST" && c.url.pathname === "/tasks")?.body).toMatchObject({ title: "Send the invoice", contactId: "k1" });
   });
 
@@ -162,8 +167,8 @@ describe("AI Hub", () => {
       { match: /^POST \/ai\/summarize-conversation$/, status: 422, body: { statusCode: 422, message: { code: "nothing_to_summarize", message: "x" } } },
     ]);
     renderHub(<AiChatSummaryPanel />);
-    await userEvent.click(await screen.findByText("Anna"));
-    await userEvent.click(screen.getByRole("button", { name: /Summarize/ }));
+    expect(await screen.findByRole("option", { name: "Anna" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^Summary$/ }));
     expect(await screen.findByText("This chat has no messages yet.")).toBeInTheDocument();
   });
 
@@ -180,7 +185,8 @@ describe("AI Hub", () => {
     ]);
     renderHub(<AiForecastPanel />);
 
-    expect(await screen.findByText(/\+20\.0%/)).toBeInTheDocument();
+    expect(await screen.findByText(/\+20\.0% vs last period/)).toBeInTheDocument();
+    expect(screen.getByText("30,000")).toBeInTheDocument();
     expect(screen.getByText("Anna")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: "Quarter" }));
     await waitFor(() => expect(calls.some((c) => (c.body as { period?: string })?.period === "quarter")).toBe(true));
@@ -196,6 +202,18 @@ describe("AI Hub helpers", () => {
 
   it("quotes CSV cells that need it", () => {
     expect(toCsv(["Name", "Sum"], [["Acme, LLC", "1 000"], ['Say "hi"', "2"]])).toBe('Name,Sum\n"Acme, LLC",1 000\n"Say ""hi""",2');
+  });
+
+  it("joins the history line to the forecast point with its band", () => {
+    const rows = forecastChartData(
+      { estimatedAmount: 30, currency: "TJS", confidencePercent: 70, period: "x", topExpectedPayments: [], history: [{ label: "Sep", amount: 10 }, { label: "Oct", amount: 20 }], low: 25, high: 35 },
+      "Next"
+    );
+    expect(rows).toEqual([
+      { label: "Sep", actual: 10 },
+      { label: "Oct", actual: 20, forecast: 20, band: [20, 20] },
+      { label: "Next", forecast: 30, band: [25, 35] },
+    ]);
   });
 
   it("puts the follow-up meeting at 10:00 local time for 30 minutes", () => {

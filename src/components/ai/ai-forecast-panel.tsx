@@ -2,166 +2,208 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowDownRight, ArrowUpRight, Sparkles, TrendingUp } from "lucide-react";
+import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Link } from "@/i18n/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EmptyState } from "@/components/shared/empty-state";
 import { useGetAiForecastQuery } from "@/lib/api/ai.api";
-import { cn, formatCompactNumber, formatCurrency } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import type { AiForecastResult } from "@/types/api";
+import { AiAvatar, AiBigNumber, AiError, AiLabel, AiSegmented, groupNumber } from "./ai-ui";
 
 const PERIODS = ["week", "month", "quarter", "year"] as const;
 type Period = (typeof PERIODS)[number];
+
+function ConfidenceRing({ value }: { value: number }) {
+  const r = 40;
+  const length = 2 * Math.PI * r;
+  return (
+    <div className="relative size-24 shrink-0">
+      <svg viewBox="0 0 100 100" className="size-24 -rotate-90" aria-hidden>
+        <circle cx="50" cy="50" r={r} fill="none" stroke="var(--surface-elevated)" strokeWidth="8" />
+        <circle
+          cx="50"
+          cy="50"
+          r={r}
+          fill="none"
+          stroke="var(--ai-teal)"
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeDasharray={`${(length * Math.min(100, Math.max(0, value))) / 100} ${length}`}
+        />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center font-mono text-base font-bold text-text-primary">
+        {Math.round(value)}%
+      </span>
+    </div>
+  );
+}
+
+/** History as a solid line, then a dashed forecast segment with the low-high band. */
+export function forecastChartData(data: AiForecastResult, nextLabel: string) {
+  const history = data.history ?? [];
+  const rows: { label: string; actual?: number; forecast?: number; band?: [number, number] }[] = history.map((p) => ({
+    label: p.label,
+    actual: p.amount,
+  }));
+  const last = rows[rows.length - 1];
+  if (last?.actual != null) {
+    last.forecast = last.actual;
+    last.band = [last.actual, last.actual];
+  }
+  rows.push({
+    label: nextLabel,
+    forecast: data.estimatedAmount,
+    band: [data.low ?? data.estimatedAmount, data.high ?? data.estimatedAmount],
+  });
+  return rows;
+}
 
 export function AiForecastPanel() {
   const t = useTranslations("pages.ai.hub.forecast");
   const locale = useLocale();
   const [period, setPeriod] = useState<Period>("month");
   const { data, isFetching, isError, refetch } = useGetAiForecastQuery({ period });
-
-  const money = (v: number) => formatCurrency(v, data?.currency ?? "TJS", locale);
-  const chartData = data
-    ? [
-        ...(data.history ?? []).map((p) => ({ label: p.label, amount: p.amount, forecast: false })),
-        { label: t("next"), amount: data.estimatedAmount, forecast: true },
-      ]
-    : [];
+  const money = (v: number) => groupNumber(v, locale);
+  const loading = isFetching || !data;
+  const maxPayment = Math.max(1, ...(data?.topExpectedPayments ?? []).map((p) => p.amount));
 
   return (
-    <div className="space-y-4">
-      <div role="tablist" aria-label={t("period")} className="inline-flex rounded-xl border border-border-subtle bg-surface p-1">
-        {PERIODS.map((key) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={period === key}
-            onClick={() => setPeriod(key)}
-            className={cn(
-              "rounded-lg px-3 py-1.5 text-sm transition-colors",
-              period === key ? "bg-accent-primary text-white" : "text-text-secondary hover:text-text-primary"
-            )}
-          >
-            {t(`periods.${key}`)}
-          </button>
-        ))}
-      </div>
+    <div className="space-y-5">
+      <AiSegmented
+        label={t("period")}
+        value={period}
+        onChange={setPeriod}
+        options={PERIODS.map((p) => ({ value: p, label: t(`periods.${p}`) }))}
+      />
 
       {isError ? (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm text-danger">
+        <AiError
+          action={
+            <button type="button" className="font-medium underline" onClick={() => refetch()}>
+              {t("retry")}
+            </button>
+          }
+        >
           {t("failed")}
-          <button type="button" className="font-medium underline" onClick={() => refetch()}>
-            {t("retry")}
-          </button>
-        </div>
+        </AiError>
       ) : (
-        <>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-[1.2fr_1fr]">
-            <div className="bg-accent-gradient rounded-2xl p-5 text-white">
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <Sparkles className="size-4" />
-                {t("expected", { period: t(`periods.${period}`).toLowerCase() })}
-              </div>
-              {isFetching || !data ? (
-                <div className="mt-4 space-y-2">
-                  <Skeleton className="h-9 w-1/2 bg-white/20" />
-                  <Skeleton className="h-4 w-2/3 bg-white/20" />
-                </div>
-              ) : (
-                <>
-                  <p className="mt-3 text-3xl font-semibold tracking-tight">{money(data.estimatedAmount)}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_25rem]">
+          <div className="ai-gradient-border space-y-4 rounded-2xl p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <AiLabel>{t("expected", { period: t(`periods.${period}`) })}</AiLabel>
+                {loading ? (
+                  <Skeleton className="mt-3 h-14 w-64" />
+                ) : (
+                  <>
+                    <div className="mt-2 inline-block border-b border-border-subtle pb-1">
+                      <AiBigNumber value={money(data.estimatedAmount)} unit={data.currency} />
+                    </div>
                     {data.changePercent != null && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-white/15 px-2 py-0.5 font-medium">
-                        {data.changePercent >= 0 ? (
-                          <ArrowUpRight className="size-3.5" />
-                        ) : (
-                          <ArrowDownRight className="size-3.5" />
-                        )}
+                      <p className={cn("mt-2 font-mono text-[15px]", data.changePercent >= 0 ? "text-ai-teal" : "text-danger")}>
                         {data.changePercent >= 0 ? "+" : ""}
                         {data.changePercent.toFixed(1)}% {t("vsLast")}
-                      </span>
+                      </p>
                     )}
-                    <span className="rounded-full bg-white/15 px-2 py-0.5 font-medium">
-                      {t("confidence")} {Math.round(data.confidencePercent)}%
-                    </span>
-                  </div>
-                  {data.low != null && data.high != null && (
-                    <p className="mt-3 text-xs opacity-90">
-                      {t("range", { low: money(data.low), high: money(data.high) })}
-                    </p>
-                  )}
-                </>
-              )}
-            </div>
-
-            <div className="rounded-2xl border border-border-subtle bg-surface p-4">
-              <p className="mb-2 text-xs font-medium text-text-tertiary uppercase">{t("history")}</p>
-              {isFetching || !data ? (
-                <Skeleton className="h-44 w-full" />
-              ) : (
-                <div className="h-44 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-                      <CartesianGrid vertical={false} stroke="var(--border-subtle)" strokeDasharray="4 4" />
-                      <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "var(--text-tertiary)", fontSize: 11 }} />
-                      <YAxis
-                        tickLine={false}
-                        axisLine={false}
-                        width={44}
-                        tick={{ fill: "var(--text-tertiary)", fontSize: 11 }}
-                        tickFormatter={(v: number) => formatCompactNumber(v, locale)}
-                      />
-                      <Tooltip
-                        cursor={{ fill: "var(--surface-elevated)" }}
-                        formatter={(v) => money(Number(v))}
-                        contentStyle={{
-                          background: "var(--surface-elevated)",
-                          border: "1px solid var(--border-subtle)",
-                          borderRadius: 12,
-                          fontSize: 12,
-                          color: "var(--text-primary)",
-                        }}
-                      />
-                      <Bar dataKey="amount" radius={[6, 6, 0, 0]}>
-                        {chartData.map((d) => (
-                          <Cell
-                            key={d.label}
-                            fill={d.forecast ? "var(--chart-2)" : "var(--chart-1)"}
-                            fillOpacity={d.forecast ? 0.6 : 1}
-                          />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
+                    {data.low != null && data.high != null && (
+                      <p className="mt-1 text-xs text-text-tertiary">
+                        {t("range", { low: money(data.low), high: money(data.high), currency: data.currency })}
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+              {!loading && (
+                <div className="flex flex-col items-center gap-1">
+                  <ConfidenceRing value={data.confidencePercent} />
+                  <span className="text-xs text-text-tertiary">{t("confidence")}</span>
                 </div>
               )}
             </div>
+
+            {loading ? (
+              <Skeleton className="h-72 w-full" />
+            ) : (
+              <div className="h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart data={forecastChartData(data, t("next"))} margin={{ top: 10, right: 6, bottom: 0, left: 6 }}>
+                    <defs>
+                      <linearGradient id="ai-fc-actual" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity={0.35} />
+                        <stop offset="100%" stopColor="var(--accent-primary)" stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid vertical={false} stroke="var(--border-subtle)" />
+                    <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "var(--text-tertiary)", fontSize: 12 }} />
+                    <YAxis hide domain={[0, "auto"]} />
+                    <Tooltip
+                      formatter={(v) =>
+                        Array.isArray(v) ? `${money(Number(v[0]))} — ${money(Number(v[1]))}` : `${money(Number(v))} ${data.currency}`
+                      }
+                      contentStyle={{
+                        background: "var(--surface-elevated)",
+                        border: "1px solid var(--border-subtle)",
+                        borderRadius: 12,
+                        fontSize: 12,
+                        color: "var(--text-primary)",
+                      }}
+                    />
+                    <Area dataKey="band" name={t("band")} stroke="none" fill="var(--ai-teal)" fillOpacity={0.15} isAnimationActive={false} />
+                    <Area
+                      dataKey="actual"
+                      name={t("actual")}
+                      type="linear"
+                      stroke="var(--accent-primary)"
+                      strokeWidth={2.5}
+                      fill="url(#ai-fc-actual)"
+                      dot={false}
+                    />
+                    <Line
+                      dataKey="forecast"
+                      name={t("next")}
+                      type="linear"
+                      stroke="var(--ai-teal)"
+                      strokeWidth={2.5}
+                      strokeDasharray="6 6"
+                      dot={false}
+                    />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </div>
 
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-text-tertiary uppercase">{t("topExpected")}</p>
-            {isFetching || !data ? (
-              <Skeleton className="h-24 w-full rounded-2xl" />
+          <div className="h-fit space-y-5 rounded-2xl border border-border-subtle bg-surface p-6">
+            <AiLabel>{t("topExpected")}</AiLabel>
+            {loading ? (
+              <Skeleton className="h-48 w-full" />
             ) : data.topExpectedPayments.length === 0 ? (
-              <EmptyState icon={TrendingUp} title={t("empty")} />
+              <p className="text-sm text-text-tertiary">{t("empty")}</p>
             ) : (
-              <ul className="divide-y divide-border-subtle rounded-2xl border border-border-subtle bg-surface">
-                {data.topExpectedPayments.map((payment) => (
-                  <li key={payment.contactId}>
-                    <Link
-                      href={`/contacts/${payment.contactId}`}
-                      className="flex items-center justify-between px-4 py-2.5 text-sm transition-colors hover:bg-surface-elevated"
-                    >
-                      <span className="text-text-primary">{payment.contactName}</span>
-                      <span className="font-medium text-text-secondary tabular-nums">{money(payment.amount)}</span>
+              <ul className="space-y-5">
+                {data.topExpectedPayments.map((p) => (
+                  <li key={p.contactId}>
+                    <Link href={`/contacts/${p.contactId}`} className="flex items-center gap-3">
+                      <AiAvatar name={p.contactName} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center justify-between gap-3">
+                          <span className="truncate text-[15px] font-semibold text-text-primary">{p.contactName}</span>
+                          <span className="shrink-0 font-mono text-[15px] text-text-primary">{money(p.amount)}</span>
+                        </span>
+                        <span className="mt-2 block h-1 rounded-full bg-surface-elevated">
+                          <span
+                            className="bg-ai-teal block h-1 rounded-full"
+                            style={{ width: `${Math.max(4, (p.amount / maxPayment) * 100)}%` }}
+                          />
+                        </span>
+                      </span>
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
           </div>
-        </>
+        </div>
       )}
     </div>
   );

@@ -3,17 +3,16 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Copy, CornerDownLeft, Loader2, MessageSquareQuote, RefreshCw, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/shared/empty-state";
+import { Copy } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { useSuggestReplyMutation } from "@/lib/api/ai.api";
 import { chatErrorInfo } from "@/lib/chat/errors";
-import { cn } from "@/lib/utils";
 import type { ConversationDto } from "@/lib/chat/types";
-import { AiConversationPicker } from "./ai-conversation-picker";
+import { AiConversationPicker, channelName } from "./ai-conversation-picker";
+import { AiMark } from "./ai-tools";
+import { AiCard, AiChip, AiError, AiLabel, AiOutlineButton, AiPrimaryButton, aiInputClass } from "./ai-ui";
 
-const TONES = ["friendly", "formal", "short", "sales"] as const;
+const TONES = ["polite", "short", "formal", "tajik", "russian"] as const;
 type Tone = (typeof TONES)[number];
 
 type State =
@@ -28,7 +27,7 @@ export function AiSmartReplyPanel() {
   const t = useTranslations("pages.ai.hub.reply");
   const router = useRouter();
   const [conversation, setConversation] = useState<ConversationDto | null>(null);
-  const [tone, setTone] = useState<Tone>("friendly");
+  const [tone, setTone] = useState<Tone>("polite");
   const [extra, setExtra] = useState("");
   const [state, setState] = useState<State>({ kind: "idle" });
   const [suggest] = useSuggestReplyMutation();
@@ -47,13 +46,10 @@ export function AiSmartReplyPanel() {
       setState({ kind: "done", suggestions: res.suggestions ?? [] });
     } catch (err) {
       const { code, status } = chatErrorInfo(err);
-      const message =
-        code === "nothing_to_reply_to"
-          ? t("nothingToReply")
-          : status === 429
-            ? t("rateLimited")
-            : t("failed");
-      setState({ kind: "error", message });
+      setState({
+        kind: "error",
+        message: code === "nothing_to_reply_to" ? t("nothingToReply") : status === 429 ? t("rateLimited") : t("failed"),
+      });
     }
   };
 
@@ -73,98 +69,84 @@ export function AiSmartReplyPanel() {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_1fr]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[23rem_1fr]">
       <AiConversationPicker selectedId={conversation?.id ?? null} onSelect={select} />
 
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-5">
         {!conversation ? (
-          <EmptyState icon={MessageSquareQuote} title={t("pickChat")} />
+          <div className="ai-stars flex min-h-[20rem] flex-col items-center justify-center gap-3 rounded-2xl border border-border-subtle px-6 text-center">
+            <AiMark className="size-9" />
+            <p className="text-[15px] text-text-secondary">{t("pickChat")}</p>
+          </div>
         ) : (
-          <>
-            <div className="space-y-3 rounded-2xl border border-border-subtle bg-surface p-4">
-              <div>
-                <p className="text-sm font-medium text-text-primary">{conversation.displayName}</p>
-                {conversation.lastMessagePreview && (
-                  <p className="mt-1 line-clamp-3 rounded-xl bg-surface-elevated px-3 py-2 text-sm text-text-secondary">
-                    {conversation.lastMessagePreview}
-                  </p>
-                )}
-              </div>
+          <AiCard className="space-y-5">
+            <div className="max-w-xl rounded-2xl bg-surface-elevated px-4 py-3">
+              <p className="text-xs text-text-tertiary">
+                {conversation.displayName} · {channelName(conversation.channel)}
+              </p>
+              <p className="mt-1 text-[15px] font-semibold text-text-primary">
+                {conversation.lastMessagePreview ?? "—"}
+              </p>
+            </div>
 
-              <div>
-                <p className="mb-1.5 text-xs font-medium text-text-tertiary uppercase">{t("tone")}</p>
-                <div className="flex flex-wrap gap-2">
-                  {TONES.map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-pressed={tone === key}
-                      onClick={() => setTone(key)}
-                      className={cn(
-                        "rounded-full border px-3 py-1 text-xs transition-colors",
-                        tone === key
-                          ? "border-accent-primary bg-accent-primary/10 text-accent-primary"
-                          : "border-border-subtle text-text-secondary hover:text-text-primary"
-                      )}
-                    >
-                      {t(`tones.${key}`)}
-                    </button>
-                  ))}
-                </div>
+            <div className="space-y-2.5">
+              <AiLabel>{t("tone")}</AiLabel>
+              <div className="flex flex-wrap gap-2">
+                {TONES.map((key) => (
+                  <AiChip key={key} active={tone === key} onClick={() => setTone(key)}>
+                    {t(`tones.${key}`)}
+                  </AiChip>
+                ))}
               </div>
+            </div>
 
+            <div className="flex flex-col gap-3 sm:flex-row">
               <input
                 value={extra}
                 onChange={(e) => setExtra(e.target.value)}
                 placeholder={t("extraPlaceholder")}
                 aria-label={t("extraPlaceholder")}
-                className="w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none"
+                className={aiInputClass}
               />
-
-              <Button type="button" onClick={run} disabled={state.kind === "loading"}>
-                {state.kind === "loading" ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : state.kind === "done" ? (
-                  <RefreshCw className="size-4" />
-                ) : (
-                  <Sparkles className="size-4" />
-                )}
-                {state.kind === "done" ? t("again") : t("generate")}
-              </Button>
+              <AiPrimaryButton onClick={run} loading={state.kind === "loading"} className="h-12">
+                {t("generate")}
+              </AiPrimaryButton>
             </div>
+          </AiCard>
+        )}
 
-            {state.kind === "loading" && (
-              <div className="space-y-2">
-                {[0, 1, 2].map((i) => (
-                  <div key={i} className="h-16 animate-pulse rounded-2xl bg-surface-elevated" />
-                ))}
-              </div>
-            )}
+        {state.kind === "loading" && (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-56 animate-pulse rounded-2xl bg-surface-elevated" />
+            ))}
+          </div>
+        )}
 
-            {state.kind === "error" && (
-              <p className="rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm text-danger">{state.message}</p>
-            )}
+        {state.kind === "error" && <AiError>{state.message}</AiError>}
 
-            {state.kind === "done" && (
-              <ul className="space-y-2">
-                {state.suggestions.map((text, i) => (
-                  <li key={i} className="rounded-2xl border border-border-glow/30 bg-surface p-4">
-                    <p className="text-sm whitespace-pre-wrap text-text-primary">{text}</p>
-                    <div className="mt-3 flex gap-2">
-                      <Button type="button" size="sm" onClick={() => insert(text)}>
-                        <CornerDownLeft className="size-3.5" />
-                        {t("insert")}
-                      </Button>
-                      <Button type="button" size="sm" variant="outline" onClick={() => copy(text)}>
-                        <Copy className="size-3.5" />
-                        {t("copy")}
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </>
+        {state.kind === "done" && (
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {state.suggestions.map((text, i) => (
+              <li key={i} className="ai-gradient-border flex flex-col rounded-2xl p-5">
+                <p className="text-xs text-text-tertiary">{t("variant", { n: i + 1 })}</p>
+                <p className="mt-2 flex-1 text-[15px] leading-relaxed font-medium whitespace-pre-wrap text-text-primary">{text}</p>
+                <div className="mt-4 flex items-center justify-between gap-2">
+                  <AiOutlineButton onClick={() => copy(text)}>
+                    <Copy className="size-4" />
+                    {t("copy")}
+                  </AiOutlineButton>
+                  <button
+                    type="button"
+                    onClick={() => insert(text)}
+                    className="text-right text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
+                  >
+                    {t("insert")}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>

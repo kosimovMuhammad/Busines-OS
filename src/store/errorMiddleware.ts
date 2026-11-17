@@ -106,6 +106,13 @@ const SILENT_STATUSES: Record<string, (number | string)[]> = {
   getInstagramAccounts: [403],
   getInstagramConversationLinks: [403],
   disconnectInstagramAccount: [404],
+  // An API build from before these endpoints: the page falls back / shows an empty list itself.
+  getWorkflowsOverview: [404, 405],
+  getAssistantConversations: [404, 405],
+  getAiQueryHistory: [404, 405],
+  getDashboardHome: [404, 405],
+  // The dashboard explains why a reminder could not be sent (no e-mail/phone/channel).
+  remindInvoice: [422],
 };
 
 export const errorToastMiddleware: Middleware = () => (next) => (action) => {

@@ -1,14 +1,6 @@
-import { getTranslations } from "next-intl/server";
-import { PageHeader } from "@/components/layout/page-header";
-import { DashboardContent } from "@/components/dashboard/dashboard-content";
+import { DashboardHome } from "@/components/dashboard/dashboard-home";
 
-export default async function DashboardPage() {
-  const t = await getTranslations("pages.dashboard");
-
-  return (
-    <>
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
-      <DashboardContent />
-    </>
-  );
+// The home dashboard draws its own greeting header (no PageHeader).
+export default function DashboardPage() {
+  return <DashboardHome />;
 }

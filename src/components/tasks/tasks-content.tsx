@@ -40,7 +40,6 @@ type View = TasksView;
 
 const TABS: TabId[] = ["my", "all", "today", "overdue", "unassigned", "done", "archive"];
 const COUNTED: TabId[] = ["my", "all", "today", "overdue", "unassigned"];
-const WEEK = 7 * 86_400_000;
 
 const VIEW_STORAGE_KEY = "tasks:view";
 const VIEW_EVENT = "tasks:view-change";
@@ -98,7 +97,6 @@ export function TasksContent() {
   const { data, isLoading } = useGetTasksQuery({ includeArchived: true });
   const { data: activeEntry } = useGetActiveTimeEntryQuery(undefined, { pollingInterval: 30000 });
 
-  const [nowMs] = useState(() => Date.now());
   const [tab, setTab] = useState<TabId>("my");
   const [view, setView] = useViewParam();
   const [filters, setFilters] = useState<TaskFilters>(EMPTY_FILTERS);
@@ -132,12 +130,6 @@ export function TasksContent() {
   };
 
   const counts = Object.fromEntries(COUNTED.map((id) => [id, forTab(id).length])) as Record<TabId, number>;
-  const stats = {
-    todo: live.filter((x) => x.status === "Todo").length,
-    inProgress: live.filter((x) => x.status === "InProgress").length,
-    overdue: live.filter(isOverdue).length,
-    doneWeek: live.filter((x) => isDone(x) && nowMs - new Date(x.updatedAt).getTime() < WEEK).length,
-  };
 
   const tabTasks = forTab(tab);
   const visible = applyFilters(tabTasks, filters);
@@ -255,21 +247,6 @@ export function TasksContent() {
 
       {tab !== "today" && (
         <>
-          <div className="flex flex-wrap gap-x-6 gap-y-1 text-[13px] text-text-tertiary">
-            <span>
-              {t("stats.todo")} <b className="text-text-primary">{stats.todo}</b>
-            </span>
-            <span>
-              {t("stats.inProgress")} <b className="text-text-primary">{stats.inProgress}</b>
-            </span>
-            <span className="text-danger">
-              {t("stats.overdue")} <b>{stats.overdue}</b>
-            </span>
-            <span>
-              {t("stats.doneWeek")} <b className="text-text-primary">{stats.doneWeek}</b>
-            </span>
-          </div>
-
           <TasksToolbar
             filters={filters}
             onChange={setFilters}

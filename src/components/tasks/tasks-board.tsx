@@ -1,7 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  pointerWithin,
+  rectIntersection,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type CollisionDetection,
+  type DragEndEvent,
+  type DragMoveEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
 import { useTranslations } from "next-intl";
+import { useDragAutoScroll } from "@/hooks/use-drag-auto-scroll";
 import { useUpdateTaskStatusMutation } from "@/lib/api/tasks.api";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
 import { assigneeLabel, STATUSES } from "@/lib/tasks/utils";
@@ -10,7 +26,114 @@ import { Person, PriorityLabel, StatusIcon, TONE_CLASS, useDueLabel } from "./ta
 import type { Task } from "@/types/api";
 import type { TaskStatus } from "@/types/enums";
 
-// Three status columns; cards can be dragged between them to change status.
+// Short, human-scannable reference tag (e.g. "TASK-4F2A") - purely cosmetic.
+function taskTag(id: string) {
+  return `TASK-${id.replace(/-/g, "").slice(0, 4).toUpperCase()}`;
+}
+
+// Prefer the column under the pointer; fall back to rect overlap.
+const collision: CollisionDetection = (args) => {
+  const pointer = pointerWithin(args);
+  return pointer.length > 0 ? pointer : rectIntersection(args);
+};
+
+function TaskCard({
+  task,
+  onOpen,
+  overlay = false,
+}: {
+  task: Task;
+  onOpen?: (task: Task) => void;
+  overlay?: boolean;
+}) {
+  const dueLabel = useDueLabel();
+  const canMutate = useCanMutate("tasks", "update");
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: task.id,
+    disabled: !canMutate || overlay,
+  });
+  const due = dueLabel(task);
+  const assignee = assigneeLabel(task);
+
+  return (
+    <div
+      ref={overlay ? undefined : setNodeRef}
+      {...(overlay ? {} : listeners)}
+      {...(overlay ? {} : attributes)}
+      onClick={overlay ? undefined : () => onOpen?.(task)}
+      className={cn(
+        // shrink-0: in the scrolling column a card keeps its full height instead of being squeezed and clipped.
+        "shrink-0 space-y-2 rounded-lg border border-border-subtle/40 bg-surface p-2.5 text-left shadow-sm",
+        canMutate && !overlay ? "cursor-grab active:cursor-grabbing" : "cursor-default",
+        isDragging && "opacity-0",
+        overlay && "rotate-1 scale-105 shadow-2xl ring-1 ring-border-subtle"
+      )}
+    >
+      <p className="font-mono text-[10px] tracking-wide text-text-tertiary">{taskTag(task.id)}</p>
+      <p className="text-sm font-medium text-text-primary">{task.title}</p>
+      {/* Wraps instead of overlapping: on a narrow column the assignee moves under the chips. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pt-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <span
+            className={cn(
+              "shrink-0 rounded-full border border-border-subtle px-2 py-0.5 text-[11px]",
+              TONE_CLASS[due.tone]
+            )}
+          >
+            {due.label}
+          </span>
+          <span className="shrink-0 rounded-full border border-border-subtle px-2 py-0.5 text-[11px] text-text-secondary">
+            <PriorityLabel priority={task.priority} className="text-[11px]" />
+          </span>
+        </div>
+        {assignee && <Person name={assignee} short />}
+      </div>
+    </div>
+  );
+}
+
+function TaskColumn({
+  status,
+  tasks,
+  onOpen,
+}: {
+  status: TaskStatus;
+  tasks: Task[];
+  onOpen: (task: Task) => void;
+}) {
+  const t = useTranslations("pages.tasks.board");
+  const tStatus = useTranslations("enums.taskStatus");
+  const { setNodeRef, isOver } = useDroppable({ id: status });
+
+  return (
+    // The columns share the full width (at least 280px each; narrower screens scroll sideways).
+    <div className="flex h-full min-w-[280px] flex-1 basis-0 flex-col rounded-xl bg-surface-elevated p-2.5">
+      <div className="flex items-center gap-2 px-1 pb-2">
+        <StatusIcon status={status} />
+        <span className="truncate text-sm font-medium text-text-primary">{tStatus(status)}</span>
+        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-xs text-text-secondary">
+          {tasks.length}
+        </span>
+      </div>
+      <div
+        ref={setNodeRef}
+        className={cn(
+          "no-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto rounded-xl border border-dashed border-transparent transition-colors",
+          isOver && "border-border-glow bg-surface-elevated/30"
+        )}
+      >
+        {tasks.length === 0 && (
+          <p className="px-2 py-4 text-center text-xs text-text-tertiary">{t("empty")}</p>
+        )}
+        {tasks.map((task) => (
+          <TaskCard key={task.id} task={task} onOpen={onOpen} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Status columns; cards can be dragged between them to change status.
 export function TasksBoard({
   tasks,
   onOpen,
@@ -18,83 +141,83 @@ export function TasksBoard({
   tasks: Task[];
   onOpen: (task: Task) => void;
 }) {
-  const t = useTranslations("pages.tasks.board");
-  const tStatus = useTranslations("enums.taskStatus");
-  const dueLabel = useDueLabel();
-  const canMutate = useCanMutate("tasks", "update");
   const [updateStatus] = useUpdateTaskStatusMutation();
-  const [overColumn, setOverColumn] = useState<string | null>(null);
+  const canMutate = useCanMutate("tasks", "update");
+  const autoScroll = useDragAutoScroll();
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
+  const [activeId, setActiveId] = useState<string | null>(null);
+  // Optimistic status per task until the server data catches up.
+  const [overrides, setOverrides] = useState<Record<string, TaskStatus>>({});
 
-  const columns: { id: string; label: React.ReactNode; tasks: Task[]; status: TaskStatus }[] = STATUSES.map((status) => ({
-    id: status,
-    status,
-    label: (
-      <>
-        <StatusIcon status={status} />
-        <span className="font-medium text-text-primary">{tStatus(status)}</span>
-      </>
-    ),
-    tasks: tasks.filter((x) => x.status === status),
-  }));
+  // Fresh server data replaces the optimistic statuses. Reset while rendering (React's pattern for "state derived
+  // from a prop"), not in an effect, which would render the stale board once more first.
+  const [seenTasks, setSeenTasks] = useState(tasks);
+  if (seenTasks !== tasks) {
+    setSeenTasks(tasks);
+    setOverrides({});
+  }
+
+  const columns = useMemo(
+    () =>
+      STATUSES.map((status) => ({
+        status,
+        tasks: tasks.filter((x) => (overrides[x.id] ?? x.status) === status),
+      })),
+    [tasks, overrides]
+  );
+
+  const activeTask = activeId ? tasks.find((x) => x.id === activeId) : null;
+
+  const handleDragStart = (event: DragStartEvent) => setActiveId(event.active.id as string);
+
+  const handleDragMove = (event: DragMoveEvent) =>
+    autoScroll.onDragMove({ activatorEvent: event.activatorEvent, delta: event.delta });
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    autoScroll.onDragEnd();
+    setActiveId(null);
+    const taskId = event.active.id as string;
+    const status = event.over?.id as TaskStatus | undefined;
+    const task = tasks.find((x) => x.id === taskId);
+    if (!canMutate || !task || !status || !STATUSES.includes(status)) return;
+    if ((overrides[taskId] ?? task.status) === status) return;
+
+    setOverrides((o) => ({ ...o, [taskId]: status }));
+    try {
+      await updateStatus({ id: taskId, status }).unwrap();
+    } catch {
+      // error toast is shown by the middleware; put the card back
+      setOverrides((o) => {
+        const { [taskId]: _removed, ...rest } = o;
+        return rest;
+      });
+    }
+  };
+
+  const handleDragCancel = () => {
+    setActiveId(null);
+    autoScroll.onDragCancel();
+  };
 
   return (
-    <div className="overflow-x-auto pb-2">
-      <div
-        className="grid gap-4"
-        style={{ gridTemplateColumns: `repeat(${Math.max(columns.length, 1)}, minmax(16rem, 1fr))` }}
-      >
-      {columns.map(({ id, status, label, tasks: column }) => {
-        return (
-          <div
-            key={id}
-            onDragOver={(e) => {
-              if (!canMutate) return;
-              e.preventDefault();
-              setOverColumn(id);
-            }}
-            onDragLeave={() => setOverColumn((c) => (c === id ? null : c))}
-            onDrop={(e) => {
-              e.preventDefault();
-              setOverColumn(null);
-              const taskId = e.dataTransfer.getData("text/plain");
-              const task = tasks.find((x) => x.id === taskId);
-              if (task && task.status !== status && canMutate) updateStatus({ id: taskId, status });
-            }}
-            className={cn(
-              "flex min-h-48 flex-col gap-2 rounded-xl border border-border-subtle bg-surface-elevated/30 p-2 transition-colors",
-              overColumn === id && "border-accent-primary/60 bg-accent-primary/5"
-            )}
-          >
-            <div className="flex items-center gap-2 px-2 py-1 text-[13px]">
-              {label}
-              <span className="text-text-tertiary">{column.length}</span>
-            </div>
-            {column.length === 0 && <p className="px-2 py-4 text-center text-xs text-text-tertiary">{t("empty")}</p>}
-            {column.map((task) => {
-              const due = dueLabel(task);
-              const assignee = assigneeLabel(task);
-              return (
-                <button
-                  key={task.id}
-                  type="button"
-                  draggable={canMutate}
-                  onDragStart={(e) => e.dataTransfer.setData("text/plain", task.id)}
-                  onClick={() => onOpen(task)}
-                  className="space-y-2 rounded-lg border border-border-subtle bg-surface p-3 text-left transition-colors hover:border-border-strong"
-                >
-                  <p className="text-sm font-medium text-text-primary">{task.title}</p>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={cn("text-xs", TONE_CLASS[due.tone])}>{due.label}</span>
-                    <PriorityLabel priority={task.priority} className="text-xs" />
-                  </div>
-                  {assignee && <Person name={assignee} />}
-                </button>
-              );
-            })}
-          </div>
-        );
-      })}
+    <DndContext
+      sensors={sensors}
+      collisionDetection={collision}
+      onDragStart={handleDragStart}
+      onDragMove={handleDragMove}
+      onDragEnd={handleDragEnd}
+      onDragCancel={handleDragCancel}
+    >
+      {/* A definite height (like the deals board) so every column stretches to the bottom, whatever it holds;
+          each column scrolls on its own. */}
+      <div className="no-scrollbar flex h-[calc(100vh-14rem)] min-h-[24rem] gap-3 overflow-x-auto">
+        {columns.map(({ status, tasks: column }) => (
+          <TaskColumn key={status} status={status} tasks={column} onOpen={onOpen} />
+        ))}
       </div>
-    </div>
+      <DragOverlay dropAnimation={{ duration: 150, easing: "ease" }}>
+        {activeTask ? <TaskCard task={activeTask} overlay /> : null}
+      </DragOverlay>
+    </DndContext>
   );
 }

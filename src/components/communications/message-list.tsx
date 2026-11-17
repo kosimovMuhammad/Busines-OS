@@ -270,7 +270,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
   }
 
   return (
-    <div className="relative min-h-0 flex-1">
+    <div className="chat-wallpaper-frame relative isolate min-h-0 flex-1">
       <div
         ref={scrollRef}
         onScroll={handleScroll}
