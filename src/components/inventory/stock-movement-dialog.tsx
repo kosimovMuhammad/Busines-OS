@@ -21,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { useGetProductsQuery } from "@/lib/api/products.api";
 import { useGetBranchesQuery } from "@/lib/api/branches.api";
 import { useStockInMutation, useStockOutMutation } from "@/lib/api/inventory.api";
+import { cn } from "@/lib/utils";
+import { STOCK_IN_REASONS, STOCK_OUT_REASONS, useStockReason } from "./stock-reasons";
 
 const inputClass =
   "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
@@ -37,6 +39,8 @@ export function StockMovementDialog({
   mode: "in" | "out";
 }) {
   const t = useTranslations("pages.inventory.stock.movementDialog");
+  const reasonLabel = useStockReason();
+  const presets = mode === "in" ? STOCK_IN_REASONS : STOCK_OUT_REASONS;
 
   const { data: productsData } = useGetProductsQuery();
   const products = productsData?.data ?? [];
@@ -163,11 +167,28 @@ export function StockMovementDialog({
             <label htmlFor="stock-reason" className="text-xs font-medium text-text-tertiary uppercase">
               {t("reason")}
             </label>
+            <div className="flex flex-wrap gap-1.5">
+              {presets.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  aria-pressed={reason === code}
+                  onClick={() => setReason(reason === code ? "" : code)}
+                  className={cn(
+                    "rounded-full border px-3 py-1 text-xs transition-colors",
+                    reason === code ? "border-text-primary/40 bg-surface-elevated text-text-primary" : "border-border-subtle text-text-secondary hover:text-text-primary"
+                  )}
+                >
+                  {reasonLabel(code)}
+                </button>
+              ))}
+            </div>
             <input
               id="stock-reason"
               className={inputClass}
-              value={reason}
+              value={(presets as readonly string[]).includes(reason) ? "" : reason}
               onChange={(e) => setReason(e.target.value)}
+              placeholder={t("otherReason")}
             />
           </div>
 

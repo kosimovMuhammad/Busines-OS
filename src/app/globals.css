@@ -701,3 +701,30 @@ input[type="number"] {
 }
 
 
+
+/* Printing a quote / invoice (components/sales/sales-document.tsx): only the A4 sheet goes to paper or PDF. */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible;
+  }
+  .print-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 210mm;
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+  }
+  .print-hide {
+    display: none !important;
+  }
+}

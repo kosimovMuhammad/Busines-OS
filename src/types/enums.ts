@@ -78,7 +78,9 @@ export type WorkflowActionType =
   | "SendWhatsAppMessage"
   | "CreateTask"
   | "UpdateField"
-  | "AssignOwner";
+  | "AssignOwner"
+  // Repeat sale: a new deal for the same client (deal records only)
+  | "CreateDeal";
 
 export type ConditionOperator =
   | "Equals"

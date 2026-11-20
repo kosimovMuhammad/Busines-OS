@@ -47,8 +47,10 @@ export const ALL_SETTINGS_MODULE_KEYS: SettingsModuleKey[] = [
 // because NavLabelKey itself is type-only.
 export const ALL_NAV_MODULE_KEYS: NavLabelKey[] = [
   "dashboard",
+  "attendance",
   "aiAssistant",
   "contacts",
+  "companies",
   "deals",
   "tasks",
   "communications",
@@ -81,7 +83,9 @@ export const ROLE_MODULE_MAP: Record<Role, ModuleKey[]> = {
 
   Admin: [
     "dashboard",
+    "attendance",
     "contacts",
+    "companies",
     "deals",
     "tasks",
     "calendar",
@@ -113,7 +117,9 @@ export const ROLE_MODULE_MAP: Record<Role, ModuleKey[]> = {
 
   Manager: [
     "dashboard",
+    "attendance",
     "contacts",
+    "companies",
     "deals",
     "tasks",
     "calendar",
@@ -137,7 +143,9 @@ export const ROLE_MODULE_MAP: Record<Role, ModuleKey[]> = {
 
   Sales: [
     "dashboard",
+    "attendance",
     "contacts",
+    "companies",
     "deals",
     "tasks",
     "calendar",
@@ -158,7 +166,9 @@ export const ROLE_MODULE_MAP: Record<Role, ModuleKey[]> = {
 
   Support: [
     "dashboard",
+    "attendance",
     "contacts",
+    "companies",
     "whatsapp",
     "telegram",
     "instagram",
@@ -177,11 +187,13 @@ export const ROLE_MODULE_MAP: Record<Role, ModuleKey[]> = {
 
   Employee: [
     "dashboard",
+    "attendance",
     "tasks",
     "calendar",
     "files",
     "communications",
     "contacts",
+    "companies",
     "aiAssistant",
     "settingsProfile",
     "settingsCompany",
@@ -193,7 +205,9 @@ export const ROLE_MODULE_MAP: Record<Role, ModuleKey[]> = {
 
   ReadOnly: [
     "dashboard",
+    "attendance",
     "contacts",
+    "companies",
     "deals",
     "tasks",
     "calendar",
@@ -267,8 +281,10 @@ export type PermAction = "read" | "create" | "update" | "delete";
 // The permission a page needs before RouteGuard / the sidebar show it at all.
 export const MODULE_READ_PERMISSION: Partial<Record<ModuleKey, string>> = {
   dashboard: "dashboard.read",
+  attendance: "dashboard.read",
   aiAssistant: "ai.read",
   contacts: "contacts.read",
+  companies: "contacts.read",
   deals: "deals.read",
   tasks: "tasks.read",
   communications: "communications.read",

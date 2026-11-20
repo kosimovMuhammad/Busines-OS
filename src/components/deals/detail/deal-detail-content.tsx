@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -32,12 +33,19 @@ import {
   MeetingsTab,
   TasksTab,
 } from "./deal-detail-tabs";
+import { DealProductsTab } from "./deal-products-tab";
+import { DealNextStep } from "./deal-next-step";
 import type { Deal } from "@/types/api";
+
+const DEAL_TABS = ["activity", "products", "conversations", "tasks", "invoices", "files", "meetings"];
 
 export function DealDetailContent({ id }: { id: string }) {
   const t = useTranslations("pages.deals.detail");
   const locale = useLocale();
   const canMutate = useCanMutate("deals", "update");
+  // ?tab=products brings you back to the tab you left (e.g. from the printable quote)
+  const tabParam = useSearchParams()?.get("tab");
+  const initialTab = tabParam && DEAL_TABS.includes(tabParam) ? tabParam : "activity";
 
   const { data: deal, isLoading, isError } = useGetDealQuery(id);
   const { data: pipelines } = useGetPipelinesQuery();
@@ -182,9 +190,12 @@ export function DealDetailContent({ id }: { id: string }) {
         )}
       </header>
 
-      <Tabs defaultValue="activity">
+      <DealNextStep deal={deal} canMutate={canMutate} />
+
+      <Tabs defaultValue={initialTab}>
         <TabsList className="flex-wrap">
           <TabsTrigger value="activity">{t("tabs.activity")}</TabsTrigger>
+          <TabsTrigger value="products">{t("tabs.products")}</TabsTrigger>
           <TabsTrigger value="conversations">{t("tabs.conversations")}</TabsTrigger>
           <TabsTrigger value="tasks">{t("tabs.tasks")}</TabsTrigger>
           <TabsTrigger value="invoices">{t("tabs.invoices")}</TabsTrigger>
@@ -193,6 +204,9 @@ export function DealDetailContent({ id }: { id: string }) {
         </TabsList>
         <TabsContent value="activity">
           <ActivityTab deal={deal} canMutate={canMutate} />
+        </TabsContent>
+        <TabsContent value="products">
+          <DealProductsTab deal={deal} canMutate={canMutate} />
         </TabsContent>
         <TabsContent value="conversations">
           <ConversationsTab deal={deal} />

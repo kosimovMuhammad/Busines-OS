@@ -131,6 +131,8 @@ export function defaultActionConfig(type: WorkflowActionType): Record<string, st
       return { field: "", value: "" };
     case "AssignOwner":
       return { userId: "" };
+    case "CreateDeal":
+      return { title: "", followUpInDays: "30", taskTitle: "", copyProducts: "true" };
   }
 }
 

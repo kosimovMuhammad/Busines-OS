@@ -28,6 +28,7 @@ import { TaskFormSheet } from "@/components/tasks/task-form-sheet";
 import { InvoiceFormSheet } from "@/components/invoices/invoice-form-sheet";
 import { formatCurrency } from "@/lib/utils";
 import type { Deal } from "@/types/api";
+import { useDealActivityText } from "./use-deal-activity-text";
 
 const card = "rounded-2xl border border-border-subtle bg-surface p-5";
 
@@ -72,6 +73,7 @@ export function ActivityTab({ deal, canMutate }: { deal: Deal; canMutate: boolea
   const [createNote, { isLoading: isSaving }] = useCreateNoteMutation();
   const [note, setNote] = useState("");
   const dispatch = useAppDispatch();
+  const describe = useDealActivityText(deal.currency);
 
   const items = useMemo<FeedItem[]>(() => {
     const fromHistory = (history ?? []).map((h) => ({
@@ -84,16 +86,15 @@ export function ActivityTab({ deal, canMutate }: { deal: Deal; canMutate: boolea
         .filter(Boolean)
         .join(" · "),
     }));
-    const fromTimeline = (timeline ?? []).map((e, i) => ({
-      key: `t-${e.timestamp}-${i}`,
-      at: e.timestamp,
-      text: e.description || `${e.entityType} ${e.action}`,
-      sub: e.userName ?? undefined,
-    }));
+    // entries that only touched bookkeeping fields (UpdatedAt, RowVersion) say nothing and are dropped
+    const fromTimeline = (timeline ?? []).flatMap((e, i) => {
+      const text = describe(e);
+      return text ? [{ key: `t-${e.timestamp}-${i}`, at: e.timestamp, text, sub: e.userName ?? undefined }] : [];
+    });
     return [...fromHistory, ...fromTimeline].sort(
       (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime()
     );
-  }, [history, timeline, t]);
+  }, [history, timeline, t, describe]);
 
   const addNote = async () => {
     const content = note.trim();
@@ -136,7 +137,7 @@ export function ActivityTab({ deal, canMutate }: { deal: Deal; canMutate: boolea
             <li key={item.key} className="flex gap-3">
               <span className="mt-1.5 size-2 shrink-0 rounded-full bg-text-tertiary" aria-hidden />
               <div className="min-w-0">
-                <p className="text-sm text-text-primary">{item.text}</p>
+                <p className="text-sm text-text-primary first-letter:uppercase">{item.text}</p>
                 <p className="text-xs text-text-tertiary">
                   {[fmt.format(new Date(item.at)), item.sub].filter(Boolean).join(" · ")}
                 </p>

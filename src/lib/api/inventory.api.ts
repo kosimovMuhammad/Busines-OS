@@ -2,9 +2,11 @@ import { baseApi } from "./baseApi";
 import type {
   CreateInventoryRequest,
   InventoryQueryArgs,
+  InventoryDetail,
   InventoryRecord,
   Paginated,
   StockMovementRequest,
+  TransferStockRequest,
   UpdateInventoryRequest,
 } from "@/types/api";
 
@@ -40,11 +42,21 @@ export const inventoryApi = baseApi.injectEndpoints({
     }),
     stockIn: builder.mutation<InventoryRecord, StockMovementRequest>({
       query: (body) => ({ url: "/inventory/stock-in", method: "POST", body }),
-      invalidatesTags: [{ type: "Inventory", id: "LIST" }],
+      invalidatesTags: ["Inventory"],
     }),
     stockOut: builder.mutation<InventoryRecord, StockMovementRequest>({
       query: (body) => ({ url: "/inventory/stock-out", method: "POST", body }),
-      invalidatesTags: [{ type: "Inventory", id: "LIST" }],
+      invalidatesTags: ["Inventory"],
+    }),
+    // out of one warehouse and into another, together
+    transferStock: builder.mutation<InventoryRecord, TransferStockRequest>({
+      query: (body) => ({ url: "/inventory/transfer", method: "POST", body }),
+      invalidatesTags: ["Inventory"],
+    }),
+    // one stock row with its last 20 movements
+    getInventoryRecord: builder.query<InventoryDetail, string>({
+      query: (id) => `/inventory/${id}`,
+      providesTags: (_r, _e, id) => [{ type: "Inventory", id }],
     }),
   }),
 });
@@ -56,4 +68,6 @@ export const {
   useRemoveInventoryRecordMutation,
   useStockInMutation,
   useStockOutMutation,
+  useTransferStockMutation,
+  useGetInventoryRecordQuery,
 } = inventoryApi;

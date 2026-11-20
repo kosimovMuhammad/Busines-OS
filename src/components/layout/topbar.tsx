@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
 import { MobileNav } from "@/components/layout/sidebar";
 import { ActiveTimerWidget } from "@/components/tasks/active-timer-widget";
+import { WorkDayWidget } from "@/components/attendance/work-day-widget";
 import { ThemeToggle } from "./theme-toggle";
 import { LanguageSwitcher } from "./language-switcher";
 import { UserMenu } from "./user-menu";
@@ -56,6 +57,7 @@ export function Topbar() {
       </button>
 
       <div className="ml-auto flex items-center gap-2">
+        <WorkDayWidget />
         <ActiveTimerWidget />
         <NotificationsPanel />
         <LanguageSwitcher />

@@ -2,7 +2,9 @@ import type { LucideIcon } from "lucide-react";
 import type { UserRole } from "@/types/enums";
 import {
   Bot,
+  Building2,
   Calendar,
+  Clock,
   ChartColumn,
   CircleCheck,
   Contact,
@@ -20,6 +22,7 @@ export type NavLabelKey =
   | "dashboard"
   | "aiAssistant"
   | "contacts"
+  | "companies"
   | "deals"
   | "tasks"
   | "communications"
@@ -32,6 +35,7 @@ export type NavLabelKey =
   | "files"
   | "calendar"
   | "reports"
+  | "attendance"
   | "automation"
   | "inventory";
 
@@ -103,6 +107,7 @@ const insightsGroup: NavGroup = {
   items: [
     { href: "/calendar", labelKey: "calendar", icon: Calendar },
     { href: "/reports", labelKey: "reports", icon: ChartColumn },
+    { href: "/attendance", labelKey: "attendance", icon: Clock },
   ],
 };
 
@@ -111,6 +116,7 @@ const allNavEntries: NavEntry[] = [
   { kind: "link", item: { href: "/communications", labelKey: "communications", icon: MessagesSquare } },
   { kind: "link", item: { href: "/ai", labelKey: "aiAssistant", icon: Bot, requiresAiFeature: true } },
   { kind: "link", item: { href: "/contacts", labelKey: "contacts", icon: Contact } },
+  { kind: "link", item: { href: "/companies", labelKey: "companies", icon: Building2 } },
   { kind: "link", item: { href: "/deals", labelKey: "deals", icon: Gem } },
   { kind: "link", item: { href: "/tasks", labelKey: "tasks", icon: CircleCheck } },
   { kind: "group", group: financeGroup },

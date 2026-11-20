@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, CreditCard, Pencil, Receipt, Trash2 } from "lucide-react";
+import { ArrowLeft, CreditCard, Pencil, Printer, Receipt, Trash2 } from "lucide-react";
+import { formatCurrency } from "@/lib/utils";
+import { InvoiceShipping } from "./invoice-shipping";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useGetInvoiceQuery } from "@/lib/api/invoices.api";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -81,6 +83,14 @@ export function InvoiceDetailContent({ id }: { id: string }) {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href={`/invoices/${invoice.id}/print`}
+            className="flex size-8 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-surface-elevated hover:text-text-primary"
+            aria-label={t("print")}
+            title={t("print")}
+          >
+            <Printer className="size-4" />
+          </Link>
           <InvoiceStatusSelect invoiceId={invoice.id} status={invoice.status} />
           <PermissionGuard module="invoices" action="update">
             <button
@@ -111,13 +121,13 @@ export function InvoiceDetailContent({ id }: { id: string }) {
         <div className="rounded-2xl border border-border-subtle bg-surface p-4">
           <p className="text-xs font-medium text-text-tertiary uppercase">{t("amount")}</p>
           <p className="mt-1 text-lg font-semibold text-text-primary">
-            {invoice.amount.toFixed(2)} {invoice.currency}
+            {formatCurrency(invoice.amount, invoice.currency, locale)}
           </p>
         </div>
         <div className="rounded-2xl border border-border-subtle bg-surface p-4">
           <p className="text-xs font-medium text-text-tertiary uppercase">{t("paid")}</p>
           <p className="mt-1 text-lg font-semibold text-text-primary">
-            {totalPaid.toFixed(2)} {invoice.currency}
+            {formatCurrency(totalPaid, invoice.currency, locale)}
           </p>
         </div>
         <div className="rounded-2xl border border-border-subtle bg-surface p-4">
@@ -129,6 +139,49 @@ export function InvoiceDetailContent({ id }: { id: string }) {
           </p>
         </div>
       </div>
+
+      {invoice.items && invoice.items.length > 0 && (
+        <div className="overflow-x-auto rounded-2xl border border-border-subtle bg-surface p-4">
+          <table className="w-full min-w-[560px] text-sm">
+            <thead>
+              <tr className="text-left text-xs text-text-tertiary">
+                <th className="pb-2 font-normal">{t("items.item")}</th>
+                <th className="pb-2 text-right font-normal">{t("items.quantity")}</th>
+                <th className="pb-2 text-right font-normal">{t("items.price")}</th>
+                <th className="pb-2 text-right font-normal">{t("items.total")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {invoice.items.map((row) => (
+                <tr key={row.id} className="border-t border-border-subtle">
+                  <td className="py-2 text-text-primary">
+                    {row.name}
+                    {(row.discountPercent > 0 || row.taxPercent > 0) && (
+                      <span className="ml-2 text-xs text-text-tertiary">
+                        {[
+                          row.discountPercent > 0 ? `−${row.discountPercent}%` : null,
+                          row.taxPercent > 0 ? `+${row.taxPercent}%` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" ")}
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-2 text-right tabular-nums text-text-secondary">{row.quantity}</td>
+                  <td className="py-2 text-right tabular-nums text-text-secondary">
+                    {formatCurrency(row.unitPrice, invoice.currency, locale)}
+                  </td>
+                  <td className="py-2 text-right font-medium tabular-nums text-text-primary">
+                    {formatCurrency(row.total, invoice.currency, locale)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <InvoiceShipping invoice={invoice} />
 
       {invoice.notes && (
         <div className="rounded-2xl border border-border-subtle bg-surface p-4">
@@ -160,7 +213,7 @@ export function InvoiceDetailContent({ id }: { id: string }) {
               >
                 <div>
                   <p className="text-text-primary">
-                    {payment.amount.toFixed(2)} {invoice.currency} · {tMethod(payment.method)}
+                    {formatCurrency(payment.amount, invoice.currency, locale)} · {tMethod(payment.method)}
                   </p>
                   <p className="text-xs text-text-tertiary">
                     {payment.paidAt && !Number.isNaN(new Date(payment.paidAt).getTime())

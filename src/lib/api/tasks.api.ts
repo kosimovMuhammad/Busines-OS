@@ -44,13 +44,14 @@ export const tasksApi = baseApi.injectEndpoints({
     }),
     createTask: builder.mutation<Task, CreateTaskRequest>({
       query: (body) => ({ url: "/tasks", method: "POST", body }),
-      invalidatesTags: [{ type: "Tasks", id: "LIST" }],
+      invalidatesTags: [{ type: "Tasks", id: "LIST" }, "Deals"],
     }),
     updateTask: builder.mutation<Task, { id: string; body: UpdateTaskRequest }>({
       query: ({ id, body }) => ({ url: `/tasks/${id}`, method: "PATCH", body }),
       invalidatesTags: (_result, _error, { id }) => [
         { type: "Tasks", id },
         { type: "Tasks", id: "LIST" },
+        "Deals",
       ],
     }),
     updateTaskStatus: builder.mutation<Task, { id: string; status: TaskStatus }>({
@@ -62,6 +63,7 @@ export const tasksApi = baseApi.injectEndpoints({
       invalidatesTags: (_result, _error, { id }) => [
         { type: "Tasks", id },
         { type: "Tasks", id: "LIST" },
+        "Deals",
       ],
     }),
     bulkUpdateTasks: builder.mutation<
@@ -69,17 +71,18 @@ export const tasksApi = baseApi.injectEndpoints({
       { ids: string[]; patch: UpdateTaskRequest }
     >({
       query: (body) => ({ url: "/tasks/bulk-update", method: "POST", body }),
-      invalidatesTags: [{ type: "Tasks", id: "LIST" }],
+      invalidatesTags: [{ type: "Tasks", id: "LIST" }, "Deals"],
     }),
     bulkDeleteTasks: builder.mutation<BulkTaskResult, string[]>({
       query: (ids) => ({ url: "/tasks/bulk-delete", method: "POST", body: { ids } }),
-      invalidatesTags: [{ type: "Tasks", id: "LIST" }],
+      invalidatesTags: [{ type: "Tasks", id: "LIST" }, "Deals"],
     }),
     archiveTask: builder.mutation<void, string>({
       query: (id) => ({ url: `/tasks/${id}/archive`, method: "PATCH" }),
       invalidatesTags: (_r, _e, id) => [
         { type: "Tasks", id },
         { type: "Tasks", id: "LIST" },
+        "Deals",
       ],
     }),
     restoreTask: builder.mutation<void, string>({
@@ -87,6 +90,7 @@ export const tasksApi = baseApi.injectEndpoints({
       invalidatesTags: (_r, _e, id) => [
         { type: "Tasks", id },
         { type: "Tasks", id: "LIST" },
+        "Deals",
       ],
     }),
     getTaskTimeline: builder.query<TaskTimelineEvent[], string>({
@@ -98,11 +102,11 @@ export const tasksApi = baseApi.injectEndpoints({
     }),
     importTasks: builder.mutation<TaskImportResult, FormData>({
       query: (body) => ({ url: "/tasks/import", method: "POST", body }),
-      invalidatesTags: [{ type: "Tasks", id: "LIST" }],
+      invalidatesTags: [{ type: "Tasks", id: "LIST" }, "Deals"],
     }),
     removeTask: builder.mutation<void, string>({
       query: (id) => ({ url: `/tasks/${id}`, method: "DELETE" }),
-      invalidatesTags: [{ type: "Tasks", id: "LIST" }],
+      invalidatesTags: [{ type: "Tasks", id: "LIST" }, "Deals"],
     }),
 
     getActiveTimeEntry: builder.query<ActiveTimeEntry | null, void>({

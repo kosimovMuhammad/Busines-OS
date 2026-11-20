@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowDownToLine, ArrowUpFromLine, Boxes, Trash2 } from "lucide-react";
+import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Boxes, Trash2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -27,6 +27,8 @@ import { useGetProductsQuery } from "@/lib/api/products.api";
 import { useGetBranchesQuery } from "@/lib/api/branches.api";
 import { useGetInventoryQuery, useRemoveInventoryRecordMutation } from "@/lib/api/inventory.api";
 import { StockMovementDialog } from "./stock-movement-dialog";
+import { StockTransferDialog } from "./stock-transfer-dialog";
+import { StockHistoryDialog } from "./stock-history-dialog";
 
 const ALL_PRODUCTS = "__all__";
 const ALL_BRANCHES = "__all__";
@@ -54,6 +56,8 @@ export function StockTab() {
   const [removeInventoryRecord] = useRemoveInventoryRecordMutation();
 
   const [movementMode, setMovementMode] = useState<"in" | "out" | null>(null);
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [historyId, setHistoryId] = useState<string | null>(null);
 
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.limit)) : 1;
 
@@ -122,6 +126,12 @@ export function StockTab() {
               <ArrowUpFromLine className="size-3.5" />
               {t("stockOut")}
             </Button>
+            {(branches?.length ?? 0) > 0 && (
+              <Button type="button" variant="outline" onClick={() => setTransferOpen(true)}>
+                <ArrowLeftRight className="size-3.5" />
+                {t("transfer")}
+              </Button>
+            )}
           </div>
         )}
       </div>
@@ -149,7 +159,11 @@ export function StockTab() {
             <TableBody>
               {data.data.map((record) => (
                 <TableRow key={record.id} className="border-border-subtle">
-                  <TableCell className="text-sm font-medium text-text-primary">{record.productName}</TableCell>
+                  <TableCell className="text-sm font-medium text-text-primary">
+                    <button type="button" onClick={() => setHistoryId(record.id)} className="text-left hover:underline" title={t("history")}>
+                      {record.productName}
+                    </button>
+                  </TableCell>
                   <TableCell className="text-text-secondary">{record.productSku || "—"}</TableCell>
                   <TableCell className="text-text-secondary">{record.branchName || "—"}</TableCell>
                   <TableCell className="text-text-secondary">{record.quantity}</TableCell>
@@ -181,6 +195,8 @@ export function StockTab() {
         onOpenChange={(open) => !open && setMovementMode(null)}
         mode={movementMode ?? "in"}
       />
+      <StockTransferDialog open={transferOpen} onOpenChange={setTransferOpen} />
+      <StockHistoryDialog recordId={historyId} onClose={() => setHistoryId(null)} />
     </div>
   );
 }

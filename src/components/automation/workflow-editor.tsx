@@ -332,6 +332,8 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
         return c.field ? `${ft.field(entity, c.field)} → ${ft.value(entity, c.field, c.value ?? "")}` : t("pickField");
       case "AssignOwner":
         return c.userId ? userName(c.userId) : t("pickUser");
+      case "CreateDeal":
+        return c.title || t("noTitle");
     }
   };
 

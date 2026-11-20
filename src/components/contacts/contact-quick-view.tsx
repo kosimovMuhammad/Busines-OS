@@ -138,7 +138,15 @@ function QuickViewBody({ contact }: { contact: ContactDetail }) {
       <div className="divide-y divide-border-subtle border-t border-border-subtle px-5 py-2">
         <Row label={t("phone")}>{contact.phone ?? "—"}</Row>
         <Row label={t("email")}>{contact.email ?? "—"}</Row>
-        <Row label={t("company")}>{contact.companyName ?? "—"}</Row>
+        <Row label={t("company")}>
+          {contact.clientCompanyId && contact.companyName ? (
+            <Link href={`/companies/${contact.clientCompanyId}`} className="text-accent-text hover:underline">
+              {contact.companyName}
+            </Link>
+          ) : (
+            (contact.companyName ?? "—")
+          )}
+        </Row>
         <Row label={t("branch")}>{contact.branchName ?? "—"}</Row>
         <Row label={t("owner")}>{contact.ownerName ?? "—"}</Row>
         <Row label={t("tags")}>

@@ -20,7 +20,11 @@ import { useGetPipelinesQuery } from "@/lib/api/pipelines.api";
 import { useGetContactsQuery } from "@/lib/api/contacts.api";
 import { useGetUsersQuery } from "@/lib/api/users.api";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCanMutate } from "@/lib/hooks/usePermissions";
+import { useCan, useCanMutate } from "@/lib/hooks/usePermissions";
+import { Bot } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { StageRobotsSheet } from "./robots/stage-robots-sheet";
 import { DealColumn } from "./deal-column";
 import { DealsFilters } from "./deals-filters";
 import { DealFormSheet } from "./deal-form-sheet";
@@ -28,6 +32,7 @@ import { DeleteDealDialog } from "./delete-deal-dialog";
 import { DealCard } from "./deal-card";
 import { LostReasonDialog } from "./lost-reason-dialog";
 import { PipelineSwitcher } from "./pipeline-switcher";
+import { NextStepCounters, countNextSteps, type StepFilter } from "./next-step";
 import type { Deal } from "@/types/api";
 
 const PIPELINE_STORAGE_KEY = "deals.pipelineId";
@@ -74,6 +79,9 @@ export function DealsBoard() {
   );
   const isLoading = pipelinesLoading || dealsLoading || !pipeline;
 
+  const canSeeRobots = useCan("automation", "read");
+  const tRobots = useTranslations("pages.deals.robots");
+  const [robotsOpen, setRobotsOpen] = useState(false);
   const { data: contactsPage } = useGetContactsQuery({ limit: 200 });
   const { data: users } = useGetUsersQuery();
   const [moveDeal, { isLoading: isMoving }] = useMoveDealMutation();
@@ -84,6 +92,7 @@ export function DealsBoard() {
 
   const [search, setSearch] = useState("");
   const [ownerId, setOwnerId] = useState("");
+  const [stepFilter, setStepFilter] = useState<StepFilter | "">("");
   const [activeDealId, setActiveDealId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingDeal, setEditingDeal] = useState<Deal | null>(null);
@@ -136,6 +145,7 @@ export function DealsBoard() {
 
     const passesFilter = (d: Deal) => {
       if (ownerId && d.ownerId !== ownerId) return false;
+      if (stepFilter && d.nextStepState !== stepFilter) return false;
       const q = search.trim().toLowerCase();
       if (q) {
         return (
@@ -155,7 +165,13 @@ export function DealsBoard() {
       );
     }
     return map;
-  }, [deals, stages, localOrder, ownerId, search, contactNameById]);
+  }, [deals, stages, localOrder, ownerId, stepFilter, search, contactNameById]);
+
+  // counted over the owner filter only, so a chip keeps its number while it is the active filter
+  const stepCounts = useMemo(
+    () => countNextSteps((deals ?? []).filter((d) => !ownerId || d.ownerId === ownerId)),
+    [deals, ownerId]
+  );
 
   const autoScroll = useDragAutoScroll();
 
@@ -300,14 +316,24 @@ export function DealsBoard() {
         }}
         leading={
           pipelines && pipeline ? (
-            <PipelineSwitcher
-              pipelines={pipelines}
-              value={pipeline.id}
-              onChange={selectPipeline}
-            />
+            <>
+              <PipelineSwitcher
+                pipelines={pipelines}
+                value={pipeline.id}
+                onChange={selectPipeline}
+              />
+              {canSeeRobots && (
+                <Button type="button" variant="outline" size="sm" className="h-9" onClick={() => setRobotsOpen(true)}>
+                  <Bot className="size-3.5" />
+                  {tRobots("open")}
+                </Button>
+              )}
+            </>
           ) : null
         }
       />
+
+      {!isLoading && <NextStepCounters counts={stepCounts} value={stepFilter} onChange={setStepFilter} />}
 
       {isLoading ? (
         <div className="flex gap-4">
@@ -379,6 +405,10 @@ export function DealsBoard() {
             : undefined
         }
       />
+
+      {pipeline && (
+        <StageRobotsSheet open={robotsOpen} onOpenChange={setRobotsOpen} pipeline={pipeline} stages={stages} />
+      )}
 
       <DeleteDealDialog
         deal={deletingDeal}

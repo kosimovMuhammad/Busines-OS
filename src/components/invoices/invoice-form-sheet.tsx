@@ -26,7 +26,7 @@ import { useCreateInvoiceMutation, useUpdateInvoiceMutation } from "@/lib/api/in
 import { createInvoiceSchema, type InvoiceFormValues } from "@/lib/schemas/invoice.schema";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
 import { isRecordModified } from "@/lib/errorMessages";
-import type { Invoice } from "@/types/api";
+import type { Invoice, InvoiceDetail } from "@/types/api";
 
 const NONE = "__none__";
 
@@ -49,6 +49,8 @@ export function InvoiceFormSheet({
   const t = useTranslations("pages.invoices.form");
   const tValidation = useTranslations("validation");
   const isEdit = !!invoice;
+  // an invoice with goods rows: its amount is their total, edited on the rows, not here
+  const amountFromRows = ((invoice as InvoiceDetail | null)?.items?.length ?? 0) > 0;
 
   const { data: contactsPage } = useGetContactsQuery({ limit: 200 });
   const { data: deals } = useGetDealsQuery();
@@ -191,8 +193,10 @@ export function InvoiceFormSheet({
                 type="number"
                 min="0"
                 step="0.01"
+                readOnly={amountFromRows}
                 {...register("amount")}
               />
+              {amountFromRows && <p className="text-xs text-text-tertiary">{t("amountFromRows")}</p>}
               {errors.amount && (
                 <p className="text-xs text-danger">{errors.amount.message}</p>
               )}

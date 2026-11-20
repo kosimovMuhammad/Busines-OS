@@ -1,6 +1,7 @@
 import { baseApi } from "./baseApi";
 import type {
   CreateWorkflowRequest,
+  StageRobot,
   Paginated,
   UpdateWorkflowRequest,
   Workflow,
@@ -34,6 +35,11 @@ export const workflowsApi = baseApi.injectEndpoints({
     // "AI helper": a description -> an unsaved draft (same shape as the create body).
     aiDraftWorkflow: builder.mutation<CreateWorkflowRequest, { prompt: string }>({
       query: (body) => ({ url: "/workflows/ai-draft", method: "POST", body }),
+    }),
+    // Robots of one pipeline: workflows run when a deal enters one of its stages.
+    getStageRobots: builder.query<StageRobot[], string>({
+      query: (pipelineId) => ({ url: "/workflows/stage-robots", params: { pipelineId } }),
+      providesTags: [{ type: "Workflows", id: "LIST" }],
     }),
     getWorkflow: builder.query<Workflow, string>({
       query: (id) => `/workflows/${id}`,
@@ -83,4 +89,5 @@ export const {
   useGetWorkflowsOverviewQuery,
   useTestWorkflowMutation,
   useAiDraftWorkflowMutation,
+  useGetStageRobotsQuery,
 } = workflowsApi;

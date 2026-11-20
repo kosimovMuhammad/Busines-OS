@@ -1,4 +1,5 @@
 import { baseApi } from "./baseApi";
+import { normalizeLineItem, normalizeTotals } from "./dealProducts.api";
 import type {
   CreateInvoiceRequest,
   CreatePaymentRequest,
@@ -6,6 +7,7 @@ import type {
   InvoiceDetail,
   Paginated,
   Payment,
+  ShipInvoiceResult,
   UpdateInvoiceRequest,
   UpdateInvoiceStatusRequest,
 } from "@/types/api";
@@ -50,6 +52,8 @@ export const invoicesApi = baseApi.injectEndpoints({
       transformResponse: (response: InvoiceDetail) => ({
         ...normalizeInvoice(response),
         payments: response.payments.map(normalizePayment),
+        items: response.items?.map(normalizeLineItem),
+        totals: response.totals ? normalizeTotals(response.totals) : undefined,
       }),
       providesTags: (_result, _error, id) => [{ type: "Invoicing", id }],
     }),
@@ -80,6 +84,11 @@ export const invoicesApi = baseApi.injectEndpoints({
     removeInvoice: builder.mutation<void, string>({
       query: (id) => ({ url: `/invoices/${id}`, method: "DELETE" }),
       invalidatesTags: [{ type: "Invoicing", id: "LIST" }],
+    }),
+    // the invoice goods leave a warehouse (stock-out "sale"), once
+    shipInvoice: builder.mutation<ShipInvoiceResult, { id: string; branchId: string | null }>({
+      query: ({ id, branchId }) => ({ url: `/invoices/${id}/ship`, method: "POST", body: { branchId } }),
+      invalidatesTags: (_r, _e, { id }) => [{ type: "Invoicing", id }, "Inventory"],
     }),
     getPayments: builder.query<Payment[], string>({
       query: (invoiceId) => `/invoices/${invoiceId}/payments`,
@@ -113,4 +122,5 @@ export const {
   useRemoveInvoiceMutation,
   useGetPaymentsQuery,
   useAddPaymentMutation,
+  useShipInvoiceMutation,
 } = invoicesApi;

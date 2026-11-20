@@ -8,6 +8,7 @@ import { cn, initials } from "@/lib/utils";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { STAGE_COLOR } from "./deal-stage-visuals";
+import { NextStepLine } from "./next-step";
 import type { Deal } from "@/types/api";
 
 // Short, human-scannable reference tag (e.g. "DEAL-4F2A") derived from the
@@ -80,6 +81,8 @@ export function DealCard({
       {contactName && (
         <p className="truncate text-xs text-text-tertiary">{contactName}</p>
       )}
+
+      <NextStepLine deal={deal} />
 
       <div className="flex items-center justify-between gap-2 pt-1">
         <div className="flex min-w-0 items-center gap-1.5">

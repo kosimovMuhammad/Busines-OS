@@ -60,7 +60,9 @@
     "operationsSection": "Operations",
     "insightsSection": "Insights",
     "collapse": "Collapse",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "companies": "Companies",
+    "attendance": "Attendance"
   },
   "topbar": {
     "searchPlaceholder": "Search commands, deals, or contacts...",
@@ -617,7 +619,8 @@
           "tasks": "Tasks",
           "invoices": "Invoices",
           "files": "Files",
-          "meetings": "Meetings"
+          "meetings": "Meetings",
+          "products": "Products"
         },
         "activity": {
           "notePlaceholder": "Add a note about this deal's customer...",
@@ -625,7 +628,36 @@
           "empty": "No activity yet.",
           "stageMoved": "Moved from {from} to {to}",
           "stageStarted": "Created in {to}",
-          "reason": "Reason: {reason}"
+          "reason": "Reason: {reason}",
+          "log": {
+            "created": "created the deal “{title}”",
+            "title": "renamed it to “{to}”",
+            "value": "amount: {from} → {to}",
+            "probability": "probability: {from}% → {to}%",
+            "closeDate": "close date: {date}",
+            "closeDateCleared": "cleared the close date",
+            "owner": "owner set to {name}",
+            "ownerCleared": "removed the owner",
+            "client": "changed the client",
+            "lostReason": "lost reason: {reason}",
+            "lostReasonCleared": "cleared the lost reason",
+            "archived": "archived it",
+            "restored": "restored it from the archive",
+            "contactCreated": "client “{name}” created",
+            "contactFields": "client details updated: {fields}",
+            "task": "Task: {text}",
+            "fields": {
+              "name": "name",
+              "phone": "phone",
+              "email": "email",
+              "company": "company",
+              "position": "position",
+              "owner": "owner",
+              "tags": "tags",
+              "notes": "notes",
+              "branch": "branch"
+            }
+          }
         },
         "conversations": {
           "empty": "No conversations with this contact yet."
@@ -643,6 +675,146 @@
         },
         "meetings": {
           "empty": "No meetings for this deal."
+        },
+        "products": {
+          "addProduct": "From catalogue",
+          "addService": "Service",
+          "search": "Search products…",
+          "noProducts": "No products found",
+          "empty": "Add goods or services: the total is calculated for you.",
+          "servicePlaceholder": "Service name, e.g. delivery",
+          "remove": "Remove",
+          "columns": {
+            "item": "Item",
+            "quantity": "Qty",
+            "price": "Price",
+            "discount": "Discount %",
+            "tax": "VAT %",
+            "total": "Total"
+          },
+          "totals": {
+            "gross": "Subtotal",
+            "discount": "Discount",
+            "tax": "VAT",
+            "total": "Total due"
+          },
+          "unsaved": "Unsaved changes",
+          "cancel": "Cancel",
+          "save": "Save",
+          "saved": "Products saved, deal value updated",
+          "quote": "Quote",
+          "createInvoice": "Create invoice",
+          "saveFirst": "Save your changes first",
+          "invoiceCreated": "Invoice {number} created",
+          "loadError": "Could not load the products.",
+          "retry": "Try again"
+        }
+      },
+      "nextStep": {
+        "label": "Next step",
+        "none": "No next step",
+        "noneLong": "Nothing is planned for this deal. Set the next step so the client is not forgotten.",
+        "noDate": "no due date",
+        "todayAt": "today {time}",
+        "tomorrowAt": "tomorrow {time}",
+        "daysAgo": "{count} d overdue",
+        "done": "Done",
+        "plan": "New step",
+        "completed": "Step done. Plan the next one.",
+        "filters": {
+          "label": "Next step",
+          "none": "No step",
+          "overdue": "Overdue",
+          "today": "Today"
+        }
+      },
+      "robots": {
+        "open": "Robots",
+        "title": "Robots: {pipeline}",
+        "subtitle": "When a deal moves to a stage, that stage's robots run automatically",
+        "loadError": "Could not load the robots",
+        "retry": "Try again",
+        "addRobot": "Add robot",
+        "emptyHint": "For example: on “Proposal” a call task in 2 days, on “Won” a repeat sale in 30 days.",
+        "neverRan": "Has not run yet",
+        "runs": "Last 30 days: {count, plural, one {# run} other {# runs}} · last {last}",
+        "lastFailed": "failed",
+        "turnedOn": "Robot turned on",
+        "turnedOff": "Robot turned off",
+        "turnOn": "Turn on",
+        "turnOff": "Turn off",
+        "addTitle": "New robot",
+        "editTitle": "Edit robot",
+        "whenEnters": "When a deal moves to “{stage}”",
+        "changeKind": "Other type",
+        "saved": "Robot saved",
+        "created": "Robot added",
+        "deleted": "Robot deleted",
+        "delete": "Delete",
+        "confirmDelete": "Yes, delete",
+        "cancel": "Cancel",
+        "save": "Save",
+        "add": "Add",
+        "defaults": {
+          "taskTitle": "Contact the client",
+          "repeatTaskTitle": "Contact the client about a new order"
+        },
+        "kinds": {
+          "task": "Task for the owner",
+          "notify": "Notification",
+          "whatsapp": "WhatsApp message",
+          "email": "Email to the client",
+          "owner": "Change owner",
+          "repeat": "Repeat sale"
+        },
+        "kindHints": {
+          "task": "A call, meeting or document to send, with a due date",
+          "notify": "Tells the owner or a manager",
+          "whatsapp": "Messages the deal's client",
+          "email": "Emails the deal's client",
+          "owner": "Hands the deal to another employee",
+          "repeat": "A new deal with this client a few days later"
+        },
+        "fields": {
+          "dealOwner": "Deal owner",
+          "pickUser": "Pick an employee",
+          "time": "Time",
+          "templateHint": "In the text {title} is the deal name, {value} its amount",
+          "taskTitle": "Task title",
+          "dueInDays": "Due in, days",
+          "dueInDaysHint": "0 — the same day, empty — no due date",
+          "assignee": "Assignee",
+          "priority": "Priority",
+          "recipient": "To",
+          "notifyTitle": "Title",
+          "text": "Text",
+          "toClientHint": "Goes to the deal's main contact.",
+          "message": "Message",
+          "messagePlaceholder": "Hello! Our offer is ready...",
+          "subject": "Subject",
+          "newOwner": "New owner",
+          "repeatHint": "Opens a new deal for the same client and owner on the first stage, with a task due on the chosen day.",
+          "dealTitle": "New deal title",
+          "followUpInDays": "Contact in, days",
+          "copyProducts": "Copy the goods and amount"
+        },
+        "priorities": {
+          "Low": "Low",
+          "Medium": "Medium",
+          "High": "High",
+          "Urgent": "Urgent"
+        },
+        "errors": {
+          "needTitle": "Enter a title",
+          "badDays": "Days from 0 to 365",
+          "needMessage": "Write the message",
+          "needEmail": "Enter a subject and text",
+          "needUser": "Pick an employee"
+        },
+        "summary": {
+          "noDeadline": "no due date",
+          "today": "same day, {time}",
+          "inDays": "in {count, plural, one {# day} other {# days}}, {time}"
         }
       }
     },
@@ -1420,7 +1592,8 @@
         "dueDate": "Due date",
         "notes": "Notes",
         "save": "Save",
-        "create": "Create"
+        "create": "Create",
+        "amountFromRows": "Total of the item rows"
       },
       "deleteDialog": {
         "title": "Delete invoice?",
@@ -1433,6 +1606,24 @@
         "method": "Method",
         "notes": "Notes",
         "save": "Save"
+      },
+      "items": {
+        "item": "Item",
+        "quantity": "Qty",
+        "price": "Price",
+        "total": "Total"
+      },
+      "print": "Print / PDF",
+      "shipping": {
+        "notShipped": "The goods have not left the warehouse yet ({count} items).",
+        "ship": "Ship from warehouse",
+        "title": "Ship from warehouse",
+        "warehouse": "Warehouse",
+        "companyStock": "Main stock",
+        "hint": "Quantities come off the stock. If anything is short, nothing is taken.",
+        "confirm": "Ship",
+        "done": "Goods shipped",
+        "shipped": "Shipped from the warehouse: {date}, {from}"
       }
     },
     "contracts": {
@@ -2314,8 +2505,11 @@
           "reason": "Reason",
           "reference": "Reference",
           "confirmIn": "Add stock",
-          "confirmOut": "Remove stock"
-        }
+          "confirmOut": "Remove stock",
+          "otherReason": "Or type another reason"
+        },
+        "transfer": "Transfer",
+        "history": "Movement history"
       },
       "expenses": {
         "create": "New expense",
@@ -2353,6 +2547,42 @@
           "save": "Save",
           "create": "Create"
         }
+      },
+      "reasons": {
+        "purchase": "Purchase",
+        "return": "Customer return",
+        "correction": "Correction",
+        "write_off": "Write-off (damaged / lost)",
+        "sale": "Sale",
+        "transfer_in": "Transfer in",
+        "transfer_out": "Transfer out",
+        "purchase_order_received": "Purchase order received",
+        "stock_in": "Stock in",
+        "stock_out": "Stock out",
+        "manual_adjustment": "Manual adjustment",
+        "initial_stock": "Opening stock"
+      },
+      "transfer": {
+        "title": "Transfer between warehouses",
+        "product": "Product",
+        "selectProduct": "Choose a product",
+        "from": "From",
+        "to": "To",
+        "companyStock": "Main stock",
+        "sameWarehouse": "Pick two different warehouses",
+        "quantity": "Quantity",
+        "available": "In stock: {count}",
+        "note": "Note",
+        "notePlaceholder": "e.g. for the Khujand shop",
+        "submit": "Transfer",
+        "done": "{qty} moved from “{from}” to “{to}”"
+      },
+      "history": {
+        "title": "{product} · {branch}",
+        "loading": "History",
+        "companyStock": "Main stock",
+        "onHand": "On hand: {count}",
+        "empty": "No movements yet"
       }
     },
     "settings": {
@@ -3040,6 +3270,101 @@
         "cancel": "Cancel",
         "confirm": "Delete"
       }
+    },
+    "sales": {
+      "doc": {
+        "back": "Back",
+        "print": "Print / PDF",
+        "quoteTitle": "Quote",
+        "invoiceTitle": "Invoice",
+        "dueDate": "Due: {date}",
+        "client": "Client",
+        "subject": "Subject",
+        "item": "Item",
+        "quantity": "Qty",
+        "price": "Price",
+        "discount": "Discount",
+        "tax": "VAT",
+        "sum": "Amount",
+        "gross": "Subtotal",
+        "discountTotal": "Discount",
+        "taxTotal": "VAT",
+        "total": "Total due",
+        "quoteValidity": "This quote is valid for 14 days.",
+        "signSeller": "Seller",
+        "signClient": "Client"
+      }
+    },
+    "companies": {
+      "title": "Client companies",
+      "create": "New company",
+      "import": "Create from contacts",
+      "importHint": "Turns the company names typed on contacts into companies and links the people to them",
+      "imported": "Companies created: {created}, contacts linked: {linked}",
+      "importedNothing": "No new companies to create",
+      "search": "Search by name, tax ID or phone",
+      "empty": "No companies yet. If your contacts have company names, press “Create from contacts”.",
+      "notFound": "No company found",
+      "taxIdShort": "Tax ID {value}",
+      "overdueShort": "overdue: {value}",
+      "columns": {
+        "name": "Company",
+        "people": "People",
+        "openDeals": "Open deals",
+        "won": "Won",
+        "debt": "Owes"
+      },
+      "form": {
+        "createTitle": "New company",
+        "editTitle": "Edit company",
+        "name": "Name",
+        "namePlaceholder": "Pamir Stroy LLC",
+        "taxId": "Tax ID",
+        "taxIdPlaceholder": "Tax number",
+        "phone": "Phone",
+        "email": "Email",
+        "address": "Address",
+        "industry": "Industry",
+        "notes": "Notes",
+        "badEmail": "Invalid email",
+        "cancel": "Cancel",
+        "save": "Save",
+        "create": "Create",
+        "saved": "Company saved",
+        "created": "Company created",
+        "createdWithPeople": "Company created, {count} contacts linked automatically"
+      },
+      "detail": {
+        "back": "To companies",
+        "notFound": "Company not found",
+        "noDetails": "No extra details",
+        "owner": "owner: {name}",
+        "edit": "Edit",
+        "delete": "Delete",
+        "debt": "Owes",
+        "openDeals": "Open deals",
+        "dealsCount": "{count} deals",
+        "won": "Won",
+        "people": "People",
+        "peopleTitle": "People",
+        "addPerson": "Add",
+        "searchPerson": "Name or phone",
+        "noMatch": "No contacts found",
+        "noPeople": "Nobody linked yet",
+        "unlink": "Remove from company",
+        "dealsTitle": "Deals",
+        "noDeals": "No deals",
+        "invoicesTitle": "Invoices",
+        "unpaidCount": "unpaid: {count}",
+        "noInvoices": "No invoices",
+        "invoiceStatus": "Status",
+        "due": "Due",
+        "amount": "Amount",
+        "left": "Left",
+        "deleted": "Company deleted",
+        "deleteTitle": "Delete “{name}”?",
+        "deleteText": "People, deals and invoices stay; they are just unlinked from the company."
+      }
     }
   },
   "search": {
@@ -3184,6 +3509,118 @@
       "Contract": "Contract",
       "Email": "Email",
       "Other": "Other"
+    }
+  },
+  "attendance": {
+    "title": "Attendance and rating",
+    "scheduleLine": "Schedule: {from}–{to}, {days}",
+    "editSchedule": "Work schedule",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "tabs": {
+      "team": "Attendance",
+      "rating": "Sales leaderboard"
+    },
+    "widget": {
+      "start": "Start day",
+      "started": "Working day started",
+      "startedLate": "Working day started. {time} late.",
+      "aria": "Working day: {status}",
+      "status": {
+        "working": "Working",
+        "paused": "On a break",
+        "finished": "Day finished"
+      },
+      "onBreak": "Break",
+      "schedule": "Schedule {from}–{to}",
+      "startedAt": "Started",
+      "worked": "Worked",
+      "breaks": "Breaks",
+      "late": "{time} late",
+      "endedAt": "Finished at {time}",
+      "pause": "Break",
+      "resume": "Resume",
+      "end": "Finish day",
+      "confirmEnd": "Finish",
+      "continue": "Back to work",
+      "cancel": "Cancel",
+      "report": "Day report",
+      "reportPlaceholder": "What did you do today? (optional)",
+      "ended": "Working day finished"
+    },
+    "team": {
+      "loadError": "Could not load attendance.",
+      "retry": "Retry",
+      "noDays": "No working days this month",
+      "workingNow": "Working now",
+      "daysOf": "{worked} of {expected}",
+      "lateSummary": "{days, plural, one {# day} other {# days}} · {time}",
+      "forgotHint": "{count, plural, one {# day was} other {# days were}} left open and closed automatically at the scheduled end",
+      "lateBy": "{time} late",
+      "breakOf": "break {time}",
+      "autoClosed": "closed automatically",
+      "location": "location",
+      "status": {
+        "working": "working",
+        "paused": "on a break",
+        "finished": "finished"
+      },
+      "columns": {
+        "person": "Employee",
+        "days": "Days",
+        "missed": "Missed",
+        "hours": "Hours",
+        "late": "Late",
+        "avgStart": "Avg. start"
+      }
+    },
+    "rating": {
+      "loadError": "Could not load the leaderboard.",
+      "retry": "Retry",
+      "noWins": "No deals won this month yet",
+      "wonDeals": "{count, plural, one {# deal} other {# deals}}",
+      "conversionShort": "{value}% conversion",
+      "lost": "{count} lost",
+      "overdue": "{count} overdue",
+      "late": "{count} late",
+      "hint": "Won: deals that moved to a won stage in this period. Messages: sent by the person themselves.",
+      "columns": {
+        "person": "Employee",
+        "wonValue": "Won amount",
+        "won": "Won",
+        "conversion": "Conversion",
+        "newDeals": "New deals",
+        "tasks": "Tasks",
+        "messages": "Messages",
+        "hours": "Hours"
+      }
+    },
+    "schedule": {
+      "title": "Work schedule",
+      "subtitle": "Times in the company time zone: {tz}",
+      "start": "Start",
+      "end": "End",
+      "days": "Working days",
+      "grace": "Grace minutes",
+      "graceHint": "Arriving within this many minutes of the start does not count as late",
+      "invalid": "The end must be after the start and at least one day picked",
+      "saved": "Schedule saved",
+      "cancel": "Cancel",
+      "save": "Save",
+      "weekdays": {
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat",
+        "7": "Sun"
+      }
+    },
+    "duration": {
+      "m": "{m} min",
+      "h": "{h} h",
+      "hm": "{h} h {m} min"
     }
   }
 }

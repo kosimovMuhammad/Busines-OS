@@ -607,6 +607,19 @@ export type Workflow = WorkflowSummary & {
   actions: WorkflowAction[];
 };
 
+/** A workflow that runs when a deal enters stageId (the deals board "robots"). */
+export type StageRobot = {
+  id: string;
+  stageId: string;
+  name: string;
+  isActive: boolean;
+  actions: WorkflowAction[];
+  createdAt: string;
+  runsLast30Days: number;
+  lastRunAt: string | null;
+  lastRunStatus: WorkflowExecutionStatus | null;
+};
+
 export type CreateWorkflowTriggerRequest = {
   type: WorkflowTriggerType;
   configJson?: string;
@@ -807,6 +820,8 @@ export type Contact = {
   phone: string | null;
   position: string | null;
   companyName: string | null;
+  /** the client company this person belongs to (B2B) */
+  clientCompanyId?: string | null;
   notes: string | null;
   ownerId: string | null;
   ownerName?: string | null;
@@ -898,7 +913,60 @@ export type Deal = {
   lostReason?: string | null;
   // Opaque optimistic-concurrency token; send it back on update/move (409 record_modified if stale).
   rowVersion?: string;
+  /** earliest open task of the deal (list and detail only) */
+  nextStep?: NextStep | null;
+  nextStepState?: NextStepState | null;
 };
+
+// ---- Client companies (B2B buyers; GET /client-companies) ----
+
+export type ClientCompany = {
+  id: string;
+  name: string;
+  taxId: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  industry: string | null;
+  notes: string | null;
+  ownerId: string | null;
+  ownerName: string | null;
+  contactCount: number;
+  openDeals: number;
+  openDealsValue: number;
+  wonValue: number;
+  /** unpaid invoices of its people */
+  debt: number;
+  /** the part of the debt past its due date */
+  overdue: number;
+  isArchived: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ClientCompanyDetail = {
+  company: ClientCompany;
+  contacts: { id: string; firstName: string; lastName: string | null; position: string | null; phone: string | null; email: string | null }[];
+  deals: { id: string; title: string; stageName: string | null; stageType: string | null; value: number; currency: string; contactId: string }[];
+  invoices: { id: string; invoiceNumber: string; status: string; amount: number; paid: number; currency: string; dueDate: string; contactId: string }[];
+};
+
+export type ClientCompanyInput = {
+  name: string;
+  taxId?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  industry?: string;
+  notes?: string;
+  ownerId?: string;
+};
+
+export type ImportClientCompaniesResult = { created: number; linked: number };
+
+export type NextStep = { taskId: string; title: string; dueDate: string | null };
+/** none: open deal without a task; overdue / today / planned: by the task due date; closed: won or lost */
+export type NextStepState = "none" | "overdue" | "today" | "planned" | "closed";
 
 export type PipelineStageType = "Open" | "Won" | "Lost";
 
@@ -1481,7 +1549,49 @@ export type InvoiceDetail = Invoice & {
   contact: Contact;
   deal: Deal | null;
   payments: Payment[];
+  /** goods/services rows (older invoices have none: only an amount) */
+  items?: LineItem[];
+  totals?: LineTotals;
+  /** when the goods left the warehouse (POST /invoices/{id}/ship); null = not yet */
+  shippedAt?: string | null;
+  shippedFromBranchId?: string | null;
+  shippedFromBranchName?: string | null;
 };
+
+// ---- Goods on a deal / invoice rows (GET|PUT /deals/{id}/products, POST /invoices/from-deal/{dealId}) ----
+
+/** A row as sent: a catalogue product (name/price default to the catalogue) or a free-text service. */
+export type LineItemInput = {
+  productId?: string | null;
+  name?: string | null;
+  quantity: number;
+  unitPrice?: number | null;
+  discountPercent?: number;
+  taxPercent?: number;
+  unit?: string | null;
+};
+
+export type LineItem = {
+  id: string;
+  productId: string | null;
+  name: string;
+  sku: string | null;
+  quantity: number;
+  unit: string | null;
+  unitPrice: number;
+  discountPercent: number;
+  taxPercent: number;
+  /** after discount, before tax */
+  net: number;
+  tax: number;
+  total: number;
+};
+
+export type LineTotals = { gross: number; discount: number; net: number; tax: number; total: number };
+
+export type DealProducts = { rows: LineItem[]; totals: LineTotals; currency: string };
+
+export type CreateInvoiceFromDealRequest = { dueDate?: string; notes?: string };
 
 export type CreateInvoiceRequest = {
   dealId?: string;
@@ -1490,6 +1600,7 @@ export type CreateInvoiceRequest = {
   currency?: string;
   dueDate: string;
   notes?: string;
+  items?: LineItemInput[];
 };
 
 export type UpdateInvoiceRequest = Partial<Omit<CreateInvoiceRequest, "contactId">> & { rowVersion?: string };
@@ -2107,6 +2218,35 @@ export type UpdateInventoryRequest = {
   quantity?: number;
 };
 
+export type InventoryMovement = {
+  id: string;
+  direction: "In" | "Out";
+  quantity: number;
+  /** a code (sale, write_off, transfer_in, purchase_order_received...) or older free text */
+  reason: string;
+  reference: string | null;
+  userId: string | null;
+  userName: string | null;
+  createdAt: string;
+};
+
+export type InventoryDetail = InventoryRecord & { recentMovements: InventoryMovement[] };
+
+export type TransferStockRequest = {
+  productId: string;
+  fromBranchId?: string | null;
+  toBranchId?: string | null;
+  quantity: number;
+  note?: string;
+};
+
+export type ShipInvoiceResult = {
+  invoiceId: string;
+  shippedAt: string;
+  branchId: string | null;
+  lines: { productId: string; name: string; quantity: number; remaining: number }[];
+};
+
 export type StockMovementRequest = {
   productId: string;
   branchId?: string;
@@ -2164,3 +2304,78 @@ export type ExpensesQueryArgs = {
   page?: number;
   limit?: number;
 };
+
+// ---- Attendance ----
+
+/** Company work schedule; times "HH:mm" in the company zone, workDays ISO weekdays (1 = Monday ... 7 = Sunday). */
+export type WorkSchedule = {
+  workStart: string;
+  workEnd: string;
+  workDays: number[];
+  lateGraceMinutes: number;
+  timezone: string;
+};
+
+export type WorkDayStatus = "working" | "paused" | "finished";
+
+export type WorkDay = {
+  id: string;
+  userId: string;
+  userName: string;
+  branchId: string | null;
+  /** yyyy-MM-dd, local to the company */
+  date: string;
+  startedAt: string;
+  endedAt: string | null;
+  pausedAt: string | null;
+  breakMinutes: number;
+  /** Excludes breaks; counts up to now while the day is open. */
+  workedMinutes: number;
+  lateMinutes: number;
+  autoClosed: boolean;
+  status: WorkDayStatus;
+  startLatitude: number | null;
+  startLongitude: number | null;
+  startAccuracy: number | null;
+  report: string | null;
+};
+
+export type MyWorkDay = { today: WorkDay | null; schedule: WorkSchedule; isWorkday: boolean };
+
+export type AttendanceSummary = {
+  userId: string;
+  userName: string;
+  avatarUrl: string | null;
+  daysWorked: number;
+  expectedDays: number;
+  missedDays: number;
+  workedMinutes: number;
+  lateDays: number;
+  lateMinutes: number;
+  averageStart: string | null;
+  autoClosedDays: number;
+  workingNow: boolean;
+};
+
+export type AttendanceReport = { from: string; to: string; people: AttendanceSummary[]; days: WorkDay[] };
+
+export type SalesRatingRow = {
+  rank: number;
+  userId: string;
+  userName: string;
+  avatarUrl: string | null;
+  role: UserRole;
+  wonCount: number;
+  wonValue: number;
+  lostCount: number;
+  newDeals: number;
+  conversionPercent: number | null;
+  averageDeal: number;
+  tasksDone: number;
+  tasksOverdue: number;
+  messagesSent: number;
+  workedMinutes: number;
+  lateDays: number;
+};
+
+export type SalesRating = { from: string; to: string; currency: string; rows: SalesRatingRow[] };

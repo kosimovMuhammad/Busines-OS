@@ -22,6 +22,21 @@ function normalizeDeal(deal: Deal): Deal {
   return { ...deal, value: Number(deal.value) };
 }
 
+// Stage robots run on the server after the save returns (a task, a repeat-sale deal), so a moment later
+// the deal, its tasks and the board are refetched to show what they did.
+const ROBOT_SETTLE_MS = 1500;
+function refetchAfterRobots(dispatch: (action: unknown) => unknown, dealId?: string) {
+  setTimeout(() => {
+    dispatch(
+      baseApi.util.invalidateTags([
+        { type: "Deals", id: "LIST" },
+        { type: "Tasks", id: "LIST" },
+        ...(dealId ? [{ type: "Deals" as const, id: dealId }] : []),
+      ])
+    );
+  }, ROBOT_SETTLE_MS);
+}
+
 export const dealsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getDeals: builder.query<Deal[], DealsQueryArgs | void>({
@@ -43,6 +58,14 @@ export const dealsApi = baseApi.injectEndpoints({
     createDeal: builder.mutation<Deal, CreateDealRequest>({
       query: (body) => ({ url: "/deals", method: "POST", body }),
       transformResponse: normalizeDeal,
+      onQueryStarted: async (_arg, { dispatch, queryFulfilled }) => {
+        try {
+          const { data } = await queryFulfilled;
+          refetchAfterRobots(dispatch, data.id);
+        } catch {
+          // the error toast is shown elsewhere
+        }
+      },
       invalidatesTags: [{ type: "Deals", id: "LIST" }],
     }),
     updateDeal: builder.mutation<Deal, { id: string; body: UpdateDealRequest }>({
@@ -89,6 +112,14 @@ export const dealsApi = baseApi.injectEndpoints({
         body: { stageId, lostReason, rowVersion },
       }),
       transformResponse: normalizeDeal,
+      onQueryStarted: async ({ id }, { dispatch, queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          refetchAfterRobots(dispatch, id);
+        } catch {
+          // the board rolls back on its own; the error toast is shown elsewhere
+        }
+      },
       invalidatesTags: (_result, _error, { id }) => [
         { type: "Deals", id },
         { type: "Deals", id: "LIST" },

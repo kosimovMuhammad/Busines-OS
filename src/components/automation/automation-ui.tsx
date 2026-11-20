@@ -12,6 +12,7 @@ import {
   Mail,
   MessageCircle,
   PenLine,
+  Repeat,
   UserRound,
   Zap,
   type LucideIcon,
@@ -28,6 +29,7 @@ export const ACTION_ICONS: Record<WorkflowActionType, LucideIcon> = {
   SendEmail: Mail,
   SendWhatsAppMessage: MessageCircle,
   UpdateField: PenLine,
+  CreateDeal: Repeat,
 };
 
 export function workflowIcon(triggerType: WorkflowTriggerType | null, conditionCount: number): LucideIcon {

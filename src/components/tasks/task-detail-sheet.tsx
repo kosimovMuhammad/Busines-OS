@@ -26,7 +26,8 @@ import {
   useUpdateTaskMutation,
   useUpdateTaskStatusMutation,
 } from "@/lib/api/tasks.api";
-import { describeEvent, isTaskEvent, type ActivityLine } from "@/lib/tasks/activity";
+import { describeEvent, isTaskEvent } from "@/lib/tasks/activity";
+import { useTaskActivityText } from "./use-task-activity-text";
 import { assigneeLabel, PRIORITIES, shortId, STATUSES } from "@/lib/tasks/utils";
 import { DuePicker, OptionMenu } from "./task-menus";
 import { Person, PriorityLabel, StatusIcon, TONE_CLASS, useDueLabel } from "./task-ui";
@@ -100,42 +101,7 @@ export function TaskDetailSheet({
   const dateTime = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
   const dayFmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
   const timeFmt = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
-  const tActivity = useTranslations("pages.tasks.detail.log");
-  const tPriority = useTranslations("enums.taskPriority");
-  const describe = (line: ActivityLine): string => {
-    switch (line.kind) {
-      case "created":
-        return tActivity("created", { title: line.title });
-      case "status":
-        return line.from
-          ? tActivity("status", { from: tStatus(line.from as TaskStatus), to: tStatus(line.to as TaskStatus) })
-          : tActivity("statusTo", { to: tStatus(line.to as TaskStatus) });
-      case "priority":
-        return line.from
-          ? tActivity("priority", { from: tPriority(line.from as TaskPriority), to: tPriority(line.to as TaskPriority) })
-          : tActivity("priorityTo", { to: tPriority(line.to as TaskPriority) });
-      case "title":
-        return tActivity("title");
-      case "description":
-        return tActivity("description");
-      case "due":
-        return line.to
-          ? tActivity("due", { value: dateTime.format(new Date(line.to)) })
-          : tActivity("dueCleared");
-      case "assignee": {
-        const name = users?.find((u) => u.id === line.userId)?.name;
-        return name ? tActivity("assignee", { name }) : tActivity("unassigned");
-      }
-      case "deal":
-        return tActivity("deal");
-      case "contact":
-        return tActivity("contact");
-      case "archived":
-        return line.archived ? tActivity("archived") : tActivity("restored");
-      case "text":
-        return line.text;
-    }
-  };
+  const describe = useTaskActivityText();
   const events = (timeline ?? [])
     .filter((e) => !!task && isTaskEvent(e, task.id))
     .map((e) => ({ e, lines: describeEvent(e) }))
