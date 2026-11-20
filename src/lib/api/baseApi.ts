@@ -102,6 +102,7 @@ export const baseApi = createApi({
     "Attendance",
     "Campaigns",
     "WebForms",
+    "BookingPages",
     "Deals",
     "DealProducts",
     "Pipelines",

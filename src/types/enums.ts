@@ -58,7 +58,8 @@ export type NotificationType =
   | "NewMessage"
   | "IncomingCall"
   | "MissedCall"
-  | "WebFormSubmitted";
+  | "WebFormSubmitted"
+  | "BookingCreated";
 
 export type NotificationChannel = "InApp" | "Email" | "WhatsApp";
 

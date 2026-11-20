@@ -6,6 +6,7 @@ import {
   Calendar,
   Clock,
   ChartColumn,
+  CalendarCheck,
   CircleCheck,
   Contact,
   FileSignature,
@@ -42,6 +43,7 @@ export type NavLabelKey =
   | "campaigns"
   | "webForms"
   | "clientAnalytics"
+  | "booking"
   | "automation"
   | "inventory";
 
@@ -103,6 +105,7 @@ const marketingGroup: NavGroup = {
   items: [
     { href: "/campaigns", labelKey: "campaigns", icon: Megaphone },
     { href: "/web-forms", labelKey: "webForms", icon: FileInput },
+    { href: "/booking", labelKey: "booking", icon: CalendarCheck },
   ],
 };
 

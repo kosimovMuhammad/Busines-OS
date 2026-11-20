@@ -2523,3 +2523,64 @@ export type LostClient = {
 };
 
 export type LostClients = { minDays: number; currency: string; revenueAtRisk: number; rows: LostClient[] };
+
+// ---- Online booking ----
+
+export type BookingServiceItem = { id: string; name: string; durationMinutes: number; price: number | null };
+
+export type BookingPageInput = {
+  name: string;
+  title: string;
+  description: string | null;
+  location: string | null;
+  color: string;
+  staffUserIds: string[];
+  services: { id: string | null; name: string; durationMinutes: number; price: number | null }[];
+  slotMinutes: number;
+  minNoticeMinutes: number;
+  maxDaysAhead: number;
+  /** "HH:mm"; null keeps the company work hours */
+  dayStart: string | null;
+  dayEnd: string | null;
+  createDeal: boolean;
+  tag: string | null;
+  isActive: boolean;
+};
+
+export type BookingPage = Omit<BookingPageInput, "services"> & {
+  id: string;
+  publicKey: string;
+  services: BookingServiceItem[];
+  upcomingBookings: number;
+  createdAt: string;
+};
+
+export type Booking = {
+  meetingId: string;
+  title: string;
+  startAt: string;
+  endAt: string;
+  staffId: string;
+  staffName: string | null;
+  contactId: string | null;
+  contactName: string | null;
+  phone: string | null;
+  status: string;
+};
+
+export type PublicBookingPage = {
+  title: string;
+  description: string | null;
+  location: string | null;
+  color: string;
+  companyName: string;
+  timezone: string;
+  services: BookingServiceItem[];
+  staff: { id: string; name: string }[];
+  /** yyyy-MM-dd, working days within the booking window */
+  days: string[];
+};
+
+export type BookingSlot = { start: string; time: string; staffIds: string[] };
+
+export type BookingConfirmation = { start: string; end: string; service: string; staff: string; location: string | null };

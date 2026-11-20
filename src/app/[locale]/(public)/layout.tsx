@@ -13,5 +13,5 @@ export default async function PublicLayout({
   const { locale } = await params;
   setRequestLocale(locale);
   const messages = await getMessages();
-  return <NextIntlClientProvider messages={{ publicForm: messages.publicForm }}>{children}</NextIntlClientProvider>;
+  return <NextIntlClientProvider messages={{ publicForm: messages.publicForm, publicBooking: messages.publicBooking }}>{children}</NextIntlClientProvider>;
 }

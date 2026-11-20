@@ -7,6 +7,7 @@ import { ru as ruLocale } from "date-fns/locale";
 import {
   AlertTriangle,
   Bell,
+  CalendarCheck,
   Globe,
   BellOff,
   CircleCheck,
@@ -53,6 +54,7 @@ const TYPE_ICON: Record<NotificationType, typeof Bell> = {
   IncomingCall: Bell,
   MissedCall: Bell,
   WebFormSubmitted: Globe,
+  BookingCreated: CalendarCheck,
 };
 
 const CHAT_CHANNELS = ["Telegram", "Whatsapp", "Instagram", "Email", "Sms"];
