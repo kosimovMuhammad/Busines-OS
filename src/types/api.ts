@@ -2480,3 +2480,46 @@ export type PublicWebForm = {
   color: string;
   companyName: string;
 };
+
+// ---- Client analytics (ABC, lost clients) ----
+
+export type AbcClass = "A" | "B" | "C";
+
+export type AbcClassSummary = { class: AbcClass; count: number; revenue: number; sharePercent: number };
+
+/** kind: "company" | "contact" | "product"; id is null for a product sold by name only. */
+export type AbcRow = {
+  rank: number;
+  kind: "company" | "contact" | "product";
+  id: string | null;
+  name: string;
+  revenue: number;
+  sharePercent: number;
+  cumulativePercent: number;
+  class: AbcClass;
+  purchases: number;
+  quantity: number | null;
+  lastPurchaseAt: string | null;
+};
+
+export type AbcReport = { from: string; to: string; currency: string; total: number; classes: AbcClassSummary[]; rows: AbcRow[] };
+
+export type LostClient = {
+  kind: "company" | "contact";
+  id: string;
+  name: string;
+  contactId: string;
+  contactName: string;
+  phone: string | null;
+  ownerId: string | null;
+  ownerName: string | null;
+  lastPurchaseAt: string;
+  daysSince: number;
+  purchases: number;
+  lifetimeRevenue: number;
+  averageIntervalDays: number | null;
+  status: "lost" | "sleeping";
+  hasOpenTask: boolean;
+};
+
+export type LostClients = { minDays: number; currency: string; revenueAtRisk: number; rows: LostClient[] };

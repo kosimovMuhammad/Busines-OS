@@ -65,7 +65,8 @@
     "attendance": "Attendance",
     "campaigns": "Campaigns",
     "webForms": "Website forms",
-    "marketingSection": "Marketing"
+    "marketingSection": "Marketing",
+    "clientAnalytics": "Client analytics"
   },
   "topbar": {
     "searchPlaceholder": "Search commands, deals, or contacts...",
@@ -3733,7 +3734,8 @@
       "confirmSend": "Yes, send",
       "back": "Back",
       "cancel": "Cancel",
-      "started": "Campaign started: {count} recipients"
+      "started": "Campaign started: {count} recipients",
+      "presetAudience": "Only the selected clients: {count}"
     }
   },
   "webForms": {
@@ -3822,6 +3824,92 @@
       "invalid": "Please check: the phone or email looks wrong",
       "tooMany": "Too many attempts. Please wait a minute.",
       "failed": "Could not send. Please try again."
+    }
+  },
+  "clientAnalytics": {
+    "title": "Client analytics",
+    "subtitle": "Who and what brings the money, and which clients stopped buying",
+    "tabs": {
+      "clients": "ABC: clients",
+      "products": "ABC: products",
+      "lost": "Lost clients"
+    },
+    "period": {
+      "3": "3 mo",
+      "6": "6 mo",
+      "12": "12 mo",
+      "label": "Period",
+      "year": "This year"
+    },
+    "abc": {
+      "loadError": "Could not load the analysis.",
+      "empty": {
+        "clients": "No payments or won deals in this period.",
+        "products": "No goods sold in this period. Add goods to deals or invoices and the analysis appears."
+      },
+      "classHint": {
+        "A": "80% of revenue",
+        "B": "15% of revenue",
+        "C": "the last 5%"
+      },
+      "count": {
+        "clients": "{count, plural, one {# client} other {# clients}} · {share}%",
+        "products": "{count, plural, one {# product} other {# products}} · {share}%"
+      },
+      "columns": {
+        "name": {
+          "clients": "Client",
+          "products": "Product / service"
+        },
+        "class": "Class",
+        "revenue": "Revenue",
+        "share": "Share",
+        "cumulative": "Cumulative",
+        "purchases": "Purchases",
+        "quantity": "Quantity",
+        "last": "Last"
+      },
+      "hint": {
+        "clients": "Revenue is money actually received (payments) plus deals won without an invoice. People of one company count together.",
+        "products": "From the lines of sent invoices and the goods of won deals that were never invoiced (after discount, with tax). Drafts and cancelled invoices do not count."
+      }
+    },
+    "lost": {
+      "loadError": "Could not load the list.",
+      "none": "No lost clients: every past buyer is active or has an open deal.",
+      "summary": "{count, plural, one {# client} other {# clients}} stopped buying · they brought {money} in total",
+      "threshold": "Lost after",
+      "days": "{count} days",
+      "selected": "{count} selected",
+      "selectAll": "Select all",
+      "select": "Select {name}",
+      "createTasks": "Call-back tasks",
+      "sendCampaign": "Campaign",
+      "status": {
+        "lost": "lost",
+        "sleeping": "sleeping"
+      },
+      "hasTask": "has a task",
+      "daysAgo": "{count, plural, one {# day} other {# days}} ago",
+      "purchases": "{count, plural, one {# purchase} other {# purchases}}",
+      "every": "every ~{count} days",
+      "columns": {
+        "client": "Client",
+        "contact": "Who to call",
+        "last": "Last purchase",
+        "rhythm": "Rhythm",
+        "lifetime": "Lifetime",
+        "owner": "Owner"
+      },
+      "hint": "Lost: no purchase for {days} days or more. Sleeping: not that long yet, but quiet 1.5× longer than their usual rhythm. Clients with an open deal are not shown.",
+      "taskDefault": "Contact the client: why did they stop buying?",
+      "tasksTitle": "Tasks for {count, plural, one {# client} other {# clients}}",
+      "tasksText": "Each task goes to the client's owner (or to you when there is none).",
+      "taskTitle": "Task",
+      "dueIn": "Due in, days",
+      "tasksCreated": "{count, plural, one {# task} other {# tasks}} created",
+      "cancel": "Cancel",
+      "create": "Create"
     }
   }
 }

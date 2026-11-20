@@ -16,6 +16,7 @@ import {
   Megaphone,
   MessagesSquare,
   PackageSearch,
+  PieChart,
   Receipt,
   Workflow,
 } from "lucide-react";
@@ -40,6 +41,7 @@ export type NavLabelKey =
   | "attendance"
   | "campaigns"
   | "webForms"
+  | "clientAnalytics"
   | "automation"
   | "inventory";
 
@@ -122,6 +124,7 @@ const insightsGroup: NavGroup = {
   items: [
     { href: "/calendar", labelKey: "calendar", icon: Calendar },
     { href: "/reports", labelKey: "reports", icon: ChartColumn },
+    { href: "/client-analytics", labelKey: "clientAnalytics", icon: PieChart },
     { href: "/attendance", labelKey: "attendance", icon: Clock },
   ],
 };
