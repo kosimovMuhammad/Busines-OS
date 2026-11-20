@@ -48,6 +48,8 @@ export const ALL_SETTINGS_MODULE_KEYS: SettingsModuleKey[] = [
 export const ALL_NAV_MODULE_KEYS: NavLabelKey[] = [
   "dashboard",
   "attendance",
+  "campaigns",
+  "webForms",
   "aiAssistant",
   "contacts",
   "companies",
@@ -84,6 +86,8 @@ export const ROLE_MODULE_MAP: Record<Role, ModuleKey[]> = {
   Admin: [
     "dashboard",
     "attendance",
+    "campaigns",
+    "webForms",
     "contacts",
     "companies",
     "deals",
@@ -118,6 +122,8 @@ export const ROLE_MODULE_MAP: Record<Role, ModuleKey[]> = {
   Manager: [
     "dashboard",
     "attendance",
+    "campaigns",
+    "webForms",
     "contacts",
     "companies",
     "deals",
@@ -282,6 +288,8 @@ export type PermAction = "read" | "create" | "update" | "delete";
 export const MODULE_READ_PERMISSION: Partial<Record<ModuleKey, string>> = {
   dashboard: "dashboard.read",
   attendance: "dashboard.read",
+  campaigns: "communications.read",
+  webForms: "contacts.read",
   aiAssistant: "ai.read",
   contacts: "contacts.read",
   companies: "contacts.read",

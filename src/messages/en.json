@@ -62,7 +62,10 @@
     "collapse": "Collapse",
     "openMenu": "Open menu",
     "companies": "Companies",
-    "attendance": "Attendance"
+    "attendance": "Attendance",
+    "campaigns": "Campaigns",
+    "webForms": "Website forms",
+    "marketingSection": "Marketing"
   },
   "topbar": {
     "searchPlaceholder": "Search commands, deals, or contacts...",
@@ -3621,6 +3624,204 @@
       "m": "{m} min",
       "h": "{h} h",
       "hm": "{h} h {m} min"
+    }
+  },
+  "campaigns": {
+    "title": "Campaigns",
+    "subtitle": "One message to many clients over SMS, WhatsApp, Telegram or email",
+    "create": "New campaign",
+    "empty": "No campaigns yet. Tell your VIP clients about a discount, for example.",
+    "summary": "Sent: {sent} of {total}",
+    "failedCount": "{count} failed",
+    "skippedCount": "{count} skipped",
+    "stop": "Stop",
+    "stopped": "Campaign stopped",
+    "channels": {
+      "Sms": "SMS",
+      "Whatsapp": "WhatsApp",
+      "Telegram": "Telegram",
+      "Email": "Email"
+    },
+    "status": {
+      "Sending": "Sending",
+      "Completed": "Completed",
+      "Cancelled": "Stopped"
+    },
+    "counts": {
+      "sent": "sent",
+      "failed": "failed",
+      "skipped": "skipped",
+      "pending": "queued"
+    },
+    "recipient": {
+      "Sent": "sent",
+      "Failed": "failed",
+      "Pending": "queued",
+      "Skipped": "skipped"
+    },
+    "errors": {
+      "no_phone": "no phone",
+      "no_email": "no email",
+      "no_telegram_chat": "no Telegram chat",
+      "contact_removed": "contact removed",
+      "whatsapp_window_expired": "the client has not written in 24 hours",
+      "invalid_sms_number": "not an SMS number",
+      "send_failed": "not sent",
+      "customer_must_message_first": "the client must write first",
+      "conversation_blocked": "chat blocked",
+      "not_found": "not found",
+      "bad_request": "invalid data"
+    },
+    "new": {
+      "title": "New campaign",
+      "name": "Name",
+      "nameHint": "Only for you; clients do not see it",
+      "namePlaceholder": "Winter discount",
+      "channel": "Channel",
+      "channels": {
+        "Sms": "SMS",
+        "Whatsapp": "WhatsApp",
+        "Telegram": "Telegram",
+        "Email": "Email"
+      },
+      "channelHints": {
+        "Sms": "Reaches everyone with a valid number. Each SMS part costs money.",
+        "Whatsapp": "Free text only reaches clients who wrote in the last 24 hours (a WhatsApp rule). SMS is better for the rest.",
+        "Telegram": "Only clients who already wrote to your Telegram.",
+        "Email": "Through the connected mailbox (Gmail or Outlook)."
+      },
+      "audience": "Who",
+      "tags": "Tags",
+      "tagsHint": "Comma separated. Empty: all contacts",
+      "owner": "Owner",
+      "anyone": "Anyone",
+      "branch": "Branch",
+      "anyBranch": "All branches",
+      "company": "Client company",
+      "anyCompany": "All companies",
+      "reach": "Will reach {reachable} of {matched}",
+      "unreachable": {
+        "Sms": "{count} without a number",
+        "Whatsapp": "{count} without a number",
+        "Telegram": "{count} without a chat",
+        "Email": "{count} without email"
+      },
+      "problems": {
+        "no_sms_account": "No SMS gateway is connected. Connect one in Settings → Integrations.",
+        "no_whatsapp_account": "WhatsApp is not connected. Connect it in Settings → Integrations.",
+        "no_email_account": "No mailbox is connected. Connect Gmail or Outlook in Settings → Integrations.",
+        "no_telegram_account": "Telegram is not connected.",
+        "channel_not_supported": "This channel cannot be used for campaigns."
+      },
+      "subject": "Email subject",
+      "text": "Text",
+      "textPlaceholder": "Hello {name}! This week you get 10% off…",
+      "smsParts": "{count, plural, one {# SMS} other {# SMS}}",
+      "placeholders": {
+        "firstName": "First name",
+        "name": "Full name",
+        "company": "Company"
+      },
+      "example": "Example",
+      "errors": {
+        "name": "Name the campaign",
+        "text": "Write the text",
+        "subject": "Write the email subject"
+      },
+      "send": "Send",
+      "confirm": "Send to {count, plural, one {# person} other {# people}}?",
+      "confirmSend": "Yes, send",
+      "back": "Back",
+      "cancel": "Cancel",
+      "started": "Campaign started: {count} recipients"
+    }
+  },
+  "webForms": {
+    "title": "Website forms",
+    "subtitle": "Requests from your website become a contact, a deal and a task by themselves",
+    "create": "New form",
+    "empty": "No forms yet. Create one and put it on your website: every request lands in the CRM.",
+    "submissions": "{count, plural, one {# request} other {# requests}}",
+    "last": "last {date}",
+    "inactive": "Off",
+    "embedButton": "Website code",
+    "open": "Open",
+    "edit": "Edit {name}",
+    "delete": "Delete {name}",
+    "deleted": "Form deleted",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteText": "The form stops working on your website. Contacts and deals that came from it stay.",
+    "confirmDelete": "Delete",
+    "cancel": "Cancel",
+    "embed": {
+      "title": "Put the form on your website",
+      "subtitle": "Share the link on Instagram or in ads, or paste the code into a page of your website.",
+      "link": "Link",
+      "iframe": "Website code",
+      "utmHint": "Add ?utm_source=instagram&utm_campaign=… to the link to know where a request came from.",
+      "copy": "Copy {what}",
+      "copied": "Copied",
+      "copyFailed": "Could not copy"
+    },
+    "form": {
+      "createTitle": "New form",
+      "editTitle": "Edit form",
+      "name": "Name",
+      "nameHint": "Deals and tasks are named after it",
+      "title": "Form heading",
+      "description": "Description",
+      "fields": "What to ask",
+      "askPhone": "Phone",
+      "askEmail": "Email",
+      "askCompany": "Company",
+      "askMessage": "Message",
+      "button": "Button text",
+      "color": "Color",
+      "success": "Message after sending",
+      "createDeal": "Open a deal",
+      "pipeline": "Pipeline",
+      "stage": "Stage",
+      "firstStage": "First stage",
+      "owner": "Owner",
+      "rotation": "In turn among the sales managers",
+      "ownerHint": "Each request goes to the next user with the Sales role",
+      "tag": "Tag",
+      "tagHint": "Added to the contact so you can send them a campaign later",
+      "active": "Form is on",
+      "errors": {
+        "required": "Fill in the name, heading, button and message",
+        "contactWay": "Ask for at least a phone or an email"
+      },
+      "cancel": "Cancel",
+      "save": "Save",
+      "create": "Create",
+      "saved": "Form saved",
+      "created": "Form created",
+      "defaults": {
+        "name": "Website request",
+        "title": "Leave a request",
+        "button": "Send",
+        "success": "Thank you! We will contact you soon."
+      }
+    }
+  },
+  "publicForm": {
+    "notFound": "This form is no longer available.",
+    "name": "Your name",
+    "phone": "Phone",
+    "phonePlaceholder": "Phone, e.g. +992 90 000 00 00",
+    "email": "Email",
+    "company": "Company",
+    "message": "Message",
+    "privacy": "Your details go only to “{company}”.",
+    "errors": {
+      "name": "Enter your name",
+      "phone": "Enter your phone number",
+      "email": "Enter your email",
+      "phoneOrEmail": "Enter a phone number or an email",
+      "invalid": "Please check: the phone or email looks wrong",
+      "tooMany": "Too many attempts. Please wait a minute.",
+      "failed": "Could not send. Please try again."
     }
   }
 }

@@ -57,7 +57,8 @@ export type NotificationType =
   | "DealStageChanged"
   | "NewMessage"
   | "IncomingCall"
-  | "MissedCall";
+  | "MissedCall"
+  | "WebFormSubmitted";
 
 export type NotificationChannel = "InApp" | "Email" | "WhatsApp";
 

@@ -62,7 +62,10 @@
     "collapse": "Свернуть",
     "openMenu": "Открыть меню",
     "companies": "Компании",
-    "attendance": "Посещаемость"
+    "attendance": "Посещаемость",
+    "campaigns": "Рассылки",
+    "webForms": "Формы сайта",
+    "marketingSection": "Маркетинг"
   },
   "topbar": {
     "searchPlaceholder": "Поиск команд, сделок или контактов...",
@@ -3621,6 +3624,204 @@
       "m": "{m} мин.",
       "h": "{h} ч",
       "hm": "{h} ч {m} мин."
+    }
+  },
+  "campaigns": {
+    "title": "Рассылки",
+    "subtitle": "Одно сообщение многим клиентам через SMS, WhatsApp, Telegram или email",
+    "create": "Новая рассылка",
+    "empty": "Рассылок пока нет. Например, сообщите VIP-клиентам о скидке.",
+    "summary": "Отправлено: {sent} из {total}",
+    "failedCount": "ошибок: {count}",
+    "skippedCount": "пропущено: {count}",
+    "stop": "Остановить",
+    "stopped": "Рассылка остановлена",
+    "channels": {
+      "Sms": "SMS",
+      "Whatsapp": "WhatsApp",
+      "Telegram": "Telegram",
+      "Email": "Email"
+    },
+    "status": {
+      "Sending": "Отправляется",
+      "Completed": "Завершена",
+      "Cancelled": "Остановлена"
+    },
+    "counts": {
+      "sent": "отправлено",
+      "failed": "ошибки",
+      "skipped": "пропущено",
+      "pending": "в очереди"
+    },
+    "recipient": {
+      "Sent": "отправлено",
+      "Failed": "ошибка",
+      "Pending": "в очереди",
+      "Skipped": "пропущен"
+    },
+    "errors": {
+      "no_phone": "нет номера",
+      "no_email": "нет email",
+      "no_telegram_chat": "нет чата в Telegram",
+      "contact_removed": "контакт удалён",
+      "whatsapp_window_expired": "клиент не писал последние 24 часа",
+      "invalid_sms_number": "номер не подходит для SMS",
+      "send_failed": "не отправлено",
+      "customer_must_message_first": "клиент должен написать первым",
+      "conversation_blocked": "чат заблокирован",
+      "not_found": "не найдено",
+      "bad_request": "неверные данные"
+    },
+    "new": {
+      "title": "Новая рассылка",
+      "name": "Название",
+      "nameHint": "Только для вас, клиент его не видит",
+      "namePlaceholder": "Зимняя скидка",
+      "channel": "Канал",
+      "channels": {
+        "Sms": "SMS",
+        "Whatsapp": "WhatsApp",
+        "Telegram": "Telegram",
+        "Email": "Email"
+      },
+      "channelHints": {
+        "Sms": "Доходит до всех с правильным номером. Каждая часть SMS платная.",
+        "Whatsapp": "Свободный текст дойдёт только тем, кто писал за последние 24 часа — правило WhatsApp. Для остальных лучше SMS.",
+        "Telegram": "Только клиентам, которые уже писали в ваш Telegram.",
+        "Email": "Через подключённую почту (Gmail или Outlook)."
+      },
+      "audience": "Кому",
+      "tags": "Теги",
+      "tagsHint": "Через запятую. Пусто — все контакты",
+      "owner": "Ответственный",
+      "anyone": "Любой",
+      "branch": "Филиал",
+      "anyBranch": "Все филиалы",
+      "company": "Компания клиента",
+      "anyCompany": "Все компании",
+      "reach": "Дойдёт: {reachable} из {matched}",
+      "unreachable": {
+        "Sms": "{count, plural, one {# без номера} other {# без номера}}",
+        "Whatsapp": "{count, plural, one {# без номера} other {# без номера}}",
+        "Telegram": "{count, plural, one {# без чата} other {# без чата}}",
+        "Email": "{count, plural, one {# без email} other {# без email}}"
+      },
+      "problems": {
+        "no_sms_account": "SMS-шлюз не подключён. Подключите его в Настройки → Интеграции.",
+        "no_whatsapp_account": "WhatsApp не подключён. Подключите его в Настройки → Интеграции.",
+        "no_email_account": "Почта не подключена. Подключите Gmail или Outlook в Настройки → Интеграции.",
+        "no_telegram_account": "Telegram не подключён.",
+        "channel_not_supported": "Этот канал не подходит для рассылки."
+      },
+      "subject": "Тема письма",
+      "text": "Текст",
+      "textPlaceholder": "Здравствуйте, {name}! На этой неделе для вас скидка 10%…",
+      "smsParts": "{count} SMS",
+      "placeholders": {
+        "firstName": "Имя",
+        "name": "Имя и фамилия",
+        "company": "Компания"
+      },
+      "example": "Пример",
+      "errors": {
+        "name": "Укажите название рассылки",
+        "text": "Напишите текст",
+        "subject": "Укажите тему письма"
+      },
+      "send": "Отправить",
+      "confirm": "Отправить {count, plural, one {# получателю} other {# получателям}}?",
+      "confirmSend": "Да, отправить",
+      "back": "Назад",
+      "cancel": "Отмена",
+      "started": "Рассылка запущена: {count} получателей"
+    }
+  },
+  "webForms": {
+    "title": "Формы сайта",
+    "subtitle": "Заявки с сайта сами становятся контактом, сделкой и задачей",
+    "create": "Новая форма",
+    "empty": "Форм пока нет. Создайте форму и поставьте её на сайт — каждая заявка попадёт в CRM.",
+    "submissions": "Заявок: {count}",
+    "last": "последняя {date}",
+    "inactive": "Выключена",
+    "embedButton": "Код для сайта",
+    "open": "Открыть",
+    "edit": "Изменить {name}",
+    "delete": "Удалить {name}",
+    "deleted": "Форма удалена",
+    "deleteTitle": "Удалить «{name}»?",
+    "deleteText": "Форма перестанет работать на сайте. Контакты и сделки из неё останутся.",
+    "confirmDelete": "Удалить",
+    "cancel": "Отмена",
+    "embed": {
+      "title": "Поставить форму на сайт",
+      "subtitle": "Разместите ссылку в Instagram или рекламе, или вставьте код на страницу сайта.",
+      "link": "Ссылка",
+      "iframe": "Код для сайта",
+      "utmHint": "Добавьте к ссылке ?utm_source=instagram&utm_campaign=…, чтобы знать, откуда пришла заявка.",
+      "copy": "Копировать: {what}",
+      "copied": "Скопировано",
+      "copyFailed": "Не удалось скопировать"
+    },
+    "form": {
+      "createTitle": "Новая форма",
+      "editTitle": "Редактирование формы",
+      "name": "Название",
+      "nameHint": "Так будут называться сделки и задачи",
+      "title": "Заголовок формы",
+      "description": "Описание",
+      "fields": "Что спрашивать",
+      "askPhone": "Телефон",
+      "askEmail": "Email",
+      "askCompany": "Компания",
+      "askMessage": "Сообщение",
+      "button": "Текст кнопки",
+      "color": "Цвет",
+      "success": "Сообщение после отправки",
+      "createDeal": "Создавать сделку",
+      "pipeline": "Воронка",
+      "stage": "Стадия",
+      "firstStage": "Первая стадия",
+      "owner": "Ответственный",
+      "rotation": "По очереди между менеджерами продаж",
+      "ownerHint": "Каждая заявка уходит следующему менеджеру с ролью Sales",
+      "tag": "Тег",
+      "tagHint": "Добавляется контакту, чтобы потом сделать им рассылку",
+      "active": "Форма включена",
+      "errors": {
+        "required": "Заполните название, заголовок, кнопку и сообщение",
+        "contactWay": "Нужно спрашивать хотя бы телефон или email"
+      },
+      "cancel": "Отмена",
+      "save": "Сохранить",
+      "create": "Создать",
+      "saved": "Форма сохранена",
+      "created": "Форма создана",
+      "defaults": {
+        "name": "Заявка с сайта",
+        "title": "Оставьте заявку",
+        "button": "Отправить",
+        "success": "Спасибо! Мы скоро с вами свяжемся."
+      }
+    }
+  },
+  "publicForm": {
+    "notFound": "Эта форма больше не работает.",
+    "name": "Ваше имя",
+    "phone": "Телефон",
+    "phonePlaceholder": "Телефон, например +992 90 000 00 00",
+    "email": "Email",
+    "company": "Компания",
+    "message": "Сообщение",
+    "privacy": "Ваши данные получит только «{company}».",
+    "errors": {
+      "name": "Укажите имя",
+      "phone": "Укажите телефон",
+      "email": "Укажите email",
+      "phoneOrEmail": "Укажите телефон или email",
+      "invalid": "Проверьте данные: неверный телефон или email",
+      "tooMany": "Слишком много попыток. Подождите минуту.",
+      "failed": "Не удалось отправить. Попробуйте ещё раз."
     }
   }
 }

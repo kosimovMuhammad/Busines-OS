@@ -9,9 +9,11 @@ import {
   CircleCheck,
   Contact,
   FileSignature,
+  FileInput,
   FileText,
   Gem,
   LayoutGrid,
+  Megaphone,
   MessagesSquare,
   PackageSearch,
   Receipt,
@@ -36,6 +38,8 @@ export type NavLabelKey =
   | "calendar"
   | "reports"
   | "attendance"
+  | "campaigns"
+  | "webForms"
   | "automation"
   | "inventory";
 
@@ -64,6 +68,7 @@ export type NavGroupLabelKey =
   | "communicationsSection"
   | "financeSection"
   | "operationsSection"
+  | "marketingSection"
   | "insightsSection";
 
 export type NavGroup = {
@@ -86,6 +91,16 @@ const financeGroup: NavGroup = {
   items: [
     { href: "/invoices", labelKey: "invoicing", icon: Receipt },
     { href: "/contracts", labelKey: "contracts", icon: FileSignature, featureFlag: "extraModules" },
+  ],
+};
+
+const marketingGroup: NavGroup = {
+  key: "marketing",
+  titleKey: "marketingSection",
+  icon: Megaphone,
+  items: [
+    { href: "/campaigns", labelKey: "campaigns", icon: Megaphone },
+    { href: "/web-forms", labelKey: "webForms", icon: FileInput },
   ],
 };
 
@@ -120,6 +135,7 @@ const allNavEntries: NavEntry[] = [
   { kind: "link", item: { href: "/deals", labelKey: "deals", icon: Gem } },
   { kind: "link", item: { href: "/tasks", labelKey: "tasks", icon: CircleCheck } },
   { kind: "group", group: financeGroup },
+  { kind: "group", group: marketingGroup },
   { kind: "group", group: operationsGroup },
   { kind: "group", group: insightsGroup },
 ];

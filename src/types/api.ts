@@ -2379,3 +2379,104 @@ export type SalesRatingRow = {
 };
 
 export type SalesRating = { from: string; to: string; currency: string; rows: SalesRatingRow[] };
+
+// ---- Campaigns and website forms ----
+
+export type CampaignChannel = "Sms" | "Whatsapp" | "Telegram" | "Email";
+export type CampaignStatus = "Sending" | "Completed" | "Cancelled";
+export type CampaignRecipientStatus = "Pending" | "Sent" | "Failed" | "Skipped";
+
+export type CampaignAudience = {
+  tags?: string[];
+  branchId?: string;
+  ownerId?: string;
+  clientCompanyId?: string;
+  contactIds?: string[];
+};
+
+export type CampaignPreview = {
+  matched: number;
+  reachable: number;
+  unreachable: number;
+  sample: string[];
+  /** no_sms_account | no_whatsapp_account | no_email_account | no_telegram_account | channel_not_supported */
+  channelProblem: string | null;
+};
+
+export type Campaign = {
+  id: string;
+  name: string;
+  channel: CampaignChannel;
+  subject: string | null;
+  text: string;
+  status: CampaignStatus;
+  createdById: string;
+  createdByName: string | null;
+  total: number;
+  sent: number;
+  failed: number;
+  skipped: number;
+  pending: number;
+  createdAt: string;
+  completedAt: string | null;
+};
+
+export type CampaignRecipient = {
+  id: string;
+  contactId: string;
+  contactName: string;
+  status: CampaignRecipientStatus;
+  error: string | null;
+  sentAt: string | null;
+};
+
+export type CampaignDetail = { campaign: Campaign; recipients: CampaignRecipient[] };
+
+export type CreateCampaignRequest = {
+  name: string;
+  channel: CampaignChannel;
+  subject?: string;
+  text: string;
+  audience: CampaignAudience;
+};
+
+export type WebFormInput = {
+  name: string;
+  title: string;
+  description: string | null;
+  buttonText: string;
+  successMessage: string;
+  askEmail: boolean;
+  askPhone: boolean;
+  askCompany: boolean;
+  askMessage: boolean;
+  createDeal: boolean;
+  pipelineId: string | null;
+  stageId: string | null;
+  /** null: the next Sales user in turn */
+  ownerId: string | null;
+  tag: string | null;
+  color: string;
+  isActive: boolean;
+};
+
+export type WebForm = WebFormInput & {
+  id: string;
+  publicKey: string;
+  submissions: number;
+  lastSubmissionAt: string | null;
+  createdAt: string;
+};
+
+export type PublicWebForm = {
+  title: string;
+  description: string | null;
+  buttonText: string;
+  successMessage: string;
+  askEmail: boolean;
+  askPhone: boolean;
+  askCompany: boolean;
+  askMessage: boolean;
+  color: string;
+  companyName: string;
+};

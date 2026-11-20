@@ -62,7 +62,10 @@
     "collapse": "Пахш кардан",
     "openMenu": "Кушодани меню",
     "companies": "Ширкатҳо",
-    "attendance": "Давомот"
+    "attendance": "Давомот",
+    "campaigns": "Рассылка",
+    "webForms": "Формаҳои сайт",
+    "marketingSection": "Маркетинг"
   },
   "topbar": {
     "searchPlaceholder": "Ҷустуҷӯи фармонҳо, муомилот ё тамосҳо...",
@@ -3621,6 +3624,204 @@
       "m": "{m} дақ.",
       "h": "{h} соат",
       "hm": "{h} соат {m} дақ."
+    }
+  },
+  "campaigns": {
+    "title": "Рассылка",
+    "subtitle": "Як паём ба бисёр мизоҷон тавассути SMS, WhatsApp, Telegram ё email",
+    "create": "Рассылкаи нав",
+    "empty": "Ҳоло рассылка нест. Масалан, ба мизоҷони VIP дар бораи тахфиф хабар диҳед.",
+    "summary": "Фиристода шуд: {sent} аз {total}",
+    "failedCount": "хато: {count}",
+    "skippedCount": "гузаронида шуд: {count}",
+    "stop": "Қатъ кардан",
+    "stopped": "Рассылка қатъ шуд",
+    "channels": {
+      "Sms": "SMS",
+      "Whatsapp": "WhatsApp",
+      "Telegram": "Telegram",
+      "Email": "Email"
+    },
+    "status": {
+      "Sending": "Фиристода мешавад",
+      "Completed": "Тамом шуд",
+      "Cancelled": "Қатъ шуд"
+    },
+    "counts": {
+      "sent": "фиристода",
+      "failed": "хато",
+      "skipped": "гузаронида",
+      "pending": "дар навбат"
+    },
+    "recipient": {
+      "Sent": "фиристода шуд",
+      "Failed": "хато",
+      "Pending": "дар навбат",
+      "Skipped": "гузаронида шуд"
+    },
+    "errors": {
+      "no_phone": "рақам нест",
+      "no_email": "email нест",
+      "no_telegram_chat": "чат дар Telegram нест",
+      "contact_removed": "тамос нест карда шуд",
+      "whatsapp_window_expired": "мизоҷ дар 24 соати охир нанавиштааст",
+      "invalid_sms_number": "рақам барои SMS нодуруст",
+      "send_failed": "фиристода нашуд",
+      "customer_must_message_first": "мизоҷ бояд аввал нависад",
+      "conversation_blocked": "чат баста шудааст",
+      "not_found": "ёфт нашуд",
+      "bad_request": "маълумот нодуруст"
+    },
+    "new": {
+      "title": "Рассылкаи нав",
+      "name": "Ном",
+      "nameHint": "Танҳо барои шумо, мизоҷ намебинад",
+      "namePlaceholder": "Тахфифи зимистона",
+      "channel": "Канал",
+      "channels": {
+        "Sms": "SMS",
+        "Whatsapp": "WhatsApp",
+        "Telegram": "Telegram",
+        "Email": "Email"
+      },
+      "channelHints": {
+        "Sms": "Ба ҳама мерасад, ки рақами дуруст доранд. Ҳар қисми SMS пулакӣ аст.",
+        "Whatsapp": "Матни озод танҳо ба мизоҷоне мерасад, ки дар 24 соати охир навиштаанд — қоидаи WhatsApp. Барои дигарон SMS беҳтар аст.",
+        "Telegram": "Танҳо ба мизоҷоне, ки аллакай ба Telegram-и шумо навиштаанд.",
+        "Email": "Тавассути почтаи пайвастшуда (Gmail ё Outlook)."
+      },
+      "audience": "Ба кӣ",
+      "tags": "Тегҳо",
+      "tagsHint": "Бо вергул. Холӣ — ҳамаи тамосҳо",
+      "owner": "Масъул",
+      "anyone": "Ҳар кас",
+      "branch": "Филиал",
+      "anyBranch": "Ҳамаи филиалҳо",
+      "company": "Ширкати мизоҷ",
+      "anyCompany": "Ҳамаи ширкатҳо",
+      "reach": "Мерасад: {reachable} аз {matched}",
+      "unreachable": {
+        "Sms": "{count} рақам надоранд",
+        "Whatsapp": "{count} рақам надоранд",
+        "Telegram": "{count} чат надоранд",
+        "Email": "{count} email надоранд"
+      },
+      "problems": {
+        "no_sms_account": "SMS-шлюз пайваст нест. Онро дар Танзимот → Интегратсияҳо пайваст кунед.",
+        "no_whatsapp_account": "WhatsApp пайваст нест. Онро дар Танзимот → Интегратсияҳо пайваст кунед.",
+        "no_email_account": "Почта пайваст нест. Gmail ё Outlook-ро дар Танзимот → Интегратсияҳо пайваст кунед.",
+        "no_telegram_account": "Telegram пайваст нест.",
+        "channel_not_supported": "Ин канал барои рассылка нест."
+      },
+      "subject": "Мавзӯи нома",
+      "text": "Матн",
+      "textPlaceholder": "Ассалому алайкум, {name}! Ин ҳафта барои шумо тахфифи 10%…",
+      "smsParts": "{count} SMS",
+      "placeholders": {
+        "firstName": "Ном",
+        "name": "Ном ва насаб",
+        "company": "Ширкат"
+      },
+      "example": "Намуна",
+      "errors": {
+        "name": "Номи рассылкаро нависед",
+        "text": "Матнро нависед",
+        "subject": "Мавзӯи номаро нависед"
+      },
+      "send": "Фиристодан",
+      "confirm": "Ба {count} нафар фиристода шавад?",
+      "confirmSend": "Ҳа, фиристодан",
+      "back": "Бозгашт",
+      "cancel": "Бекор",
+      "started": "Рассылка оғоз шуд: {count} нафар"
+    }
+  },
+  "webForms": {
+    "title": "Формаҳои сайт",
+    "subtitle": "Аризаҳо аз сайт худкор ба тамос, созиш ва вазифа табдил меёбанд",
+    "create": "Формаи нав",
+    "empty": "Ҳоло форма нест. Форма созед ва онро ба сайти худ гузоред — ҳар ариза ба CRM меояд.",
+    "submissions": "Аризаҳо: {count}",
+    "last": "охирин {date}",
+    "inactive": "Хомӯш",
+    "embedButton": "Коди сайт",
+    "open": "Кушодан",
+    "edit": "Таҳрири {name}",
+    "delete": "Нест кардани {name}",
+    "deleted": "Форма нест карда шуд",
+    "deleteTitle": "«{name}» нест карда шавад?",
+    "deleteText": "Форма дар сайт дигар кор намекунад. Тамосҳо ва созишҳое, ки аз он омадаанд, мемонанд.",
+    "confirmDelete": "Нест кардан",
+    "cancel": "Бекор",
+    "embed": {
+      "title": "Формаро ба сайт гузоред",
+      "subtitle": "Ҳаволаро дар Instagram ё рекламa гузоред, ё кодро ба саҳифаи сайт илова кунед.",
+      "link": "Ҳавола",
+      "iframe": "Код барои сайт",
+      "utmHint": "Ба ҳавола ?utm_source=instagram&utm_campaign=… илова кунед, то бидонед ариза аз куҷо омад.",
+      "copy": "Нусха: {what}",
+      "copied": "Нусха гирифта шуд",
+      "copyFailed": "Нусха гирифта нашуд"
+    },
+    "form": {
+      "createTitle": "Формаи нав",
+      "editTitle": "Таҳрири форма",
+      "name": "Ном",
+      "nameHint": "Номи созишҳо ва вазифаҳо ҳамин мешавад",
+      "title": "Сарлавҳаи форма",
+      "description": "Тавсиф",
+      "fields": "Чӣ пурсида шавад",
+      "askPhone": "Телефон",
+      "askEmail": "Email",
+      "askCompany": "Ширкат",
+      "askMessage": "Паём",
+      "button": "Матни тугма",
+      "color": "Ранг",
+      "success": "Паём пас аз фиристодан",
+      "createDeal": "Созиш кушода шавад",
+      "pipeline": "Воронка",
+      "stage": "Марҳила",
+      "firstStage": "Марҳилаи аввал",
+      "owner": "Масъул",
+      "rotation": "Бо навбат байни менеҷерони фурӯш",
+      "ownerHint": "Ҳар ариза ба менеҷери навбатии нақши Sales меравад",
+      "tag": "Тег",
+      "tagHint": "Ба тамос илова мешавад, то баъд ба онҳо рассылка кунед",
+      "active": "Форма фаъол аст",
+      "errors": {
+        "required": "Ном, сарлавҳа, тугма ва паёмро пур кунед",
+        "contactWay": "Ақаллан телефон ё email бояд пурсида шавад"
+      },
+      "cancel": "Бекор",
+      "save": "Нигоҳ доштан",
+      "create": "Сохтан",
+      "saved": "Форма нигоҳ дошта шуд",
+      "created": "Форма сохта шуд",
+      "defaults": {
+        "name": "Ариза аз сайт",
+        "title": "Ариза гузоред",
+        "button": "Фиристодан",
+        "success": "Ташаккур! Мо ба зудӣ бо шумо тамос мегирем."
+      }
+    }
+  },
+  "publicForm": {
+    "notFound": "Ин форма дигар фаъол нест.",
+    "name": "Номи шумо",
+    "phone": "Телефон",
+    "phonePlaceholder": "Телефон, масалан +992 90 000 00 00",
+    "email": "Email",
+    "company": "Ширкат",
+    "message": "Паём",
+    "privacy": "Маълумоти шумо танҳо ба «{company}» фиристода мешавад.",
+    "errors": {
+      "name": "Номи худро нависед",
+      "phone": "Рақами телефонро нависед",
+      "email": "Email-ро нависед",
+      "phoneOrEmail": "Телефон ё email-ро нависед",
+      "invalid": "Маълумотро санҷед: телефон ё email нодуруст аст",
+      "tooMany": "Аз ҳад зиёд кӯшиш. Як дақиқа интизор шавед.",
+      "failed": "Фиристода нашуд. Боз кӯшиш кунед."
     }
   }
 }
