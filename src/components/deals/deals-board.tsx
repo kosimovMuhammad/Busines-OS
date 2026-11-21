@@ -21,13 +21,20 @@ import { useGetContactsQuery } from "@/lib/api/contacts.api";
 import { useGetUsersQuery } from "@/lib/api/users.api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCan, useCanMutate } from "@/lib/hooks/usePermissions";
-import { Bot } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { Bot, Columns3, Download, Plus, Scale, Sheet as TableIcon, Trophy, Layers, Coins, TrendingDown, TrendingUp } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { cn, formatCurrency } from "@/lib/utils";
+import { useAppSelector } from "@/store/hooks";
+import { useGetCompanySettingsQuery } from "@/lib/api/company.api";
 import { StageRobotsSheet } from "./robots/stage-robots-sheet";
 import { DealColumn } from "./deal-column";
-import { DealsFilters } from "./deals-filters";
+import { DealsTable } from "./deals-table";
+import { DealQuickSheet } from "./deal-quick-sheet";
+import { Initials, Sparkline, clientOf, dealKpis, type DealKpi } from "./deal-visuals";
 import { DealFormSheet } from "./deal-form-sheet";
+import { PageHeader, SearchInput } from "@/components/layout/page-header";
 import { DeleteDealDialog } from "./delete-deal-dialog";
 import { DealCard } from "./deal-card";
 import { LostReasonDialog } from "./lost-reason-dialog";
@@ -36,29 +43,64 @@ import { NextStepCounters, countNextSteps, type StepFilter } from "./next-step";
 import type { Deal } from "@/types/api";
 
 const PIPELINE_STORAGE_KEY = "deals.pipelineId";
+const VIEW_STORAGE_KEY = "deals.view";
+type View = "kanban" | "table";
 
-function readStoredPipeline(): string {
+function readStored(key: string): string {
   try {
-    return window.localStorage.getItem(PIPELINE_STORAGE_KEY) ?? "";
+    return window.localStorage.getItem(key) ?? "";
   } catch {
     return "";
   }
 }
 
-function storePipeline(id: string) {
+function store(key: string, value: string) {
   try {
-    window.localStorage.setItem(PIPELINE_STORAGE_KEY, id);
+    window.localStorage.setItem(key, value);
   } catch {
-    // private mode / blocked storage: the switcher still works for this visit
+    // private mode / blocked storage: the choice still works for this visit
   }
 }
+
+/** One of the four headline cards: icon, change against last month, the number and an 8-week sparkline. */
+function KpiCard({ icon: Icon, label, value, kpi }: { icon: typeof Coins; label: string; value: string; kpi: DealKpi }) {
+  const t = useTranslations("pages.deals.board");
+  const up = (kpi.trend ?? 0) >= 0;
+  return (
+    <div className="@container flex flex-col gap-4 rounded-3xl bg-surface p-6 shadow-[0_1px_2px_rgba(60,30,20,0.06),0_4px_14px_rgba(60,30,20,0.05)]">
+      <div className="flex items-start justify-between">
+        <span className="flex size-11 items-center justify-center rounded-full bg-accent-primary/10 text-accent-text">
+          <Icon className="size-5" />
+        </span>
+        {kpi.trend != null && (
+          <span
+            title={t("trendHint")}
+            className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium tabular-nums", up ? "bg-success/10 text-success" : "bg-danger/10 text-danger")}
+          >
+            {up ? <TrendingUp className="size-3.5" /> : <TrendingDown className="size-3.5" />}
+            {Math.abs(kpi.trend)}%
+          </span>
+        )}
+      </div>
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm text-text-secondary">{label}</p>
+          <p className="mt-1 text-2xl leading-none font-semibold whitespace-nowrap text-text-primary tabular-nums @[19rem]:text-[26px]">{value}</p>
+        </div>
+        {/* only when the card has room next to the number */}
+        <Sparkline values={kpi.series} className="hidden shrink-0 @[17rem]:block" />
+      </div>
+    </div>
+  );
+}
+
 
 export function DealsBoard() {
   const { data: pipelines, isLoading: pipelinesLoading } = useGetPipelinesQuery();
   // The pipeline list is not loaded during SSR, so the board renders its skeleton on
   // both server and client first and this initial value cannot cause a hydration mismatch.
   const [selectedPipelineId, setSelectedPipelineId] = useState(() =>
-    typeof window === "undefined" ? "" : readStoredPipeline()
+    typeof window === "undefined" ? "" : readStored(PIPELINE_STORAGE_KEY)
   );
 
   const pipeline = useMemo(
@@ -90,6 +132,15 @@ export function DealsBoard() {
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
   );
 
+  const t = useTranslations("pages.deals.board");
+  const tNav = useTranslations("nav");
+  const locale = useLocale();
+  const accessToken = useAppSelector((st) => st.auth.accessToken);
+  const { data: settings } = useGetCompanySettingsQuery();
+  const canCreate = useCanMutate("deals", "create");
+  const [view, setView] = useState<View>(() => (typeof window !== "undefined" && readStored(VIEW_STORAGE_KEY) === "table" ? "table" : "kanban"));
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [openDealId, setOpenDealId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [ownerId, setOwnerId] = useState("");
   const [stepFilter, setStepFilter] = useState<StepFilter | "">("");
@@ -133,6 +184,15 @@ export function DealsBoard() {
     return map;
   }, [contactsPage]);
 
+  const clientById = useMemo(() => {
+    const map = new Map<string, string>();
+    contactsPage?.data.forEach((c) => {
+      const client = clientOf(c);
+      if (client) map.set(c.id, client.name);
+    });
+    return map;
+  }, [contactsPage]);
+
   const ownerNameById = useMemo(() => {
     const map = new Map<string, string>();
     users?.forEach((u) => map.set(u.id, u.name));
@@ -150,7 +210,8 @@ export function DealsBoard() {
       if (q) {
         return (
           d.title.toLowerCase().includes(q) ||
-          (contactNameById.get(d.contactId) ?? "").toLowerCase().includes(q)
+          (contactNameById.get(d.contactId) ?? "").toLowerCase().includes(q) ||
+          (clientById.get(d.contactId) ?? "").toLowerCase().includes(q)
         );
       }
       return true;
@@ -165,7 +226,7 @@ export function DealsBoard() {
       );
     }
     return map;
-  }, [deals, stages, localOrder, ownerId, stepFilter, search, contactNameById]);
+  }, [deals, stages, localOrder, ownerId, stepFilter, search, contactNameById, clientById]);
 
   // counted over the owner filter only, so a chip keeps its number while it is the active filter
   const stepCounts = useMemo(
@@ -295,52 +356,148 @@ export function DealsBoard() {
 
   const selectPipeline = (id: string) => {
     setSelectedPipelineId(id);
-    storePipeline(id);
+    store(PIPELINE_STORAGE_KEY, id);
     setSearch("");
+    setSelected(new Set());
+  };
+  const switchView = (v: View) => {
+    setView(v);
+    store(VIEW_STORAGE_KEY, v);
   };
 
   const activeDeal = activeDealId ? deals?.find((d) => d.id === activeDealId) : null;
+  const openDeal = openDealId ? (deals?.find((d) => d.id === openDealId) ?? null) : null;
   const pendingStage = pendingLost ? stages.find((s) => s.id === pendingLost.stageId) : undefined;
+  const currency = settings?.currency || "TJS";
+  // Headline numbers in whole units: the cards are narrow and dirams add nothing there.
+  const money = (v: number) => formatCurrency(Math.round(v), currency, locale);
+  const kpis = useMemo(() => dealKpis(deals ?? [], stages), [deals, stages]);
+  const visible = useMemo(() => stages.flatMap((st) => dealsByStage.get(st.id) ?? []), [stages, dealsByStage]);
+  // Owners with deals in this pipeline, most deals first: the avatar filter.
+  const owners = useMemo(() => {
+    const count = new Map<string, number>();
+    for (const d of deals ?? []) if (d.ownerId) count.set(d.ownerId, (count.get(d.ownerId) ?? 0) + 1);
+    return [...count.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => ({ id, name: ownerNameById.get(id) ?? "?" })).slice(0, 8);
+  }, [deals, ownerNameById]);
+  const contactOf = (id: string) => contactsPage?.data.find((c) => c.id === id);
+
+  const openCreate = (stageId?: string) => {
+    setEditingDeal(null);
+    setCreateStageId(stageId);
+    setSheetOpen(true);
+  };
+
+  const exportCsv = async () => {
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/deals/export`, {
+        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `deals-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error(t("exportFailed"));
+    }
+  };
 
   return (
-    <div className="flex h-[calc(100vh-12rem)] flex-col space-y-4">
-      <DealsFilters
-        search={search}
-        onSearchChange={setSearch}
-        ownerId={ownerId}
-        onOwnerIdChange={setOwnerId}
-        onCreate={() => {
-          setEditingDeal(null);
-          setCreateStageId(undefined);
-          setSheetOpen(true);
-        }}
-        leading={
-          pipelines && pipeline ? (
-            <>
-              <PipelineSwitcher
-                pipelines={pipelines}
-                value={pipeline.id}
-                onChange={selectPipeline}
-              />
-              {canSeeRobots && (
-                <Button type="button" variant="outline" size="sm" className="h-9" onClick={() => setRobotsOpen(true)}>
-                  <Bot className="size-3.5" />
-                  {tRobots("open")}
-                </Button>
-              )}
-            </>
-          ) : null
+    <div className="flex min-h-[calc(100vh-8rem)] flex-col gap-6">
+      <PageHeader
+        title={tNav("deals")}
+        beside={pipelines && pipeline ? <PipelineSwitcher pipelines={pipelines} value={pipeline.id} onChange={selectPipeline} /> : null}
+        actions={
+          <>
+          {canSeeRobots && pipeline && (
+            <Button type="button" variant="ghost" onClick={() => setRobotsOpen(true)}>
+              <Bot className="size-4" />
+              {tRobots("open")}
+            </Button>
+          )}
+          <Button type="button" variant="ghost" onClick={exportCsv}>
+            <Download className="size-4" />
+            {t("export")}
+          </Button>
+          {canCreate && (
+            <Button type="button" className="shadow-[0_6px_16px_rgba(120,30,30,0.25)]" onClick={() => openCreate()}>
+              <Plus className="size-4" />
+              {t("newDeal")}
+            </Button>
+          )}
+          </>
         }
       />
 
-      {!isLoading && <NextStepCounters counts={stepCounts} value={stepFilter} onChange={setStepFilter} />}
+      <div className="flex flex-wrap items-center gap-3">
+        <SearchInput value={search} onChange={setSearch} placeholder={t("search")} />
+        {owners.length > 0 && (
+          <div className="flex items-center -space-x-2" role="group" aria-label={t("owners")}>
+            {owners.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                title={o.name}
+                aria-label={o.name}
+                aria-pressed={ownerId === o.id}
+                onClick={() => setOwnerId(ownerId === o.id ? "" : o.id)}
+                className={cn("rounded-full ring-2 transition-transform hover:z-10 hover:-translate-y-0.5", ownerId === o.id ? "z-10 ring-accent-primary" : "ring-background")}
+              >
+                <Initials name={o.name} className="size-10 text-[11px]" />
+              </button>
+            ))}
+          </div>
+        )}
+        {!isLoading && <NextStepCounters counts={stepCounts} value={stepFilter} onChange={setStepFilter} />}
+        <div className="ml-auto flex h-10 items-center rounded-full border border-border-subtle bg-surface p-1 shadow-[0_1px_2px_rgba(60,30,20,0.05)]" role="radiogroup" aria-label={t("view")}>
+          {(
+            [
+              ["kanban", Columns3],
+              ["table", TableIcon],
+            ] as const
+          ).map(([v, Icon]) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={view === v}
+              onClick={() => switchView(v)}
+              className={cn("inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm transition-colors", view === v ? "bg-accent-primary text-white" : "text-text-secondary hover:text-text-primary")}
+            >
+              <Icon className="size-4" />
+              {t(`views.${v}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard icon={Coins} label={t("kpi.open")} value={money(kpis.open.value)} kpi={kpis.open} />
+        <KpiCard icon={Scale} label={t("kpi.weighted")} value={money(kpis.weighted.value)} kpi={kpis.weighted} />
+        <KpiCard icon={Trophy} label={t("kpi.won")} value={money(kpis.wonThisMonth.value)} kpi={kpis.wonThisMonth} />
+        <KpiCard icon={Layers} label={t("kpi.count")} value={String(kpis.count.value)} kpi={kpis.count} />
+      </div>
 
       {isLoading ? (
         <div className="flex gap-4">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Skeleton key={i} className="h-96 w-72 shrink-0" />
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-96 w-[340px] shrink-0 rounded-2xl" />
           ))}
         </div>
+      ) : view === "table" ? (
+        <>
+          {selected.size > 0 && (
+            <p className="-mb-3 text-sm text-text-secondary">
+              {t("selected", { count: selected.size })} ·{" "}
+              <button type="button" onClick={() => setSelected(new Set())} className="text-accent-text hover:underline">
+                {t("clearSelection")}
+              </button>
+            </p>
+          )}
+          <DealsTable deals={visible} clientById={clientById} ownerNameById={ownerNameById} selected={selected} onSelectedChange={setSelected} onOpen={(d) => setOpenDealId(d.id)} />
+        </>
       ) : (
         <DndContext
           sensors={sensors}
@@ -351,25 +508,17 @@ export function DealsBoard() {
           onDragEnd={handleDragEnd}
           onDragCancel={handleDragCancel}
         >
-          <div className="no-scrollbar flex flex-1 gap-3 overflow-x-auto pb-2">
+          <div className="no-scrollbar flex min-h-[28rem] flex-1 gap-4 overflow-x-auto pb-2">
             {stages.map((stage) => (
               <DealColumn
                 key={stage.id}
                 stage={stage}
                 deals={dealsByStage.get(stage.id) ?? []}
-                contactNameById={contactNameById}
+                clientById={clientById}
                 ownerNameById={ownerNameById}
-                activeDealId={activeDealId}
-                onCardClick={(deal) => {
-                  setEditingDeal(deal);
-                  setCreateStageId(undefined);
-                  setSheetOpen(true);
-                }}
-                onQuickAdd={(stageId) => {
-                  setEditingDeal(null);
-                  setCreateStageId(stageId);
-                  setSheetOpen(true);
-                }}
+                currency={currency}
+                onCardClick={(deal) => setOpenDealId(deal.id)}
+                onQuickAdd={(stageId) => openCreate(stageId)}
               />
             ))}
           </div>
@@ -378,7 +527,7 @@ export function DealsBoard() {
             {activeDeal ? (
               <DealCard
                 deal={activeDeal}
-                contactName={contactNameById.get(activeDeal.contactId) ?? null}
+                clientName={clientById.get(activeDeal.contactId) ?? null}
                 ownerName={activeDeal.ownerId ? (ownerNameById.get(activeDeal.ownerId) ?? null) : null}
                 onClick={() => {}}
                 overlay
@@ -387,6 +536,25 @@ export function DealsBoard() {
           </DragOverlay>
         </DndContext>
       )}
+
+      <DealQuickSheet
+        deal={openDeal}
+        stages={stages}
+        clientName={openDeal ? (clientById.get(openDeal.contactId) ?? null) : null}
+        contactName={openDeal ? (clientOf(contactOf(openDeal.contactId))?.person ?? null) : null}
+        ownerName={openDeal?.ownerId ? (ownerNameById.get(openDeal.ownerId) ?? null) : null}
+        onClose={() => setOpenDealId(null)}
+        onEdit={(d) => {
+          setEditingDeal(d);
+          setCreateStageId(undefined);
+          setSheetOpen(true);
+        }}
+        onDelete={(d) => {
+          setOpenDealId(null);
+          setDeletingDeal(d);
+        }}
+        onLost={(d, stageId) => setPendingLost({ deal: d, stageId })}
+      />
 
       <DealFormSheet
         open={sheetOpen}
@@ -401,19 +569,15 @@ export function DealsBoard() {
             ? () => {
                 setDeletingDeal(editingDeal);
                 setSheetOpen(false);
+                setOpenDealId(null);
               }
             : undefined
         }
       />
 
-      {pipeline && (
-        <StageRobotsSheet open={robotsOpen} onOpenChange={setRobotsOpen} pipeline={pipeline} stages={stages} />
-      )}
+      {pipeline && <StageRobotsSheet open={robotsOpen} onOpenChange={setRobotsOpen} pipeline={pipeline} stages={stages} />}
 
-      <DeleteDealDialog
-        deal={deletingDeal}
-        onOpenChange={(open) => !open && setDeletingDeal(null)}
-      />
+      <DeleteDealDialog deal={deletingDeal} onOpenChange={(open) => !open && setDeletingDeal(null)} />
 
       <LostReasonDialog
         open={!!pendingLost}

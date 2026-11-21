@@ -571,24 +571,28 @@
       "collapseColumn": "Collapse column",
       "expandColumn": "Expand column",
       "form": {
-        "createTitle": "New Deal",
-        "editTitle": "Edit Deal",
+        "createTitle": "New deal",
+        "editTitle": "Edit deal",
         "title": "Title",
-        "contact": "Contact",
+        "contact": "Client",
         "selectContact": "Select contact",
-        "value": "Value",
+        "value": "Amount",
         "currency": "Currency",
         "stage": "Stage",
         "probability": "Probability",
-        "closeDate": "Expected close date",
+        "closeDate": "Close date",
         "owner": "Owner",
         "unassigned": "Unassigned",
         "delete": "Delete",
         "save": "Save",
-        "create": "Create",
+        "create": "Create deal",
         "pipeline": "Pipeline",
         "lostReason": "Lost reason",
-        "openDeal": "Open deal page"
+        "openDeal": "Open deal page",
+        "createSubtitle": "Fill in the main details of the deal.",
+        "editSubtitle": "Change the details of the deal.",
+        "titlePlaceholder": "For example, equipment supply",
+        "cancel": "Cancel"
       },
       "deleteDialog": {
         "title": "Delete deal?",
@@ -820,6 +824,69 @@
           "noDeadline": "no due date",
           "today": "same day, {time}",
           "inDays": "in {count, plural, one {# day} other {# days}}, {time}"
+        }
+      },
+      "board": {
+        "newDeal": "New deal",
+        "export": "Export",
+        "exportFailed": "Export failed",
+        "search": "Search deals and clients",
+        "owners": "Filter by owner",
+        "view": "View",
+        "views": {
+          "kanban": "Kanban",
+          "table": "Table"
+        },
+        "trendHint": "Compared with last month",
+        "kpi": {
+          "open": "Open deals value",
+          "weighted": "Weighted value",
+          "won": "Won this month",
+          "count": "Number of deals"
+        },
+        "noDate": "No date",
+        "unassigned": "Unassigned",
+        "selectAll": "Select all",
+        "select": "Select {name}",
+        "selected": "{count} selected",
+        "clearSelection": "clear",
+        "columns": {
+          "deal": "Deal",
+          "client": "Client",
+          "stage": "Stage",
+          "amount": "Amount",
+          "probability": "Probability",
+          "owner": "Owner",
+          "closeDate": "Close date"
+        },
+        "quick": {
+          "close": "Close",
+          "client": "Client",
+          "contact": "Contact",
+          "owner": "Owner",
+          "closeDate": "Close date",
+          "probability": "Probability",
+          "stage": "Stage",
+          "unassigned": "Unassigned",
+          "tabs": {
+            "products": "Products",
+            "tasks": "Tasks",
+            "history": "History"
+          },
+          "item": "Item",
+          "qty": "Qty",
+          "sum": "Amount",
+          "gross": "Subtotal",
+          "discount": "Discount",
+          "tax": "Tax",
+          "total": "Total",
+          "noProducts": "No products on this deal.",
+          "noTasks": "No tasks.",
+          "edit": "Edit",
+          "openPage": "Open full page",
+          "markLost": "Mark lost",
+          "delete": "Delete",
+          "lostBadge": "Lost ({stage})"
         }
       }
     },
@@ -2267,7 +2334,29 @@
           "noPlan": "AI is available on the Pro plan",
           "invalid": "Could not understand the request. Try describing it differently.",
           "failed": "AI is unavailable right now. Try again later."
-        }
+        },
+        "tokenLabels": {
+          "deal_title": "Deal name",
+          "deal_value": "Deal amount",
+          "deal_stage": "Stage",
+          "contact_firstName": "First name",
+          "contact_lastName": "Last name",
+          "contact_phone": "Phone",
+          "taskitem_title": "Task name",
+          "taskitem_dueDate": "Task due date",
+          "invoice_invoiceNumber": "Invoice number",
+          "invoice_amount": "Invoice amount",
+          "invoice_dueDate": "Payment due date"
+        },
+        "tokenSamples": {
+          "deal_title": "Office equipment",
+          "deal_stage": "Proposal",
+          "contact_firstName": "Farhod",
+          "contact_lastName": "Rahimov",
+          "taskitem_title": "Call the client"
+        },
+        "tokenPreview": "Preview",
+        "tokenInsert": "Insert: {name}"
       },
       "webhooksPage": {
         "title": "Webhooks",

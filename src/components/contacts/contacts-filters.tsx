@@ -1,16 +1,17 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ChevronDown, LayoutGrid, Search, Table2, X } from "lucide-react";
+import { ChevronDown, LayoutGrid, Table2, X } from "lucide-react";
 import { ViewSwitcher } from "@/components/ui/view-switcher";
 import { useGetUsersQuery } from "@/lib/api/users.api";
 import { useGetBranchesQuery } from "@/lib/api/branches.api";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OptionMenu } from "@/components/tasks/task-menus";
 import { cn } from "@/lib/utils";
+import { SearchInput } from "@/components/layout/page-header";
 
 const pill =
-  "inline-flex h-[34px] items-center gap-1 rounded-md border border-dashed border-border-strong/60 px-2.5 text-xs text-text-secondary transition-colors hover:bg-surface-elevated hover:text-text-primary";
+  "inline-flex h-10 items-center gap-1.5 rounded-full border border-dashed border-border-strong/60 px-3.5 text-sm text-text-secondary transition-colors hover:bg-surface-elevated hover:text-text-primary";
 const pillActive = "border-solid border-accent-primary/60 bg-accent-primary/10 text-text-primary";
 
 function PillBody({ label, active, onClear }: { label: string; active: boolean; onClear: () => void }) {
@@ -77,15 +78,7 @@ export function ContactsFilters({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-text-tertiary" />
-        <input
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={t("searchPlaceholder")}
-          className="h-[34px] w-72 rounded-md border border-border-subtle bg-surface pr-3 pl-8 text-xs text-text-primary outline-none placeholder:text-text-tertiary focus:border-accent-primary"
-        />
-      </div>
+      <SearchInput value={search} onChange={onSearchChange} placeholder={t("searchPlaceholder")} className="w-80 max-w-full" />
 
       <OptionMenu
         className={cn(pill, branchId && pillActive)}

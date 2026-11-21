@@ -3,15 +3,34 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Code2, Copy, ExternalLink, FileInput, Pencil, Plus, Trash2 } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Code2,
+  Copy,
+  ExternalLink,
+  FileInput,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useRole } from "@/lib/hooks/useRole";
-import { useGetWebFormsQuery, useRemoveWebFormMutation } from "@/lib/api/marketing.api";
+import {
+  useGetWebFormsQuery,
+  useRemoveWebFormMutation,
+} from "@/lib/api/marketing.api";
 import type { WebForm } from "@/types/api";
 import { WebFormSheet } from "./web-form-sheet";
+import { PageHeader } from "@/components/layout/page-header";
 
 /** Public address of a form and the snippet to paste into a website. */
 export function embedCode(origin: string, locale: string, key: string) {
@@ -34,8 +53,17 @@ function CopyField({ label, value }: { label: string; value: string }) {
     <div className="min-w-0 space-y-1.5">
       <span className="text-xs font-medium text-text-secondary">{label}</span>
       <div className="flex min-w-0 gap-2">
-        <code className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-surface-elevated px-3 py-2 font-mono text-xs whitespace-nowrap text-text-primary">{value}</code>
-        <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={copy} aria-label={t("copy", { what: label })}>
+        <code className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-surface-elevated px-3 py-2 font-mono text-xs whitespace-nowrap text-text-primary">
+          {value}
+        </code>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="shrink-0"
+          onClick={copy}
+          aria-label={t("copy", { what: label })}
+        >
           <Copy className="size-3.5" />
         </Button>
       </div>
@@ -56,7 +84,13 @@ export function WebFormsContent() {
   const [embedFor, setEmbedFor] = useState<WebForm | null>(null);
   const [deleting, setDeleting] = useState<WebForm | null>(null);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
-  const date = (v: string) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(v));
+  const date = (v: string) =>
+    new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(v));
 
   const doDelete = async () => {
     if (!deleting) return;
@@ -70,19 +104,28 @@ export function WebFormsContent() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-text-primary">{t("title")}</h1>
-          <p className="text-sm text-text-secondary">{t("subtitle")}</p>
-        </div>
-        {canEdit && (
-          <Button type="button" size="sm" onClick={() => { setEditing(null); setSheetOpen(true); }}>
-            <Plus className="size-3.5" />
-            {t("create")}
-          </Button>
-        )}
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title={t("title")}
+        subtitle={t("subtitle")}
+        actions={
+          <>
+            {canEdit && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  setEditing(null);
+                  setSheetOpen(true);
+                }}
+              >
+                <Plus className="size-3.5" />
+                {t("create")}
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {isLoading ? (
         <Skeleton className="h-40 w-full rounded-2xl" />
@@ -96,34 +139,81 @@ export function WebFormsContent() {
           {forms.map((f) => {
             const { url } = embedCode(origin, locale, f.publicKey);
             return (
-              <div key={f.id} className={cn("flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4", !f.isActive && "opacity-60")}>
+              <div
+                key={f.id}
+                className={cn(
+                  "flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4",
+                  !f.isActive && "opacity-60",
+                )}
+              >
                 <div className="flex items-start gap-3">
-                  <span className="mt-0.5 size-3 shrink-0 rounded-full" style={{ backgroundColor: f.color }} />
+                  <span
+                    className="mt-0.5 size-3 shrink-0 rounded-full"
+                    style={{ backgroundColor: f.color }}
+                  />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-text-primary">{f.name}</p>
-                    <p className="truncate text-xs text-text-tertiary">{f.title}</p>
+                    <p className="truncate font-medium text-text-primary">
+                      {f.name}
+                    </p>
+                    <p className="truncate text-xs text-text-tertiary">
+                      {f.title}
+                    </p>
                   </div>
-                  {!f.isActive && <span className="rounded-md bg-surface-elevated px-1.5 py-0.5 text-xs text-text-secondary">{t("inactive")}</span>}
+                  {!f.isActive && (
+                    <span className="rounded-md bg-surface-elevated px-1.5 py-0.5 text-xs text-text-secondary">
+                      {t("inactive")}
+                    </span>
+                  )}
                 </div>
                 <p className="text-sm text-text-secondary">
                   {t("submissions", { count: f.submissions })}
-                  {f.lastSubmissionAt && <span className="text-text-tertiary"> · {t("last", { date: date(f.lastSubmissionAt) })}</span>}
+                  {f.lastSubmissionAt && (
+                    <span className="text-text-tertiary">
+                      {" "}
+                      · {t("last", { date: date(f.lastSubmissionAt) })}
+                    </span>
+                  )}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" variant="outline" size="sm" onClick={() => setEmbedFor(f)}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setEmbedFor(f)}
+                  >
                     <Code2 className="size-3.5" />
                     {t("embedButton")}
                   </Button>
-                  <a href={url} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-subtle px-3 text-sm text-text-primary hover:bg-surface-elevated">
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-subtle px-3 text-sm text-text-primary hover:bg-surface-elevated"
+                  >
                     <ExternalLink className="size-3.5" />
                     {t("open")}
                   </a>
                   {canEdit && (
                     <>
-                      <Button type="button" variant="ghost" size="sm" onClick={() => { setEditing(f); setSheetOpen(true); }} aria-label={t("edit", { name: f.name })}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setEditing(f);
+                          setSheetOpen(true);
+                        }}
+                        aria-label={t("edit", { name: f.name })}
+                      >
                         <Pencil className="size-3.5" />
                       </Button>
-                      <Button type="button" variant="ghost" size="sm" onClick={() => setDeleting(f)} aria-label={t("delete", { name: f.name })}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setDeleting(f)}
+                        aria-label={t("delete", { name: f.name })}
+                      >
                         <Trash2 className="size-3.5" />
                       </Button>
                     </>
@@ -135,7 +225,11 @@ export function WebFormsContent() {
         </div>
       )}
 
-      <WebFormSheet open={sheetOpen} onOpenChange={setSheetOpen} form={editing} />
+      <WebFormSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        form={editing}
+      />
 
       <Dialog open={!!embedFor} onOpenChange={(o) => !o && setEmbedFor(null)}>
         <DialogContent className="sm:max-w-xl">
@@ -145,8 +239,14 @@ export function WebFormsContent() {
           </DialogHeader>
           {embedFor && (
             <div className="min-w-0 space-y-4">
-              <CopyField label={t("embed.link")} value={embedCode(origin, locale, embedFor.publicKey).url} />
-              <CopyField label={t("embed.iframe")} value={embedCode(origin, locale, embedFor.publicKey).iframe} />
+              <CopyField
+                label={t("embed.link")}
+                value={embedCode(origin, locale, embedFor.publicKey).url}
+              />
+              <CopyField
+                label={t("embed.iframe")}
+                value={embedCode(origin, locale, embedFor.publicKey).iframe}
+              />
               <p className="text-xs text-text-tertiary">{t("embed.utmHint")}</p>
             </div>
           )}
@@ -156,11 +256,17 @@ export function WebFormsContent() {
       <Dialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("deleteTitle", { name: deleting?.name ?? "" })}</DialogTitle>
+            <DialogTitle>
+              {t("deleteTitle", { name: deleting?.name ?? "" })}
+            </DialogTitle>
             <DialogDescription>{t("deleteText")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setDeleting(null)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDeleting(null)}
+            >
               {t("cancel")}
             </Button>
             <Button type="button" variant="destructive" onClick={doDelete}>

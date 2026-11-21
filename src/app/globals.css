@@ -10,6 +10,7 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
+  --font-display: var(--font-cormorant), Georgia, serif;
 
   /* Business OS design tokens (TZ §2) */
   --color-surface: var(--surface);
@@ -566,7 +567,7 @@ input[type="number"] {
   background-color: var(--background);
   background-image: var(--tj-grain);
 }
-:root[data-design="tajik"] h1 {
+:root[data-design="tajik"] h1:not(.font-display) {
   font-family: var(--font-mk-display), var(--font-sans), sans-serif;
   letter-spacing: -0.02em;
 }
@@ -728,3 +729,48 @@ input[type="number"] {
     display: none !important;
   }
 }
+
+/* Range slider thumb used by the deal form: a white knob ringed in the accent colour. */
+.deal-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--surface);
+  border: 2px solid var(--accent-primary);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
+.deal-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--surface);
+  border: 2px solid var(--accent-primary);
+}
+
+/* One size for the actions in every page header: same height, pill shape and text size on all pages. */
+.page-actions [data-slot="button"],
+.page-actions > a {
+  height: 2.5rem;
+  border-radius: 9999px;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+}
+.page-actions [data-slot="button"] svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Deals board: every card the same height, a column shows at most five of them and scrolls the rest. */
+:root {
+  --deal-card-h: 17rem;
+}
+.deal-column-list {
+  max-height: calc(5 * var(--deal-card-h) + 4 * 0.75rem + 3rem);
+  /* scrolls, but no scrollbar is drawn */
+  scrollbar-width: none;
+}
+.deal-column-list::-webkit-scrollbar {
+  display: none;
+}
+

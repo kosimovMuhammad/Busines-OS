@@ -572,23 +572,27 @@
       "expandColumn": "Развернуть колонку",
       "form": {
         "createTitle": "Новая сделка",
-        "editTitle": "Редактировать сделку",
+        "editTitle": "Редактирование сделки",
         "title": "Название",
-        "contact": "Контакт",
+        "contact": "Клиент",
         "selectContact": "Выберите контакт",
         "value": "Сумма",
         "currency": "Валюта",
         "stage": "Стадия",
         "probability": "Вероятность",
-        "closeDate": "Ожидаемая дата закрытия",
-        "owner": "Владелец",
+        "closeDate": "Дата закрытия",
+        "owner": "Ответственный",
         "unassigned": "Не назначен",
         "delete": "Удалить",
         "save": "Сохранить",
-        "create": "Создать",
+        "create": "Создать сделку",
         "pipeline": "Воронка",
         "lostReason": "Причина проигрыша",
-        "openDeal": "Открыть страницу сделки"
+        "openDeal": "Открыть страницу сделки",
+        "createSubtitle": "Заполните основные сведения о сделке.",
+        "editSubtitle": "Измените сведения о сделке.",
+        "titlePlaceholder": "Например, поставка оборудования",
+        "cancel": "Отмена"
       },
       "deleteDialog": {
         "title": "Удалить сделку?",
@@ -820,6 +824,69 @@
           "noDeadline": "без срока",
           "today": "в тот же день, {time}",
           "inDays": "через {count, plural, one {# день} few {# дня} other {# дней}}, {time}"
+        }
+      },
+      "board": {
+        "newDeal": "Новая сделка",
+        "export": "Экспорт",
+        "exportFailed": "Не удалось выгрузить",
+        "search": "Поиск сделок и клиентов",
+        "owners": "Фильтр по ответственному",
+        "view": "Вид",
+        "views": {
+          "kanban": "Канбан",
+          "table": "Таблица"
+        },
+        "trendHint": "По сравнению с прошлым месяцем",
+        "kpi": {
+          "open": "Сумма открытых сделок",
+          "weighted": "Взвешенная сумма",
+          "won": "Выиграно в этом месяце",
+          "count": "Количество сделок"
+        },
+        "noDate": "Без даты",
+        "unassigned": "Не назначен",
+        "selectAll": "Выбрать все",
+        "select": "Выбрать {name}",
+        "selected": "Выбрано: {count}",
+        "clearSelection": "снять выбор",
+        "columns": {
+          "deal": "Сделка",
+          "client": "Клиент",
+          "stage": "Этап",
+          "amount": "Сумма",
+          "probability": "Вероятность",
+          "owner": "Ответственный",
+          "closeDate": "Дата закрытия"
+        },
+        "quick": {
+          "close": "Закрыть",
+          "client": "Клиент",
+          "contact": "Контакт",
+          "owner": "Ответственный",
+          "closeDate": "Дата закрытия",
+          "probability": "Вероятность",
+          "stage": "Этап",
+          "unassigned": "Не назначен",
+          "tabs": {
+            "products": "Товары",
+            "tasks": "Задачи",
+            "history": "История"
+          },
+          "item": "Позиция",
+          "qty": "Кол-во",
+          "sum": "Сумма",
+          "gross": "Сумма",
+          "discount": "Скидка",
+          "tax": "Налог",
+          "total": "Итого",
+          "noProducts": "В сделке нет товаров.",
+          "noTasks": "Задач нет.",
+          "edit": "Изменить",
+          "openPage": "Открыть полностью",
+          "markLost": "Проиграна",
+          "delete": "Удалить",
+          "lostBadge": "Проиграна ({stage})"
         }
       }
     },
@@ -2267,7 +2334,29 @@
           "noPlan": "AI доступен на тарифе Pro",
           "invalid": "Не получилось понять запрос. Опишите иначе.",
           "failed": "AI сейчас недоступен. Попробуйте позже."
-        }
+        },
+        "tokenLabels": {
+          "deal_title": "Название сделки",
+          "deal_value": "Сумма сделки",
+          "deal_stage": "Этап",
+          "contact_firstName": "Имя",
+          "contact_lastName": "Фамилия",
+          "contact_phone": "Телефон",
+          "taskitem_title": "Название задачи",
+          "taskitem_dueDate": "Срок задачи",
+          "invoice_invoiceNumber": "Номер счёта",
+          "invoice_amount": "Сумма счёта",
+          "invoice_dueDate": "Срок оплаты"
+        },
+        "tokenSamples": {
+          "deal_title": "Оборудование для офиса",
+          "deal_stage": "Предложение",
+          "contact_firstName": "Фарход",
+          "contact_lastName": "Рахимов",
+          "taskitem_title": "Позвонить клиенту"
+        },
+        "tokenPreview": "Пример",
+        "tokenInsert": "Вставить: {name}"
       },
       "webhooksPage": {
         "title": "Вебхуки",

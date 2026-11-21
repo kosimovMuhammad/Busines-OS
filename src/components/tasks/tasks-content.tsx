@@ -23,7 +23,14 @@ import {
   isOverdue,
 } from "@/lib/tasks/utils";
 import { cn } from "@/lib/utils";
-import { TasksToolbar, TasksViewSwitcher, applyFilters, EMPTY_FILTERS, type TaskFilters, type TasksView } from "./tasks-toolbar";
+import {
+  TasksToolbar,
+  TasksViewSwitcher,
+  applyFilters,
+  EMPTY_FILTERS,
+  type TaskFilters,
+  type TasksView,
+} from "./tasks-toolbar";
 import { TasksTable } from "./tasks-table";
 import { TasksBoard } from "./tasks-board";
 import { TasksCalendar } from "./tasks-calendar";
@@ -34,16 +41,27 @@ import { TaskFormSheet } from "./task-form-sheet";
 import { DeleteTaskDialog } from "./delete-task-dialog";
 import { TaskDetailSheet } from "./task-detail-sheet";
 import type { Task } from "@/types/api";
+import { PageHeader } from "@/components/layout/page-header";
 
-type TabId = "my" | "all" | "today" | "overdue" | "unassigned" | "done" | "archive";
+type TabId =
+  "my" | "all" | "today" | "overdue" | "unassigned" | "done" | "archive";
 type View = TasksView;
 
-const TABS: TabId[] = ["my", "all", "today", "overdue", "unassigned", "done", "archive"];
+const TABS: TabId[] = [
+  "my",
+  "all",
+  "today",
+  "overdue",
+  "unassigned",
+  "done",
+  "archive",
+];
 const COUNTED: TabId[] = ["my", "all", "today", "overdue", "unassigned"];
 
 const VIEW_STORAGE_KEY = "tasks:view";
 const VIEW_EVENT = "tasks:view-change";
-const isView = (v: string | null): v is View => v === "list" || v === "board" || v === "calendar";
+const isView = (v: string | null): v is View =>
+  v === "list" || v === "board" || v === "calendar";
 
 function subscribeView(cb: () => void) {
   window.addEventListener(VIEW_EVENT, cb);
@@ -69,7 +87,11 @@ function useViewParam() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const param = searchParams.get("view");
-  const stored = useSyncExternalStore(subscribeView, readStoredView, () => "list" as View);
+  const stored = useSyncExternalStore(
+    subscribeView,
+    readStoredView,
+    () => "list" as View,
+  );
   const view: View = isView(param) ? param : stored;
 
   const setView = (next: View) => {
@@ -95,7 +117,9 @@ export function TasksContent() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const { data, isLoading } = useGetTasksQuery({ includeArchived: true });
-  const { data: activeEntry } = useGetActiveTimeEntryQuery(undefined, { pollingInterval: 30000 });
+  const { data: activeEntry } = useGetActiveTimeEntryQuery(undefined, {
+    pollingInterval: 30000,
+  });
 
   const [tab, setTab] = useState<TabId>("my");
   const [view, setView] = useViewParam();
@@ -117,7 +141,9 @@ export function TasksContent() {
       case "all":
         return live;
       case "today":
-        return live.filter((x) => isActive(x) && (isDueToday(x) || isOverdue(x)));
+        return live.filter(
+          (x) => isActive(x) && (isDueToday(x) || isOverdue(x)),
+        );
       case "overdue":
         return live.filter(isOverdue);
       case "unassigned":
@@ -129,7 +155,9 @@ export function TasksContent() {
     }
   };
 
-  const counts = Object.fromEntries(COUNTED.map((id) => [id, forTab(id).length])) as Record<TabId, number>;
+  const counts = Object.fromEntries(
+    COUNTED.map((id) => [id, forTab(id).length]),
+  ) as Record<TabId, number>;
 
   const tabTasks = forTab(tab);
   const visible = applyFilters(tabTasks, filters);
@@ -162,7 +190,12 @@ export function TasksContent() {
     form.append("file", file);
     try {
       const res = await importTasks(form).unwrap();
-      toast.success(t("actions.importDone", { imported: res.importedCount, skipped: res.skippedCount }));
+      toast.success(
+        t("actions.importDone", {
+          imported: res.importedCount,
+          skipped: res.skippedCount,
+        }),
+      );
     } catch {
       // errorToastMiddleware already surfaces this via a toast
     }
@@ -183,39 +216,53 @@ export function TasksContent() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold tracking-tight text-text-primary">{t("title")}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <PermissionGuard module="tasks" action="create">
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".csv,.xlsx"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) void handleImport(file);
-                e.target.value = "";
-              }}
-            />
-            <Button type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
-              <Upload className="size-3.5" />
-              {t("actions.import")}
-            </Button>
-          </PermissionGuard>
-          <Button type="button" variant="outline" size="sm" onClick={() => void handleExport()}>
-            <Download className="size-3.5" />
-            {t("actions.export")}
-          </Button>
-          <PermissionGuard module="tasks" action="create">
-            <Button type="button" size="sm" onClick={() => openCreate()}>
-              <Plus className="size-3.5" />
-              {t("createTask")}
-            </Button>
-          </PermissionGuard>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title={t("title")}
+        actions={
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <PermissionGuard module="tasks" action="create">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept=".csv,.xlsx"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void handleImport(file);
+                    e.target.value = "";
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileRef.current?.click()}
+                >
+                  <Upload className="size-3.5" />
+                  {t("actions.import")}
+                </Button>
+              </PermissionGuard>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void handleExport()}
+              >
+                <Download className="size-3.5" />
+                {t("actions.export")}
+              </Button>
+              <PermissionGuard module="tasks" action="create">
+                <Button type="button" size="sm" onClick={() => openCreate()}>
+                  <Plus className="size-3.5" />
+                  {t("createTask")}
+                </Button>
+              </PermissionGuard>
+            </div>
+          </>
+        }
+      />
 
       <div className="flex gap-5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-border-subtle">
         {TABS.map((id) => (
@@ -230,12 +277,19 @@ export function TasksContent() {
                 ? "text-danger"
                 : tab === id
                   ? "text-text-primary"
-                  : "text-text-tertiary hover:text-text-primary"
+                  : "text-text-tertiary hover:text-text-primary",
             )}
           >
             {t(`tabs.${id}`)}
             {COUNTED.includes(id) && (
-              <span className={cn("ml-1.5", id === "overdue" && counts.overdue > 0 ? "text-danger" : "text-text-tertiary")}>
+              <span
+                className={cn(
+                  "ml-1.5",
+                  id === "overdue" && counts.overdue > 0
+                    ? "text-danger"
+                    : "text-text-tertiary",
+                )}
+              >
                 {counts[id]}
               </span>
             )}
@@ -243,7 +297,13 @@ export function TasksContent() {
         ))}
       </div>
 
-      {tab === "today" && <TasksViewSwitcher className="ml-auto flex w-fit" view={view} onView={setView} />}
+      {tab === "today" && (
+        <TasksViewSwitcher
+          className="ml-auto flex w-fit"
+          view={view}
+          onView={setView}
+        />
+      )}
 
       {tab !== "today" && (
         <>
@@ -257,7 +317,9 @@ export function TasksContent() {
         </>
       )}
 
-      {view === "list" && tab !== "archive" && tab !== "done" && <TaskQuickAdd />}
+      {view === "list" && tab !== "archive" && tab !== "done" && (
+        <TaskQuickAdd />
+      )}
 
       {isLoading ? (
         <div className="space-y-2">
@@ -266,7 +328,11 @@ export function TasksContent() {
           ))}
         </div>
       ) : view === "calendar" ? (
-        <TasksCalendar tasks={visible} onOpen={(x) => setOpenId(x.id)} onCreateOn={(d) => openCreate(d)} />
+        <TasksCalendar
+          tasks={visible}
+          onOpen={(x) => setOpenId(x.id)}
+          onCreateOn={(d) => openCreate(d)}
+        />
       ) : view === "board" ? (
         <TasksBoard tasks={visible} onOpen={(x) => setOpenId(x.id)} />
       ) : tab === "today" ? (
@@ -280,7 +346,9 @@ export function TasksContent() {
           onOpen={(x) => setOpenId(x.id)}
         />
       ) : visible.length === 0 ? (
-        <p className="py-10 text-center text-sm text-text-tertiary">{t("emptyTab")}</p>
+        <p className="py-10 text-center text-sm text-text-tertiary">
+          {t("emptyTab")}
+        </p>
       ) : (
         <TasksTable
           tasks={visible}
@@ -294,7 +362,10 @@ export function TasksContent() {
       )}
 
       {selectedTasks.length > 0 && (
-        <TasksBulkBar selectedTasks={selectedTasks} onClear={() => setSelected(new Set())} />
+        <TasksBulkBar
+          selectedTasks={selectedTasks}
+          onClear={() => setSelected(new Set())}
+        />
       )}
 
       <TaskFormSheet
@@ -304,12 +375,17 @@ export function TasksContent() {
         defaultDueDate={defaultDue}
       />
 
-      <DeleteTaskDialog task={deletingTask} onOpenChange={(open) => !open && setDeletingTask(null)} />
+      <DeleteTaskDialog
+        task={deletingTask}
+        onOpenChange={(open) => !open && setDeletingTask(null)}
+      />
 
       <TaskDetailSheet
         task={openTask}
         isActiveTimer={!!openTask && openTask.id === activeEntry?.taskId}
-        hasOtherActiveTimer={!!activeEntry?.taskId && activeEntry.taskId !== openTask?.id}
+        hasOtherActiveTimer={
+          !!activeEntry?.taskId && activeEntry.taskId !== openTask?.id
+        }
         onOpenChange={(open) => !open && setOpenId(null)}
         onEdit={() => {
           if (!openTask) return;

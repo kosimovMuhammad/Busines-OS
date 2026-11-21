@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Geist_Mono } from "next/font/google";
+import { Inter, Geist_Mono, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { StoreProvider } from "@/components/shared/store-provider";
@@ -10,6 +10,13 @@ import { DESIGN_BOOT_SCRIPT } from "@/lib/appearance/design-mode";
 const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin", "cyrillic"],
+});
+
+// Serif display face for page titles (deals): elegant and with full Cyrillic, including Tajik letters.
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin", "cyrillic"],
+  weight: ["500", "600", "700"],
 });
 
 const geistMono = Geist_Mono({
@@ -30,7 +37,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${geistMono.variable} ${onest.variable} h-full scroll-smooth antialiased`}
+      className={`${inter.variable} ${geistMono.variable} ${cormorant.variable} ${onest.variable} h-full scroll-smooth antialiased`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

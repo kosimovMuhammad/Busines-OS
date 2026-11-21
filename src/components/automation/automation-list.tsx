@@ -33,11 +33,21 @@ import {
   useToggleWorkflowMutation,
 } from "@/lib/api/workflows.api";
 import { cn } from "@/lib/utils";
-import type { WorkflowOverview, WorkflowOverviewItem, WorkflowSummary } from "@/types/api";
+import type {
+  WorkflowOverview,
+  WorkflowOverviewItem,
+  WorkflowSummary,
+} from "@/types/api";
 import { DeleteWorkflowDialog } from "./delete-workflow-dialog";
 import { WorkflowHistoryDialog } from "./workflow-history-dialog";
 import { TemplatesDialog } from "./templates-dialog";
-import { WorkflowChips, formatWhen, statusDotClass, workflowIcon } from "./automation-ui";
+import {
+  WorkflowChips,
+  formatWhen,
+  statusDotClass,
+  workflowIcon,
+} from "./automation-ui";
+import { PageHeader } from "@/components/layout/page-header";
 
 type Filter = "all" | "active" | "off" | "errors";
 
@@ -96,13 +106,17 @@ export function AutoToggle({
       }}
       className={cn(
         "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50",
-        checked ? "bg-accent-primary" : "bg-surface-elevated ring-1 ring-border-subtle"
+        checked
+          ? "bg-accent-primary"
+          : "bg-surface-elevated ring-1 ring-border-subtle",
       )}
     >
       <span
         className={cn(
           "absolute size-[18px] rounded-full transition-transform",
-          checked ? "translate-x-[23px] bg-[#0b0b12]" : "translate-x-[3px] bg-text-tertiary/60"
+          checked
+            ? "translate-x-[23px] bg-[#0b0b12]"
+            : "translate-x-[3px] bg-text-tertiary/60",
         )}
       />
     </button>
@@ -142,13 +156,37 @@ function Ring({ value }: { value: number }) {
   const len = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 44 44" className="size-11 -rotate-90" aria-hidden>
-      <circle cx="22" cy="22" r={r} fill="none" stroke="var(--surface-elevated)" strokeWidth="3.5" />
-      <circle cx="22" cy="22" r={r} fill="none" stroke="var(--ai-teal)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${(len * value) / 100} ${len}`} />
+      <circle
+        cx="22"
+        cy="22"
+        r={r}
+        fill="none"
+        stroke="var(--surface-elevated)"
+        strokeWidth="3.5"
+      />
+      <circle
+        cx="22"
+        cy="22"
+        r={r}
+        fill="none"
+        stroke="var(--ai-teal)"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeDasharray={`${(len * value) / 100} ${len}`}
+      />
     </svg>
   );
 }
 
-function CardMenu({ item, onHistory, onDelete }: { item: WorkflowOverviewItem; onHistory: () => void; onDelete: () => void }) {
+function CardMenu({
+  item,
+  onHistory,
+  onDelete,
+}: {
+  item: WorkflowOverviewItem;
+  onHistory: () => void;
+  onDelete: () => void;
+}) {
   const t = useTranslations("pages.automation.list");
   const router = useRouter();
   return (
@@ -161,7 +199,9 @@ function CardMenu({ item, onHistory, onDelete }: { item: WorkflowOverviewItem; o
         <MoreHorizontal className="size-5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-        <DropdownMenuItem onClick={() => router.push(`/automation/${item.id}`)}>{t("edit")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => router.push(`/automation/${item.id}`)}>
+          {t("edit")}
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={onHistory}>{t("history")}</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={onDelete}>
@@ -177,7 +217,12 @@ function LastRun({ item }: { item: WorkflowOverviewItem }) {
   const locale = useLocale();
   return (
     <span className="flex items-center gap-2 text-xs text-text-secondary">
-      <span className={cn("size-1.5 rounded-full", item.lastRunAt ? statusDotClass(item.lastStatus) : "bg-ai-teal")} />
+      <span
+        className={cn(
+          "size-1.5 rounded-full",
+          item.lastRunAt ? statusDotClass(item.lastStatus) : "bg-ai-teal",
+        )}
+      />
       {item.lastRunAt ? formatWhen(item.lastRunAt, locale) : t("neverRan")}
     </span>
   );
@@ -192,17 +237,26 @@ export function AutomationList() {
   // 404/405 = an API build from before /workflows/overview; fall back to the plain list.
   const overviewMissing =
     overviewQuery.isError &&
-    [404, 405].includes(Number((overviewQuery.error as { status?: unknown } | undefined)?.status));
+    [404, 405].includes(
+      Number((overviewQuery.error as { status?: unknown } | undefined)?.status),
+    );
   const listQuery = useGetWorkflowsQuery(undefined, { skip: !overviewMissing });
-  const data = overviewMissing ? (listQuery.data ? overviewFromList(listQuery.data) : undefined) : overviewQuery.data;
-  const isLoading = overviewQuery.isLoading || (overviewMissing && listQuery.isLoading);
+  const data = overviewMissing
+    ? listQuery.data
+      ? overviewFromList(listQuery.data)
+      : undefined
+    : overviewQuery.data;
+  const isLoading =
+    overviewQuery.isLoading || (overviewMissing && listQuery.isLoading);
   const isError = overviewMissing ? listQuery.isError : overviewQuery.isError;
   const refetch = overviewMissing ? listQuery.refetch : overviewQuery.refetch;
   const [toggle] = useToggleWorkflowMutation();
   const [filter, setFilter] = useState<Filter>("all");
   const [view, setView] = useState<View>("grid");
   const [search, setSearch] = useState("");
-  const [historyFor, setHistoryFor] = useState<WorkflowOverviewItem | null>(null);
+  const [historyFor, setHistoryFor] = useState<WorkflowOverviewItem | null>(
+    null,
+  );
   const [deleting, setDeleting] = useState<WorkflowOverviewItem | null>(null);
   const [templatesOpen, setTemplatesOpen] = useState(false);
 
@@ -218,7 +272,11 @@ export function AutomationList() {
     if (filter === "off" && i.isActive) return false;
     if (filter === "errors" && i.failed7d === 0) return false;
     const q = search.trim().toLowerCase();
-    return !q || i.name.toLowerCase().includes(q) || (i.description ?? "").toLowerCase().includes(q);
+    return (
+      !q ||
+      i.name.toLowerCase().includes(q) ||
+      (i.description ?? "").toLowerCase().includes(q)
+    );
   });
 
   const onToggle = async (item: WorkflowOverviewItem) => {
@@ -231,58 +289,78 @@ export function AutomationList() {
   };
 
   const stats = data?.stats;
-  const change = stats && stats.runsPrev7d > 0 ? ((stats.runs7d - stats.runsPrev7d) / stats.runsPrev7d) * 100 : null;
-  const number = (v: number, digits = 0) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(v);
+  const change =
+    stats && stats.runsPrev7d > 0
+      ? ((stats.runs7d - stats.runsPrev7d) / stats.runsPrev7d) * 100
+      : null;
+  const number = (v: number, digits = 0) =>
+    new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(v);
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">{tc("title")}</h1>
-          <p className="mt-2 text-[15px] text-text-secondary">{tc("subtitle")}</p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/automation/webhooks"
-            className="inline-flex h-12 items-center gap-2 rounded-xl border border-border-subtle px-4 text-[15px] font-semibold text-text-primary hover:bg-surface-elevated"
-          >
-            <Webhook className="size-4" />
-            {t("webhooks")}
-          </Link>
-          <button
-            type="button"
-            onClick={() => setTemplatesOpen(true)}
-            className="inline-flex h-12 items-center gap-2 rounded-xl border border-border-subtle px-5 text-[15px] font-semibold text-text-primary hover:bg-surface-elevated"
-          >
-            <LayoutGrid className="size-4" />
-            {t("templates")}
-          </button>
-          <Link
-            href="/automation/new"
-            className="ai-glow inline-flex h-12 items-center gap-2 rounded-xl bg-accent-primary px-5 text-[15px] font-semibold text-white hover:opacity-90"
-          >
-            <Plus className="size-4" />
-            {t("create")}
-          </Link>
-        </div>
-      </header>
+      <PageHeader
+        title={tc("title")}
+        subtitle={tc("subtitle")}
+        actions={
+          <>
+            <Link
+              href="/automation/webhooks"
+              className="inline-flex h-12 items-center gap-2 rounded-xl border border-border-subtle px-4 text-[15px] font-semibold text-text-primary hover:bg-surface-elevated"
+            >
+              <Webhook className="size-4" />
+              {t("webhooks")}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setTemplatesOpen(true)}
+              className="inline-flex h-12 items-center gap-2 rounded-xl border border-border-subtle px-5 text-[15px] font-semibold text-text-primary hover:bg-surface-elevated"
+            >
+              <LayoutGrid className="size-4" />
+              {t("templates")}
+            </button>
+            <Link
+              href="/automation/new"
+              className="ai-glow inline-flex h-12 items-center gap-2 rounded-xl bg-accent-primary px-5 text-[15px] font-semibold text-white hover:opacity-90"
+            >
+              <Plus className="size-4" />
+              {t("create")}
+            </Link>
+          </>
+        }
+      />
 
       <section className="grid grid-cols-1 gap-4 border-y border-border-subtle py-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-border-subtle">
         {isLoading || !stats ? (
           [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24 lg:mx-8" />)
         ) : (
           <>
-            <Stat icon={Zap} label={t("stats.active")} hint={t("stats.activeHint")}>
-              <span className="font-mono text-4xl font-bold text-text-primary">{stats.active}</span>
-              <span className="font-mono text-lg text-text-tertiary">/ {stats.total}</span>
+            <Stat
+              icon={Zap}
+              label={t("stats.active")}
+              hint={t("stats.activeHint")}
+            >
+              <span className="font-mono text-4xl font-bold text-text-primary">
+                {stats.active}
+              </span>
+              <span className="font-mono text-lg text-text-tertiary">
+                / {stats.total}
+              </span>
             </Stat>
-            <Stat icon={Activity} label={t("stats.runs")} hint={t("stats.runsHint")}>
-              <span className="font-mono text-4xl font-bold text-text-primary">{number(stats.runs7d)}</span>
+            <Stat
+              icon={Activity}
+              label={t("stats.runs")}
+              hint={t("stats.runsHint")}
+            >
+              <span className="font-mono text-4xl font-bold text-text-primary">
+                {number(stats.runs7d)}
+              </span>
               {change !== null && (
                 <span
                   className={cn(
                     "rounded-md px-1.5 py-0.5 font-mono text-xs",
-                    change >= 0 ? "bg-ai-teal/15 text-ai-teal" : "bg-danger/15 text-danger"
+                    change >= 0
+                      ? "bg-ai-teal/15 text-ai-teal"
+                      : "bg-danger/15 text-danger",
                   )}
                 >
                   {change >= 0 ? "↗" : "↘"} {number(Math.abs(change), 1)}%
@@ -292,30 +370,61 @@ export function AutomationList() {
             <Stat
               icon={ShieldCheck}
               label={t("stats.success")}
-              hint={stats.successRate === null ? t("stats.noRuns") : stats.successRate >= 95 ? t("stats.stable") : t("stats.unstable")}
-              aside={stats.successRate !== null ? <Ring value={stats.successRate} /> : undefined}
+              hint={
+                stats.successRate === null
+                  ? t("stats.noRuns")
+                  : stats.successRate >= 95
+                    ? t("stats.stable")
+                    : t("stats.unstable")
+              }
+              aside={
+                stats.successRate !== null ? (
+                  <Ring value={stats.successRate} />
+                ) : undefined
+              }
             >
               <span className="font-mono text-4xl font-bold text-text-primary">
-                {stats.successRate === null ? "—" : number(stats.successRate, 1)}
+                {stats.successRate === null
+                  ? "—"
+                  : number(stats.successRate, 1)}
               </span>
-              {stats.successRate !== null && <span className="font-mono text-lg text-text-tertiary">%</span>}
+              {stats.successRate !== null && (
+                <span className="font-mono text-lg text-text-tertiary">%</span>
+              )}
             </Stat>
             <Stat
               icon={CircleHelp}
               label={t("stats.errors")}
-              hint={stats.workflowsWithErrors > 0 ? t("stats.needAttention", { count: stats.workflowsWithErrors }) : t("stats.noErrors")}
+              hint={
+                stats.workflowsWithErrors > 0
+                  ? t("stats.needAttention", {
+                      count: stats.workflowsWithErrors,
+                    })
+                  : t("stats.noErrors")
+              }
             >
-              <span className={cn("font-mono text-4xl font-bold", stats.errors7d > 0 ? "text-danger" : "text-text-primary")}>
+              <span
+                className={cn(
+                  "font-mono text-4xl font-bold",
+                  stats.errors7d > 0 ? "text-danger" : "text-text-primary",
+                )}
+              >
                 {number(stats.errors7d)}
               </span>
-              {stats.errors7d > 0 && <ArrowUpRight className="size-5 text-danger" />}
+              {stats.errors7d > 0 && (
+                <ArrowUpRight className="size-5 text-danger" />
+              )}
             </Stat>
           </>
         )}
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div role="tablist" aria-label={t("filterLabel")} className="flex flex-wrap gap-6">
+        <div
+          role="tablist"
+          aria-label={t("filterLabel")}
+          className="flex flex-wrap gap-6"
+        >
           {(["all", "active", "off", "errors"] as Filter[]).map((f) => (
             <button
               key={f}
@@ -325,14 +434,18 @@ export function AutomationList() {
               onClick={() => setFilter(f)}
               className={cn(
                 "flex items-center gap-2 border-b-2 pb-3 text-[15px] font-medium transition-colors",
-                filter === f ? "border-accent-primary text-text-primary" : "border-transparent text-text-secondary hover:text-text-primary"
+                filter === f
+                  ? "border-accent-primary text-text-primary"
+                  : "border-transparent text-text-secondary hover:text-text-primary",
               )}
             >
               {t(`filters.${f}`)}
               <span
                 className={cn(
                   "rounded-md px-1.5 py-0.5 font-mono text-xs",
-                  filter === f ? "bg-accent-primary/25 text-accent-text" : "bg-surface-elevated text-text-secondary"
+                  filter === f
+                    ? "bg-accent-primary/25 text-accent-text"
+                    : "bg-surface-elevated text-text-secondary",
                 )}
               >
                 {counts[f]}
@@ -363,7 +476,9 @@ export function AutomationList() {
                   onClick={() => setView(v)}
                   className={cn(
                     "flex size-9 items-center justify-center rounded-lg",
-                    view === v ? "bg-surface-elevated text-text-primary" : "text-text-tertiary hover:text-text-primary"
+                    view === v
+                      ? "bg-surface-elevated text-text-primary"
+                      : "text-text-tertiary hover:text-text-primary",
                   )}
                 >
                   <Icon className="size-4" />
@@ -377,7 +492,11 @@ export function AutomationList() {
       {isError ? (
         <div className="flex items-center justify-between rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
           {t("loadFailed")}
-          <button type="button" className="font-medium underline" onClick={() => refetch()}>
+          <button
+            type="button"
+            className="font-medium underline"
+            onClick={() => refetch()}
+          >
             {t("retry")}
           </button>
         </div>
@@ -390,7 +509,9 @@ export function AutomationList() {
       ) : shown.length === 0 ? (
         <div className="ai-stars flex min-h-[18rem] flex-col items-center justify-center gap-4 rounded-2xl border border-border-subtle px-6 text-center">
           <Zap className="size-8 text-accent-primary" />
-          <p className="text-lg font-semibold text-text-primary">{items.length === 0 ? t("emptyTitle") : t("nothingFound")}</p>
+          <p className="text-lg font-semibold text-text-primary">
+            {items.length === 0 ? t("emptyTitle") : t("nothingFound")}
+          </p>
           {items.length === 0 && (
             <div className="flex flex-wrap justify-center gap-3">
               <button
@@ -400,7 +521,10 @@ export function AutomationList() {
               >
                 {t("templates")}
               </button>
-              <Link href="/automation/new" className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent-primary px-4 text-sm font-semibold text-white">
+              <Link
+                href="/automation/new"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent-primary px-4 text-sm font-semibold text-white"
+              >
                 <Plus className="size-4" />
                 {t("create")}
               </Link>
@@ -417,7 +541,7 @@ export function AutomationList() {
                 onClick={() => router.push(`/automation/${item.id}`)}
                 className={cn(
                   "group cursor-pointer rounded-2xl border border-border-subtle bg-surface p-7 transition-colors hover:border-border-glow",
-                  !item.isActive && "opacity-60"
+                  !item.isActive && "opacity-60",
                 )}
               >
                 <div className="flex items-start justify-between">
@@ -425,12 +549,26 @@ export function AutomationList() {
                     <Icon className="size-5" />
                   </span>
                   <div className="flex items-center gap-3">
-                    <AutoToggle checked={item.isActive} onChange={() => onToggle(item)} label={t("toggle", { name: item.name })} />
-                    <CardMenu item={item} onHistory={() => setHistoryFor(item)} onDelete={() => setDeleting(item)} />
+                    <AutoToggle
+                      checked={item.isActive}
+                      onChange={() => onToggle(item)}
+                      label={t("toggle", { name: item.name })}
+                    />
+                    <CardMenu
+                      item={item}
+                      onHistory={() => setHistoryFor(item)}
+                      onDelete={() => setDeleting(item)}
+                    />
                   </div>
                 </div>
-                <h3 className="mt-6 text-lg font-bold text-text-primary">{item.name}</h3>
-                {item.description && <p className="mt-2 text-sm text-text-secondary">{item.description}</p>}
+                <h3 className="mt-6 text-lg font-bold text-text-primary">
+                  {item.name}
+                </h3>
+                {item.description && (
+                  <p className="mt-2 text-sm text-text-secondary">
+                    {item.description}
+                  </p>
+                )}
                 <WorkflowChips
                   className="mt-6"
                   triggerType={item.triggerType}
@@ -453,7 +591,10 @@ export function AutomationList() {
                       {t("runs", { count: item.runCount })}
                     </button>
                     <span className="h-5 w-px bg-border-subtle" />
-                    <span title={item.createdByName ?? undefined} className="scale-75">
+                    <span
+                      title={item.createdByName ?? undefined}
+                      className="scale-75"
+                    >
                       <AiAvatar name={item.createdByName ?? "?"} />
                     </span>
                   </span>
@@ -470,13 +611,23 @@ export function AutomationList() {
               onClick={() => router.push(`/automation/${item.id}`)}
               className={cn(
                 "grid cursor-pointer grid-cols-1 items-center gap-4 rounded-2xl border border-border-subtle bg-surface px-6 py-6 transition-colors hover:border-border-glow md:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1.3fr)_10rem_auto]",
-                !item.isActive && "opacity-60"
+                !item.isActive && "opacity-60",
               )}
             >
-              <AutoToggle checked={item.isActive} onChange={() => onToggle(item)} label={t("toggle", { name: item.name })} />
+              <AutoToggle
+                checked={item.isActive}
+                onChange={() => onToggle(item)}
+                label={t("toggle", { name: item.name })}
+              />
               <div className="min-w-0">
-                <h3 className="text-lg font-bold text-text-primary">{item.name}</h3>
-                {item.description && <p className="mt-1 line-clamp-2 text-sm text-text-secondary">{item.description}</p>}
+                <h3 className="text-lg font-bold text-text-primary">
+                  {item.name}
+                </h3>
+                {item.description && (
+                  <p className="mt-1 line-clamp-2 text-sm text-text-secondary">
+                    {item.description}
+                  </p>
+                )}
               </div>
               <WorkflowChips
                 triggerType={item.triggerType}
@@ -489,7 +640,11 @@ export function AutomationList() {
                 <span className="scale-75">
                   <AiAvatar name={item.createdByName ?? "?"} />
                 </span>
-                <CardMenu item={item} onHistory={() => setHistoryFor(item)} onDelete={() => setDeleting(item)} />
+                <CardMenu
+                  item={item}
+                  onHistory={() => setHistoryFor(item)}
+                  onDelete={() => setDeleting(item)}
+                />
               </span>
             </li>
           ))}
@@ -509,7 +664,9 @@ export function AutomationList() {
             <Sparkles className="size-6" />
           </span>
           <div>
-            <p className="text-lg font-bold text-text-primary">{t("banner.title")}</p>
+            <p className="text-lg font-bold text-text-primary">
+              {t("banner.title")}
+            </p>
             <p className="text-sm text-text-secondary">{t("banner.text")}</p>
           </div>
         </div>
@@ -523,8 +680,14 @@ export function AutomationList() {
         </button>
       </div>
 
-      <WorkflowHistoryDialog workflow={historyFor} onOpenChange={(open) => !open && setHistoryFor(null)} />
-      <DeleteWorkflowDialog workflow={deleting} onOpenChange={(open) => !open && setDeleting(null)} />
+      <WorkflowHistoryDialog
+        workflow={historyFor}
+        onOpenChange={(open) => !open && setHistoryFor(null)}
+      />
+      <DeleteWorkflowDialog
+        workflow={deleting}
+        onOpenChange={(open) => !open && setDeleting(null)}
+      />
       <TemplatesDialog open={templatesOpen} onOpenChange={setTemplatesOpen} />
     </div>
   );

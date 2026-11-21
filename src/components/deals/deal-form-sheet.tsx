@@ -6,13 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { ExternalLink, Loader2, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetFooter,
-} from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -37,7 +31,10 @@ import type { Contact, Deal } from "@/types/api";
 const UNASSIGNED = "__unassigned__";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "h-11 w-full rounded-xl border border-border-subtle bg-surface px-4 text-sm text-text-primary placeholder:text-text-tertiary focus:border-[#c8a165] focus:ring-2 focus:ring-[#c8a165]/30 focus:outline-none";
+const triggerClass = "h-11 w-full rounded-xl border-border-subtle bg-surface px-4";
+const labelClass = "text-sm font-medium text-text-primary";
+const CURRENCIES = ["TJS", "USD", "EUR", "RUB"];
 
 export function DealFormSheet({
   open,
@@ -136,6 +133,13 @@ export function DealFormSheet({
     [selectedPipeline]
   );
   const selectedStage = pipelineStages.find((st) => st.id === stage);
+  const probability = watch("probability");
+  const currency = watch("currency");
+  // On a new deal the probability follows the chosen stage; the slider can still change it afterwards.
+  useEffect(() => {
+    if (!open || isEdit || !selectedStage) return;
+    setValue("probability", String(selectedStage.defaultProbability ?? 0));
+  }, [open, isEdit, selectedStage, setValue]);
   const movesToLost = isEdit && selectedStage?.type === "Lost" && selectedStage.id !== deal?.stageId;
 
   const onSubmit = async (values: DealFormValues) => {
@@ -186,238 +190,170 @@ export function DealFormSheet({
     }
   };
 
+  const selectField = (
+    id: string,
+    label: string,
+    value: string | null,
+    onChange: (v: string) => void,
+    items: { id: string; label: string }[],
+    placeholder: string
+  ) => (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className={labelClass}>
+        {label}
+      </label>
+      <Select value={value} onValueChange={(v) => v != null && onChange(v)}>
+        <SelectTrigger id={id} className={triggerClass}>
+          <SelectValue>{(v: string) => items.find((i) => i.id === v)?.label ?? placeholder}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {items.map((i) => (
+            <SelectItem key={i.id} value={i.id}>
+              {i.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+  const personOf = (c: Contact) => [c.firstName, c.lastName].filter(Boolean).join(" ");
+  const pct = Number(probability || 0);
+
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle>{isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="no-scrollbar max-h-[92vh] gap-0 overflow-y-auto rounded-3xl bg-background p-0 sm:max-w-xl">
+        <DialogHeader className="px-7 pt-7">
+          <DialogTitle className="font-display text-3xl font-semibold text-text-primary">{isEdit ? t("editTitle") : t("createTitle")}</DialogTitle>
+          <DialogDescription>{isEdit ? t("editSubtitle") : t("createSubtitle")}</DialogDescription>
           {isEdit && showOpenLink && deal && (
-            <Link
-              href={`/deals/${deal.id}`}
-              className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
-            >
+            <Link href={`/deals/${deal.id}`} className="inline-flex w-fit items-center gap-1 text-sm text-accent-text hover:underline">
               <ExternalLink className="size-3.5" />
               {t("openDeal")}
             </Link>
           )}
-        </SheetHeader>
+          <div className="mt-3 h-px bg-gradient-to-r from-transparent via-[#c8a165]/70 to-transparent" aria-hidden />
+        </DialogHeader>
 
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="flex flex-1 flex-col gap-4 overflow-y-auto px-4"
-        >
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 px-7 pt-4 pb-2">
           <div className="space-y-1.5">
-            <label htmlFor="deal-title" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="deal-title" className={labelClass}>
               {t("title")}
             </label>
-            <input id="deal-title" className={inputClass} {...register("title")} />
-            {errors.title && (
-              <p className="text-xs text-danger">{errors.title.message}</p>
-            )}
+            <input id="deal-title" className={inputClass} placeholder={t("titlePlaceholder")} {...register("title")} />
+            {errors.title && <p className="text-xs text-danger">{errors.title.message}</p>}
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="deal-contact" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("contact")}
-            </label>
-            <Select
-              value={contactId || null}
-              onValueChange={(value) =>
-                setValue("contactId", value || "")
-              }
-            >
-              <SelectTrigger id="deal-contact" className="w-full">
-                <SelectValue>
-                  {(value: string) => {
-                    const contact = contacts.find((c) => c.id === value);
-                    return contact
-                      ? [contact.firstName, contact.lastName].filter(Boolean).join(" ")
-                      : t("selectContact");
-                  }}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {contacts.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {[c.firstName, c.lastName].filter(Boolean).join(" ")}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {errors.contactId && (
-              <p className="text-xs text-danger">{errors.contactId.message}</p>
+            {selectField(
+              "deal-contact",
+              t("contact"),
+              contactId || null,
+              (v) => setValue("contactId", v),
+              contacts.map((c) => ({ id: c.id, label: c.companyName?.trim() ? `${c.companyName} · ${personOf(c)}` : personOf(c) })),
+              t("selectContact")
             )}
+            {errors.contactId && <p className="text-xs text-danger">{errors.contactId.message}</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-[1fr_8rem] gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="deal-value" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="deal-value" className={labelClass}>
                 {t("value")}
               </label>
-              <input
-                id="deal-value"
-                className={inputClass}
-                type="number"
-                min="0"
-                step="0.01"
-                {...register("value")}
-              />
+              <input id="deal-value" className={inputClass} type="number" min="0" step="0.01" placeholder="0" {...register("value")} />
               {errors.value && <p className="text-xs text-danger">{errors.value.message}</p>}
             </div>
-            <div className="space-y-1.5">
-              <label htmlFor="deal-currency" className="text-xs font-medium text-text-tertiary uppercase">
-                {t("currency")}
-              </label>
-              <input id="deal-currency" className={inputClass} {...register("currency")} />
-            </div>
+            {selectField(
+              "deal-currency",
+              t("currency"),
+              currency || "TJS",
+              (v) => setValue("currency", v),
+              Array.from(new Set([...CURRENCIES, currency || "TJS"])).map((c) => ({ id: c, label: c })),
+              "TJS"
+            )}
           </div>
 
-          {(pipelines?.length ?? 0) > 1 && (
-            <div className="space-y-1.5">
-              <label htmlFor="deal-pipeline" className="text-xs font-medium text-text-tertiary uppercase">
-                {t("pipeline")}
-              </label>
-              <Select
-                value={pipelineId || null}
-                onValueChange={(value) => {
-                  if (!value) return;
-                  setValue("pipelineId", value);
-                  const first = pipelines?.find((p) => p.id === value)?.stages.slice().sort((x, y) => x.order - y.order)[0];
-                  setValue("stage", first?.id ?? "");
-                }}
-              >
-                <SelectTrigger id="deal-pipeline" className="w-full">
-                  <SelectValue>
-                    {(value: string) => pipelines?.find((p) => p.id === value)?.name ?? t("pipeline")}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {pipelines?.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
+          {(pipelines?.length ?? 0) > 1 &&
+            selectField(
+              "deal-pipeline",
+              t("pipeline"),
+              pipelineId || null,
+              (v) => {
+                setValue("pipelineId", v);
+                const first = pipelines?.find((p) => p.id === v)?.stages.slice().sort((x, y) => x.order - y.order)[0];
+                setValue("stage", first?.id ?? "");
+              },
+              (pipelines ?? []).map((p) => ({ id: p.id, label: p.name })),
+              t("pipeline")
+            )}
 
-          <div className="space-y-1.5">
-            <label htmlFor="deal-stage" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("stage")}
-            </label>
-            <Select
-              value={stage || null}
-              onValueChange={(value) => value && setValue("stage", value)}
-            >
-              <SelectTrigger id="deal-stage" className="w-full">
-                <SelectValue>
-                  {(value: string) => pipelineStages.find((st) => st.id === value)?.name ?? t("stage")}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {pipelineStages.map((st) => (
-                  <SelectItem key={st.id} value={st.id}>
-                    {st.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="grid grid-cols-2 gap-3">
+            {selectField("deal-stage", t("stage"), stage || null, (v) => setValue("stage", v), pipelineStages.map((st) => ({ id: st.id, label: st.name })), t("stage"))}
+            {selectField(
+              "deal-owner",
+              t("owner"),
+              ownerId || UNASSIGNED,
+              (v) => setValue("ownerId", v === UNASSIGNED ? "" : v),
+              [{ id: UNASSIGNED, label: t("unassigned") }, ...(users ?? []).map((u) => ({ id: u.id, label: u.name }))],
+              t("unassigned")
+            )}
           </div>
 
           {movesToLost && (
             <div className="space-y-1.5">
-              <label htmlFor="deal-lost-reason" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="deal-lost-reason" className={labelClass}>
                 {t("lostReason")}
               </label>
-              <textarea
-                id="deal-lost-reason"
-                rows={2}
-                maxLength={500}
-                className={inputClass}
-                {...register("lostReason")}
-              />
-              {errors.lostReason && (
-                <p className="text-xs text-danger">{errors.lostReason.message}</p>
-              )}
+              <textarea id="deal-lost-reason" rows={2} maxLength={500} className={cn(inputClass, "h-auto py-2.5")} {...register("lostReason")} />
+              {errors.lostReason && <p className="text-xs text-danger">{errors.lostReason.message}</p>}
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label htmlFor="deal-probability" className="text-xs font-medium text-text-tertiary uppercase">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label htmlFor="deal-probability" className={labelClass}>
                 {t("probability")}
               </label>
-              <input
-                id="deal-probability"
-                className={inputClass}
-                type="number"
-                min="0"
-                max="100"
-                {...register("probability")}
-              />
+              <span className="text-sm font-semibold text-accent-text tabular-nums">{pct}%</span>
             </div>
-            <div className="space-y-1.5">
-              <label htmlFor="deal-closeDate" className="text-xs font-medium text-text-tertiary uppercase">
-                {t("closeDate")}
-              </label>
-              <input
-                id="deal-closeDate"
-                className={inputClass}
-                type="date"
-                {...register("expectedCloseDate")}
-              />
-            </div>
+            <input
+              id="deal-probability"
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              className="deal-range h-1.5 w-full cursor-pointer appearance-none rounded-full"
+              style={{ background: `linear-gradient(to right, var(--accent-primary) ${pct}%, color-mix(in srgb, var(--accent-primary) 15%, transparent) ${pct}%)` }}
+              {...register("probability")}
+            />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="deal-owner" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("owner")}
+            <label htmlFor="deal-closeDate" className={labelClass}>
+              {t("closeDate")}
             </label>
-            <Select
-              value={ownerId || UNASSIGNED}
-              onValueChange={(value) =>
-                setValue("ownerId", value === UNASSIGNED || !value ? "" : value)
-              }
-            >
-              <SelectTrigger id="deal-owner" className="w-full">
-                <SelectValue>
-                  {(value: string) =>
-                    !value || value === UNASSIGNED
-                      ? t("unassigned")
-                      : (users?.find((u) => u.id === value)?.name ?? t("unassigned"))
-                  }
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={UNASSIGNED}>{t("unassigned")}</SelectItem>
-                {users?.map((u) => (
-                  <SelectItem key={u.id} value={u.id}>
-                    {u.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <input id="deal-closeDate" className={inputClass} type="date" {...register("expectedCloseDate")} />
           </div>
         </form>
 
-        <SheetFooter className={cn(isEdit && "flex-row justify-between")}>
+        <div className={cn("flex items-center gap-2 px-7 pt-3 pb-7", isEdit && onDelete && canDelete ? "justify-between" : "justify-end")}>
           {isEdit && onDelete && canDelete && (
-            <Button type="button" variant="destructive" onClick={onDelete} disabled={!canMutate}>
+            <Button type="button" variant="ghost" className="text-danger" onClick={onDelete} disabled={!canMutate}>
               <Trash2 className="size-4" />
               {t("delete")}
             </Button>
           )}
-          <Button
-            type="button"
-            onClick={handleSubmit(onSubmit)}
-            disabled={isSubmitting || !canMutate}
-          >
-            {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-            {isEdit ? t("save") : t("create")}
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+              {t("cancel")}
+            </Button>
+            <Button type="button" className="h-11 rounded-full px-6" onClick={handleSubmit(onSubmit)} disabled={isSubmitting || !canMutate}>
+              {isSubmitting && <Loader2 className="size-4 animate-spin" />}
+              {isEdit ? t("save") : t("create")}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

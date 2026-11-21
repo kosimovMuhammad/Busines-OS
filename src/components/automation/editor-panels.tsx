@@ -54,20 +54,59 @@ export function useFieldText() {
   return { field, value, condition };
 }
 
-function TokenHints({ entity, onPick }: { entity: EntityType; onPick: (token: string) => void }) {
+/** "{{invoice.amount}}" -> "invoice_amount" (message keys cannot contain dots). */
+const tokenKey = (token: string) => token.replace(/[{}\s]/g, "").replace(".", "_");
+
+/** Friendly names for template tokens and a sample text with the tokens filled in, so nobody reads raw {{...}} code. */
+function useTokenText() {
+  const t = useTranslations("pages.automation.editor");
+  const locale = useLocale();
+  const label = (token: string) => {
+    const k = tokenKey(token);
+    return t.has(`tokenLabels.${k}`) ? t(`tokenLabels.${k}`) : token;
+  };
+  const sample = (key: string) => {
+    if (t.has(`tokenSamples.${key}`)) return t(`tokenSamples.${key}`);
+    if (key.endsWith("value") || key.endsWith("amount")) return new Intl.NumberFormat(locale).format(1250);
+    if (key.endsWith("dueDate"))
+      return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" }).format(new Date(2026, 11, 15));
+    if (key === "invoice_invoiceNumber") return "INV-0042";
+    if (key === "contact_phone") return "+992 90 123 45 67";
+    return null;
+  };
+  const preview = (text: string) =>
+    text.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, name: string) => sample(name.replace(".", "_")) ?? m);
+  return { label, preview };
+}
+
+function TokenHints({ entity, text, onPick }: { entity: EntityType; text: string; onPick: (token: string) => void }) {
+  const t = useTranslations("pages.automation.editor");
+  const { label, preview } = useTokenText();
+  const hasTokens = /\{\{/.test(text);
   return (
-    <div className="mt-2 flex flex-wrap gap-1.5">
-      {ENTITY_TOKENS[entity].map((tok) => (
-        <button
-          key={tok}
-          type="button"
-          onClick={() => onPick(tok)}
-          className="rounded-md bg-surface-elevated px-2 py-0.5 font-mono text-[11px] text-text-secondary hover:text-text-primary"
-        >
-          {tok}
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {ENTITY_TOKENS[entity].map((tok) => (
+          <button
+            key={tok}
+            type="button"
+            onClick={() => onPick(tok)}
+            aria-label={t("tokenInsert", { name: label(tok) })}
+            title={tok}
+            className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-surface px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary"
+          >
+            <Plus className="size-3" />
+            {label(tok)}
+          </button>
+        ))}
+      </div>
+      {hasTokens && (
+        <p className="mt-2 rounded-xl bg-surface-elevated px-3 py-2 text-xs whitespace-pre-wrap text-text-secondary">
+          <span className="font-medium text-text-primary">{t("tokenPreview")}: </span>
+          {preview(text)}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -404,7 +443,7 @@ export function ActionPanel({
       ) : (
         <input aria-label={label} value={c[key] ?? ""} onChange={(e) => set(key, e.target.value)} className={panelInput} />
       )}
-      <TokenHints entity={entity} onPick={append(key)} />
+      <TokenHints entity={entity} text={c[key] ?? ""} onPick={append(key)} />
     </div>
   );
 

@@ -58,11 +58,10 @@ describe("LostReasonDialog", () => {
 });
 
 describe("PipelineSwitcher", () => {
-  it("renders nothing for a single pipeline", () => {
-    const { container } = wrap(
-      <PipelineSwitcher pipelines={[pipeline("p1", "Sales")]} value="p1" onChange={vi.fn()} />
-    );
-    expect(container).toBeEmptyDOMElement();
+  it("shows a single pipeline as a plain label, with nothing to switch", () => {
+    wrap(<PipelineSwitcher pipelines={[pipeline("p1", "Sales")]} value="p1" onChange={vi.fn()} />);
+    expect(screen.getByText("Sales")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).toBeNull();
   });
 
   it("shows the current pipeline when there are several", () => {

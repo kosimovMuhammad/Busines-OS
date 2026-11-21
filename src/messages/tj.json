@@ -571,24 +571,28 @@
       "collapseColumn": "Пахш кардани сутун",
       "expandColumn": "Кушодани сутун",
       "form": {
-        "createTitle": "Муомилоти нав",
-        "editTitle": "Таҳрири муомилот",
+        "createTitle": "Созиши нав",
+        "editTitle": "Таҳрири созиш",
         "title": "Сарлавҳа",
-        "contact": "Тамос",
+        "contact": "Мизоҷ",
         "selectContact": "Тамосро интихоб кунед",
-        "value": "Арзиш",
+        "value": "Маблағ",
         "currency": "Асъор",
         "stage": "Марҳила",
         "probability": "Эҳтимолият",
-        "closeDate": "Санаи пешбинишудаи хотима",
-        "owner": "Соҳиб",
+        "closeDate": "Санаи пӯшидан",
+        "owner": "Масъул",
         "unassigned": "Таъин нашуда",
         "delete": "Нест кардан",
         "save": "Нигоҳ доштан",
-        "create": "Сохтан",
+        "create": "Созишро сохтан",
         "pipeline": "Воронка",
         "lostReason": "Сабаби бохт",
-        "openDeal": "Кушодани саҳифаи созиш"
+        "openDeal": "Кушодани саҳифаи созиш",
+        "createSubtitle": "Маълумоти асосии созишро пур кунед.",
+        "editSubtitle": "Маълумоти созишро иваз кунед.",
+        "titlePlaceholder": "Масалан, таҳвили таҷҳизот",
+        "cancel": "Бекор"
       },
       "deleteDialog": {
         "title": "Муомилот нест карда шавад?",
@@ -820,6 +824,69 @@
           "noDeadline": "бе мӯҳлат",
           "today": "ҳамон рӯз, {time}",
           "inDays": "баъд аз {count} рӯз, {time}"
+        }
+      },
+      "board": {
+        "newDeal": "Созиши нав",
+        "export": "Экспорт",
+        "exportFailed": "Экспорт нашуд",
+        "search": "Ҷустуҷӯи созишҳо ва мизоҷон",
+        "owners": "Филтр аз рӯи масъул",
+        "view": "Намуд",
+        "views": {
+          "kanban": "Канбан",
+          "table": "Ҷадвал"
+        },
+        "trendHint": "Нисбат ба моҳи гузашта",
+        "kpi": {
+          "open": "Маблағи созишҳои кушода",
+          "weighted": "Маблағи вазндор",
+          "won": "Бурда шуд дар ин моҳ",
+          "count": "Шумораи созишҳо"
+        },
+        "noDate": "Бе сана",
+        "unassigned": "Таъин нашуда",
+        "selectAll": "Ҳамаро интихоб кардан",
+        "select": "Интихоби {name}",
+        "selected": "Интихоб шуд: {count}",
+        "clearSelection": "бекор кардан",
+        "columns": {
+          "deal": "Созиш",
+          "client": "Мизоҷ",
+          "stage": "Марҳила",
+          "amount": "Маблағ",
+          "probability": "Эҳтимолият",
+          "owner": "Масъул",
+          "closeDate": "Санаи пӯшидан"
+        },
+        "quick": {
+          "close": "Пӯшидан",
+          "client": "Мизоҷ",
+          "contact": "Шахси тамос",
+          "owner": "Масъул",
+          "closeDate": "Санаи пӯшидан",
+          "probability": "Эҳтимолият",
+          "stage": "Марҳила",
+          "unassigned": "Таъин нашуда",
+          "tabs": {
+            "products": "Молҳо",
+            "tasks": "Вазифаҳо",
+            "history": "Таърих"
+          },
+          "item": "Мавқеъ",
+          "qty": "Миқдор",
+          "sum": "Маблағ",
+          "gross": "Ҷамъ",
+          "discount": "Тахфиф",
+          "tax": "Андоз",
+          "total": "Ҳамагӣ",
+          "noProducts": "Дар созиш мол нест.",
+          "noTasks": "Вазифа нест.",
+          "edit": "Таҳрир",
+          "openPage": "Саҳифаи пурра",
+          "markLost": "Бохт",
+          "delete": "Нест кардан",
+          "lostBadge": "Бохта шуд ({stage})"
         }
       }
     },
@@ -2267,7 +2334,29 @@
           "noPlan": "AI дар тарифи Pro дастрас аст",
           "invalid": "Дархост фаҳмида нашуд. Дигар хел нависед.",
           "failed": "AI ҳоло дастнорас аст. Баъдтар кӯшиш кунед."
-        }
+        },
+        "tokenLabels": {
+          "deal_title": "Номи муомила",
+          "deal_value": "Маблағи муомила",
+          "deal_stage": "Марҳила",
+          "contact_firstName": "Ном",
+          "contact_lastName": "Насаб",
+          "contact_phone": "Телефон",
+          "taskitem_title": "Номи вазифа",
+          "taskitem_dueDate": "Мӯҳлати вазифа",
+          "invoice_invoiceNumber": "Рақами ҳисоб",
+          "invoice_amount": "Маблағи ҳисоб",
+          "invoice_dueDate": "Мӯҳлати пардохт"
+        },
+        "tokenSamples": {
+          "deal_title": "Таҷҳизот барои офис",
+          "deal_stage": "Пешниҳод",
+          "contact_firstName": "Фарҳод",
+          "contact_lastName": "Раҳимов",
+          "taskitem_title": "Занг ба мизоҷ"
+        },
+        "tokenPreview": "Намуна",
+        "tokenInsert": "Илова кардан: {name}"
       },
       "webhooksPage": {
         "title": "Вебхукҳо",

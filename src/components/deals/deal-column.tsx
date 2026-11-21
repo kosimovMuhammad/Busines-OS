@@ -1,110 +1,90 @@
 "use client";
 
-import { useState } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { useTranslations } from "next-intl";
-import { Minimize2, Plus } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useLocale, useTranslations } from "next-intl";
+import { Plus } from "lucide-react";
+import { cn, formatCurrency } from "@/lib/utils";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
 import { DealCard } from "./deal-card";
 import type { Deal, PipelineStage } from "@/types/api";
 
+/** One stage of the board: a coloured top edge, the count and total, and its deals. */
 export function DealColumn({
   stage,
   deals,
-  contactNameById,
+  clientById,
   ownerNameById,
-  activeDealId,
+  currency,
   onCardClick,
   onQuickAdd,
 }: {
   stage: PipelineStage;
   deals: Deal[];
-  contactNameById: Map<string, string>;
+  clientById: Map<string, string>;
   ownerNameById: Map<string, string>;
-  activeDealId: string | null;
+  currency: string;
   onCardClick: (deal: Deal) => void;
   onQuickAdd: (stageId: string) => void;
 }) {
   const t = useTranslations("pages.deals");
-  const canMutate = useCanMutate("deals", "create");
-  const [collapsed, setCollapsed] = useState(false);
+  const locale = useLocale();
+  const canCreate = useCanMutate("deals", "create");
   const { setNodeRef, isOver } = useDroppable({ id: stage.id });
-
-  const itemIds = deals.map((d) => d.id);
+  const total = deals.reduce((s, d) => s + d.value, 0);
 
   return (
-    <div className="flex h-full w-[300px] shrink-0 flex-col rounded-xl bg-surface-elevated p-2.5">
-      <div className="flex items-center justify-between px-1 pb-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <span
-            className="size-2.5 shrink-0 rounded-full"
-            style={{ background: stage.color }}
-            aria-hidden
-          />
-          <span className="truncate text-sm font-medium text-text-primary">{stage.name}</span>
-          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-xs text-text-secondary">
-            {deals.length}
-          </span>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-0.5">
+    <section
+      aria-label={stage.name}
+      className="flex w-[340px] shrink-0 flex-col self-stretch overflow-hidden rounded-2xl bg-surface-elevated/60"
+    >
+      <header className="flex items-center gap-2 px-4 pt-3.5 pb-3">
+        <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: stage.color }} />
+        <span className="truncate text-sm font-semibold text-text-primary">{stage.name}</span>
+        <span className="rounded-full bg-surface px-2 py-0.5 text-xs text-text-secondary tabular-nums">{deals.length}</span>
+        <span className="ml-auto text-xs text-text-secondary tabular-nums">{formatCurrency(total, currency, locale)}</span>
+        {canCreate && (
           <button
             type="button"
-            onClick={() => setCollapsed((v) => !v)}
-            aria-label={collapsed ? t("expandColumn") : t("collapseColumn")}
-            aria-expanded={!collapsed}
-            className="flex size-6 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-surface-elevated hover:text-text-primary"
+            onClick={() => onQuickAdd(stage.id)}
+            aria-label={t("createDeal")}
+            className="flex size-6 items-center justify-center rounded-md text-text-tertiary"
           >
-            <Minimize2 className={cn("size-3.5 transition-transform", collapsed && "rotate-180")} />
+            <Plus className="size-3.5" />
           </button>
-          {canMutate && (
+        )}
+      </header>
+
+      <SortableContext items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
+        <div
+          ref={setNodeRef}
+          className={cn(
+            // At most five cards tall; the rest scrolls inside the column.
+            "deal-column-list flex min-h-16 flex-1 flex-col gap-3 overflow-y-auto rounded-2xl px-3 pb-3 transition-colors",
+            isOver && "bg-accent-primary/5"
+          )}
+        >
+          {deals.map((deal) => (
+            <DealCard
+              key={deal.id}
+              deal={deal}
+              clientName={clientById.get(deal.contactId) ?? null}
+              ownerName={deal.ownerId ? (ownerNameById.get(deal.ownerId) ?? null) : null}
+              onClick={() => onCardClick(deal)}
+            />
+          ))}
+          {canCreate && (
             <button
               type="button"
               onClick={() => onQuickAdd(stage.id)}
-              aria-label={t("createDeal")}
-              className="flex size-6 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-surface-elevated hover:text-text-primary"
+              className="flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-2 text-left text-xs text-text-tertiary"
             >
               <Plus className="size-3.5" />
+              {t("newItem")}
             </button>
           )}
         </div>
-      </div>
-
-      {!collapsed && (
-        <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
-          <div
-            ref={setNodeRef}
-            className={cn(
-              "flex min-h-16 flex-1 flex-col gap-2 rounded-xl border border-dashed border-transparent transition-colors overflow-y-auto no-scrollbar",
-              isOver && "border-border-glow bg-surface-elevated/30"
-            )}
-          >
-            {deals.map((deal) => (
-              <DealCard
-                key={deal.id}
-                deal={deal}
-                contactName={contactNameById.get(deal.contactId) ?? null}
-                ownerName={deal.ownerId ? (ownerNameById.get(deal.ownerId) ?? null) : null}
-                onClick={() => onCardClick(deal)}
-                isDraggingActive={activeDealId === deal.id}
-              />
-            ))}
-
-            {canMutate && (
-              <button
-                type="button"
-                onClick={() => onQuickAdd(stage.id)}
-                className="mt-1 flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-2 text-left text-xs text-text-tertiary transition-colors hover:bg-surface-elevated hover:text-text-secondary"
-              >
-                <Plus className="size-3.5" />
-                {t("newItem")}
-              </button>
-            )}
-          </div>
-        </SortableContext>
-      )}
-    </div>
+      </SortableContext>
+    </section>
   );
 }

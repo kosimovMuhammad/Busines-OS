@@ -37,6 +37,7 @@ import { ContactFormSheet } from "./contact-form-sheet";
 import { ContactQuickView } from "./contact-quick-view";
 import { DeleteContactDialog } from "./delete-contact-dialog";
 import type { Contact } from "@/types/api";
+import { PageHeader } from "@/components/layout/page-header";
 
 const EMPTY_SET: Set<string> = new Set();
 
@@ -87,9 +88,14 @@ function useViewParam() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const param = searchParams.get("view");
-  const stored = useSyncExternalStore(subscribeView, readStoredView, () => "table" as ContactsView);
+  const stored = useSyncExternalStore(
+    subscribeView,
+    readStoredView,
+    () => "table" as ContactsView,
+  );
 
-  const view: ContactsView = param === "table" || param === "cards" ? param : stored;
+  const view: ContactsView =
+    param === "table" || param === "cards" ? param : stored;
 
   const setView = (next: string) => {
     if (next !== "table" && next !== "cards") return;
@@ -119,7 +125,8 @@ export function ContactsContent() {
   const [ownerId, setOwnerId] = useUrlParam("ownerId");
   const [branchId, setBranchId] = useUrlParam("branchId");
   const [tabParam, setTabParam] = useUrlParam("tab");
-  const tab: "all" | "mine" | "archive" = tabParam === "mine" || tabParam === "archive" ? tabParam : "all";
+  const tab: "all" | "mine" | "archive" =
+    tabParam === "mine" || tabParam === "archive" ? tabParam : "all";
   const userId = useAppSelector((s) => s.auth.user?.id);
   const [view, setViewState] = useViewParam();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -158,22 +165,27 @@ export function ContactsContent() {
   const [quickViewId, setQuickViewId] = useState<string | null>(null);
 
   const queryKey = `${search}|${tag}|${ownerId}|${branchId}|${tab}|${page}`;
-  const [selection, setSelection] = useState<{ key: string; ids: Set<string> }>({
-    key: queryKey,
-    ids: new Set(),
-  });
+  const [selection, setSelection] = useState<{ key: string; ids: Set<string> }>(
+    {
+      key: queryKey,
+      ids: new Set(),
+    },
+  );
   // Selection belongs to the page/filters it was made on; a different query starts empty.
   const selectedIds = selection.key === queryKey ? selection.ids : EMPTY_SET;
-  const setSelectedIds = (ids: Set<string>) => setSelection({ key: queryKey, ids });
+  const setSelectedIds = (ids: Set<string>) =>
+    setSelection({ key: queryKey, ids });
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
-  const [bulkDelete, { isLoading: isBulkDeleting }] = useBulkDeleteContactsMutation();
+  const [bulkDelete, { isLoading: isBulkDeleting }] =
+    useBulkDeleteContactsMutation();
 
   // The archive tab asks for archived rows too and keeps only those.
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const contacts = (data?.data ?? [])
     .filter((c) => (tab === "archive" ? c.isArchived : !c.isArchived))
     .sort((a, b) => {
-      const name = (c: Contact) => [c.firstName, c.lastName].filter(Boolean).join(" ");
+      const name = (c: Contact) =>
+        [c.firstName, c.lastName].filter(Boolean).join(" ");
       const r = name(a).localeCompare(name(b));
       return sortDir === "asc" ? r : -r;
     });
@@ -182,7 +194,12 @@ export function ContactsContent() {
   const from = total === 0 ? 0 : (page - 1) * limit + 1;
   const to = Math.min(page * limit, total);
   const showSkeleton = isLoading || (isFetching && !data);
-  const hasFilters = !!(search || tag || (tab !== "mine" && ownerId) || branchId);
+  const hasFilters = !!(
+    search ||
+    tag ||
+    (tab !== "mine" && ownerId) ||
+    branchId
+  );
 
   const toggle = (id: string) => {
     const next = new Set(selectedIds);
@@ -202,9 +219,14 @@ export function ContactsContent() {
 
   const handleExport = async () => {
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/contacts/export`, {
-        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
-      });
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/contacts/export`,
+        {
+          headers: accessToken
+            ? { Authorization: `Bearer ${accessToken}` }
+            : undefined,
+        },
+      );
       if (!res.ok) throw new Error(String(res.status));
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -223,7 +245,12 @@ export function ContactsContent() {
     form.append("file", file);
     try {
       const res = await importContacts(form).unwrap();
-      toast.success(t("importDone", { imported: res.importedCount, skipped: res.skippedCount }));
+      toast.success(
+        t("importDone", {
+          imported: res.importedCount,
+          skipped: res.skippedCount,
+        }),
+      );
     } catch {
       // errorToastMiddleware already surfaces this via a toast
     }
@@ -240,46 +267,60 @@ export function ContactsContent() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold tracking-tight text-text-primary">{t("title")}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <PermissionGuard module="contacts" action="create">
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".csv,.xlsx"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) void handleImport(file);
-                e.target.value = "";
-              }}
-            />
-            <Button type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
-              <Upload className="size-3.5" />
-              {t("import")}
-            </Button>
-          </PermissionGuard>
-          <Button type="button" variant="outline" size="sm" onClick={handleExport}>
-            <Download className="size-3.5" />
-            {t("export")}
-          </Button>
-          <PermissionGuard module="contacts" action="create">
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => {
-                setEditingContact(null);
-                setFormOpen(true);
-              }}
-            >
-              <Plus className="size-3.5" />
-              {t("createContact")}
-            </Button>
-          </PermissionGuard>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title={t("title")}
+        actions={
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <PermissionGuard module="contacts" action="create">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept=".csv,.xlsx"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void handleImport(file);
+                    e.target.value = "";
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileRef.current?.click()}
+                >
+                  <Upload className="size-3.5" />
+                  {t("import")}
+                </Button>
+              </PermissionGuard>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleExport}
+              >
+                <Download className="size-3.5" />
+                {t("export")}
+              </Button>
+              <PermissionGuard module="contacts" action="create">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    setEditingContact(null);
+                    setFormOpen(true);
+                  }}
+                >
+                  <Plus className="size-3.5" />
+                  {t("createContact")}
+                </Button>
+              </PermissionGuard>
+            </div>
+          </>
+        }
+      />
 
       <div className="flex gap-5 overflow-x-auto border-b border-border-subtle">
         {(["all", "mine", "archive"] as const).map((id) => (
@@ -291,11 +332,15 @@ export function ContactsContent() {
               "-mb-px shrink-0 border-b-2 pb-2 text-[13px] transition-colors",
               tab === id
                 ? "border-accent-primary text-text-primary"
-                : "border-transparent text-text-tertiary hover:text-text-primary"
+                : "border-transparent text-text-tertiary hover:text-text-primary",
             )}
           >
             {t(`tabs.${id}`)}
-            {tab === id && !showSkeleton && <span className="ml-1.5 text-text-tertiary">{id === "archive" ? contacts.length : total}</span>}
+            {tab === id && !showSkeleton && (
+              <span className="ml-1.5 text-text-tertiary">
+                {id === "archive" ? contacts.length : total}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -332,23 +377,23 @@ export function ContactsContent() {
           onRestore={(contact) => void restoreContact(contact.id)}
         />
       ) : (
-      <ContactsTable
-        contacts={contacts}
-        isLoading={showSkeleton}
-        selectedIds={selectedIds}
-        sortDir={sortDir}
-        onSort={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
-        onToggle={toggle}
-        onToggleAll={toggleAll}
-        onOpen={(contact) => setQuickViewId(contact.id)}
-        onEdit={(contact) => {
-          setEditingContact(contact);
-          setFormOpen(true);
-        }}
-        onDelete={setDeletingContact}
-        onArchive={(contact) => void archiveContact(contact.id)}
-        onRestore={(contact) => void restoreContact(contact.id)}
-      />
+        <ContactsTable
+          contacts={contacts}
+          isLoading={showSkeleton}
+          selectedIds={selectedIds}
+          sortDir={sortDir}
+          onSort={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+          onToggle={toggle}
+          onToggleAll={toggleAll}
+          onOpen={(contact) => setQuickViewId(contact.id)}
+          onEdit={(contact) => {
+            setEditingContact(contact);
+            setFormOpen(true);
+          }}
+          onDelete={setDeletingContact}
+          onArchive={(contact) => void archiveContact(contact.id)}
+          onRestore={(contact) => void restoreContact(contact.id)}
+        />
       )}
 
       {selectedIds.size > 0 && (
@@ -371,10 +416,17 @@ export function ContactsContent() {
             {t("shown", { from, to, total })}
           </p>
         )}
-        <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
       </div>
 
-      <ContactQuickView contactId={quickViewId} onClose={() => setQuickViewId(null)} />
+      <ContactQuickView
+        contactId={quickViewId}
+        onClose={() => setQuickViewId(null)}
+      />
 
       <ContactFormSheet
         open={formOpen}
@@ -400,7 +452,11 @@ export function ContactsContent() {
             <DialogClose render={<Button variant="outline" />}>
               {t("deleteDialog.cancel")}
             </DialogClose>
-            <Button variant="destructive" onClick={confirmBulkDelete} disabled={isBulkDeleting}>
+            <Button
+              variant="destructive"
+              onClick={confirmBulkDelete}
+              disabled={isBulkDeleting}
+            >
               {isBulkDeleting && <Loader2 className="size-4 animate-spin" />}
               {t("delete")}
             </Button>

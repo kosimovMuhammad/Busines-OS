@@ -133,8 +133,8 @@ describe("Communications details panel: deals", () => {
 
     await userEvent.click(await screen.findByTestId("create-deal"));
 
-    expect(await screen.findByText("New Deal")).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: /contact/i })).toHaveTextContent("Anna Petrova");
+    expect(await screen.findByText("New deal")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /client/i })).toHaveTextContent("Anna Petrova");
   });
 
   it("a ReadOnly user sees the deals but no Create deal button", async () => {

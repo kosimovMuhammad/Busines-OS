@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { CalendarDays, ChevronDown, LayoutGrid, Rows2, Search, X } from "lucide-react";
+import { CalendarDays, ChevronDown, LayoutGrid, Rows2, X } from "lucide-react";
 import { ViewSwitcher } from "@/components/ui/view-switcher";
 import {
   DropdownMenu,
@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { OptionMenu } from "./task-menus";
 import type { Task } from "@/types/api";
 import type { TaskPriority, TaskStatus } from "@/types/enums";
+import { SearchInput } from "@/components/layout/page-header";
 
 export type TasksView = "list" | "board" | "calendar";
 
@@ -86,7 +87,7 @@ export function applyFilters(tasks: Task[], f: TaskFilters): Task[] {
 }
 
 const pill =
-  "inline-flex h-[34px] items-center gap-1 rounded-md border border-dashed border-border-strong/60 px-2 text-xs text-text-secondary transition-colors hover:bg-surface-elevated hover:text-text-primary";
+  "inline-flex h-10 items-center gap-1.5 rounded-full border border-dashed border-border-strong/60 px-3.5 text-sm text-text-secondary transition-colors hover:bg-surface-elevated hover:text-text-primary";
 const pillActive = "border-solid border-accent-primary/60 bg-accent-primary/10 text-text-primary";
 
 function Pill({ active, label, onClear }: { active: boolean; label: string; onClear?: () => void }) {
@@ -142,15 +143,7 @@ export function TasksToolbar({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-text-tertiary" />
-        <input
-          value={filters.q}
-          onChange={(e) => set({ q: e.target.value })}
-          placeholder={t("filters.search")}
-          className="h-[34px] w-72 rounded-md border border-border-subtle bg-surface pr-3 pl-8 text-xs text-text-primary outline-none placeholder:text-text-tertiary focus:border-accent-primary"
-        />
-      </div>
+      <SearchInput value={filters.q} onChange={(q) => set({ q })} placeholder={t("filters.search")} className="w-80 max-w-full" />
 
       {!lockedStatus && (
         <OptionMenu
