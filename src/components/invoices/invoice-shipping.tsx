@@ -53,7 +53,7 @@ export function InvoiceShipping({ invoice }: { invoice: InvoiceDetail }) {
   );
 }
 
-function ShipDialog({ invoice, open, onOpenChange }: { invoice: InvoiceDetail; open: boolean; onOpenChange: (o: boolean) => void }) {
+export function ShipDialog({ invoice, open, onOpenChange }: { invoice: InvoiceDetail; open: boolean; onOpenChange: (o: boolean) => void }) {
   const t = useTranslations("pages.invoices.shipping");
   const { data: branches } = useGetBranchesQuery();
   const [branchId, setBranchId] = useState("");
@@ -76,6 +76,9 @@ function ShipDialog({ invoice, open, onOpenChange }: { invoice: InvoiceDetail; o
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
+        {invoice.shippedAt || goods.length === 0 ? (
+          <p className="text-sm text-text-secondary">{invoice.shippedAt ? t("already") : t("nothing")}</p>
+        ) : (
         <div className="space-y-3">
           {(branches?.length ?? 0) > 0 && (
             <div className="space-y-1.5">
@@ -105,8 +108,9 @@ function ShipDialog({ invoice, open, onOpenChange }: { invoice: InvoiceDetail; o
           </ul>
           <p className="text-xs text-text-tertiary">{t("hint")}</p>
         </div>
+        )}
         <DialogFooter>
-          <Button type="button" onClick={submit} disabled={isLoading}>
+          <Button type="button" onClick={submit} disabled={isLoading || !!invoice.shippedAt || goods.length === 0}>
             {isLoading && <Loader2 className="size-4 animate-spin" />}
             {t("confirm")}
           </Button>

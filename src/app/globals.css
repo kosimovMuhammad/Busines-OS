@@ -774,3 +774,22 @@ input[type="number"] {
   display: none;
 }
 
+
+/* Finance page: expense categories, a fixed order (validated: lightness band, chroma, CVD and normal-vision
+   separation pass on the light and dark surfaces); a 6th category and beyond fold into a gray "other". */
+:root {
+  --fin-cat-1: #b0303e;
+  --fin-cat-2: #3f6fb0;
+  --fin-cat-3: #c8922e;
+  --fin-cat-4: #3c8c5f;
+  --fin-cat-5: #8a5cc0;
+  --fin-cat-other: #a8a29e;
+}
+.dark {
+  --fin-cat-1: #d0505d;
+  --fin-cat-2: #5a86cc;
+  --fin-cat-3: #b8862e;
+  --fin-cat-4: #2f9a7e;
+  --fin-cat-5: #9a72d0;
+  --fin-cat-other: #6b6865;
+}

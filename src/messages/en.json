@@ -47,7 +47,7 @@
     "telegram": "Telegram",
     "instagram": "Instagram",
     "email": "Email",
-    "invoicing": "Invoicing",
+    "invoicing": "Finance",
     "contracts": "Contracts",
     "files": "Files",
     "calendar": "Calendar",
@@ -67,7 +67,9 @@
     "webForms": "Website forms",
     "marketingSection": "Marketing",
     "clientAnalytics": "Client analytics",
-    "booking": "Online booking"
+    "booking": "Online booking",
+    "clients": "Clients",
+    "meetings": "Meetings"
   },
   "topbar": {
     "searchPlaceholder": "Search commands, deals, or contacts...",
@@ -1673,11 +1675,18 @@
         "cancel": "Cancel"
       },
       "paymentSheet": {
-        "title": "Add Payment",
+        "title": "Accept payment",
         "amount": "Amount",
-        "method": "Method",
-        "notes": "Notes",
-        "save": "Save"
+        "method": "Payment method",
+        "notes": "Note",
+        "save": "Confirm payment",
+        "subtitle": "{number} · Left {left}",
+        "amountIn": "Amount, {currency}",
+        "date": "Payment date",
+        "cancel": "Cancel",
+        "amountRequired": "Enter the amount",
+        "tooMuch": "More than what is left ({left})",
+        "dateRequired": "Pick a date"
       },
       "items": {
         "item": "Item",
@@ -1695,7 +1704,9 @@
         "hint": "Quantities come off the stock. If anything is short, nothing is taken.",
         "confirm": "Ship",
         "done": "Goods shipped",
-        "shipped": "Shipped from the warehouse: {date}, {from}"
+        "shipped": "Shipped from the warehouse: {date}, {from}",
+        "already": "The goods have already left the warehouse.",
+        "nothing": "This invoice has no catalogue goods, so there is nothing to ship."
       }
     },
     "contracts": {
@@ -2770,6 +2781,10 @@
           "pipelines": {
             "title": "Sales pipelines",
             "subtitle": "Stages, probabilities and colors of your deal pipelines"
+          },
+          "automation": {
+            "title": "Automation",
+            "subtitle": "Robots and automatic actions"
           }
         }
       },
@@ -3459,6 +3474,185 @@
         "deleteTitle": "Delete “{name}”?",
         "deleteText": "People, deals and invoices stay; they are just unlinked from the company."
       }
+    },
+    "finance": {
+      "title": "Finance",
+      "subtitle": "The financial picture of your business",
+      "addExpense": "Add expense",
+      "newInvoice": "New invoice",
+      "statusChanged": "Invoice status changed",
+      "remindedEmail": "Reminder e-mailed to the client",
+      "remindedWhatsapp": "Reminder sent via WhatsApp",
+      "kpi": {
+        "outstanding": "Awaiting payment",
+        "outstandingNote": "{count, plural, one {# invoice awaiting payment} other {# invoices awaiting payment}}",
+        "overdue": "Overdue",
+        "overdueNote": "{count, plural, one {# invoice needs attention} other {# invoices need attention}}",
+        "paid": "Paid this month",
+        "paidNote": "Money in this month",
+        "spent": "Spent this month",
+        "spentNote": "Archived expenses left out"
+      },
+      "revenue": {
+        "title": "Revenue by month",
+        "subtitle": "{total} in the selected period",
+        "range": "Period",
+        "months": "{count, plural, one {# month} other {# months}}"
+      },
+      "expenseChart": {
+        "title": "Expenses by category",
+        "subtitle": "This month · {currency}",
+        "total": "Total spent",
+        "other": "Other",
+        "empty": "No expenses this month"
+      },
+      "tabs": {
+        "invoices": "Invoices",
+        "expenses": "Expenses"
+      },
+      "invoices": {
+        "all": "All invoices",
+        "statusFilter": "Invoice status",
+        "search": "Search by client or invoice no.",
+        "number": "Invoice no.",
+        "client": "Client",
+        "amount": "Amount",
+        "status": "Status",
+        "date": "Date",
+        "due": "Due date",
+        "actions": "Actions",
+        "empty": "No invoices yet",
+        "nothingFound": "No invoices found",
+        "range": "{from}–{to} of {total, plural, one {# invoice} other {# invoices}}"
+      },
+      "menu": {
+        "label": "Invoice actions",
+        "open": "Open",
+        "edit": "Edit",
+        "status": "Change status",
+        "pay": "Record payment",
+        "remind": "Remind",
+        "ship": "Ship",
+        "delete": "Delete"
+      },
+      "expenses": {
+        "title": "Company expenses",
+        "search": "Find an expense…",
+        "allCategories": "All categories",
+        "allPeople": "All employees",
+        "allBranches": "All branches",
+        "from": "From",
+        "to": "To",
+        "showArchived": "Show archived",
+        "description": "Description",
+        "category": "Category",
+        "amount": "Amount",
+        "date": "Date",
+        "paidBy": "Paid by",
+        "branch": "Branch",
+        "actions": "Actions",
+        "menu": "Expense actions",
+        "edit": "Edit",
+        "archive": "Archive",
+        "restore": "Restore",
+        "delete": "Delete",
+        "empty": "No expenses yet",
+        "nothingFound": "No expenses found",
+        "range": "{from}–{to} of {total, plural, one {# expense} other {# expenses}}"
+      },
+      "expenseForm": {
+        "createTitle": "Add expense",
+        "editTitle": "Edit expense",
+        "subtitle": "What your business spends",
+        "description": "Description",
+        "descriptionPlaceholder": "E.g. office rent",
+        "amount": "Amount",
+        "currency": "Currency",
+        "category": "Category",
+        "categoryPlaceholder": "Expense category",
+        "newCategory": "New category",
+        "date": "Date",
+        "paidBy": "Paid by",
+        "branch": "Branch",
+        "noBranch": "No branch",
+        "receipt": "Receipt file ID",
+        "optional": "Optional",
+        "cancel": "Cancel",
+        "save": "Save",
+        "create": "Save expense",
+        "required": "Required",
+        "suggested": [
+          "Purchases",
+          "Rent",
+          "Salaries",
+          "Logistics",
+          "Other"
+        ]
+      },
+      "invoiceForm": {
+        "createTitle": "New invoice",
+        "editTitle": "Edit invoice",
+        "subtitle": "Client details and invoice lines",
+        "client": "Client",
+        "clientSearch": "Find a client…",
+        "pickClient": "Pick a client",
+        "noClients": "No clients found",
+        "dueDate": "Due date",
+        "currency": "Currency",
+        "items": "Invoice lines",
+        "addItem": "Add line",
+        "name": "Name",
+        "namePlaceholder": "Product or service",
+        "qty": "Qty",
+        "price": "Price",
+        "discount": "Discount %",
+        "tax": "Tax %",
+        "removeItem": "Remove line",
+        "needItem": "Add at least one line with a name",
+        "gross": "Before discount",
+        "discountTotal": "Discount",
+        "net": "Before tax",
+        "taxTotal": "Tax",
+        "total": "Total",
+        "notes": "Note",
+        "notesPlaceholder": "Anything else the client should know",
+        "cancel": "Cancel",
+        "save": "Save",
+        "create": "Create invoice",
+        "required": "Required",
+        "defaultItem": "Services"
+      },
+      "sheet": {
+        "loading": "Loading invoice",
+        "print": "Print / PDF",
+        "openPage": "Open invoice page",
+        "close": "Close",
+        "edit": "Edit",
+        "client": "Client",
+        "amount": "Invoice amount",
+        "issued": "Issued",
+        "due": "Due date",
+        "items": "Invoice lines",
+        "name": "Item",
+        "qty": "Qty",
+        "price": "Price",
+        "sum": "Amount",
+        "gross": "Before discount",
+        "discount": "Discount",
+        "net": "Before tax",
+        "tax": "Tax",
+        "total": "Total",
+        "payments": "Payments",
+        "paid": "Paid {value}",
+        "left": "Left {value}",
+        "noPayments": "No payments yet",
+        "notes": "Note",
+        "status": "Invoice status",
+        "pay": "Record payment",
+        "remind": "Remind",
+        "ship": "Ship",
+        "shipped": "Shipped"
+      }
     }
   },
   "search": {
@@ -4107,5 +4301,42 @@
       "tooMany": "Too many attempts. Please wait a minute.",
       "failed": "Could not book. Please try again."
     }
+  },
+  "insights": {
+    "title": "Analytics",
+    "subtitle": "The month’s key numbers from reports, client analytics and attendance",
+    "period": "Period: {month}",
+    "nothing": "No analytics section is available to you.",
+    "sections": {
+      "sales": "Sales and revenue",
+      "clients": "Clients",
+      "team": "Team"
+    },
+    "cards": {
+      "revenue": "Revenue",
+      "won": "Won deals",
+      "pipeline": "Open pipeline",
+      "tasks": "Task completion",
+      "newClients": "New clients",
+      "abc": "ABC: key clients",
+      "lost": "Lost clients",
+      "workingNow": "Working now",
+      "rating": "Top seller"
+    },
+    "vsPrevious": "vs previous period",
+    "wonLine": "{count} deals",
+    "winRate": "Win rate: {value}%",
+    "openLine": "{count} open deals",
+    "forecast": "Forecast: {value}",
+    "tasksLine": "{done} of {total} done",
+    "overdue": "{count} overdue",
+    "totalClients": "{count} clients in total",
+    "topClient": "Top: {name}",
+    "abcValue": "{count} in group A",
+    "abcLine": "Group A brings {share}% of revenue",
+    "lostLine": "{lost} lost · {sleeping} sleeping",
+    "atRisk": "At risk: {value}",
+    "lateLine": "Late: {count} days",
+    "missedLine": "Missed: {count} days"
   }
 }

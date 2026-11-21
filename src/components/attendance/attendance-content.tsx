@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { Fragment, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -414,6 +415,8 @@ export function AttendanceContent() {
   const { role } = useRole();
   const [offset, setOffset] = useState(0);
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  // the Analytics summary links straight to the rating (?tab=rating)
+  const initialTab = useSearchParams()?.get("tab");
   const { from, to, first } = monthRange(offset);
   const { data: schedule } = useGetWorkScheduleQuery();
   const canEditSchedule = role === "Owner" || role === "Admin";
@@ -478,7 +481,7 @@ export function AttendanceContent() {
         }
       />
 
-      <Tabs defaultValue="team">
+      <Tabs defaultValue={initialTab === "rating" ? "rating" : "team"}>
         <TabsList>
           <TabsTrigger value="team">{t("tabs.team")}</TabsTrigger>
           <TabsTrigger value="rating">{t("tabs.rating")}</TabsTrigger>

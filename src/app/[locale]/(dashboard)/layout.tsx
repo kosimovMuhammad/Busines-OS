@@ -1,6 +1,7 @@
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { PageTransition } from "@/components/layout/page-transition";
+import { SectionTabs } from "@/components/layout/section-tabs";
 import { SessionProvider } from "@/components/shared/session-provider";
 import { CallProvider } from "@/lib/calls/call-store";
 import { CallOverlay } from "@/components/communications/call-ui";
@@ -24,6 +25,7 @@ export default function DashboardLayout({
           <Topbar />
           <main className="flex-1 space-y-6 p-4 md:p-8">
             <PasswordNudgeBanner />
+            <SectionTabs />
             <PageTransition>{children}</PageTransition>
           </main>
         </div>

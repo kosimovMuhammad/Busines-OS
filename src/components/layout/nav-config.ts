@@ -2,14 +2,12 @@ import type { LucideIcon } from "lucide-react";
 import type { UserRole } from "@/types/enums";
 import {
   Bot,
-  Building2,
-  Calendar,
-  Clock,
   ChartColumn,
+  Clock,
+  PieChart,
   CalendarCheck,
   CircleCheck,
   Contact,
-  FileSignature,
   FileInput,
   FileText,
   Gem,
@@ -17,9 +15,7 @@ import {
   Megaphone,
   MessagesSquare,
   PackageSearch,
-  PieChart,
   Receipt,
-  Workflow,
 } from "lucide-react";
 
 export type NavLabelKey =
@@ -58,7 +54,23 @@ export type NavItem = {
   requiresAiFeature?: boolean;
   // Hidden from the sidebar unless the flag is on. The pages and code stay.
   featureFlag?: FeatureFlag;
+  // Shown in the sidebar instead of labelKey (e.g. "Clients" for Contacts + Companies).
+  titleKey?: NavTitleKey;
+  // Pages merged under this one menu item; each keeps its own URL and is reached by tabs above the page.
+  // The first tab is the item itself. Each tab is checked against the role map like a menu item.
+  tabs?: NavTab[];
 };
+
+export type NavTab = {
+  href: string;
+  labelKey: NavLabelKey;
+  /** Shown on the tab instead of labelKey. */
+  titleKey?: NavTitleKey;
+  featureFlag?: FeatureFlag;
+};
+
+/** Display-only names that are not modules of their own. */
+export type NavTitleKey = "clients" | "meetings";
 
 // Inventory, Contracts and Files are out of scope for the current MVP.
 // Set NEXT_PUBLIC_ENABLE_EXTRA_MODULES=true to show them again.
@@ -80,21 +92,59 @@ export type NavGroup = {
   titleKey: NavGroupLabelKey;
   icon: LucideIcon;
   items: NavItem[];
+  /** The group title opens this summary page (and unfolds the group). */
+  href?: string;
 };
 
 export type NavEntry =
   | { kind: "link"; item: NavItem }
   | { kind: "group"; group: NavGroup };
 
-const enabled = (item: NavItem) => !item.featureFlag || featureFlags[item.featureFlag];
+const enabled = (item: { featureFlag?: FeatureFlag }) => !item.featureFlag || featureFlags[item.featureFlag];
 
-const financeGroup: NavGroup = {
-  key: "finance",
-  titleKey: "financeSection",
+// The sidebar keeps only what people open every day. Related pages share one item and switch by tabs
+// (as Pipedrive / amoCRM do); automation is set up once, so it lives in Settings.
+const clientsItem: NavItem = {
+  href: "/contacts",
+  labelKey: "contacts",
+  titleKey: "clients",
+  icon: Contact,
+  tabs: [
+    { href: "/contacts", labelKey: "contacts" },
+    { href: "/companies", labelKey: "companies" },
+  ],
+};
+
+const tasksItem: NavItem = {
+  href: "/tasks",
+  labelKey: "tasks",
+  icon: CircleCheck,
+  tabs: [
+    { href: "/tasks", labelKey: "tasks" },
+    { href: "/calendar", labelKey: "calendar", titleKey: "meetings" },
+  ],
+};
+
+const invoicesItem: NavItem = {
+  href: "/invoices",
+  labelKey: "invoicing",
   icon: Receipt,
+  tabs: [
+    { href: "/invoices", labelKey: "invoicing" },
+    { href: "/contracts", labelKey: "contracts", featureFlag: "extraModules" },
+  ],
+};
+
+// "Analytics" opens a summary of all three pages; each page is a sub-item.
+const insightsGroup: NavGroup = {
+  key: "insights",
+  titleKey: "insightsSection",
+  icon: ChartColumn,
+  href: "/insights",
   items: [
-    { href: "/invoices", labelKey: "invoicing", icon: Receipt },
-    { href: "/contracts", labelKey: "contracts", icon: FileSignature, featureFlag: "extraModules" },
+    { href: "/reports", labelKey: "reports", icon: ChartColumn },
+    { href: "/client-analytics", labelKey: "clientAnalytics", icon: PieChart },
+    { href: "/attendance", labelKey: "attendance", icon: Clock },
   ],
 };
 
@@ -116,19 +166,6 @@ const operationsGroup: NavGroup = {
   items: [
     { href: "/inventory", labelKey: "inventory", icon: PackageSearch, featureFlag: "extraModules" },
     { href: "/files", labelKey: "files", icon: FileText, featureFlag: "extraModules" },
-    { href: "/automation", labelKey: "automation", icon: Workflow },
-  ],
-};
-
-const insightsGroup: NavGroup = {
-  key: "insights",
-  titleKey: "insightsSection",
-  icon: ChartColumn,
-  items: [
-    { href: "/calendar", labelKey: "calendar", icon: Calendar },
-    { href: "/reports", labelKey: "reports", icon: ChartColumn },
-    { href: "/client-analytics", labelKey: "clientAnalytics", icon: PieChart },
-    { href: "/attendance", labelKey: "attendance", icon: Clock },
   ],
 };
 
@@ -136,23 +173,31 @@ const allNavEntries: NavEntry[] = [
   { kind: "link", item: { href: "/dashboard", labelKey: "dashboard", icon: LayoutGrid } },
   { kind: "link", item: { href: "/communications", labelKey: "communications", icon: MessagesSquare } },
   { kind: "link", item: { href: "/ai", labelKey: "aiAssistant", icon: Bot, requiresAiFeature: true } },
-  { kind: "link", item: { href: "/contacts", labelKey: "contacts", icon: Contact } },
-  { kind: "link", item: { href: "/companies", labelKey: "companies", icon: Building2 } },
+  { kind: "link", item: clientsItem },
   { kind: "link", item: { href: "/deals", labelKey: "deals", icon: Gem } },
-  { kind: "link", item: { href: "/tasks", labelKey: "tasks", icon: CircleCheck } },
-  { kind: "group", group: financeGroup },
+  { kind: "link", item: tasksItem },
+  { kind: "link", item: invoicesItem },
   { kind: "group", group: marketingGroup },
+  // only flagged modules today: disappears while they are off
   { kind: "group", group: operationsGroup },
   { kind: "group", group: insightsGroup },
 ];
 
 export const navEntries: NavEntry[] = allNavEntries
   .map((entry): NavEntry | null => {
-    if (entry.kind === "link") return enabled(entry.item) ? entry : null;
+    if (entry.kind === "link") {
+      if (!enabled(entry.item)) return null;
+      const tabs = entry.item.tabs?.filter(enabled);
+      return { kind: "link", item: { ...entry.item, tabs } };
+    }
     const items = entry.group.items.filter(enabled);
     return items.length ? { kind: "group", group: { ...entry.group, items } } : null;
   })
   .filter((e): e is NavEntry => e !== null);
+
+/** Is this pathname one of the item's pages (itself or one of its tabs)? */
+export const navItemMatches = (item: NavItem, pathname: string) =>
+  [item.href, ...(item.tabs ?? []).map((t) => t.href)].some((href) => pathname.startsWith(href));
 
 export type SettingsItemKey =
   | "profile"
@@ -162,6 +207,7 @@ export type SettingsItemKey =
   | "branches"
   | "departments"
   | "pipelines"
+  | "automation"
   | "team"
   | "roles"
   | "integrations"
@@ -209,6 +255,8 @@ export const settingsNavGroups: SettingsNavGroup[] = [
       { key: "branches", href: "/settings/branches", roles: [...ADMIN, "Manager"] },
       { key: "departments", href: "/settings/departments", roles: [...ADMIN, "Manager"] },
       { key: "pipelines", href: "/settings/pipelines", roles: [...ADMIN, "Manager"] },
+      // the page stays at /automation (its editor needs the full width); it is set up once, so it is listed here
+      { key: "automation", href: "/automation", roles: ADMIN },
       { key: "team", href: "/settings/team" },
       { key: "roles", href: "/settings/roles", roles: ADMIN },
     ],

@@ -5,6 +5,7 @@ import type {
   CreatePaymentRequest,
   Invoice,
   InvoiceDetail,
+  InvoiceSummary,
   Paginated,
   Payment,
   ShipInvoiceResult,
@@ -17,6 +18,7 @@ export type InvoicesQueryArgs = {
   status?: InvoiceStatus;
   contactId?: string;
   dealId?: string;
+  search?: string;
   page?: number;
   limit?: number;
 };
@@ -46,6 +48,17 @@ export const invoicesApi = baseApi.injectEndpoints({
               { type: "Invoicing" as const, id: "LIST" },
             ]
           : [{ type: "Invoicing" as const, id: "LIST" }],
+    }),
+    getInvoiceSummary: builder.query<InvoiceSummary, { months?: number; currency?: string } | void>({
+      query: (params) => ({ url: "/invoices/summary", params: params ?? undefined }),
+      transformResponse: (r: InvoiceSummary) => ({
+        ...r,
+        outstandingAmount: Number(r.outstandingAmount),
+        overdueAmount: Number(r.overdueAmount),
+        paidThisMonth: Number(r.paidThisMonth),
+        byMonth: r.byMonth.map((m) => ({ ...m, paid: Number(m.paid) })),
+      }),
+      providesTags: [{ type: "Invoicing", id: "LIST" }],
     }),
     getInvoice: builder.query<InvoiceDetail, string>({
       query: (id) => `/invoices/${id}`,
@@ -115,6 +128,7 @@ export const invoicesApi = baseApi.injectEndpoints({
 
 export const {
   useGetInvoicesQuery,
+  useGetInvoiceSummaryQuery,
   useGetInvoiceQuery,
   useCreateInvoiceMutation,
   useUpdateInvoiceMutation,

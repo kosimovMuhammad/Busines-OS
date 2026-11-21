@@ -1,4 +1,4 @@
-import type { NavEntry, NavItem } from "./nav-config";
+import type { NavEntry, NavItem, NavTab } from "./nav-config";
 import { hasModuleAccess } from "@/lib/permissions/utils";
 import { MODULE_READ_PERMISSION, type Role } from "@/lib/permissions/constants";
 
@@ -6,23 +6,33 @@ import { MODULE_READ_PERMISSION, type Role } from "@/lib/permissions/constants";
 // (from the backend) holds the module's read key - so a role an Admin narrowed in Settings -> Roles
 // loses the menu item too. `canRead` is useRole().hasPermission; while permissions are still loading it
 // should answer true so the role map alone decides (no flicker).
+//
+// An item with tabs is checked tab by tab: it stays while at least one of its pages is allowed, and then
+// points at (and is named for permissions after) the first allowed one.
 export function filterNavEntries(
   entries: NavEntry[],
   role: Role | null,
   canRead: (permissionKey: string) => boolean = () => true
 ): NavEntry[] {
-  const visible = (item: NavItem) => {
-    if (!hasModuleAccess(role, item.labelKey)) return false;
-    const key = MODULE_READ_PERMISSION[item.labelKey];
+  const allowed = (page: NavItem | NavTab) => {
+    if (!hasModuleAccess(role, page.labelKey)) return false;
+    const key = MODULE_READ_PERMISSION[page.labelKey];
     return !key || canRead(key);
+  };
+  const visibleItem = (item: NavItem): NavItem | null => {
+    if (!item.tabs?.length) return allowed(item) ? item : null;
+    const tabs = item.tabs.filter(allowed);
+    if (tabs.length === 0) return null;
+    return { ...item, href: tabs[0].href, labelKey: tabs[0].labelKey, tabs };
   };
 
   return entries
     .map((entry): NavEntry | null => {
       if (entry.kind === "link") {
-        return visible(entry.item) ? entry : null;
+        const item = visibleItem(entry.item);
+        return item ? { kind: "link", item } : null;
       }
-      const items = entry.group.items.filter(visible);
+      const items = entry.group.items.map(visibleItem).filter((i): i is NavItem => i !== null);
       if (items.length === 0) return null;
       return { kind: "group", group: { ...entry.group, items } };
     })

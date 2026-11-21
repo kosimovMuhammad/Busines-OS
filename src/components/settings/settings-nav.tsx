@@ -59,7 +59,8 @@ export function SettingsNav() {
             {t(`groups.${group.key}`)}
           </p>
           {group.items.map((item) => {
-            const active = pathname === item.href;
+            // "/settings" is only itself; other entries also own their sub-pages (/automation/webhooks)
+            const active = pathname === item.href || (item.href !== "/settings" && pathname.startsWith(`${item.href}/`));
             return (
               <Link
                 key={item.href}

@@ -1532,6 +1532,8 @@ export type Invoice = {
   dealId: string | null;
   contactId: string;
   invoiceNumber: string;
+  /** client's full name, as the list returns it */
+  contactName?: string;
   amount: number;
   currency: string;
   status: InvoiceStatus;
@@ -2294,7 +2296,31 @@ export type CreateExpenseRequest = {
 
 export type UpdateExpenseRequest = Partial<CreateExpenseRequest>;
 
+/** GET /invoices/summary: the Finance page header. */
+export type InvoiceSummary = {
+  currency: string;
+  outstandingAmount: number;
+  outstandingCount: number;
+  overdueAmount: number;
+  overdueCount: number;
+  paidThisMonth: number;
+  totalCount: number;
+  countByStatus: Record<string, number>;
+  byMonth: { month: string; paid: number }[];
+};
+
+/** GET /expenses/summary: spent money per category in a period. */
+export type ExpenseSummary = {
+  currency: string;
+  total: number;
+  count: number;
+  byCategory: { category: string; amount: number; count: number }[];
+  /** every category ever used */
+  categories: string[];
+};
+
 export type ExpensesQueryArgs = {
+  search?: string;
   category?: string;
   paidById?: string;
   branchId?: string;

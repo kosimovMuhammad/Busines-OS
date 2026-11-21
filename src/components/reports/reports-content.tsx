@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RequireRole } from "@/components/shared/require-role";
 import { SalesReportTab } from "./sales-report-tab";
@@ -10,11 +11,15 @@ import { CustomersReportTab } from "./customers-report-tab";
 import { EmployeePerformanceTab } from "./employee-performance-tab";
 import { CustomReportsTab } from "./custom-reports-tab";
 
+const TABS = ["sales", "revenue", "tasks", "customers", "employeePerformance", "custom"];
+
 function ReportsInner() {
   const t = useTranslations("pages.reports.tabs");
+  // the Analytics summary links straight to a tab (?tab=revenue)
+  const tab = useSearchParams()?.get("tab");
 
   return (
-    <Tabs defaultValue="sales">
+    <Tabs defaultValue={tab && TABS.includes(tab) ? tab : "sales"}>
       <TabsList>
         <TabsTrigger value="sales">{t("sales")}</TabsTrigger>
         <TabsTrigger value="revenue">{t("revenue")}</TabsTrigger>

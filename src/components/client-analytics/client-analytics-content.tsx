@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -583,7 +584,11 @@ export function ClientAnalyticsContent() {
   const period = periodOf(preset);
   const clients = useGetAbcClientsQuery(period);
   const products = useGetAbcProductsQuery(period);
-  const [tab, setTab] = useState("clients");
+  // the Analytics summary links straight to a tab (?tab=lost)
+  const initialTab = useSearchParams()?.get("tab");
+  const [tab, setTab] = useState(
+    initialTab === "products" || initialTab === "lost" ? initialTab : "clients",
+  );
 
   return (
     <div className="space-y-4">

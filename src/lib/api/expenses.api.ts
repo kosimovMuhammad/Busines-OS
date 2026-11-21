@@ -2,6 +2,7 @@ import { baseApi } from "./baseApi";
 import type {
   CreateExpenseRequest,
   Expense,
+  ExpenseSummary,
   ExpensesQueryArgs,
   Paginated,
   UpdateExpenseRequest,
@@ -18,6 +19,15 @@ export const expensesApi = baseApi.injectEndpoints({
               { type: "Expenses" as const, id: "LIST" },
             ]
           : [{ type: "Expenses" as const, id: "LIST" }],
+    }),
+    getExpenseSummary: builder.query<ExpenseSummary, { from?: string; to?: string; currency?: string } | void>({
+      query: (params) => ({ url: "/expenses/summary", params: params ?? undefined }),
+      transformResponse: (r: ExpenseSummary) => ({
+        ...r,
+        total: Number(r.total),
+        byCategory: r.byCategory.map((c) => ({ ...c, amount: Number(c.amount) })),
+      }),
+      providesTags: [{ type: "Expenses", id: "LIST" }],
     }),
     createExpense: builder.mutation<Expense, CreateExpenseRequest>({
       query: (body) => ({ url: "/expenses", method: "POST", body }),
@@ -47,6 +57,7 @@ export const expensesApi = baseApi.injectEndpoints({
 
 export const {
   useGetExpensesQuery,
+  useGetExpenseSummaryQuery,
   useCreateExpenseMutation,
   useUpdateExpenseMutation,
   useRemoveExpenseMutation,
