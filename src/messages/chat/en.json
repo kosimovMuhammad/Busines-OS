@@ -108,7 +108,9 @@
     "download": "Download",
     "file": "File",
     "link": "Link",
-    "unavailable": "File unavailable"
+    "unavailable": "File unavailable",
+    "open": "Open in a new tab",
+    "photo": "Photo"
   },
   "message": {
     "deleted": "This message was deleted",
@@ -159,7 +161,8 @@
     "title": "Delete {count, plural, one {# message} other {# messages}}?",
     "description": "Choose how to delete.",
     "forMe": "Delete for me",
-    "forEveryone": "Delete for everyone"
+    "forEveryone": "Delete for everyone",
+    "noUnsend": "{channel} does not let businesses unsend messages: it is removed only from the CRM. To unsend it for the client, open the chat in the {channel} app."
   },
   "report": {
     "title": "Report message",
@@ -322,7 +325,10 @@
     "gif_url_not_allowed": "That GIF cannot be sent.",
     "gif_download_failed": "The GIF could not be downloaded. Try another one.",
     "conversation_not_linkable": "This conversation cannot be linked to a contact.",
-    "conversation_read_only": "This conversation is read-only."
+    "conversation_read_only": "This conversation is read-only.",
+    "customer_must_message_first": "The client has not written on this channel yet: the chat starts with their first message.",
+    "no_email_account": "No mailbox is connected.",
+    "no_sms_account": "SMS is not connected."
   },
   "details": {
     "title": "Contact details",
@@ -373,7 +379,9 @@
     "agentPresenceOnline": "online",
     "assignee": "Assigned to",
     "openDeals": "Open deals",
-    "createDeal": "Create deal"
+    "createDeal": "Create deal",
+    "refreshProfile": "Refresh profile (name and photo)",
+    "profileRefreshed": "Profile refreshed"
   },
   "calls": {
     "title": "Call",

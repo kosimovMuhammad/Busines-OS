@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import {
   Download,
@@ -30,43 +31,55 @@ export function Lightbox({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // the page behind must not scroll while the photo is open
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
   }, [onClose]);
 
-  return (
+  const toolButton =
+    "flex size-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none";
+
+  // Rendered on <body>: inside the chat a transformed / clipped parent would cut the overlay and leave the
+  // app header on top of the photo. (It only opens after a click, so document exists.)
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4"
+      aria-label={alt || t("attachment.photo")}
+      data-testid="lightbox"
+      className="fixed inset-0 z-[1000] flex flex-col bg-black/85 backdrop-blur-sm animate-in fade-in-0 duration-150"
       onClick={onClose}
     >
-      <button
-        type="button"
-        aria-label={t("common.close")}
-        onClick={onClose}
-        className="absolute top-4 right-4 flex size-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
-      >
-        <X className="size-5" />
-      </button>
-      <a
-        href={src}
-        download
-        target="_blank"
-        rel="noreferrer"
-        aria-label={t("attachment.download")}
-        onClick={(e) => e.stopPropagation()}
-        className="absolute top-4 right-16 flex size-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
-      >
-        <Download className="size-5" />
-      </a>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={src}
-        alt={alt ?? ""}
-        onClick={(e) => e.stopPropagation()}
-        className="max-h-full max-w-full rounded-lg object-contain"
-      />
-    </div>
+      <div className="flex shrink-0 items-center justify-between gap-3 px-4 py-3 sm:px-6" onClick={(e) => e.stopPropagation()}>
+        <p className="min-w-0 truncate text-sm text-white/80">{alt}</p>
+        <div className="flex items-center gap-2">
+          <a href={src} target="_blank" rel="noreferrer" aria-label={t("attachment.open")} title={t("attachment.open")} className={toolButton}>
+            <ExternalLink className="size-[18px]" />
+          </a>
+          <a href={src} download target="_blank" rel="noreferrer" aria-label={t("attachment.download")} title={t("attachment.download")} className={toolButton}>
+            <Download className="size-[18px]" />
+          </a>
+          <button type="button" aria-label={t("common.close")} title={t("common.close")} onClick={onClose} className={toolButton}>
+            <X className="size-5" />
+          </button>
+        </div>
+      </div>
+      <div className="flex min-h-0 flex-1 items-center justify-center px-4 pb-6 sm:px-10">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt={alt ?? ""}
+          onClick={(e) => e.stopPropagation()}
+          className="max-h-full max-w-full rounded-xl object-contain shadow-[0_20px_60px_rgba(0,0,0,0.5)] animate-in zoom-in-95 duration-150"
+        />
+      </div>
+    </div>,
+    document.body
   );
 }
 

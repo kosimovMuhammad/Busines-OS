@@ -8,6 +8,8 @@ import type { ChatChannel } from "@/lib/chat/types";
 export type ContactActivity = {
   /** Channels the contact has conversations in, most recently used first. */
   channels: ChatChannel[];
+  /** The newest chat on each of those channels (same order), to open it from anywhere. */
+  chats: { channel: ChatChannel; id: string }[];
   lastAt: string | null;
   lastChannel: ChatChannel | null;
   openDeals: number;
@@ -17,6 +19,7 @@ export type ContactActivity = {
 
 const EMPTY: ContactActivity = {
   channels: [],
+  chats: [],
   lastAt: null,
   lastChannel: null,
   openDeals: 0,
@@ -35,7 +38,7 @@ export function useContactActivity() {
     const get = (id: string) => {
       let v = map.get(id);
       if (!v) {
-        v = { ...EMPTY, channels: [] };
+        v = { ...EMPTY, channels: [], chats: [] };
         map.set(id, v);
       }
       return v;
@@ -55,7 +58,10 @@ export function useContactActivity() {
     for (const c of items) {
       if (!c.contactId) continue;
       const v = get(c.contactId);
-      if (!v.channels.includes(c.channel)) v.channels.push(c.channel);
+      if (!v.channels.includes(c.channel)) {
+        v.channels.push(c.channel);
+        v.chats.push({ channel: c.channel, id: c.id });
+      }
       if (c.lastMessageAt && (!v.lastAt || c.lastMessageAt > v.lastAt)) {
         v.lastAt = c.lastMessageAt;
         v.lastChannel = c.channel;

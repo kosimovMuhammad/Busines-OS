@@ -13,7 +13,11 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PermissionGuard } from "@/components/guards/permission-guard";
 import { cn } from "@/lib/utils";
+import { useContactActivity } from "@/lib/hooks/useContactActivity";
+import { useOpenChat } from "@/lib/hooks/useOpenChat";
+import type { ChatChannel } from "@/lib/chat/types";
 import { ContactAvatar } from "./contact-avatar";
+import { ChannelIcon } from "@/components/communications/channel-icons";
 import type { Contact } from "@/types/api";
 
 const initials = (name: string) =>
@@ -23,8 +27,6 @@ const initials = (name: string) =>
     .slice(0, 2)
     .join("")
     .toUpperCase();
-
-const digits = (phone: string) => phone.replace(/\D/g, "");
 
 const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
@@ -76,6 +78,11 @@ export function ContactCard({
 }) {
   const t = useTranslations("pages.contacts");
   const fullName = [contact.firstName, contact.lastName].filter(Boolean).join(" ");
+  // WhatsApp / Telegram / e-mail open the chat inside the CRM inbox, not the outside app
+  const chats = useContactActivity()(contact.id).chats;
+  const { open: openChat } = useOpenChat();
+  const chatIn = (channel: ChatChannel) => () => void openChat(contact.id, channel, chats.find((c) => c.channel === channel)?.id);
+  const hasChat = (channel: ChatChannel) => chats.some((c) => c.channel === channel);
   const extraTags = contact.tags.slice(2);
 
   return (
@@ -224,23 +231,30 @@ export function ContactCard({
               onClick={stop}
               className="absolute inset-y-0 right-0 flex items-center gap-0.5 rounded-md bg-surface-elevated px-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100"
             >
-              {contact.phone && (
-                <>
-                  <a href={`https://wa.me/${digits(contact.phone)}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className={channelClass}>
-                    <MessageCircle className="size-3.5" />
-                  </a>
-                  <a href={`https://t.me/+${digits(contact.phone)}`} target="_blank" rel="noreferrer" aria-label="Telegram" className={channelClass}>
-                    <Send className="size-3.5" />
-                  </a>
-                  <a href={`tel:${contact.phone}`} aria-label={t("quick.call")} className={channelClass}>
-                    <Phone className="size-3.5" />
-                  </a>
-                </>
+              {(contact.phone || hasChat("Whatsapp")) && (
+                <button type="button" onClick={chatIn("Whatsapp")} aria-label="WhatsApp" className={channelClass}>
+                  <MessageCircle className="size-3.5" />
+                </button>
               )}
-              {contact.email && (
-                <a href={`mailto:${contact.email}`} aria-label="Email" className={channelClass}>
-                  <Mail className="size-3.5" />
+              {hasChat("Telegram") && (
+                <button type="button" onClick={chatIn("Telegram")} aria-label="Telegram" className={channelClass}>
+                  <Send className="size-3.5" />
+                </button>
+              )}
+              {hasChat("Instagram") && (
+                <button type="button" onClick={chatIn("Instagram")} aria-label="Instagram" className={channelClass}>
+                  <ChannelIcon channel="Instagram" size={14} />
+                </button>
+              )}
+              {contact.phone && (
+                <a href={`tel:${contact.phone}`} aria-label={t("quick.call")} className={channelClass}>
+                  <Phone className="size-3.5" />
                 </a>
+              )}
+              {(contact.email || hasChat("Email")) && (
+                <button type="button" onClick={chatIn("Email")} aria-label="Email" className={channelClass}>
+                  <Mail className="size-3.5" />
+                </button>
               )}
             </span>
           </PermissionGuard>

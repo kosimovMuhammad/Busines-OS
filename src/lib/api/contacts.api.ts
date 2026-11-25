@@ -1,4 +1,5 @@
 import { baseApi } from "./baseApi";
+import { chatBaseApi } from "./chatBase";
 import type {
   BulkOperationResult,
   Communication,
@@ -8,6 +9,20 @@ import type {
   Paginated,
   UpdateContactRequest,
 } from "@/types/api";
+
+// A deleted contact takes its chats with it (server side): once the delete succeeds, the inbox lists and
+// the unread badges (a separate API slice) are refetched too.
+async function refreshChatsAfterDelete(
+  _arg: unknown,
+  { dispatch, queryFulfilled }: { dispatch: (action: unknown) => unknown; queryFulfilled: Promise<unknown> }
+) {
+  try {
+    await queryFulfilled;
+    dispatch(chatBaseApi.util.invalidateTags([{ type: "Conversations", id: "LIST" }, { type: "UnreadCounts", id: "LIST" }]));
+  } catch {
+    // nothing was deleted
+  }
+}
 
 export type ContactsQueryArgs = {
   search?: string;
@@ -52,10 +67,12 @@ export const contactsApi = baseApi.injectEndpoints({
     removeContact: builder.mutation<void, string>({
       query: (id) => ({ url: `/contacts/${id}`, method: "DELETE" }),
       invalidatesTags: [{ type: "Contacts", id: "LIST" }],
+      onQueryStarted: refreshChatsAfterDelete,
     }),
     bulkDeleteContacts: builder.mutation<void, string[]>({
       query: (ids) => ({ url: "/contacts/bulk-delete", method: "POST", body: { ids } }),
       invalidatesTags: [{ type: "Contacts", id: "LIST" }],
+      onQueryStarted: refreshChatsAfterDelete,
     }),
     bulkUpdateContacts: builder.mutation<
       BulkOperationResult,

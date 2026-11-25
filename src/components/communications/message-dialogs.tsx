@@ -135,6 +135,7 @@ export function DeleteDialog({
   count,
   canDeleteLocal,
   canDeleteForEveryone,
+  noUnsendChannel,
   onOpenChange,
   onDelete,
 }: {
@@ -143,6 +144,8 @@ export function DeleteDialog({
   canDeleteLocal: boolean;
   /** Second option only when the channel capabilities allow it. */
   canDeleteForEveryone: boolean;
+  /** Set when the channel cannot unsend (e.g. Instagram): its name, to explain that only the CRM copy goes. */
+  noUnsendChannel?: string | null;
   onOpenChange: (open: boolean) => void;
   onDelete: (scope: DeleteScope) => Promise<boolean>;
 }) {
@@ -163,6 +166,11 @@ export function DeleteDialog({
           <DialogTitle>{t("delete.title", { count })}</DialogTitle>
           <DialogDescription>{t("delete.description")}</DialogDescription>
         </DialogHeader>
+        {!canDeleteForEveryone && noUnsendChannel && (
+          <p className="rounded-lg bg-warning/10 px-3 py-2 text-xs leading-relaxed text-text-secondary" data-testid="delete-no-unsend">
+            {t("delete.noUnsend", { channel: noUnsendChannel })}
+          </p>
+        )}
         <div className="flex flex-col gap-2">
           {canDeleteLocal && (
             <Button variant="outline" disabled={!!busy} onClick={() => run("local")} data-testid="delete-local">

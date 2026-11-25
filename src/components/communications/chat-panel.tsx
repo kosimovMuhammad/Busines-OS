@@ -836,6 +836,11 @@ export function ChatPanel({
         count={deleteIds?.length ?? 0}
         canDeleteLocal={!!caps?.canDeleteLocal}
         canDeleteForEveryone={canDeleteEveryone}
+        noUnsendChannel={
+          conversation.channel === "Instagram" || conversation.channel === "Whatsapp"
+            ? t(`channels.${CHANNEL_LABEL_KEY[conversation.channel]}`)
+            : null
+        }
         onOpenChange={(o) => !o && setDeleteIds(null)}
         onDelete={async (scope) => {
           const ok = await actions.remove(deleteIds ?? [], scope);

@@ -2,12 +2,19 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowDown, ArrowUp, Archive, Pencil, Trash2, Undo2, User as UserIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, Archive, MoreHorizontal, Pencil, Trash2, Undo2, User as UserIcon } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
-import { PermissionGuard } from "@/components/guards/permission-guard";
-import { ChannelIcon } from "@/components/communications/channel-icons";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useCan } from "@/lib/hooks/usePermissions";
+import { ContactChatLinks } from "./contact-chat-links";
 import { useContactActivity } from "@/lib/hooks/useContactActivity";
 import { intlLocale } from "@/lib/chat/format";
 import { cn } from "@/lib/utils";
@@ -33,7 +40,8 @@ export const DEFAULT_CONTACT_COLUMNS: ContactColumns = {
   company: true,
   branch: true,
   owner: true,
-  tags: true,
+  // tags are edited on the contact itself; the list stays readable without them
+  tags: false,
   deals: true,
   activity: true,
 };
@@ -51,12 +59,12 @@ const COL_WIDTH: Record<keyof ContactColumns, string> = {
 
 export function contactGridTemplate(cols: ContactColumns) {
   const rest = (Object.keys(COL_WIDTH) as (keyof ContactColumns)[]).filter((k) => cols[k]).map((k) => COL_WIDTH[k]);
-  return ["1.5rem", "minmax(14rem,1.7fr)", ...rest, "4.5rem"].join(" ");
+  return ["1.5rem", "minmax(14rem,1.7fr)", ...rest, "2.5rem"].join(" ");
 }
 
 // Phones show the name only; from lg the column template (--cols) applies.
 const ROW_GRID =
-  "grid grid-cols-[1.5rem_minmax(0,1fr)_4.5rem] items-center gap-x-3 lg:[grid-template-columns:var(--cols)]";
+  "grid grid-cols-[1.5rem_minmax(0,1fr)_2.5rem] items-center gap-x-3 lg:[grid-template-columns:var(--cols)]";
 
 const OWNER_TINTS = [
   "bg-indigo-500/25 text-indigo-300",
@@ -135,6 +143,8 @@ export function ContactsTable({
   const locale = useLocale();
   const columns = DEFAULT_CONTACT_COLUMNS;
   const activityOf = useContactActivity();
+  const canUpdate = useCan("contacts", "update");
+  const canDelete = useCan("contacts", "delete");
   const [now] = useState(() => Date.now());
 
   if (!isLoading && contacts.length === 0) {
@@ -231,13 +241,7 @@ export function ContactsTable({
                       >
                         {fullName}
                       </span>
-                      {act.channels.length > 0 && (
-                        <span className="flex shrink-0 items-center gap-1 text-text-tertiary opacity-80">
-                          {act.channels.slice(0, 3).map((ch) => (
-                            <ChannelIcon key={ch} channel={ch} size={11} />
-                          ))}
-                        </span>
-                      )}
+                      <ContactChatLinks contactId={contact.id} chats={act.chats} />
                     </p>
                     {sub && <p className="truncate text-[11px] text-text-tertiary">{sub}</p>}
                   </div>
@@ -319,9 +323,12 @@ export function ContactsTable({
                     {act.lastAt ? (
                       <>
                         {act.lastChannel && (
-                          <span className="shrink-0 text-text-tertiary">
-                            <ChannelIcon channel={act.lastChannel} size={13} />
-                          </span>
+                          <ContactChatLinks
+                            contactId={contact.id}
+                            chats={act.chats.filter((c) => c.channel === act.lastChannel)}
+                            size={13}
+                            max={1}
+                          />
                         )}
                         <span className="truncate">{relativeTime(act.lastAt, locale, now)}</span>
                       </>
@@ -331,37 +338,41 @@ export function ContactsTable({
                   </span>
                 )}
 
-                <span onClick={(e) => e.stopPropagation()}>
-                  <PermissionGuard module="contacts" action="update">
-                    <span className="flex items-center justify-end gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
-                      <button
-                        type="button"
-                        onClick={() => onEdit(contact)}
-                        className="flex size-6 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-elevated hover:text-text-primary"
-                        aria-label={t("edit")}
+                <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} className="flex justify-end">
+                  {(canUpdate || canDelete) && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        aria-label={t("rowMenu")}
+                        className="flex size-7 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-elevated hover:text-text-primary data-popup-open:bg-surface-elevated data-popup-open:text-text-primary"
                       >
-                        <Pencil className="size-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => (contact.isArchived ? onRestore(contact) : onArchive(contact))}
-                        className="flex size-6 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-elevated hover:text-text-primary"
-                        aria-label={contact.isArchived ? t("bulk.restore") : t("bulk.archive")}
-                      >
-                        {contact.isArchived ? <Undo2 className="size-3.5" /> : <Archive className="size-3.5" />}
-                      </button>
-                      <PermissionGuard module="contacts" action="delete">
-                        <button
-                          type="button"
-                          onClick={() => onDelete(contact)}
-                          className="flex size-6 items-center justify-center rounded-md text-text-tertiary hover:bg-danger/10 hover:text-danger"
-                          aria-label={t("delete")}
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
-                      </PermissionGuard>
-                    </span>
-                  </PermissionGuard>
+                        <MoreHorizontal className="size-4" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-44 rounded-xl p-1.5">
+                        {canUpdate && (
+                          <>
+                            <DropdownMenuItem className="gap-2.5 rounded-lg px-2.5 py-2" onClick={() => onEdit(contact)}>
+                              <Pencil /> {t("edit")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="gap-2.5 rounded-lg px-2.5 py-2"
+                              onClick={() => (contact.isArchived ? onRestore(contact) : onArchive(contact))}
+                            >
+                              {contact.isArchived ? <Undo2 /> : <Archive />}
+                              {contact.isArchived ? t("bulk.restore") : t("bulk.archive")}
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                        {canDelete && (
+                          <>
+                            {canUpdate && <DropdownMenuSeparator />}
+                            <DropdownMenuItem variant="destructive" className="gap-2.5 rounded-lg px-2.5 py-2" onClick={() => onDelete(contact)}>
+                              <Trash2 /> {t("delete")}
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
                 </span>
               </div>
             );

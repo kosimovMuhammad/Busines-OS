@@ -471,7 +471,7 @@
       },
       "deleteDialog": {
         "title": "Delete contact?",
-        "description": "Are you sure you want to delete {name}? This action cannot be undone.",
+        "description": "{name} is deleted together with every chat and message on all channels (Instagram, WhatsApp, Telegram, email). This cannot be undone.",
         "cancel": "Cancel"
       },
       "columnName": "Name",
@@ -561,7 +561,9 @@
         "owner": "Owner",
         "tag": "Tag"
       },
-      "group": "Group"
+      "group": "Group",
+      "rowMenu": "Contact actions",
+      "openChat": "Open the {channel} chat"
     },
     "deals": {
       "title": "Deals Pipeline",

@@ -26,6 +26,10 @@ export const KNOWN_ERROR_CODES = new Set([
   "telegram_delete_window_expired",
   "whatsapp_react_inbound_only",
   "instagram_account_already_connected",
+  "customer_must_message_first",
+  "no_whatsapp_account",
+  "no_email_account",
+  "no_sms_account",
 ]);
 
 export type ChatErrorInfo = { key: string; code: string | null; status: number | null };

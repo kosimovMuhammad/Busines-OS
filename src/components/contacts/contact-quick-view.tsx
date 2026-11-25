@@ -7,6 +7,8 @@ import { Link } from "@/i18n/navigation";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetContactQuery } from "@/lib/api/contacts.api";
+import { useContactActivity } from "@/lib/hooks/useContactActivity";
+import { chatHref } from "@/lib/hooks/useOpenChat";
 import { ContactAvatar } from "./contact-avatar";
 import type { ContactDetail } from "@/types/api";
 
@@ -62,6 +64,8 @@ export function ContactQuickViewSkeleton() {
 
 function QuickViewBody({ contact }: { contact: ContactDetail }) {
   const t = useTranslations("pages.contacts.quick");
+  // "Write" opens the latest chat with this contact in the inbox
+  const lastChat = useContactActivity()(contact.id).chats[0];
   const [now] = useState(() => Date.now());
   const locale = useLocale();
   const fmtDate = (iso: string) =>
@@ -108,7 +112,7 @@ function QuickViewBody({ contact }: { contact: ContactDetail }) {
 
       <div className="flex flex-wrap gap-2 px-5 pb-5">
         <Link
-          href="/communications"
+          href={lastChat ? chatHref(lastChat.channel, lastChat.id) : "/communications"}
           className="inline-flex h-9 items-center gap-2 rounded-lg bg-accent-primary px-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
         >
           <MessageCircle className="size-4" />

@@ -20,6 +20,7 @@ import {
   User as UserIcon,
   UserRound,
   X,
+  RefreshCw,
 } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useGetContactQuery, useUpdateContactMutation } from "@/lib/api/contacts.api";
@@ -33,7 +34,8 @@ import { resolveDisplayName } from "@/lib/chat/channels";
 import { intlLocale } from "@/lib/chat/format";
 import type { ConversationDto } from "@/lib/chat/types";
 import { cn, formatCurrency } from "@/lib/utils";
-import { useGetUsersPresenceQuery } from "@/lib/api/conversations.api";
+import { useGetUsersPresenceQuery, useRefreshConversationProfileMutation } from "@/lib/api/conversations.api";
+import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { STAGE_COLOR } from "@/components/deals/deal-stage-visuals";
 import { DealFormSheet } from "@/components/deals/deal-form-sheet";
@@ -265,6 +267,7 @@ export function DetailsPanel({
   const [fromIso] = useState(() => new Date().toISOString());
   const { data: meetings } = useGetMeetingsQuery({ contactId: contactId!, from: fromIso }, { skip: !contactId });
   const [updateTaskStatus] = useUpdateTaskStatusMutation();
+  const [refreshProfile, { isLoading: refreshing }] = useRefreshConversationProfileMutation();
 
   const [dealOpen, setDealOpen] = useState(false);
   const [taskOpen, setTaskOpen] = useState(false);
@@ -306,6 +309,26 @@ export function DetailsPanel({
     <aside className="flex h-full min-h-0 w-full flex-col bg-surface" data-testid="details-panel">
       <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
         <h2 className="text-sm font-semibold text-text-primary">{t("title")}</h2>
+        <span className="flex-1" />
+        {(conversation.channel === "Instagram" || conversation.channel === "Telegram") && (
+          <button
+            type="button"
+            aria-label={t("refreshProfile")}
+            title={t("refreshProfile")}
+            disabled={refreshing}
+            onClick={async () => {
+              try {
+                await refreshProfile(conversation.id).unwrap();
+                toast.success(t("profileRefreshed"));
+              } catch {
+                // errorToastMiddleware shows it
+              }
+            }}
+            className="mr-1 flex size-7 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-elevated hover:text-text-primary disabled:opacity-50"
+          >
+            <RefreshCw className={cn("size-3.5", refreshing && "animate-spin")} />
+          </button>
+        )}
         <button
           type="button"
           aria-label={t("close")}

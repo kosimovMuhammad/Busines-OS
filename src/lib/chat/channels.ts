@@ -120,8 +120,9 @@ export function resolveDisplayName(
 export function initialsOf(name: string): string {
   const parts = name.replace(/^@/, "").trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return "?";
-  const first = parts[0][0] ?? "";
-  const second = parts.length > 1 ? (parts[1][0] ?? "") : "";
+  // Array.from keeps emoji / surrogate pairs whole (parts[0][0] would cut one in half and render a "?" box).
+  const first = Array.from(parts[0])[0] ?? "";
+  const second = parts.length > 1 ? (Array.from(parts[1])[0] ?? "") : "";
   return (first + second).toUpperCase();
 }
 

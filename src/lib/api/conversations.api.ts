@@ -79,6 +79,16 @@ export const conversationsApi = chatBaseApi.injectEndpoints({
       keepUnusedDataFor: 30,
     }),
 
+    // Fetches the customer's Telegram / Instagram profile (name, photo) again right now.
+    refreshConversationProfile: builder.mutation<ConversationDto, string>({
+      query: (id) => ({ url: `/conversations/${id}/refresh-profile`, method: "POST" }),
+      invalidatesTags: (_r, _e, id) => [
+        { type: "Conversations", id },
+        { type: "Conversations", id: "LIST" },
+        "Contacts",
+      ],
+    }),
+
     linkConversationContact: builder.mutation<ConversationDto, { id: string; contactId: string }>({
       query: ({ id, contactId }) => ({
         url: `/conversations/${id}/link-contact`,
@@ -188,5 +198,6 @@ export const {
   useLazySearchConversationMessagesQuery,
   useSearchConversationMessagesQuery,
   useLinkConversationContactMutation,
+  useRefreshConversationProfileMutation,
   useCreateConversationContactMutation,
 } = conversationsApi;
