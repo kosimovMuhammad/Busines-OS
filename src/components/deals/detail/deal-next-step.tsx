@@ -47,15 +47,21 @@ export function DealNextStep({ deal, canMutate }: { deal: Deal; canMutate: boole
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3",
-        state === "none" && "border-warning/40 bg-warning/5",
-        state === "overdue" && "border-danger/40 bg-danger/5",
-        (state === "today" || state === "planned") && "border-border-subtle bg-surface"
+        "rounded-[10px] border border-border-subtle bg-surface p-4"
       )}
     >
+      <p className="mb-2 text-[13px] font-semibold text-text-primary">{t("label")}</p>
+      <div
+        className={cn(
+          "flex items-start gap-2 rounded-md px-2.5 py-2",
+          state === "none" && "bg-warning-bg",
+          state === "overdue" && "bg-danger-bg",
+          (state === "today" || state === "planned") && "bg-fill"
+        )}
+      >
       <Icon
         className={cn(
-          "size-5 shrink-0",
+          "mt-0.5 size-4 shrink-0",
           state === "none" && "text-warning",
           state === "overdue" && "text-danger",
           state === "today" && "text-accent-text",
@@ -63,18 +69,18 @@ export function DealNextStep({ deal, canMutate }: { deal: Deal; canMutate: boole
         )}
       />
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-text-tertiary">{t("label")}</p>
         {step ? (
-          <p className="truncate text-sm font-medium text-text-primary">
-            {step.title}
-            <span className={cn("ml-2 font-normal", state === "overdue" ? "text-danger" : "text-text-secondary")}>{due(step.dueDate)}</span>
-          </p>
+          <>
+            <p className={cn("text-[13px] font-medium", state === "overdue" ? "text-danger" : "text-text-primary")}>{step.title}</p>
+            <p className={cn("text-[11px]", state === "overdue" ? "text-danger" : "text-text-secondary")}>{due(step.dueDate)}</p>
+          </>
         ) : (
-          <p className="text-sm font-medium text-text-primary">{t("noneLong")}</p>
+          <p className="text-[12px] text-text-primary">{t("noneLong")}</p>
         )}
       </div>
+      </div>
       {canMutate && (
-        <div className="flex shrink-0 gap-2">
+        <div className="mt-2.5 flex gap-1.5">
           {step && (
             <Button type="button" variant="outline" size="sm" onClick={complete} disabled={completing}>
               {completing ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}

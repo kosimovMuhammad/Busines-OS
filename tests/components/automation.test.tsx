@@ -99,7 +99,7 @@ describe("automation list", () => {
     expect(await screen.findByText("Important client")).toBeInTheDocument();
     expect(screen.getByText("748")).toBeInTheDocument();
     expect(screen.getByText("98.4")).toBeInTheDocument();
-    expect(screen.getByText("↗ 18.7%")).toBeInTheDocument();
+    expect(screen.getByText("+18.7 %")).toBeInTheDocument();
     expect(screen.getByText("1 scenario needs attention")).toBeInTheDocument();
     expect(screen.getByText("2 conditions")).toBeInTheDocument();
     expect(screen.getByText("Email + Manager")).toBeInTheDocument();

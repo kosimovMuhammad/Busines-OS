@@ -31,7 +31,7 @@ export function AiConversationPicker({
   const items = data?.items ?? [];
 
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-border-subtle bg-surface p-2.5">
+    <div className="flex flex-col gap-2 rounded-[10px] border border-border-subtle bg-surface p-2.5">
       <label className="relative block">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-tertiary" />
         <input
@@ -70,7 +70,7 @@ export function AiConversationPicker({
                 >
                   <AiAvatar name={c.displayName} badge={<ChannelIcon channel={c.channel} size={11} />} />
                   <span className="min-w-0">
-                    <span className="block truncate text-[15px] font-semibold text-text-primary">{c.displayName}</span>
+                    <span className="block truncate text-[13px] font-semibold text-text-primary">{c.displayName}</span>
                     <span className="block truncate text-sm text-text-secondary">
                       {c.lastMessagePreview ?? channelName(c.channel)}
                     </span>

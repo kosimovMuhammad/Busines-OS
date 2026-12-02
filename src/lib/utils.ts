@@ -8,14 +8,14 @@ export function cn(...inputs: ClassValue[]) {
 export function formatCurrency(value: number, currency: string, locale: string) {
   const safeValue = Number.isFinite(value) ? value : 0
   try {
-    return new Intl.NumberFormat(locale, {
+    return new Intl.NumberFormat(intlLocale(locale), {
       style: "currency",
       currency,
       maximumFractionDigits: safeValue % 1 === 0 ? 0 : 2,
     }).format(safeValue)
   } catch (err) {
     // Fallback for invalid currency codes (e.g. "$")
-    const formattedNum = new Intl.NumberFormat(locale, {
+    const formattedNum = new Intl.NumberFormat(intlLocale(locale), {
       maximumFractionDigits: safeValue % 1 === 0 ? 0 : 2,
     }).format(safeValue)
     return `${formattedNum} ${currency || ""}`.trim()
@@ -23,7 +23,7 @@ export function formatCurrency(value: number, currency: string, locale: string) 
 }
 
 export function formatCompactNumber(value: number, locale: string) {
-  return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(value)
+  return new Intl.NumberFormat(intlLocale(locale), { notation: "compact", maximumFractionDigits: 1 }).format(value)
 }
 
 export function initials(name: string) {
@@ -45,3 +45,5 @@ export function parseAuditAction(action: string) {
   const label = raw.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())
   return { module: rest.length > 0 ? module : null, label }
 }
+
+import { intlLocale } from "@/lib/chat/format";

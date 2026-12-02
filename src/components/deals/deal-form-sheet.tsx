@@ -31,8 +31,8 @@ import type { Contact, Deal } from "@/types/api";
 const UNASSIGNED = "__unassigned__";
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-border-subtle bg-surface px-4 text-sm text-text-primary placeholder:text-text-tertiary focus:border-[#c8a165] focus:ring-2 focus:ring-[#c8a165]/30 focus:outline-none";
-const triggerClass = "h-11 w-full rounded-xl border-border-subtle bg-surface px-4";
+  "h-9 w-full rounded-md border border-border-strong bg-surface px-2.5 text-sm text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-2 focus:ring-ring focus:outline-none";
+const triggerClass = "h-9 w-full rounded-xl border-border-subtle bg-surface px-4";
 const labelClass = "text-sm font-medium text-text-primary";
 const CURRENCIES = ["TJS", "USD", "EUR", "RUB"];
 
@@ -221,9 +221,9 @@ export function DealFormSheet({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="no-scrollbar max-h-[92vh] gap-0 overflow-y-auto rounded-3xl bg-background p-0 sm:max-w-xl">
+      <DialogContent className="no-scrollbar max-h-[92vh] gap-0 overflow-y-auto rounded-xl bg-background p-0 sm:max-w-xl">
         <DialogHeader className="px-7 pt-7">
-          <DialogTitle className="font-display text-3xl font-semibold text-text-primary">{isEdit ? t("editTitle") : t("createTitle")}</DialogTitle>
+          <DialogTitle className="text-xl font-semibold text-text-primary">{isEdit ? t("editTitle") : t("createTitle")}</DialogTitle>
           <DialogDescription>{isEdit ? t("editSubtitle") : t("createSubtitle")}</DialogDescription>
           {isEdit && showOpenLink && deal && (
             <Link href={`/deals/${deal.id}`} className="inline-flex w-fit items-center gap-1 text-sm text-accent-text hover:underline">
@@ -231,7 +231,7 @@ export function DealFormSheet({
               {t("openDeal")}
             </Link>
           )}
-          <div className="mt-3 h-px bg-gradient-to-r from-transparent via-[#c8a165]/70 to-transparent" aria-hidden />
+          <div className="mt-3 h-px bg-border-subtle" aria-hidden />
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 px-7 pt-4 pb-2">
@@ -347,7 +347,7 @@ export function DealFormSheet({
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
               {t("cancel")}
             </Button>
-            <Button type="button" className="h-11 rounded-full px-6" onClick={handleSubmit(onSubmit)} disabled={isSubmitting || !canMutate}>
+            <Button type="button" className="h-9 px-3" onClick={handleSubmit(onSubmit)} disabled={isSubmitting || !canMutate}>
               {isSubmitting && <Loader2 className="size-4 animate-spin" />}
               {isEdit ? t("save") : t("create")}
             </Button>

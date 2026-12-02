@@ -27,7 +27,7 @@ import type { Contract } from "@/types/api";
 const NONE = "__none__";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function ContractFormSheet({
   open,
@@ -118,21 +118,21 @@ export function ContractFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="overflow-y-auto">
+      <SheetContent side="center" className="overflow-y-auto">
         <SheetHeader>
           <SheetTitle>{isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>
 
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
           <div className="space-y-1.5">
-            <label htmlFor="contract-title" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="contract-title" className="text-[12px] font-medium text-text-secondary">
               {t("titleField")}
             </label>
             <input id="contract-title" className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="contract-counterparty" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="contract-counterparty" className="text-[12px] font-medium text-text-secondary">
               {t("counterparty")}
             </label>
             <input
@@ -144,7 +144,7 @@ export function ContractFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="contract-contact" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="contract-contact" className="text-[12px] font-medium text-text-secondary">
               {t("contact")}
             </label>
             <Select value={contactId || NONE} onValueChange={(value) => setContactId(value === NONE ? "" : (value ?? ""))}>
@@ -169,7 +169,7 @@ export function ContractFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="contract-deal" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="contract-deal" className="text-[12px] font-medium text-text-secondary">
               {t("relatedDeal")}
             </label>
             <Select value={dealId || NONE} onValueChange={(value) => setDealId(value === NONE ? "" : (value ?? ""))}>
@@ -195,7 +195,7 @@ export function ContractFormSheet({
 
           {!isEdit && (
             <div className="space-y-1.5">
-              <label htmlFor="contract-template" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="contract-template" className="text-[12px] font-medium text-text-secondary">
                 {t("template")}
               </label>
               <Select value={templateId || NONE} onValueChange={handleTemplateChange}>
@@ -222,7 +222,7 @@ export function ContractFormSheet({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="contract-effective" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="contract-effective" className="text-[12px] font-medium text-text-secondary">
                 {t("effectiveDate")}
               </label>
               <input
@@ -234,7 +234,7 @@ export function ContractFormSheet({
               />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="contract-expiry" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="contract-expiry" className="text-[12px] font-medium text-text-secondary">
                 {t("expiryDate")}
               </label>
               <input
@@ -248,7 +248,7 @@ export function ContractFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="contract-content" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="contract-content" className="text-[12px] font-medium text-text-secondary">
               {t("content")}
             </label>
             <textarea

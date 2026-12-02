@@ -66,7 +66,9 @@
     "deleteDescription": "The chat and all its messages are removed from the CRM for everyone. The customer still has them in their app. The contact stays. This cannot be undone.",
     "deleteConfirm": "Delete",
     "deleted": "{count, plural, one {Chat deleted} other {# chats deleted}}",
-    "deletePartial": "{failed} could not be deleted (already gone or not visible to you)"
+    "deletePartial": "{failed} could not be deleted (already gone or not visible to you)",
+    "channelsLabel": "Channels",
+    "title": "Inbox"
   },
   "chat": {
     "selectConversation": "Select a conversation to start chatting",
@@ -328,7 +330,8 @@
     "conversation_read_only": "This conversation is read-only.",
     "customer_must_message_first": "The client has not written on this channel yet: the chat starts with their first message.",
     "no_email_account": "No mailbox is connected.",
-    "no_sms_account": "SMS is not connected."
+    "no_sms_account": "SMS is not connected.",
+    "outside_messaging_window": "Instagram and WhatsApp allow replies only within 24 hours of the customer's last message. Wait until the customer writes again."
   },
   "details": {
     "title": "Contact details",

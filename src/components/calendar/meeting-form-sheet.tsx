@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { Loader2, Trash2 } from "lucide-react";
+import { Check, Loader2, MapPin, Trash2 } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -19,7 +19,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { useGetContactsQuery } from "@/lib/api/contacts.api";
 import { useGetDealsQuery } from "@/lib/api/deals.api";
@@ -39,7 +38,7 @@ const NONE = "__none__";
 const STATUSES: MeetingStatus[] = ["Scheduled", "Completed", "Cancelled"];
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "h-8 w-full rounded-md border border-border-strong bg-surface px-2.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 function toLocalInputValue(iso: string) {
   const d = new Date(iso);
@@ -157,171 +156,157 @@ export function MeetingFormSheet({
     }
   };
 
+  const startAt = watch("startAt") ?? "";
+  const endAt = watch("endAt") ?? "";
+  const day = startAt.slice(0, 10);
+  const setPart = (field: "date" | "start" | "end", value: string) => {
+    const d = field === "date" ? value : day;
+    const st = field === "start" ? value : startAt.slice(11, 16);
+    const en = field === "end" ? value : endAt.slice(11, 16);
+    setValue("startAt", `${d}T${st}`, { shouldValidate: !!errors.endAt });
+    setValue("endAt", `${d}T${en}`, { shouldValidate: !!errors.endAt });
+  };
+  const label = "text-[12px] font-medium text-text-secondary";
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle>{isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
+      {/* design D19c: a compact modal in the middle of the calendar */}
+      <SheetContent side="center" className="gap-0 p-0 sm:max-w-[520px]">
+        <SheetHeader className="px-5 pt-4 pb-2">
+          <SheetTitle className="text-[15px] font-semibold">{isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>
 
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="flex flex-1 flex-col gap-4 overflow-y-auto px-4"
-        >
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-5 pb-4">
+          <div className="space-y-1">
+            <label htmlFor="meeting-title" className={label}>{t("title")}</label>
+            <input id="meeting-title" className={inputClass} {...register("title")} />
+            {errors.title && <p className="text-xs text-danger">{errors.title.message}</p>}
+          </div>
+
+          <div className="grid grid-cols-[1.3fr_1fr_1fr] gap-2.5">
+            <div className="space-y-1">
+              <label htmlFor="meeting-date" className={label}>{t("date")}</label>
+              <input id="meeting-date" type="date" className={inputClass} value={day} onChange={(e) => e.target.value && setPart("date", e.target.value)} />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="meeting-startAt" className={label}>{t("startAt")}</label>
+              <input id="meeting-startAt" type="time" step={300} className={inputClass} value={startAt.slice(11, 16)} onChange={(e) => e.target.value && setPart("start", e.target.value)} />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="meeting-endAt" className={label}>{t("end")}</label>
+              <input id="meeting-endAt" type="time" step={300} className={inputClass} value={endAt.slice(11, 16)} onChange={(e) => e.target.value && setPart("end", e.target.value)} />
+            </div>
+          </div>
+          {errors.endAt && <p className="-mt-2 text-xs text-danger">{errors.endAt.message}</p>}
+
           {isEdit && meeting && (
-            <div className="space-y-1.5">
-              <label htmlFor="meeting-status" className="text-xs font-medium text-text-tertiary uppercase">
-                {t("status")}
-              </label>
-              <Select
-                value={meeting.status}
-                onValueChange={(value) => handleStatusChange(value as MeetingStatus)}
-              >
-                <SelectTrigger id="meeting-status" className="w-full">
+            <div className="space-y-1">
+              <span className={label}>{t("status")}</span>
+              <div className="flex rounded-md bg-fill p-0.5" role="radiogroup" aria-label={t("status")}>
+                {STATUSES.map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    role="radio"
+                    aria-checked={meeting.status === st}
+                    onClick={() => handleStatusChange(st)}
+                    className={cn(
+                      "h-7 flex-1 rounded-[5px] text-[13px] transition-colors",
+                      meeting.status === st ? "bg-surface font-medium text-text-primary shadow-sm" : "text-text-secondary hover:text-text-primary"
+                    )}
+                  >
+                    {tStatus(st)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-1">
+            <span className={label}>{t("attendees")}</span>
+            <div className="flex flex-wrap gap-1.5">
+              {users?.map((u) => {
+                const on = attendeeUserIds.includes(u.id);
+                return (
+                  <button
+                    key={u.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggleAttendee(u.id)}
+                    className={cn(
+                      "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[12px] transition-colors",
+                      on ? "border-acc-300 bg-selected text-selected-ink" : "border-border-subtle text-text-secondary hover:bg-fill"
+                    )}
+                  >
+                    {on && <Check className="size-3" />}
+                    {u.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="meeting-location" className={label}>{t("location")}</label>
+            <div className="relative">
+              <MapPin className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-text-tertiary" />
+              <input id="meeting-location" className={cn(inputClass, "pl-8")} placeholder={t("locationHint")} {...register("location")} />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <span className={label}>{t("related")}</span>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Select value={contactId || NONE} onValueChange={(value) => setValue("contactId", value === NONE || !value ? "" : value)}>
+                <SelectTrigger id="meeting-contact" aria-label={t("relatedContact")} className="h-8 w-full">
                   <SelectValue>
-                    {(value: string) => tStatus(value as MeetingStatus)}
+                    {(value: string) => {
+                      const c = contactsPage?.data.find((x) => x.id === value);
+                      return c ? [c.firstName, c.lastName].filter(Boolean).join(" ") : t("noContact");
+                    }}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {STATUSES.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {tStatus(s)}
+                  <SelectItem value={NONE}>{t("noContact")}</SelectItem>
+                  {contactsPage?.data.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {[c.firstName, c.lastName].filter(Boolean).join(" ")}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={dealId || NONE} onValueChange={(value) => setValue("dealId", value === NONE || !value ? "" : value)}>
+                <SelectTrigger id="meeting-deal" aria-label={t("relatedDeal")} className="h-8 w-full">
+                  <SelectValue>{(value: string) => deals?.find((x) => x.id === value)?.title ?? t("noDeal")}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NONE}>{t("noDeal")}</SelectItem>
+                  {deals?.map((d) => (
+                    <SelectItem key={d.id} value={d.id}>
+                      {d.title}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-          )}
-
-          <div className="space-y-1.5">
-            <label htmlFor="meeting-title" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("title")}
-            </label>
-            <input id="meeting-title" className={inputClass} {...register("title")} />
-            {errors.title && <p className="text-xs text-danger">{errors.title.message}</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label htmlFor="meeting-startAt" className="text-xs font-medium text-text-tertiary uppercase">
-                {t("startAt")}
-              </label>
-              <input id="meeting-startAt" className={inputClass} type="datetime-local" {...register("startAt")} />
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="meeting-endAt" className="text-xs font-medium text-text-tertiary uppercase">
-                {t("endAt")}
-              </label>
-              <input id="meeting-endAt" className={inputClass} type="datetime-local" {...register("endAt")} />
-              {errors.endAt && (
-                <p className="text-xs text-danger">{errors.endAt.message}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="meeting-location" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("location")}
-            </label>
-            <input id="meeting-location" className={inputClass} {...register("location")} />
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="meeting-description" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("description")}
-            </label>
-            <textarea
-              id="meeting-description"
-              className={cn(inputClass, "min-h-20 resize-none")}
-              {...register("description")}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="meeting-contact" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("relatedContact")}
-            </label>
-            <Select
-              value={contactId || NONE}
-              onValueChange={(value) =>
-                setValue("contactId", value === NONE || !value ? "" : value)
-              }
-            >
-              <SelectTrigger id="meeting-contact" className="w-full">
-                <SelectValue>
-                  {(value: string) => {
-                    const c = contactsPage?.data.find((x) => x.id === value);
-                    return c
-                      ? [c.firstName, c.lastName].filter(Boolean).join(" ")
-                      : t("none");
-                  }}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NONE}>{t("none")}</SelectItem>
-                {contactsPage?.data.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {[c.firstName, c.lastName].filter(Boolean).join(" ")}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="meeting-deal" className="text-xs font-medium text-text-tertiary uppercase">
-              {t("relatedDeal")}
-            </label>
-            <Select
-              value={dealId || NONE}
-              onValueChange={(value) =>
-                setValue("dealId", value === NONE || !value ? "" : value)
-              }
-            >
-              <SelectTrigger id="meeting-deal" className="w-full">
-                <SelectValue>
-                  {(value: string) => {
-                    const d = deals?.find((x) => x.id === value);
-                    return d ? d.title : t("none");
-                  }}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NONE}>{t("none")}</SelectItem>
-                {deals?.map((d) => (
-                  <SelectItem key={d.id} value={d.id}>
-                    {d.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-text-tertiary uppercase">
-              {t("attendees")}
-            </label>
-            <div className="space-y-1.5 rounded-xl border border-border-subtle p-3">
-              {users?.map((u) => (
-                <label key={u.id} className="flex items-center gap-2 text-sm text-text-secondary">
-                  <Checkbox
-                    checked={attendeeUserIds.includes(u.id)}
-                    onCheckedChange={() => toggleAttendee(u.id)}
-                  />
-                  {u.name}
-                </label>
-              ))}
-            </div>
+          <div className="space-y-1">
+            <label htmlFor="meeting-description" className={label}>{t("description")}</label>
+            <textarea id="meeting-description" rows={2} className={cn(inputClass, "h-auto min-h-14 resize-none py-1.5")} {...register("description")} />
           </div>
         </form>
 
-        <SheetFooter className={cn(isEdit && "flex-row justify-between")}>
+        <SheetFooter className="mt-0 flex-row items-center gap-2 border-t border-border-subtle bg-fill/40 px-5 py-3">
           {isEdit && onDelete && canDelete && (
-            <Button type="button" variant="destructive" onClick={onDelete} disabled={!canMutate}>
+            <Button type="button" variant="ghost" className="text-danger" onClick={onDelete} disabled={!canMutate}>
               <Trash2 className="size-4" />
               {t("delete")}
             </Button>
           )}
+          <Button type="button" variant="ghost" className="ml-auto" onClick={() => onOpenChange(false)}>
+            {t("cancel")}
+          </Button>
           <Button type="button" onClick={handleSubmit(onSubmit)} disabled={isSubmitting || !canMutate}>
             {isSubmitting && <Loader2 className="size-4 animate-spin" />}
             {isEdit ? t("save") : t("create")}

@@ -16,6 +16,7 @@ import type { InvoiceStatus } from "@/types/enums";
 import { INVOICE_STATUSES, isPayable, isRemindable, type InvoiceActions } from "./invoice-menu";
 import { contactLabel } from "./invoice-dialog";
 import { triggerClass, useMoney } from "./finance-ui";
+import { intlLocale } from "@/lib/chat/format";
 
 /** The invoice at a glance, opened from the list: rows, totals, payments, status and the next actions. */
 export function InvoiceSheet({
@@ -32,7 +33,7 @@ export function InvoiceSheet({
   const tMethod = useTranslations("enums.paymentMethod");
   const locale = useLocale();
   const money = useMoney(locale);
-  const date = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", year: "numeric" });
+  const date = new Intl.DateTimeFormat(intlLocale(locale), { day: "2-digit", month: "2-digit", year: "numeric" });
   const canUpdate = useCanMutate("invoices", "update");
   const { data: inv, isLoading } = useGetInvoiceQuery(invoiceId ?? "", { skip: !invoiceId });
   const invoice = inv && inv.id === invoiceId ? inv : undefined;
@@ -161,7 +162,7 @@ export function InvoiceSheet({
                   </table>
                 </div>
                 {invoice.totals && (
-                  <dl className="space-y-2 rounded-2xl bg-surface-elevated/70 p-5 text-sm">
+                  <dl className="space-y-2 rounded-[10px] bg-surface-elevated/70 p-5 text-sm">
                     {(
                       [
                         ["gross", invoice.totals.gross],
@@ -195,7 +196,7 @@ export function InvoiceSheet({
                 <span>{t("left", { value: `${money(left)} ${cur}` })}</span>
               </div>
               <div
-                className="h-1.5 overflow-hidden rounded-full bg-accent-primary/15"
+                className="h-1.5 overflow-hidden rounded-full bg-selected"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -252,14 +253,14 @@ export function InvoiceSheet({
 
               {canUpdate && (
                 <div className="flex flex-wrap gap-2 pt-1">
-                  <Button type="button" className="h-10 rounded-full px-5" disabled={!isPayable(invoice.status) || left <= 0} onClick={() => actions.pay(asListItem)}>
+                  <Button type="button" className="h-10 px-3" disabled={!isPayable(invoice.status) || left <= 0} onClick={() => actions.pay(asListItem)}>
                     <CreditCard className="size-4" />
                     {t("pay")}
                   </Button>
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-10 rounded-full px-5"
+                    className="h-10 px-3"
                     disabled={!isRemindable(invoice.status)}
                     onClick={() => actions.remind(asListItem)}
                   >
@@ -270,7 +271,7 @@ export function InvoiceSheet({
                     <Button
                       type="button"
                       variant="outline"
-                      className="h-10 rounded-full px-5"
+                      className="h-10 px-3"
                       disabled={!!invoice.shippedAt}
                       onClick={() => actions.ship(asListItem)}
                     >

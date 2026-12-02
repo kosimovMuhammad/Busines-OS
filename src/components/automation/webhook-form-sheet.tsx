@@ -17,7 +17,7 @@ import { useCreateWebhookMutation, useUpdateWebhookMutation } from "@/lib/api/we
 import type { CreatedWebhook, Webhook } from "@/types/api";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function WebhookFormSheet({
   open,
@@ -83,7 +83,7 @@ export function WebhookFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent>
+      <SheetContent side="center">
         <SheetHeader>
           <SheetTitle>{createdWebhook ? t("createdTitle") : isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>
@@ -106,7 +106,7 @@ export function WebhookFormSheet({
         ) : (
           <div className="flex flex-col gap-4 px-4">
             <div className="space-y-1.5">
-              <label htmlFor="webhook-url" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="webhook-url" className="text-[12px] font-medium text-text-secondary">
                 {t("url")}
               </label>
               <input
@@ -119,7 +119,7 @@ export function WebhookFormSheet({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="webhook-events" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="webhook-events" className="text-[12px] font-medium text-text-secondary">
                 {t("events")}
               </label>
               <input

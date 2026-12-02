@@ -2,7 +2,8 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Archive, Check, Clock, Link2, MoreHorizontal, Pause, Play, Trash2, Pencil, Undo2 } from "lucide-react";
+import { Archive, Check, Clock, Link2, MoreHorizontal, Play, Trash2, Pencil, Undo2 } from "lucide-react";
+import { RunningTimerBox } from "./active-timer-widget";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -34,6 +35,7 @@ import { Person, PriorityLabel, StatusIcon, TONE_CLASS, useDueLabel } from "./ta
 import { cn } from "@/lib/utils";
 import type { Task } from "@/types/api";
 import type { TaskPriority, TaskStatus } from "@/types/enums";
+import { intlLocale } from "@/lib/chat/format";
 
 const TIME_ENTRY_DELETE_ROLES = ["Owner", "Admin", "Manager"] as const;
 const NONE = "__none__";
@@ -98,9 +100,9 @@ export function TaskDetailSheet({
   const [archiveTask] = useArchiveTaskMutation();
   const [restoreTask] = useRestoreTaskMutation();
 
-  const dateTime = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
-  const dayFmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
-  const timeFmt = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
+  const dateTime = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" });
+  const dayFmt = new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short" });
+  const timeFmt = new Intl.DateTimeFormat(intlLocale(locale), { hour: "2-digit", minute: "2-digit", hour12: false });
   const describe = useTaskActivityText();
   const events = (timeline ?? [])
     .filter((e) => !!task && isTaskEvent(e, task.id))
@@ -183,7 +185,7 @@ export function TaskDetailSheet({
             </div>
 
             <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
-              <SheetTitle className="text-xl leading-snug font-semibold text-text-primary">
+              <SheetTitle className="text-[18px] leading-snug font-semibold text-text-primary">
                 {task.title}
               </SheetTitle>
 
@@ -260,7 +262,7 @@ export function TaskDetailSheet({
               </div>
 
               <section className="space-y-2">
-                <h4 className="text-base font-semibold text-text-primary">{t("description")}</h4>
+                <h4 className="text-[13px] font-semibold text-text-primary">{t("description")}</h4>
                 {task.description ? (
                   <p className="text-sm whitespace-pre-wrap text-text-secondary">{task.description}</p>
                 ) : (
@@ -282,9 +284,9 @@ export function TaskDetailSheet({
               />
 
               <section className="space-y-3">
-                <h4 className="text-base font-semibold text-text-primary">{t("activity")}</h4>
+                <h4 className="text-[13px] font-semibold text-text-primary">{t("activity")}</h4>
                 {!timeline ? (
-                  <Skeleton className="h-12 w-full" />
+                  <Skeleton className="h-9 w-full" />
                 ) : events.length === 0 ? (
                   <p className="text-sm text-text-tertiary">{t("noActivity")}</p>
                 ) : (
@@ -355,22 +357,25 @@ function TimeCard({
   const t = useTranslations("pages.tasks.detail");
   const formatDuration = useDuration();
   return (
-    <section className="space-y-3 rounded-xl border border-border-subtle bg-surface p-4">
+    <section className="space-y-3">
+      {isActiveTimer && <RunningTimerBox onStop={onToggle} disabled={disabled} />}
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h4 className="text-base font-semibold text-text-primary">{t("timeEntries")}</h4>
+          <h4 className="text-[13px] font-semibold text-text-primary">{t("timeEntries")}</h4>
           <p className="text-xs text-text-tertiary">
             {t("total")} {formatDuration(totalSec)}
           </p>
         </div>
-        <Button type="button" size="sm" variant={isActiveTimer ? "destructive" : "outline"} disabled={disabled} onClick={onToggle}>
-          {isActiveTimer ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
-          {isActiveTimer ? t("stopTimer") : t("startTimer")}
-        </Button>
+        {!isActiveTimer && (
+          <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={onToggle}>
+            <Play className="size-3.5" />
+            {t("startTimer")}
+          </Button>
+        )}
       </div>
 
       {loading ? (
-        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-9 w-full" />
       ) : !entries || entries.length === 0 ? (
         <p className="flex items-center gap-2 text-sm text-text-tertiary">
           <Clock className="size-4" /> {t("noEntries")}
@@ -388,7 +393,7 @@ function TimeCard({
                 <button
                   type="button"
                   onClick={() => onRemove(e.id)}
-                  className="flex size-6 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-danger/10 hover:text-danger"
+                  className="flex size-6 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-danger-bg hover:text-danger"
                   aria-label={t("deleteEntry")}
                 >
                   <Trash2 className="size-3.5" />

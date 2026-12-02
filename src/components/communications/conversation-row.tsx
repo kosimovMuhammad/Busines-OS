@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { ChatAvatar } from "./chat-avatar";
+import { ChannelCode } from "./channel-tabs";
 
 // "[Photo]", "[File]" ... are the backend's placeholders for attachment-only messages.
 const isAttachmentPreview = (p: string) => /^\[[^\]]+\]/.test(p) && p.length < 40;
@@ -81,39 +82,48 @@ function ConversationRowBase({
         aria-pressed={selecting ? selected : undefined}
         onClick={() => (selecting ? onToggle?.(c.id) : onSelect(c.id))}
         className={cn(
-          "flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors",
+          "relative flex w-full items-start gap-2.5 border-b border-border-soft px-3 py-2.5 text-left transition-colors",
           selecting && selected
-            ? "bg-accent-primary/10"
+            ? "bg-selected"
             : active && !selecting
-              ? "bg-surface-elevated"
-              : "hover:bg-surface-elevated/60",
-          hasMenu && "pr-12"
+              ? "bg-selected before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent-primary"
+              : "hover:bg-fill",
+          hasMenu && "pr-9"
         )}
       >
         {selecting && (
-          <Checkbox checked={selected} tabIndex={-1} aria-hidden className="pointer-events-none shrink-0" />
+          <Checkbox checked={selected} tabIndex={-1} aria-hidden className="pointer-events-none mt-2 shrink-0" />
         )}
-        <ChatAvatar name={name} src={c.avatarUrl} size={52} channel={showChannelBadge ? c.channel : undefined} />
+        <div className="relative shrink-0">
+          <ChatAvatar name={name} src={c.avatarUrl} size={32} />
+          {showChannelBadge && <ChannelCode channel={c.channel} className="absolute -right-1.5 -bottom-1 h-3.5 px-0.5 text-[8px]" />}
+        </div>
         <div className="min-w-0 flex-1">
-          <div className={cn("truncate text-[15px] text-text-primary", unread ? "font-bold" : "font-semibold")}>{name}</div>
-          <div
-            className={cn(
-              "mt-0.5 truncate text-[13px]",
-              unread ? "font-semibold text-text-primary" : "text-text-secondary"
+          <div className="flex items-baseline gap-2">
+            <span className={cn("min-w-0 flex-1 truncate text-[13px] text-text-primary", unread ? "font-semibold" : "font-medium")}>
+              {name}
+            </span>
+            {ago && raw && <span className="shrink-0 text-[11px] text-text-tertiary tabular-nums">{ago}</span>}
+          </div>
+          <div className="mt-0.5 flex items-center gap-2">
+            <span className={cn("min-w-0 flex-1 truncate text-[12px]", unread ? "text-text-primary" : "text-text-secondary")}>
+              {preview}
+            </span>
+            {unread && (
+              <span
+                data-testid="row-unread"
+                title={String(c.unreadCount)}
+                aria-label={String(c.unreadCount)}
+                className={cn(
+                  "flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-accent-primary px-1 text-[10px] font-semibold text-primary-foreground tabular-nums",
+                  hasMenu && "group-hover:opacity-0"
+                )}
+              >
+                {c.unreadCount > 99 ? "99+" : c.unreadCount}
+              </span>
             )}
-          >
-            {preview}
-            {ago && raw && <span className="text-text-tertiary"> · {ago}</span>}
           </div>
         </div>
-        {unread && (
-          <span
-            data-testid="row-unread"
-            title={String(c.unreadCount)}
-            aria-label={String(c.unreadCount)}
-            className={cn("size-2.5 shrink-0 rounded-full bg-accent-secondary", hasMenu && "group-hover:opacity-0")}
-          />
-        )}
       </button>
 
       {hasMenu && (
@@ -122,7 +132,7 @@ function ConversationRowBase({
             aria-label={t("list.rowMenu")}
             data-testid="conversation-row-menu"
             className={cn(
-              "absolute top-1/2 right-3 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-text-secondary transition-opacity outline-none hover:bg-surface hover:text-text-primary focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-border-glow",
+              "absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-text-secondary transition-opacity outline-none hover:bg-surface hover:text-text-primary focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring",
               menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
             )}
           >

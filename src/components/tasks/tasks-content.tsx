@@ -1,10 +1,11 @@
 "use client";
 
+import { useOpenOnNew } from "@/lib/hooks/useOpenOnNew";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Download, Plus, Upload } from "lucide-react";
+import { CheckCheck, Download, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PermissionGuard } from "@/components/guards/permission-guard";
@@ -25,7 +26,6 @@ import {
 import { cn } from "@/lib/utils";
 import {
   TasksToolbar,
-  TasksViewSwitcher,
   applyFilters,
   EMPTY_FILTERS,
   type TaskFilters,
@@ -36,6 +36,13 @@ import { TasksBoard } from "./tasks-board";
 import { TasksCalendar } from "./tasks-calendar";
 import { TasksTodayView } from "./tasks-today-view";
 import { TaskQuickAdd } from "./task-quick-add";
+import { ChevronDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { TasksBulkBar } from "./tasks-bulk-bar";
 import { TaskFormSheet } from "./task-form-sheet";
 import { DeleteTaskDialog } from "./delete-task-dialog";
@@ -127,6 +134,7 @@ export function TasksContent() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [openId, setOpenId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  useOpenOnNew(() => setSheetOpen(true));
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [defaultDue, setDefaultDue] = useState<Date | null>(null);
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
@@ -216,43 +224,17 @@ export function TasksContent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title={t("title")}
+        subtitle={t("summaryLine", {
+          open: counts.all,
+          overdue: counts.overdue,
+          today: counts.today,
+        })}
         actions={
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <PermissionGuard module="tasks" action="create">
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept=".csv,.xlsx"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void handleImport(file);
-                    e.target.value = "";
-                  }}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fileRef.current?.click()}
-                >
-                  <Upload className="size-3.5" />
-                  {t("actions.import")}
-                </Button>
-              </PermissionGuard>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => void handleExport()}
-              >
-                <Download className="size-3.5" />
-                {t("actions.export")}
-              </Button>
               <PermissionGuard module="tasks" action="create">
                 <Button type="button" size="sm" onClick={() => openCreate()}>
                   <Plus className="size-3.5" />
@@ -264,58 +246,89 @@ export function TasksContent() {
         }
       />
 
-      <div className="flex gap-5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-border-subtle">
-        {TABS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => changeTab(id)}
-            className={cn(
-              "-mb-px shrink-0 border-b-2 pb-2 text-[13px] transition-colors",
-              tab === id ? "border-accent-primary" : "border-transparent",
-              id === "overdue" && counts.overdue > 0
-                ? "text-danger"
-                : tab === id
-                  ? "text-text-primary"
-                  : "text-text-tertiary hover:text-text-primary",
-            )}
-          >
-            {t(`tabs.${id}`)}
-            {COUNTED.includes(id) && (
-              <span
-                className={cn(
-                  "ml-1.5",
-                  id === "overdue" && counts.overdue > 0
-                    ? "text-danger"
-                    : "text-text-tertiary",
-                )}
+      <TasksToolbar
+        filters={filters}
+        onChange={setFilters}
+        lockedStatus={tab === "done" || tab === "archive"}
+        view={view}
+        onView={setView}
+        scope={
+          <DropdownMenu>
+            <DropdownMenuTrigger className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2.5 text-[13px] font-medium text-text-primary hover:bg-fill">
+              {t(`tabs.${tab}`)}
+              {COUNTED.includes(tab) && (
+                <span
+                  className={cn(
+                    "tabular-nums",
+                    tab === "overdue" ? "text-danger" : "text-text-tertiary",
+                  )}
+                >
+                  {counts[tab]}
+                </span>
+              )}
+              <ChevronDown className="size-3.5 text-text-tertiary" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-52">
+              {TABS.map((id) => (
+                <DropdownMenuItem
+                  key={id}
+                  onClick={() => changeTab(id)}
+                  className={cn(tab === id && "font-medium")}
+                >
+                  <span
+                    className={cn(
+                      "flex-1",
+                      id === "overdue" && counts.overdue > 0 && "text-danger",
+                    )}
+                  >
+                    {t(`tabs.${id}`)}
+                  </span>
+                  {COUNTED.includes(id) && (
+                    <span className="text-text-tertiary tabular-nums">
+                      {counts[id]}
+                    </span>
+                  )}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        }
+        extra={
+          <>
+            <PermissionGuard module="tasks" action="create">
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".csv,.xlsx"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void handleImport(file);
+                  e.target.value = "";
+                }}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => fileRef.current?.click()}
               >
-                {counts[id]}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      {tab === "today" && (
-        <TasksViewSwitcher
-          className="ml-auto flex w-fit"
-          view={view}
-          onView={setView}
-        />
-      )}
-
-      {tab !== "today" && (
-        <>
-          <TasksToolbar
-            filters={filters}
-            onChange={setFilters}
-            lockedStatus={tab === "done" || tab === "archive"}
-            view={view}
-            onView={setView}
-          />
-        </>
-      )}
+                <Upload className="size-3.5" />
+                {t("actions.import")}
+              </Button>
+            </PermissionGuard>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => void handleExport()}
+            >
+              <Download className="size-3.5" />
+              {t("actions.export")}
+            </Button>
+          </>
+        }
+      />
 
       {view === "list" && tab !== "archive" && tab !== "done" && (
         <TaskQuickAdd />
@@ -324,7 +337,7 @@ export function TasksContent() {
       {isLoading ? (
         <div className="space-y-2">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-12 w-full" />
+            <Skeleton key={i} className="h-9 w-full" />
           ))}
         </div>
       ) : view === "calendar" ? (
@@ -346,9 +359,28 @@ export function TasksContent() {
           onOpen={(x) => setOpenId(x.id)}
         />
       ) : visible.length === 0 ? (
-        <p className="py-10 text-center text-sm text-text-tertiary">
-          {t("emptyTab")}
-        </p>
+        // design D18e: a calm empty panel with the one useful action
+        <div className="flex min-h-[320px] items-center justify-center rounded-[10px] border border-border-subtle bg-surface">
+          <div className="max-w-xs text-center">
+            <span className="mx-auto flex size-9 items-center justify-center rounded-md border border-border-subtle bg-fill text-text-secondary">
+              <CheckCheck className="size-4" />
+            </span>
+            <p className="mt-3 text-[14px] font-semibold text-text-primary">
+              {t("emptyTitle")}
+            </p>
+            <p className="mt-1 text-[13px] text-text-secondary">
+              {t("emptyTab")}
+            </p>
+            <button
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2.5 text-[13px] font-medium text-text-primary hover:bg-fill"
+            >
+              <Plus className="size-3.5" />
+              {t("createTask")}
+            </button>
+          </div>
+        </div>
       ) : (
         <TasksTable
           tasks={visible}

@@ -104,9 +104,9 @@ export function AiDraftEmailPanel() {
       </AiCard>
 
       {!jobId && (
-        <div className="ai-stars flex min-h-[16rem] flex-col items-center justify-center gap-3 rounded-2xl border border-border-subtle px-6 text-center">
+        <div className="ai-stars flex min-h-[16rem] flex-col items-center justify-center gap-3 rounded-[10px] border border-border-subtle px-6 text-center">
           <AiMark className="size-9" />
-          <p className="max-w-sm text-[15px] text-text-secondary">{t("hint")}</p>
+          <p className="max-w-sm text-[13px] text-text-secondary">{t("hint")}</p>
         </div>
       )}
 
@@ -134,16 +134,16 @@ export function AiDraftEmailPanel() {
       )}
 
       {status === "success" && data && (
-        <div className="ai-gradient-border overflow-hidden rounded-2xl">
-          <div className="flex gap-6 border-b border-border-subtle px-6 py-4 text-[15px]">
+        <div className="ai-gradient-border overflow-hidden rounded-[10px]">
+          <div className="flex gap-6 border-b border-border-subtle px-6 py-4 text-[13px]">
             <span className="w-14 shrink-0 text-text-tertiary">{t("to")}</span>
             <span className="truncate text-text-primary">{contact?.email ?? (contact ? nameOf(contact) : "—")}</span>
           </div>
-          <div className="flex gap-6 border-b border-border-subtle px-6 py-4 text-[15px]">
+          <div className="flex gap-6 border-b border-border-subtle px-6 py-4 text-[13px]">
             <span className="w-14 shrink-0 text-text-tertiary">{t("subject")}</span>
             <span className="font-semibold text-text-primary">{data.subject}</span>
           </div>
-          <p className="px-6 py-5 text-[15px] leading-relaxed whitespace-pre-wrap text-text-primary">{data.body}</p>
+          <p className="px-6 py-5 text-[13px] leading-relaxed whitespace-pre-wrap text-text-primary">{data.body}</p>
           <div className="flex flex-wrap items-center gap-3 border-t border-border-subtle px-6 py-4">
             <AiOutlineButton onClick={copy}>
               <Copy className="size-4" />

@@ -13,8 +13,8 @@ export function AiUpgradeBanner() {
   const t = useTranslations("pages.ai.upgradeRequired");
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-border-subtle bg-surface px-6 py-16 text-center">
-      <div className="bg-accent-gradient glow-accent flex size-12 items-center justify-center rounded-full text-white">
+    <div className="flex flex-col items-center justify-center gap-4 rounded-[10px] border border-border-subtle bg-surface px-6 py-16 text-center">
+      <div className="flex size-10 items-center justify-center rounded-[8px] bg-selected text-selected-ink">
         <Sparkles className="size-5" />
       </div>
       <div className="max-w-sm space-y-1.5">

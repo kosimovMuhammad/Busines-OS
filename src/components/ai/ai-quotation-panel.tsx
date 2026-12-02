@@ -13,11 +13,12 @@ import { cn } from "@/lib/utils";
 import type { QuotationItem } from "@/types/api";
 import { AiMark } from "./ai-tools";
 import { AiError, AiLabel, AiOutlineButton, AiPrimaryButton, aiSelectChevron, aiSelectClass, groupNumber } from "./ai-ui";
+import { intlLocale } from "@/lib/chat/format";
 
 const emptyItem: QuotationItem = { description: "", quantity: 1, unitPrice: 0 };
 
 const cellInput =
-  "h-10 w-full rounded-lg bg-surface-elevated px-3 font-mono text-[15px] text-text-primary focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "h-10 w-full rounded-md bg-surface-elevated px-3 tabular-nums text-[13px] text-text-primary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function AiQuotationPanel() {
   const t = useTranslations("pages.ai.hub.quotation");
@@ -87,7 +88,7 @@ export function AiQuotationPanel() {
 
   return (
     <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-      <div className="h-fit space-y-5 rounded-2xl border border-border-subtle bg-surface p-6">
+      <div className="h-fit space-y-5 rounded-[10px] border border-border-subtle bg-surface p-6">
         <div className="space-y-2.5">
           <AiLabel>{t("deal")}</AiLabel>
           <div className="relative">
@@ -110,11 +111,11 @@ export function AiQuotationPanel() {
             </select>
             {deal && (
               <span className="pointer-events-none absolute top-1/2 right-10 flex -translate-y-1/2 items-center gap-2">
-                <span className="font-mono text-[15px] text-text-primary">
+                <span className="tabular-nums text-[13px] text-text-primary">
                   {money(deal.value)} {deal.currency}
                 </span>
                 {deal.stageName && (
-                  <span className="rounded-md bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning">{deal.stageName}</span>
+                  <span className="rounded-md bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning">{deal.stageName}</span>
                 )}
               </span>
             )}
@@ -137,7 +138,7 @@ export function AiQuotationPanel() {
                   onChange={(e) => updateItem(index, { description: e.target.value })}
                   placeholder={t("itemPlaceholder")}
                   aria-label={t("item")}
-                  className="h-10 min-w-0 bg-transparent text-[15px] font-medium text-text-primary placeholder:text-text-tertiary focus:outline-none"
+                  className="h-10 min-w-0 bg-transparent text-[13px] font-medium text-text-primary placeholder:text-text-tertiary focus:outline-none"
                 />
                 <input
                   type="number"
@@ -155,7 +156,7 @@ export function AiQuotationPanel() {
                   onChange={(e) => updateItem(index, { unitPrice: Number(e.target.value) || 0 })}
                   className={cellInput}
                 />
-                <span className="text-right font-mono text-[15px] text-text-primary">{money(item.quantity * item.unitPrice)}</span>
+                <span className="text-right tabular-nums text-[13px] text-text-primary">{money(item.quantity * item.unitPrice)}</span>
                 <button
                   type="button"
                   aria-label={t("removeItem")}
@@ -172,24 +173,24 @@ export function AiQuotationPanel() {
             <button
               type="button"
               onClick={() => setItems((prev) => [...prev, { ...emptyItem }])}
-              className="flex items-center gap-2 px-2 text-[15px] text-text-secondary hover:text-text-primary"
+              className="flex items-center gap-2 px-2 text-[13px] text-text-secondary hover:text-text-primary"
             >
               <Plus className="size-4" />
               {t("addItem")}
             </button>
-            <span className="font-mono text-xl text-text-primary">
+            <span className="tabular-nums text-xl text-text-primary">
               {money(total)} {currency}
             </span>
           </div>
         </div>
 
-        <AiPrimaryButton onClick={generate} loading={working} disabled={!canSubmit} className="h-12 w-full">
+        <AiPrimaryButton onClick={generate} loading={working} disabled={!canSubmit} className="h-9 w-full">
           {working ? t("working") : t("generate")}
         </AiPrimaryButton>
         {failed && <AiError>{t("failed")}</AiError>}
       </div>
 
-      <div className="ai-gradient-border h-fit space-y-6 rounded-2xl p-7">
+      <div className="ai-gradient-border h-fit space-y-6 rounded-[10px] p-7">
         <div className="flex items-start justify-between gap-4">
           <p className="flex items-center gap-2 text-lg font-bold text-text-primary">
             <AiMark className="size-5" />
@@ -198,21 +199,21 @@ export function AiQuotationPanel() {
           <p className="text-right text-sm text-text-secondary">
             {t("number")}
             <br />
-            {new Intl.DateTimeFormat(locale).format(new Date())}
+            {new Intl.DateTimeFormat(intlLocale(locale)).format(new Date())}
           </p>
         </div>
 
         <div className="space-y-1.5">
           <AiLabel>{t("for")}</AiLabel>
           <p className="text-lg font-bold text-text-primary">{clientName ?? deal?.title ?? t("noDeal")}</p>
-          {deal && clientName && <p className="text-[15px] text-text-secondary">{deal.title}</p>}
+          {deal && clientName && <p className="text-[13px] text-text-secondary">{deal.title}</p>}
         </div>
 
         <ul className="divide-y divide-border-subtle border-b border-border-subtle">
           {items
             .filter((i) => i.description.trim())
             .map((i, idx) => (
-              <li key={idx} className="flex items-center justify-between gap-4 py-3 text-[15px]">
+              <li key={idx} className="flex items-center justify-between gap-4 py-3 text-[13px]">
                 <span className="text-text-primary">
                   {i.description} × {i.quantity}
                 </span>
@@ -224,8 +225,8 @@ export function AiQuotationPanel() {
         </ul>
 
         <div className="flex items-end justify-between gap-4">
-          <span className="text-[15px] text-text-secondary">{t("total")}</span>
-          <span className="text-ai-teal border-b border-border-subtle font-mono text-4xl font-bold sm:text-5xl">
+          <span className="text-[13px] text-text-secondary">{t("total")}</span>
+          <span className="text-ai-teal border-b border-border-subtle tabular-nums text-2xl font-semibold">
             {money(ready && data?.totalAmount != null ? data.totalAmount : total)} {currency}
           </span>
         </div>
@@ -236,18 +237,18 @@ export function AiQuotationPanel() {
               href={data.downloadUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="ai-glow inline-flex h-11 items-center gap-2 rounded-xl bg-accent-primary px-5 text-sm font-semibold text-white hover:opacity-90"
+              className="inline-flex h-9 items-center gap-2 rounded-xl bg-accent-primary px-5 text-sm font-medium text-primary-foreground hover:bg-accent-hover"
             >
               <Download className="size-4" />
               {t("download")}
             </a>
           ) : (
-            <span className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent-primary/40 px-5 text-sm font-semibold text-white/80">
+            <span className="inline-flex h-9 items-center gap-2 rounded-xl bg-accent-primary/40 px-5 text-sm font-semibold text-white/80">
               {working ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
               {t("download")}
             </span>
           )}
-          <AiOutlineButton className="h-11" onClick={sendToClient} disabled={!ready || !data?.downloadUrl || !contact}>
+          <AiOutlineButton className="h-9" onClick={sendToClient} disabled={!ready || !data?.downloadUrl || !contact}>
             <Send className="size-4" />
             {t("send")}
           </AiOutlineButton>

@@ -9,7 +9,7 @@ export default async function AutomationDetailPage({ params }: { params: Promise
   return (
     <RouteGuard module="automation">
       <RequireRole roles={["Owner", "Admin"]}>
-        <Suspense fallback={<Skeleton className="h-[40rem] w-full rounded-2xl" />}>
+        <Suspense fallback={<Skeleton className="h-[40rem] w-full rounded-[10px]" />}>
           <WorkflowEditor key={id} workflowId={id} />
         </Suspense>
       </RequireRole>

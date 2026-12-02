@@ -58,7 +58,7 @@ export function UserRbacRolePopover({ user, customRoles }: { user: User; customR
         <Shield className="size-3.5" />
       </PopoverTrigger>
       <PopoverContent>
-        <p className="text-xs font-medium text-text-tertiary uppercase">{t("rbacRole")}</p>
+        <p className="text-[12px] font-medium text-text-secondary">{t("rbacRole")}</p>
         {isLoading ? (
           <Skeleton className="h-8 w-full" />
         ) : (

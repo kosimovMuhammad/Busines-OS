@@ -4,7 +4,14 @@ import { CallButtons } from "@/components/calls/call-buttons";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useGetUsageQuery } from "@/lib/api/subscription.api";
-import { UserPlus, Users as UsersIcon, UserX } from "lucide-react";
+import { MoreHorizontal, Pause, Play, UserPlus, Users as UsersIcon, UserX } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 import {
   Table,
   TableBody,
@@ -35,6 +42,7 @@ import { useGetRolesQuery } from "@/lib/api/roles.api";
 import { InviteUserSheet } from "./invite-user-sheet";
 import { UserRbacRolePopover } from "./user-rbac-role-popover";
 import type { UserRole } from "@/types/enums";
+import { intlLocale } from "@/lib/chat/format";
 
 const ROLES: UserRole[] = [
   "Owner",
@@ -63,34 +71,50 @@ export function TeamContent() {
   const [removeUser] = useRemoveUserMutation();
 
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [filter, setFilter] = useState<"all" | "Active" | "Invited" | "Suspended">("all");
   const locale = useLocale();
-  const dateFmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const dateFmt = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });
   const { data: usage } = useGetUsageQuery();
   const seats = usage?.find((m) => m.metricKey === "max_users");
 
+  const all = users ?? [];
+  const count = (s: typeof filter) => (s === "all" ? all.length : all.filter((u) => u.status === s).length);
+  const shown = all.filter((u) => filter === "all" || u.status === filter);
+  const initials = (name: string) => (name.split(/\s+/).slice(0, 2).map((w) => Array.from(w)[0]).join("") || "?").toUpperCase();
+  const statusPill = (s: string) =>
+    s === "Active" ? "bg-success-bg text-success" : s === "Suspended" ? "bg-danger-bg text-danger" : s === "Invited" ? "bg-info-bg text-info" : "bg-warning-bg text-warning";
+
   return (
     <div className="space-y-4">
-      {seats && !seats.isUnlimited && seats.limit ? (
-        <div className="max-w-xs space-y-1.5">
-          <p className="text-sm text-text-secondary">
-            {t("seats", { used: seats.currentValue, total: seats.limit })}
-          </p>
-          <div className="h-1.5 overflow-hidden rounded-full bg-surface-elevated">
-            <div
-              className="h-full rounded-full bg-accent-primary"
-              style={{ width: `${Math.min(100, (seats.currentValue / seats.limit) * 100)}%` }}
-            />
-          </div>
+      {/* design H35a: status filters with counts, seats on the plan, invite on the right */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap gap-1" role="tablist">
+          {(["all", "Active", "Invited", "Suspended"] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              role="tab"
+              aria-selected={filter === s}
+              onClick={() => setFilter(s)}
+              className={cn(
+                "h-7 rounded-md px-2.5 text-[12px] transition-colors",
+                filter === s ? "bg-selected font-medium text-selected-ink" : "text-text-secondary hover:bg-fill hover:text-text-primary"
+              )}
+            >
+              {s === "all" ? t("filterAll") : tStatus(s)} <span className="text-text-tertiary tabular-nums">· {count(s)}</span>
+            </button>
+          ))}
         </div>
-      ) : null}
-      {canManage && (
-        <div className="flex justify-end">
-          <Button type="button" onClick={() => setSheetOpen(true)}>
+        {seats && !seats.isUnlimited && seats.limit ? (
+          <span className="text-[12px] text-text-tertiary tabular-nums">{t("seats", { used: seats.currentValue, total: seats.limit })}</span>
+        ) : null}
+        {canManage && (
+          <Button type="button" className="ml-auto" onClick={() => setSheetOpen(true)}>
             <UserPlus className="size-3.5" />
             {t("invite")}
           </Button>
-        </div>
-      )}
+        )}
+      </div>
 
       {isLoading ? (
         <div className="space-y-2">
@@ -101,7 +125,7 @@ export function TeamContent() {
       ) : !users || users.length === 0 ? (
         <EmptyState icon={UsersIcon} title={t("empty")} />
       ) : (
-        <div className="rounded-2xl border border-border-subtle bg-surface">
+        <div className="rounded-[10px] border border-border-subtle bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="border-border-subtle hover:bg-transparent">
@@ -114,14 +138,21 @@ export function TeamContent() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {users.map((u) => {
+              {shown.map((u) => {
                 const isSelf = u.id === currentUserId;
                 const suspended = u.status === "Suspended";
                 return (
                   <TableRow key={u.id} className="border-border-subtle">
                     <TableCell>
-                      <p className="text-sm font-medium text-text-primary">{u.name}</p>
-                      <p className="text-xs text-text-tertiary">{u.email}</p>
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-fill text-[10px] font-semibold text-text-secondary">
+                          {initials(u.name)}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-[13px] font-medium text-text-primary">{u.name}</span>
+                          <span className="block truncate text-[11px] text-text-tertiary">{u.email}</span>
+                        </span>
+                      </span>
                     </TableCell>
                     <TableCell>
                       {canManage && !isSelf ? (
@@ -131,7 +162,7 @@ export function TeamContent() {
                             updateUserRole({ id: u.id, body: { role: value as UserRole } })
                           }
                         >
-                          <SelectTrigger className="h-8 w-36">
+                          <SelectTrigger className="h-7 w-36 text-[12px]">
                             <SelectValue>
                               {(value: string) => tRole(value as UserRole)}
                             </SelectValue>
@@ -149,15 +180,12 @@ export function TeamContent() {
                       )}
                     </TableCell>
                     <TableCell>
-                      <span className="flex items-center gap-2 text-sm text-text-primary">
-                        <span
-                          className={`size-2 rounded-full ${u.status === "Active" ? "bg-success" : "bg-text-tertiary"}`}
-                          aria-hidden
-                        />
+                      <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium", statusPill(u.status))}>
+                        <span className="size-1.5 rounded-full bg-current" aria-hidden />
                         {tStatus(u.status)}
                       </span>
                     </TableCell>
-                    <TableCell className="text-sm text-text-secondary">
+                    <TableCell className="text-[12px] text-text-secondary tabular-nums">
                       {u.lastLoginAt ? dateFmt.format(new Date(u.lastLoginAt)) : "—"}
                     </TableCell>
                     <TableCell>
@@ -166,30 +194,29 @@ export function TeamContent() {
                     <TableCell>
                       {canManage && !isSelf && (
                         <div className="flex items-center justify-end gap-1">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() =>
-                              updateUser({
-                                id: u.id,
-                                body: { status: suspended ? "Active" : "Suspended" },
-                              })
-                            }
-                          >
-                            {suspended ? t("activate") : t("suspend")}
-                          </Button>
                           {customRoles.length > 0 && (
                             <UserRbacRolePopover user={u} customRoles={customRoles} />
                           )}
-                          <button
-                            type="button"
-                            onClick={() => removeUser(u.id)}
-                            className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger/10 hover:text-danger"
-                            aria-label={t("remove")}
-                          >
-                            <UserX className="size-3.5" />
-                          </button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger
+                              aria-label={t("columnActions")}
+                              className="flex size-7 items-center justify-center rounded-md text-text-secondary hover:bg-fill hover:text-text-primary"
+                            >
+                              <MoreHorizontal className="size-4" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48">
+                              <DropdownMenuItem
+                                onClick={() => updateUser({ id: u.id, body: { status: suspended ? "Active" : "Suspended" } })}
+                              >
+                                {suspended ? <Play /> : <Pause />}
+                                {suspended ? t("activate") : t("suspend")}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem variant="destructive" onClick={() => removeUser(u.id)}>
+                                <UserX />
+                                {t("remove")}
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       )}
                     </TableCell>

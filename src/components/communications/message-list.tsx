@@ -247,7 +247,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
       <div className="flex-1 space-y-3 overflow-hidden p-6">
         {[60, 40, 70, 30, 55].map((w, i) => (
           <div key={i} className={cn("flex", i % 2 ? "justify-end" : "justify-start")}>
-            <Skeleton className="h-12 rounded-2xl" style={{ width: `${w}%`, maxWidth: 380 }} />
+            <Skeleton className="h-9 rounded-[10px]" style={{ width: `${w}%`, maxWidth: 380 }} />
           </div>
         ))}
       </div>

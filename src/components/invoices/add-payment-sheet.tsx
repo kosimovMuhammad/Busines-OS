@@ -38,7 +38,7 @@ export function AddPaymentSheet({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="no-scrollbar max-h-[92vh] gap-0 overflow-y-auto rounded-3xl bg-background p-0 sm:max-w-2xl">
+      <DialogContent className="no-scrollbar max-h-[92vh] gap-0 overflow-y-auto rounded-xl bg-background p-0 sm:max-w-2xl">
         <DialogHeader className="px-7 pt-7">
           <DialogTitle className="text-xl font-semibold text-text-primary">{t("title")}</DialogTitle>
           <DialogDescription>
@@ -49,7 +49,7 @@ export function AddPaymentSheet({
           <PaymentForm key={invoice.id} invoice={invoice} left={left} onDone={() => onOpenChange(false)} />
         ) : (
           <div className="space-y-3 p-7">
-            <Skeleton className="h-11 w-full" />
+            <Skeleton className="h-9 w-full" />
             <Skeleton className="h-24 w-full" />
           </div>
         )}
@@ -158,10 +158,10 @@ function PaymentForm({ invoice, left, onDone }: { invoice: InvoiceDetail; left: 
       </form>
 
       <div className="flex items-center justify-end gap-2 px-7 pt-6 pb-7">
-        <Button type="button" variant="outline" className="h-11 rounded-full px-5" onClick={onDone}>
+        <Button type="button" variant="outline" className="h-9 px-3" onClick={onDone}>
           {t("cancel")}
         </Button>
-        <Button type="button" className="h-11 rounded-full px-6" onClick={submit} disabled={isLoading || !canMutate}>
+        <Button type="button" className="h-9 px-3" onClick={submit} disabled={isLoading || !canMutate}>
           {isLoading && <Loader2 className="size-4 animate-spin" />}
           {t("save")}
         </Button>

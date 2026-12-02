@@ -1,21 +1,37 @@
 import type { LucideIcon } from "lucide-react";
 import type { UserRole } from "@/types/enums";
 import {
+  PenLine,
+  Database,
+  Sparkles,
   Bot,
+  Building2,
+  Calendar,
   ChartColumn,
   Clock,
-  PieChart,
-  CalendarCheck,
-  CircleCheck,
-  Contact,
   FileInput,
   FileText,
-  Gem,
-  LayoutGrid,
+  Folder,
+  History,
+  House,
+  Inbox,
+  Kanban,
+  Link2,
   Megaphone,
   MessagesSquare,
+  Network,
+  ShieldCheck,
+  Truck,
+  UserRound,
+  Wallet,
+  Warehouse,
+  Workflow,
   PackageSearch,
+  Phone,
+  PieChart,
   Receipt,
+  SquareCheck,
+  Users,
 } from "lucide-react";
 
 export type NavLabelKey =
@@ -41,7 +57,20 @@ export type NavLabelKey =
   | "clientAnalytics"
   | "booking"
   | "automation"
-  | "inventory";
+  | "inventory"
+  | "calls"
+  | "commLog"
+  | "activityLog"
+  | "employees"
+  | "structure"
+  | "rolesAccess"
+  | "orgChart"
+  | "aiQuery"
+  | "aiDrafts"
+  | "templates"
+  | "expenses"
+  | "stock"
+  | "purchases";
 
 export type NavItem = {
   href: string;
@@ -77,10 +106,13 @@ export type NavTitleKey = "clients" | "meetings";
 export type FeatureFlag = "extraModules";
 
 export const featureFlags: Record<FeatureFlag, boolean> = {
-  extraModules: process.env.NEXT_PUBLIC_ENABLE_EXTRA_MODULES === "true",
+  extraModules: process.env.NEXT_PUBLIC_ENABLE_EXTRA_MODULES !== "false",
 };
 
 export type NavGroupLabelKey =
+  | "crmSection"
+  | "aiSection"
+  | "teamSection"
   | "communicationsSection"
   | "financeSection"
   | "operationsSection"
@@ -98,44 +130,54 @@ export type NavGroup = {
 
 export type NavEntry =
   | { kind: "link"; item: NavItem }
-  | { kind: "group"; group: NavGroup };
+  | { kind: "group"; group: NavGroup }
+  /** A small caps label above the links that follow it (e.g. "CRM"); hidden when nothing follows. */
+  | { kind: "section"; titleKey: NavGroupLabelKey };
 
 const enabled = (item: { featureFlag?: FeatureFlag }) => !item.featureFlag || featureFlags[item.featureFlag];
 
-// The sidebar keeps only what people open every day. Related pages share one item and switch by tabs
-// (as Pipedrive / amoCRM do); automation is set up once, so it lives in Settings.
-const clientsItem: NavItem = {
-  href: "/contacts",
-  labelKey: "contacts",
-  titleKey: "clients",
-  icon: Contact,
-  tabs: [
-    { href: "/contacts", labelKey: "contacts" },
-    { href: "/companies", labelKey: "companies" },
+// Nexus OS shell (design/claude-design "1 - App Shell"): daily pages on top, a CRM section, then folding
+// groups. Every page has its own item; Settings sits at the bottom of the sidebar.
+const marketingGroup: NavGroup = {
+  key: "marketing",
+  titleKey: "marketingSection",
+  icon: Megaphone,
+  items: [
+    { href: "/campaigns", labelKey: "campaigns", icon: Megaphone },
+    { href: "/templates", labelKey: "templates", icon: FileText },
+    { href: "/web-forms", labelKey: "webForms", icon: FileInput },
+    { href: "/automation", labelKey: "automation", icon: Workflow },
+    { href: "/journal", labelKey: "commLog", icon: MessagesSquare },
   ],
 };
 
-const tasksItem: NavItem = {
-  href: "/tasks",
-  labelKey: "tasks",
-  icon: CircleCheck,
-  tabs: [
-    { href: "/tasks", labelKey: "tasks" },
-    { href: "/calendar", labelKey: "calendar", titleKey: "meetings" },
+const aiGroup: NavGroup = {
+  key: "ai",
+  titleKey: "aiSection",
+  icon: Bot,
+  // design F25: the three AI pages straight from the sidebar
+  items: [
+    { href: "/ai/assistant", labelKey: "aiAssistant", icon: Sparkles, requiresAiFeature: true },
+    { href: "/ai/query", labelKey: "aiQuery", icon: Database, requiresAiFeature: true },
+    { href: "/ai/drafts", labelKey: "aiDrafts", icon: PenLine, requiresAiFeature: true },
   ],
 };
 
-const invoicesItem: NavItem = {
-  href: "/invoices",
-  labelKey: "invoicing",
+const financeGroup: NavGroup = {
+  key: "finance",
+  titleKey: "financeSection",
   icon: Receipt,
-  tabs: [
-    { href: "/invoices", labelKey: "invoicing" },
-    { href: "/contracts", labelKey: "contracts", featureFlag: "extraModules" },
+  items: [
+    { href: "/invoices", labelKey: "invoicing", icon: Receipt },
+    { href: "/contracts", labelKey: "contracts", icon: FileText, featureFlag: "extraModules" },
+    { href: "/expenses", labelKey: "expenses", icon: Wallet, featureFlag: "extraModules" },
+    { href: "/inventory", labelKey: "inventory", icon: PackageSearch, featureFlag: "extraModules" },
+    { href: "/stock", labelKey: "stock", icon: Warehouse, featureFlag: "extraModules" },
+    { href: "/purchases", labelKey: "purchases", icon: Truck, featureFlag: "extraModules" },
   ],
 };
 
-// "Analytics" opens a summary of all three pages; each page is a sub-item.
+// "Analytics" opens a summary of its pages; each page is a sub-item.
 const insightsGroup: NavGroup = {
   key: "insights",
   titleKey: "insightsSection",
@@ -144,47 +186,46 @@ const insightsGroup: NavGroup = {
   items: [
     { href: "/reports", labelKey: "reports", icon: ChartColumn },
     { href: "/client-analytics", labelKey: "clientAnalytics", icon: PieChart },
+  ],
+};
+
+const teamGroup: NavGroup = {
+  key: "team",
+  titleKey: "teamSection",
+  icon: Users,
+  // design H35–H40: the team pages live in the sidebar (their screens stay under /settings)
+  items: [
+    { href: "/settings/team", labelKey: "employees", icon: UserRound },
+    { href: "/settings/organization", labelKey: "structure", icon: Network },
+    { href: "/settings/org-chart", labelKey: "orgChart", icon: Workflow },
+    { href: "/settings/roles", labelKey: "rolesAccess", icon: ShieldCheck },
     { href: "/attendance", labelKey: "attendance", icon: Clock },
-  ],
-};
-
-const marketingGroup: NavGroup = {
-  key: "marketing",
-  titleKey: "marketingSection",
-  icon: Megaphone,
-  items: [
-    { href: "/campaigns", labelKey: "campaigns", icon: Megaphone },
-    { href: "/web-forms", labelKey: "webForms", icon: FileInput },
-    { href: "/booking", labelKey: "booking", icon: CalendarCheck },
-  ],
-};
-
-const operationsGroup: NavGroup = {
-  key: "operations",
-  titleKey: "operationsSection",
-  icon: PackageSearch,
-  items: [
-    { href: "/inventory", labelKey: "inventory", icon: PackageSearch, featureFlag: "extraModules" },
-    { href: "/files", labelKey: "files", icon: FileText, featureFlag: "extraModules" },
+    { href: "/activity", labelKey: "activityLog", icon: History },
   ],
 };
 
 const allNavEntries: NavEntry[] = [
-  { kind: "link", item: { href: "/dashboard", labelKey: "dashboard", icon: LayoutGrid } },
-  { kind: "link", item: { href: "/communications", labelKey: "communications", icon: MessagesSquare } },
-  { kind: "link", item: { href: "/ai", labelKey: "aiAssistant", icon: Bot, requiresAiFeature: true } },
-  { kind: "link", item: clientsItem },
-  { kind: "link", item: { href: "/deals", labelKey: "deals", icon: Gem } },
-  { kind: "link", item: tasksItem },
-  { kind: "link", item: invoicesItem },
+  { kind: "link", item: { href: "/dashboard", labelKey: "dashboard", icon: House } },
+  { kind: "link", item: { href: "/communications", labelKey: "communications", icon: Inbox } },
+  { kind: "link", item: { href: "/tasks", labelKey: "tasks", icon: SquareCheck } },
+  { kind: "link", item: { href: "/calendar", labelKey: "calendar", icon: Calendar } },
+  { kind: "link", item: { href: "/calls", labelKey: "calls", icon: Phone } },
+  { kind: "link", item: { href: "/files", labelKey: "files", icon: Folder, featureFlag: "extraModules" } },
+  { kind: "section", titleKey: "crmSection" },
+  { kind: "link", item: { href: "/contacts", labelKey: "contacts", icon: Users } },
+  { kind: "link", item: { href: "/companies", labelKey: "companies", icon: Building2 } },
+  { kind: "link", item: { href: "/deals", labelKey: "deals", icon: Kanban } },
+  { kind: "link", item: { href: "/booking", labelKey: "booking", icon: Link2 } },
   { kind: "group", group: marketingGroup },
-  // only flagged modules today: disappears while they are off
-  { kind: "group", group: operationsGroup },
+  { kind: "group", group: aiGroup },
+  { kind: "group", group: financeGroup },
   { kind: "group", group: insightsGroup },
+  { kind: "group", group: teamGroup },
 ];
 
 export const navEntries: NavEntry[] = allNavEntries
   .map((entry): NavEntry | null => {
+    if (entry.kind === "section") return entry;
     if (entry.kind === "link") {
       if (!enabled(entry.item)) return null;
       const tabs = entry.item.tabs?.filter(enabled);
@@ -211,6 +252,7 @@ export type SettingsItemKey =
   | "team"
   | "roles"
   | "integrations"
+  | "developers"
   | "plan"
   | "usage"
   | "sessions"
@@ -246,36 +288,18 @@ export const settingsNavGroups: SettingsNavGroup[] = [
       { key: "profile", href: "/settings/profile" },
       { key: "notifications", href: "/settings/notifications" },
       { key: "preferences", href: "/settings/preferences" },
+      { key: "sessions", href: "/settings/security", roles: ADMIN },
     ],
   },
   {
     key: "company",
     items: [
       { key: "general", href: "/settings" },
-      { key: "branches", href: "/settings/branches", roles: [...ADMIN, "Manager"] },
-      { key: "departments", href: "/settings/departments", roles: [...ADMIN, "Manager"] },
       { key: "pipelines", href: "/settings/pipelines", roles: [...ADMIN, "Manager"] },
-      // the page stays at /automation (its editor needs the full width); it is set up once, so it is listed here
-      { key: "automation", href: "/automation", roles: ADMIN },
-      { key: "team", href: "/settings/team" },
-      { key: "roles", href: "/settings/roles", roles: ADMIN },
-    ],
-  },
-  {
-    key: "channels",
-    items: [{ key: "integrations", href: "/settings/integrations", roles: ADMIN }],
-  },
-  {
-    key: "plan",
-    items: [
+      { key: "integrations", href: "/settings/integrations", roles: ADMIN },
+      { key: "developers", href: "/settings/developers", roles: ADMIN },
       { key: "plan", href: "/settings/plan", roles: ADMIN },
       { key: "usage", href: "/settings/ai-usage", roles: ADMIN },
-    ],
-  },
-  {
-    key: "security",
-    items: [
-      { key: "sessions", href: "/settings/security", roles: ADMIN },
       { key: "auditLog", href: "/settings/audit-log", roles: ADMIN },
     ],
   },

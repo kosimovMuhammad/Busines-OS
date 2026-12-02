@@ -128,23 +128,18 @@ describe("dashboard home", () => {
     mockApi([...base, { match: /^GET \/dashboard\/home$/, body: home }]);
     renderUi();
 
-    // the greeting shows before the data arrives, so wait for the data-driven line
-    expect(await screen.findByText(/Today: 1 meeting, 2 invoices overdue/)).toBeInTheDocument();
+    // the greeting shows before the data arrives, so wait for the data-driven KPI strip (design B6)
+    expect(await screen.findByText("Lead → deal conversion")).toBeInTheDocument();
     expect(screen.getByText(/, Farhod/)).toBeInTheDocument();
     expect(screen.getAllByText("345,000 TJS").length).toBeGreaterThan(0);
-    expect(screen.getByText("▲ 12.4%")).toBeInTheDocument();
-    expect(screen.getByText("38 paid invoices")).toBeInTheDocument();
+    // Nexus OS strip: an honest change line ("+12.4 %"), no arrow badge
+    expect(screen.getByText("+12.4 %")).toBeInTheDocument();
     expect(screen.getByText("Expected growth of 18%. 2 deals in the final stage and regular payments from “Somon Trade”.")).toBeInTheDocument();
-    expect(screen.getByText("14 deals · 3 repeat clients")).toBeInTheDocument();
-    expect(screen.getByText("41")).toBeInTheDocument();
+    expect(screen.getByText("Conversion 41 %")).toBeInTheDocument();
     expect(screen.getByText("Bokhtar is behind plan · 67%")).toBeInTheDocument();
     expect(screen.getByText("Material delivery")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Join/ })).toHaveAttribute("href", "https://meet.example/abc");
-    expect(screen.getByText("36", { selector: "text" })).toBeInTheDocument();
-    expect(screen.getByText("5 days overdue")).toBeInTheDocument();
-    expect(screen.getByText("Invoice paid")).toBeInTheDocument();
-    expect(screen.getByText("5 h 40 min")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Ask AI/ })).toHaveAttribute("href", "/ai");
+    expect(screen.getByText("+5 d")).toBeInTheDocument();
   });
 
   it("sends a reminder, ticks a task and filters by branch", async () => {
@@ -189,7 +184,7 @@ describe("dashboard home", () => {
       { match: /^GET \/dashboard\/home$/, body: home },
     ]);
     renderUi();
-    expect(await screen.findByText("Open deals and invoices due")).toBeInTheDocument();
+    expect(await screen.findByText("30-day forecast")).toBeInTheDocument();
     expect(screen.queryByText("Ask AI")).toBeNull();
     expect(screen.queryByText("More in AI")).toBeNull();
     expect(screen.queryByText(/Business AI/)).toBeNull();
@@ -198,16 +193,16 @@ describe("dashboard home", () => {
   it("hides a widget from its menu and remembers it", async () => {
     mockApi([...base, { match: /^GET \/dashboard\/home$/, body: home }]);
     const { unmount } = renderUi();
-    const finance = (await screen.findByRole("heading", { name: "Finance" })).closest("section")!;
+    const finance = (await screen.findByRole("heading", { name: "Overdue invoices" })).closest("section")!;
     await userEvent.click(within(finance).getByRole("button", { name: "Actions" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: /Hide/ }));
-    await waitFor(() => expect(screen.queryByRole("heading", { name: "Finance" })).toBeNull());
-    expect(JSON.parse(localStorage.getItem("dashboard.hiddenWidgets")!)).toEqual(["finance"]);
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Overdue invoices" })).toBeNull());
+    expect(JSON.parse(localStorage.getItem("dashboard.hiddenWidgets")!)).toEqual(["activity", "finance"]);
     unmount();
 
     renderUi();
-    expect(await screen.findByRole("heading", { name: /^Tasks/ })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Finance" })).toBeNull();
+    expect(await screen.findByRole("heading", { name: /My tasks/ })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Overdue invoices" })).toBeNull();
   });
 
   it("asks to restart an out-of-date API", async () => {

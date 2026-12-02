@@ -111,7 +111,7 @@ function RolesPermissionsInner() {
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_1fr]">
-          <div className="space-y-1 rounded-2xl border border-border-subtle bg-surface p-2">
+          <div className="space-y-1 rounded-[10px] border border-border-subtle bg-surface p-2">
             {roles.map((role) => (
               <button
                 key={role.id}
@@ -140,7 +140,7 @@ function RolesPermissionsInner() {
           </div>
 
           {selectedRole && (
-            <div className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-5">
+            <div className="space-y-4 rounded-[10px] border border-border-subtle bg-surface p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">

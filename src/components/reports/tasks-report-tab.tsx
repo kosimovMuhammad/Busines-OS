@@ -60,7 +60,7 @@ export function TasksReportTab() {
         <Skeleton className="h-64 w-full" />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[10px] border border-border-subtle bg-border-subtle sm:grid-cols-2 lg:grid-cols-4">
             <StatCard icon={ClipboardList} label={t("total")} value={String(data.totalTasks)} />
             <StatCard
               icon={CircleCheck}
@@ -82,14 +82,14 @@ export function TasksReportTab() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-border-subtle bg-surface p-5">
+            <div className="rounded-[10px] border border-border-subtle bg-surface p-5">
               <p className="mb-3 text-sm font-semibold text-text-primary">{t("byStatus")}</p>
               <BreakdownList
                 rows={data.byStatus.map((r) => ({ label: r.status, count: r.count }))}
                 labelFor={(s) => tStatus(s as TaskStatus)}
               />
             </div>
-            <div className="rounded-2xl border border-border-subtle bg-surface p-5">
+            <div className="rounded-[10px] border border-border-subtle bg-surface p-5">
               <p className="mb-3 text-sm font-semibold text-text-primary">{t("byPriority")}</p>
               <BreakdownList
                 rows={data.byPriority.map((r) => ({ label: r.priority, count: r.count }))}

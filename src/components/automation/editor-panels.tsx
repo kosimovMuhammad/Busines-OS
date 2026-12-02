@@ -20,9 +20,10 @@ import {
   type Repeat,
   type TriggerState,
 } from "./automation-model";
+import { intlLocale } from "@/lib/chat/format";
 
 export const panelInput =
-  "h-12 w-full rounded-xl border border-border-subtle bg-background/40 px-4 text-[15px] text-text-primary placeholder:text-text-tertiary focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "h-9 w-full rounded-md border border-border-strong bg-surface px-2.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 export const panelSelect = `${panelInput} appearance-none bg-[length:16px] bg-[right_14px_center] bg-no-repeat pr-10 font-medium`;
 export const chevron = {
   backgroundImage:
@@ -42,7 +43,7 @@ export function useFieldText() {
   const value = (entity: EntityType, key: string, raw: string) => {
     const def = ENTITY_FIELDS[entity].find((f) => f.key === key);
     if (def?.kind === "number" && raw !== "" && !Number.isNaN(Number(raw))) {
-      const n = new Intl.NumberFormat(locale).format(Number(raw));
+      const n = new Intl.NumberFormat(intlLocale(locale)).format(Number(raw));
       return key === "Value" || key === "Amount" ? `${n} TJS` : n;
     }
     return t.has(`values.${raw}`) ? t(`values.${raw}`) : raw;
@@ -67,9 +68,9 @@ function useTokenText() {
   };
   const sample = (key: string) => {
     if (t.has(`tokenSamples.${key}`)) return t(`tokenSamples.${key}`);
-    if (key.endsWith("value") || key.endsWith("amount")) return new Intl.NumberFormat(locale).format(1250);
+    if (key.endsWith("value") || key.endsWith("amount")) return new Intl.NumberFormat(intlLocale(locale)).format(1250);
     if (key.endsWith("dueDate"))
-      return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" }).format(new Date(2026, 11, 15));
+      return new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "long" }).format(new Date(2026, 11, 15));
     if (key === "invoice_invoiceNumber") return "INV-0042";
     if (key === "contact_phone") return "+992 90 123 45 67";
     return null;
@@ -164,7 +165,7 @@ export function TriggerPanel({
   const statusDef = trigger.entityType === "Deal" ? fields.find((f) => f.key === "Stage") : fields.find((f) => f.key === "Status");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
         <PanelLabel>{t("event")}</PanelLabel>
         <div className="space-y-2.5">
@@ -182,10 +183,10 @@ export function TriggerPanel({
                   })
                 }
                 className={cn(
-                  "flex h-12 w-full items-center gap-3 rounded-xl border px-4 text-left text-sm font-medium transition-colors",
+                  "flex h-9 w-full items-center gap-3 rounded-xl border px-4 text-left text-sm font-medium transition-colors",
                   active
-                    ? "border-accent-primary/40 bg-accent-primary/15 text-accent-text"
-                    : "border-border-subtle bg-background/40 text-text-primary hover:bg-surface-elevated"
+                    ? "border-accent-primary/40 bg-selected text-accent-text"
+                    : "border-border-subtle bg-surface text-text-primary hover:bg-surface-elevated"
                 )}
               >
                 <Zap className="size-4 shrink-0" />
@@ -402,7 +403,7 @@ export function ConditionsPanel({
       <button
         type="button"
         onClick={() => onChange({ conditions: [...state.conditions, { field: "", operator: "Equals", value: "" }] })}
-        className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border-subtle text-sm font-medium text-text-secondary hover:text-text-primary"
+        className="flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border-subtle text-sm font-medium text-text-secondary hover:text-text-primary"
       >
         <Plus className="size-4" />
         {t("addCondition")}

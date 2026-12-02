@@ -87,7 +87,7 @@ describe("permission-driven UI", () => {
   it("the sidebar drops a module the role map allows but the permission set does not", () => {
     const keys = new Set(["dashboard.read", "contacts.read", "communications.read", "tasks.read", "calendar.read"]);
     const labels = filterNavEntries(navEntries, "Manager", (k) => keys.has(k)).flatMap((e) =>
-      e.kind === "link" ? [e.item.labelKey] : e.group.items.map((i) => i.labelKey)
+      e.kind === "link" ? [e.item.labelKey] : e.kind === "group" ? e.group.items.map((i) => i.labelKey) : []
     );
 
     expect(labels).toContain("contacts");

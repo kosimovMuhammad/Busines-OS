@@ -17,6 +17,7 @@ import { ContractFormSheet } from "./contract-form-sheet";
 import { DeleteContractDialog } from "./delete-contract-dialog";
 import { SignContractDialog } from "./sign-contract-dialog";
 import type { Contract } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 export function ContractDetailContent({ id }: { id: string }) {
   const t = useTranslations("pages.contracts");
@@ -32,8 +33,8 @@ export function ContractDetailContent({ id }: { id: string }) {
   const [signOpen, setSignOpen] = useState(false);
   const [deletingContract, setDeletingContract] = useState<Contract | null>(null);
 
-  const dateFormatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
-  const dateTimeFormatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const dateFormatter = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });
+  const dateTimeFormatter = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" });
 
   if (isLoading || !contract) {
     return (
@@ -63,7 +64,7 @@ export function ContractDetailContent({ id }: { id: string }) {
         </div>
       )}
 
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border-subtle bg-surface p-5">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-[10px] border border-border-subtle bg-surface p-5">
         <div className="flex items-center gap-4">
           <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-text-tertiary">
             <FileSignature className="size-6" />
@@ -149,7 +150,7 @@ export function ContractDetailContent({ id }: { id: string }) {
             <button
               type="button"
               onClick={() => setDeletingContract(contract)}
-              className="flex size-8 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger/10 hover:text-danger"
+              className="flex size-8 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger-bg hover:text-danger"
               aria-label={t("delete")}
             >
               <Trash2 className="size-4" />
@@ -159,14 +160,14 @@ export function ContractDetailContent({ id }: { id: string }) {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4">
-          <p className="text-xs font-medium text-text-tertiary uppercase">{t("form.effectiveDate")}</p>
+        <div className="rounded-[10px] border border-border-subtle bg-surface p-4">
+          <p className="text-[12px] font-medium text-text-secondary">{t("form.effectiveDate")}</p>
           <p className="mt-1 text-lg font-semibold text-text-primary">
             {contract.effectiveDate ? dateFormatter.format(new Date(contract.effectiveDate)) : "—"}
           </p>
         </div>
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4">
-          <p className="text-xs font-medium text-text-tertiary uppercase">{t("form.expiryDate")}</p>
+        <div className="rounded-[10px] border border-border-subtle bg-surface p-4">
+          <p className="text-[12px] font-medium text-text-secondary">{t("form.expiryDate")}</p>
           <p className="mt-1 text-lg font-semibold text-text-primary">
             {contract.expiryDate ? dateFormatter.format(new Date(contract.expiryDate)) : "—"}
           </p>
@@ -174,7 +175,7 @@ export function ContractDetailContent({ id }: { id: string }) {
       </div>
 
       {contract.status === "Signed" && (
-        <div className="rounded-2xl border border-success/30 bg-success/5 p-4">
+        <div className="rounded-[10px] border border-success/30 bg-success/5 p-4">
           <p className="text-xs font-medium text-success uppercase">{t("signedBanner")}</p>
           <p className="mt-1 text-sm text-text-primary">
             {t("signedBy", {
@@ -188,8 +189,8 @@ export function ContractDetailContent({ id }: { id: string }) {
         </div>
       )}
 
-      <div className="rounded-2xl border border-border-subtle bg-surface p-5">
-        <p className="mb-2 text-xs font-medium text-text-tertiary uppercase">{t("form.content")}</p>
+      <div className="rounded-[10px] border border-border-subtle bg-surface p-5">
+        <p className="mb-2 text-[12px] font-medium text-text-secondary">{t("form.content")}</p>
         {contract.content ? (
           <pre className="max-h-[32rem] overflow-y-auto font-sans text-sm whitespace-pre-wrap text-text-secondary">
             {contract.content}

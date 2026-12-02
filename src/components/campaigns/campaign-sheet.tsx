@@ -31,7 +31,7 @@ import { useGetClientCompaniesQuery } from "@/lib/api/clientCompanies.api";
 import type { CampaignAudience, CampaignChannel } from "@/types/api";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export const CHANNELS: { id: CampaignChannel; icon: typeof Send }[] = [
   { id: "Sms", icon: MessageSquareText },
@@ -75,6 +75,15 @@ function Field({
 }
 
 /** New campaign: channel, who gets it (with a live count of who can be reached), the text, then send. */
+function StepLabel({ n, label }: { n: number; label: string }) {
+  return (
+    <p className="flex items-center gap-2 border-b border-border-soft pb-1.5 text-[12px] font-medium text-text-secondary">
+      <span className="flex size-5 items-center justify-center rounded-full bg-selected text-[11px] font-semibold text-selected-ink">{n}</span>
+      {label}
+    </p>
+  );
+}
+
 export function CampaignSheet({
   open,
   onOpenChange,
@@ -192,11 +201,14 @@ export function CampaignSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex flex-col gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg">
-        <SheetHeader>
+      <SheetContent side="center" className="flex flex-col gap-0 w-full sm:max-w-3xl">
+        <SheetHeader className="border-b border-border-subtle">
           <SheetTitle>{t("title")}</SheetTitle>
         </SheetHeader>
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
+        {/* design E21b: the steps on the left, the message as the client will see it on the right */}
+        <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4">
+          <StepLabel n={1} label={t("steps.channel")} />
           <Field label={t("name")} hint={t("nameHint")}>
             <input
               aria-label={t("name")}
@@ -225,10 +237,10 @@ export function CampaignSheet({
                   aria-checked={channel === id}
                   onClick={() => setChannel(id)}
                   className={cn(
-                    "flex flex-col items-center gap-1 rounded-xl border px-2 py-2.5 text-xs transition-colors",
+                    "flex flex-col items-center gap-1 rounded-md border px-2 py-2 text-[12px] transition-colors",
                     channel === id
-                      ? "border-accent-primary bg-accent-primary/10 text-text-primary"
-                      : "border-border-subtle text-text-secondary hover:bg-surface-elevated",
+                      ? "border-acc-300 bg-selected text-selected-ink"
+                      : "border-border-subtle text-text-secondary hover:bg-fill",
                   )}
                 >
                   <Icon className="size-4" />
@@ -241,7 +253,8 @@ export function CampaignSheet({
             </p>
           </div>
 
-          <fieldset className="space-y-3 rounded-xl border border-border-subtle p-3">
+          <StepLabel n={2} label={t("steps.audience")} />
+          <fieldset className="space-y-3 rounded-[10px] border border-border-subtle p-3">
             <legend className="px-1 text-xs font-medium text-text-secondary">
               {t("audience")}
             </legend>
@@ -310,7 +323,7 @@ export function CampaignSheet({
               </>
             )}
             <div
-              className="flex items-center gap-2 rounded-lg bg-surface-elevated px-3 py-2 text-sm"
+              className="flex items-center gap-2 rounded-md bg-fill px-3 py-2 text-[13px]"
               aria-live="polite"
             >
               {previewing ? (
@@ -346,6 +359,7 @@ export function CampaignSheet({
             )}
           </fieldset>
 
+          <StepLabel n={3} label={t("steps.message")} />
           {channel === "Email" && (
             <Field label={t("subject")}>
               <input
@@ -387,19 +401,24 @@ export function CampaignSheet({
                   key={p}
                   type="button"
                   onClick={() => insert(p)}
-                  className="rounded-md border border-border-subtle px-2 py-0.5 text-[11px] text-text-secondary hover:bg-surface-elevated"
+                  className="rounded-md border border-border-subtle px-2 py-0.5 text-[11px] text-text-secondary hover:bg-fill"
                 >
                   + {t(`placeholders.${p.split(".")[1]}`)}
                 </button>
               ))}
             </div>
-            {example && text.includes("{{") && (
-              <p className="rounded-lg bg-surface-elevated px-3 py-2 text-xs text-text-secondary">
-                <span className="text-text-tertiary">{t("example")}: </span>
-                {example}
-              </p>
-            )}
           </div>
+        </div>
+        <aside className="border-t border-border-subtle bg-fill/60 p-4 lg:border-t-0 lg:border-l">
+          <p className="text-[11px] text-text-tertiary">
+            {t("previewTitle")}
+            {sample ? ` · ${sample}` : ""}
+          </p>
+          <div className="mt-3 rounded-[10px] rounded-tl-sm border border-border-subtle bg-surface px-3 py-2 text-[13px] whitespace-pre-wrap text-text-primary">
+            {channel === "Email" && subject.trim() && <p className="mb-1 font-semibold">{subject}</p>}
+            {(example ?? text).trim() || <span className="text-text-tertiary">{t("previewEmpty")}</span>}
+          </div>
+        </aside>
         </div>
 
         <div className="space-y-2 border-t border-border-subtle p-4">

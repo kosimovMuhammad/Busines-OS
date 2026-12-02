@@ -1,10 +1,10 @@
 "use client";
 
+import { useOpenOnNew } from "@/lib/hooks/useOpenOnNew";
 import { useState, type ReactNode } from "react";
-import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Banknote, CalendarDays, CircleAlert, CircleCheck, Clock, FileText, Plus, type LucideIcon } from "lucide-react";
+import { Plus, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/layout/page-header";
@@ -12,27 +12,19 @@ import { PermissionGuard } from "@/components/guards/permission-guard";
 import { AddPaymentSheet } from "@/components/invoices/add-payment-sheet";
 import { DeleteInvoiceDialog } from "@/components/invoices/delete-invoice-dialog";
 import { ShipDialog } from "@/components/invoices/invoice-shipping";
-import { DeleteExpenseDialog } from "@/components/inventory/delete-expense-dialog";
 import { useGetInvoiceQuery, useGetInvoiceSummaryQuery, useUpdateInvoiceStatusMutation } from "@/lib/api/invoices.api";
-import { useGetExpenseSummaryQuery, useGetExpensesQuery } from "@/lib/api/expenses.api";
 import { useRemindInvoiceMutation } from "@/lib/api/analytics.api";
-import { useCan } from "@/lib/hooks/usePermissions";
 import { cn } from "@/lib/utils";
-import type { Expense, Invoice } from "@/types/api";
-import { BASE_CURRENCY, cardClass, isoDay, useMoney } from "./finance-ui";
-import { ExpensesDonut, RevenueChart } from "./finance-charts";
+import type { Invoice } from "@/types/api";
+import { BASE_CURRENCY, useMoney } from "./finance-ui";
 import { InvoicesPanel } from "./invoices-panel";
-import { ExpensesPanel } from "./expenses-panel";
 import { InvoiceDialog } from "./invoice-dialog";
-import { ExpenseDialog } from "./expense-dialog";
 import { InvoiceSheet } from "./invoice-sheet";
 import type { InvoiceActions } from "./invoice-menu";
-
-type Tab = "invoices" | "expenses";
+import { intlLocale } from "@/lib/chat/format";
 
 function Kpi({
   label,
-  icon: Icon,
   value,
   currency,
   loading,
@@ -40,7 +32,8 @@ function Kpi({
   children,
 }: {
   label: string;
-  icon: LucideIcon;
+  /** kept for callers; the Nexus OS strip shows no icon */
+  icon?: LucideIcon;
   value: string;
   currency: string;
   loading: boolean;
@@ -48,21 +41,17 @@ function Kpi({
   children: ReactNode;
 }) {
   return (
-    <div className={cn(cardClass, "flex min-h-36 flex-col p-5")}>
-      <div className="flex items-start justify-between gap-3">
-        <span className="pt-2 text-xs text-text-secondary">{label}</span>
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-primary/10 text-accent-text">
-          <Icon className="size-4" />
-        </span>
-      </div>
+    // one cell of the summary strip (cells are split by 1px lines, see the wrapper)
+    <div className="flex min-w-0 flex-col p-4">
+      <span className="truncate text-[12px] text-text-secondary">{label}</span>
       {loading ? (
-        <Skeleton className="mt-3 h-9 w-3/4" />
+        <Skeleton className="mt-1.5 h-6 w-3/4" />
       ) : (
-        <p className={cn("mt-2 text-[1.9rem] leading-tight font-semibold tabular-nums", tone === "danger" ? "text-danger" : "text-text-primary")}>
-          {value} <span className="text-[11px] font-normal text-text-tertiary">{currency}</span>
+        <p className={cn("mt-1 truncate text-[20px] leading-7 font-semibold tracking-[-0.01em] tabular-nums", tone === "danger" ? "text-danger" : "text-text-primary")}>
+          {value} {currency && <span className="text-[12px] font-normal text-text-secondary">{currency}</span>}
         </p>
       )}
-      <p className="mt-auto flex items-center gap-1.5 pt-3 text-[11px] text-text-secondary">{children}</p>
+      <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-text-secondary [&_svg]:hidden">{children}</p>
     </div>
   );
 }
@@ -75,43 +64,23 @@ function ShipFor({ invoiceId, onClose }: { invoiceId: string | null; onClose: ()
 }
 
 /**
- * Finance: money owed, late, received and spent this month; paid money per month and spending by category;
- * then invoices and expenses in two tabs. Everything that changes data opens a dialog owned here.
+ * Design G1, "Invoices": four totals in one strip, then the list with status tabs.
+ * Spending lives on its own page (/expenses); every dialog that changes an invoice is owned here.
  */
 export function FinanceContent() {
   const t = useTranslations("pages.finance");
+  const tNav = useTranslations("nav");
   const locale = useLocale();
   const money = useMoney(locale);
-  const params = useSearchParams();
-  const canExpenses = useCan("expenses", "read");
-  const [tab, setTab] = useState<Tab>(params?.get("tab") === "expenses" ? "expenses" : "invoices");
-  const activeTab: Tab = canExpenses ? tab : "invoices";
-
-  const [months, setMonths] = useState(6);
-  const summary = useGetInvoiceSummaryQuery({ months, currency: BASE_CURRENCY });
-
-  const now = new Date();
-  const monthFrom = isoDay(new Date(now.getFullYear(), now.getMonth(), 1));
-  const monthTo = isoDay(new Date(now.getFullYear(), now.getMonth() + 1, 0));
-  const monthLabel = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(now);
-  const spent = useGetExpenseSummaryQuery(
-    { from: `${monthFrom}T00:00:00`, to: `${monthTo}T23:59:59`, currency: BASE_CURRENCY },
-    { skip: !canExpenses }
-  );
-  const expenseCount = useGetExpensesQuery({ page: 1, limit: 1 }, { skip: !canExpenses });
-
-  // categories in use first (their order fixes the colours), then the suggested ones not used yet
-  const suggested = t.raw("expenseForm.suggested") as string[];
-  const used = spent.data?.categories ?? [];
-  const formCategories = Array.from(new Set([...used, ...suggested]));
+  const summary = useGetInvoiceSummaryQuery({ months: 1, currency: BASE_CURRENCY });
+  const monthName = new Intl.DateTimeFormat(intlLocale(locale), { month: "long" }).format(new Date());
 
   const [invoiceDialog, setInvoiceDialog] = useState<{ open: boolean; invoice: Invoice | null }>({ open: false, invoice: null });
+  useOpenOnNew(() => setInvoiceDialog({ open: true, invoice: null }));
   const [sheetId, setSheetId] = useState<string | null>(null);
   const [payFor, setPayFor] = useState<string | null>(null);
   const [shipFor, setShipFor] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Invoice | null>(null);
-  const [expenseDialog, setExpenseDialog] = useState<{ open: boolean; expense: Expense | null }>({ open: false, expense: null });
-  const [deletingExpense, setDeletingExpense] = useState<Expense | null>(null);
 
   const [updateStatus] = useUpdateInvoiceStatusMutation();
   const [remind] = useRemindInvoiceMutation();
@@ -138,101 +107,39 @@ export function FinanceContent() {
 
   const s = summary.data;
   const cur = s?.currency ?? BASE_CURRENCY;
+  const drafts = s?.countByStatus.Draft ?? 0;
+  const paidCount = s?.countByStatus.Paid ?? 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
-        title={t("title")}
-        subtitle={t("subtitle")}
+        title={tNav("invoicing")}
         actions={
-          <>
-            <PermissionGuard module="expenses" action="create">
-              <Button type="button" variant="outline" onClick={() => setExpenseDialog({ open: true, expense: null })}>
-                <Plus className="size-4" />
-                {t("addExpense")}
-              </Button>
-            </PermissionGuard>
-            <PermissionGuard module="invoices" action="create">
-              <Button type="button" onClick={() => setInvoiceDialog({ open: true, invoice: null })}>
-                <Plus className="size-4" />
-                {t("newInvoice")}
-              </Button>
-            </PermissionGuard>
-          </>
+          <PermissionGuard module="invoices" action="create">
+            <Button type="button" onClick={() => setInvoiceDialog({ open: true, invoice: null })}>
+              <Plus className="size-4" />
+              {t("newInvoice")}
+            </Button>
+          </PermissionGuard>
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label={t("kpi.outstanding")} icon={Clock} loading={summary.isLoading} value={money(s?.outstandingAmount ?? 0)} currency={cur}>
-          {t("kpi.outstandingNote", { count: s?.outstandingCount ?? 0 })}
+      <div className="grid grid-cols-2 overflow-hidden rounded-[10px] border border-border-subtle bg-surface xl:grid-cols-4 [&>*:nth-child(2)]:border-l [&>*:nth-child(4)]:border-l [&>*:nth-child(n+3)]:max-xl:border-t xl:[&>*:nth-child(3)]:border-l [&>*]:border-border-subtle">
+        <Kpi label={t("kpi.paidMonth", { month: monthName })} loading={summary.isLoading} value={money(s?.paidThisMonth ?? 0)} currency={cur}>
+          {t("kpi.invoices", { count: paidCount })}
         </Kpi>
-        <Kpi label={t("kpi.overdue")} icon={CircleAlert} tone="danger" loading={summary.isLoading} value={money(s?.overdueAmount ?? 0)} currency={cur}>
-          <CircleAlert className="size-3.5" />
-          {t("kpi.overdueNote", { count: s?.overdueCount ?? 0 })}
+        <Kpi label={t("kpi.sent")} loading={summary.isLoading} value={money(s?.outstandingAmount ?? 0)} currency={cur}>
+          {t("kpi.invoices", { count: s?.outstandingCount ?? 0 })}
         </Kpi>
-        <Kpi label={t("kpi.paid")} icon={CircleCheck} loading={summary.isLoading} value={money(s?.paidThisMonth ?? 0)} currency={cur}>
-          <CircleCheck className="size-3.5" />
-          {t("kpi.paidNote")}
+        <Kpi label={t("kpi.overdue")} tone={(s?.overdueAmount ?? 0) > 0 ? "danger" : undefined} loading={summary.isLoading} value={money(s?.overdueAmount ?? 0)} currency={cur}>
+          <span className={cn((s?.overdueCount ?? 0) > 0 && "text-danger")}>{t("kpi.invoices", { count: s?.overdueCount ?? 0 })}</span>
         </Kpi>
-        {canExpenses && (
-          <Kpi label={t("kpi.spent")} icon={Banknote} loading={spent.isLoading} value={money(spent.data?.total ?? 0)} currency={spent.data?.currency ?? cur}>
-            {t("kpi.spentNote")}
-          </Kpi>
-        )}
+        <Kpi label={t("kpi.drafts")} loading={summary.isLoading} value={String(drafts)} currency="">
+          {t("kpi.draftsNote")}
+        </Kpi>
       </div>
 
-      <div className={cn("grid gap-4", canExpenses && "lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]")}>
-        <RevenueChart summary={s} loading={summary.isLoading} months={months} onMonthsChange={setMonths} />
-        {canExpenses && <ExpensesDonut summary={spent.data} loading={spent.isLoading} />}
-      </div>
-
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border-subtle">
-        <div className="flex gap-6" role="tablist" aria-label={t("title")}>
-          {(
-            [
-              { key: "invoices", icon: FileText, label: t("tabs.invoices"), count: s?.totalCount },
-              ...(canExpenses ? [{ key: "expenses", icon: Banknote, label: t("tabs.expenses"), count: expenseCount.data?.total }] : []),
-            ] as { key: Tab; icon: LucideIcon; label: string; count?: number }[]
-          ).map((item) => {
-            const active = activeTab === item.key;
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTab(item.key)}
-                className={cn(
-                  "-mb-px inline-flex items-center gap-2 border-b-2 px-1 pb-3 text-sm transition-colors",
-                  active ? "border-accent-primary font-semibold text-text-primary" : "border-transparent text-text-secondary hover:text-text-primary"
-                )}
-              >
-                <Icon className={cn("size-4", active && "text-accent-text")} />
-                {item.label}
-                {item.count != null && (
-                  <span className="rounded-md bg-surface-elevated px-1.5 py-0.5 text-[10px] text-text-secondary tabular-nums">{item.count}</span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-        <span className="mb-3 inline-flex items-center gap-1.5 text-xs text-text-secondary">
-          <CalendarDays className="size-3.5" />
-          {monthLabel}
-        </span>
-      </div>
-
-      {activeTab === "invoices" ? (
-        <InvoicesPanel summary={s} actions={actions} />
-      ) : (
-        <ExpensesPanel
-          categories={used}
-          colorOrder={used}
-          onEdit={(e) => setExpenseDialog({ open: true, expense: e })}
-          onDelete={setDeletingExpense}
-        />
-      )}
+      <InvoicesPanel summary={s} actions={actions} />
 
       <InvoiceDialog open={invoiceDialog.open} invoice={invoiceDialog.invoice} onOpenChange={(open) => setInvoiceDialog((d) => ({ ...d, open }))} />
       <InvoiceSheet invoiceId={sheetId} onOpenChange={(open) => !open && setSheetId(null)} actions={actions} />
@@ -245,13 +152,6 @@ export function FinanceContent() {
           if (deleting && deleting.id === sheetId) setSheetId(null);
         }}
       />
-      <ExpenseDialog
-        open={expenseDialog.open}
-        expense={expenseDialog.expense}
-        categories={formCategories}
-        onOpenChange={(open) => setExpenseDialog((d) => ({ ...d, open }))}
-      />
-      <DeleteExpenseDialog expense={deletingExpense} onOpenChange={(open) => !open && setDeletingExpense(null)} />
     </div>
   );
 }

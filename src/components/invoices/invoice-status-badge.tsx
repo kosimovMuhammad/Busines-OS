@@ -3,11 +3,11 @@ import { cn } from "@/lib/utils";
 import type { InvoiceStatus } from "@/types/enums";
 
 const STATUS_CLASSES: Record<InvoiceStatus, string> = {
-  Draft: "bg-surface-elevated text-text-secondary",
-  Sent: "bg-[color-mix(in_oklab,var(--fin-cat-2)_12%,transparent)] text-[color:var(--fin-cat-2)]",
-  Paid: "bg-success/10 text-success",
-  Overdue: "bg-danger/10 text-danger",
-  Cancelled: "bg-surface-elevated text-text-tertiary",
+  Draft: "bg-fill text-text-secondary",
+  Sent: "bg-info-bg text-info",
+  Paid: "bg-success-bg text-success",
+  Overdue: "bg-danger-bg text-danger",
+  Cancelled: "border border-border-strong text-text-secondary",
 };
 
 /** A status pill: a dot plus the word, so the state never rests on colour alone. */
@@ -17,7 +17,7 @@ export function InvoiceStatusBadge({ status, className }: { status: InvoiceStatu
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium whitespace-nowrap",
+        "inline-flex h-5 items-center gap-1.5 rounded-full px-2 text-[11px] font-medium whitespace-nowrap",
         STATUS_CLASSES[status],
         className
       )}

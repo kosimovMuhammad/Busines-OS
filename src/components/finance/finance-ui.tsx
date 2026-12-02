@@ -2,22 +2,23 @@
 
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { intlLocale } from "@/lib/chat/format";
 
 export const CURRENCIES = ["TJS", "USD", "EUR", "RUB"];
 export const BASE_CURRENCY = "TJS";
 
 /** Inputs of the finance dialogs: one height and shape, like the deal dialog. */
 export const inputClass =
-  "h-11 w-full rounded-xl border border-border-subtle bg-surface px-4 text-sm text-text-primary placeholder:text-text-tertiary focus:border-[#c8a165] focus:ring-2 focus:ring-[#c8a165]/30 focus:outline-none";
-export const triggerClass = "h-11 w-full rounded-xl border-border-subtle bg-surface px-4";
+  "h-9 w-full rounded-md border border-border-strong bg-surface px-2.5 text-sm text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-2 focus:ring-ring focus:outline-none";
+export const triggerClass = "h-9 w-full rounded-xl border-border-subtle bg-surface px-4";
 export const labelClass = "text-sm font-medium text-text-primary";
 /** Filter controls above a table: small pills. */
-export const pillTriggerClass = "h-9 w-auto gap-1.5 rounded-full border-border-subtle bg-surface px-3.5 text-xs shadow-[0_1px_2px_rgba(60,30,20,0.05)]";
-export const cardClass = "rounded-2xl bg-surface shadow-[0_1px_2px_rgba(60,30,20,0.06),0_4px_14px_rgba(60,30,20,0.05)] ring-1 ring-border-subtle/60";
+export const pillTriggerClass = "h-9 w-auto gap-1.5 rounded-full border-border-subtle bg-surface px-3.5 text-xs";
+export const cardClass = "rounded-[10px] bg-surface border border-border-subtle ring-0";
 
 /** 94 300,00 - money with two decimals, the currency shown apart. */
 export function useMoney(locale: string) {
-  const f = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const f = new Intl.NumberFormat(intlLocale(locale), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return (v: number) => f.format(Number.isFinite(v) ? v : 0);
 }
 

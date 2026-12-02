@@ -11,6 +11,7 @@ import { PermissionGuard } from "@/components/guards/permission-guard";
 import { useGetBranchesQuery } from "@/lib/api/branches.api";
 import { useShipInvoiceMutation } from "@/lib/api/invoices.api";
 import type { InvoiceDetail } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 const NONE = "__none__";
 
@@ -26,11 +27,11 @@ export function InvoiceShipping({ invoice }: { invoice: InvoiceDetail }) {
 
   if (invoice.shippedAt) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-success/30 bg-success/5 px-4 py-3 text-sm">
+      <div className="flex items-center gap-3 rounded-[10px] border border-success/30 bg-success/5 px-4 py-3 text-sm">
         <PackageCheck className="size-5 shrink-0 text-success" />
         <span className="text-text-primary">
           {t("shipped", {
-            date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(invoice.shippedAt)),
+            date: new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" }).format(new Date(invoice.shippedAt)),
             from: invoice.shippedFromBranchName ?? t("companyStock"),
           })}
         </span>
@@ -41,7 +42,7 @@ export function InvoiceShipping({ invoice }: { invoice: InvoiceDetail }) {
 
   return (
     <PermissionGuard module="invoices" action="update">
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border-subtle bg-surface px-4 py-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-[10px] border border-border-subtle bg-surface px-4 py-3">
         <Truck className="size-5 shrink-0 text-text-tertiary" />
         <p className="min-w-0 flex-1 text-sm text-text-secondary">{t("notShipped", { count: goods.length })}</p>
         <Button type="button" size="sm" onClick={() => setOpen(true)}>
@@ -82,7 +83,7 @@ export function ShipDialog({ invoice, open, onOpenChange }: { invoice: InvoiceDe
         <div className="space-y-3">
           {(branches?.length ?? 0) > 0 && (
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-text-tertiary uppercase">{t("warehouse")}</label>
+              <label className="text-[12px] font-medium text-text-secondary">{t("warehouse")}</label>
               <Select value={branchId || NONE} onValueChange={(v) => setBranchId(v === NONE || !v ? "" : v)}>
                 <SelectTrigger className="w-full" aria-label={t("warehouse")}>
                   <SelectValue>{(v: string) => (v === NONE || !v ? t("companyStock") : (branches?.find((b) => b.id === v)?.name ?? ""))}</SelectValue>

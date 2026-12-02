@@ -25,7 +25,7 @@ import { useCreateExpenseMutation, useUpdateExpenseMutation } from "@/lib/api/ex
 import type { Expense } from "@/types/api";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 const NONE = "__none__";
 
@@ -98,14 +98,14 @@ export function ExpenseFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent>
+      <SheetContent side="center">
         <SheetHeader>
           <SheetTitle>{isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>
 
         <div className="flex flex-col gap-4 overflow-y-auto px-4">
           <div className="space-y-1.5">
-            <label htmlFor="expense-description" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="expense-description" className="text-[12px] font-medium text-text-secondary">
               {t("description")}
             </label>
             <input
@@ -118,7 +118,7 @@ export function ExpenseFormSheet({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="expense-amount" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="expense-amount" className="text-[12px] font-medium text-text-secondary">
                 {t("amount")}
               </label>
               <input
@@ -130,7 +130,7 @@ export function ExpenseFormSheet({
               />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="expense-currency" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="expense-currency" className="text-[12px] font-medium text-text-secondary">
                 {t("currency")}
               </label>
               <input
@@ -143,7 +143,7 @@ export function ExpenseFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="expense-category" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="expense-category" className="text-[12px] font-medium text-text-secondary">
               {t("category")}
             </label>
             <input
@@ -156,7 +156,7 @@ export function ExpenseFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="expense-date" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="expense-date" className="text-[12px] font-medium text-text-secondary">
               {t("date")}
             </label>
             <input
@@ -169,7 +169,7 @@ export function ExpenseFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-text-tertiary uppercase">{t("paidBy")}</label>
+            <label className="text-[12px] font-medium text-text-secondary">{t("paidBy")}</label>
             <Select value={paidById || NONE} onValueChange={(value) => setPaidById(value === NONE || !value ? "" : value)}>
               <SelectTrigger className="w-full">
                 <SelectValue>
@@ -191,7 +191,7 @@ export function ExpenseFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-text-tertiary uppercase">{t("branch")}</label>
+            <label className="text-[12px] font-medium text-text-secondary">{t("branch")}</label>
             <Select
               value={branchId || NONE}
               onValueChange={(value) => setBranchId(value === NONE || !value ? "" : value)}

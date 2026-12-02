@@ -21,11 +21,11 @@ export function TelegramAccountsPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between rounded-2xl border border-border-subtle bg-surface p-4">
+      <div className="flex items-center justify-between rounded-[10px] border border-border-subtle bg-surface p-4">
         <div className="flex items-center gap-3">
           <div
             className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
-              connected ? "bg-success/10 text-success" : "bg-surface-elevated text-text-tertiary"
+              connected ? "bg-success-bg text-success" : "bg-surface-elevated text-text-tertiary"
             }`}
           >
             <Send className="size-4" />
@@ -54,7 +54,7 @@ export function TelegramAccountsPanel() {
           {accounts.map((account) => (
             <li
               key={account.id}
-              className="flex items-center justify-between rounded-2xl border border-border-subtle bg-surface p-4"
+              className="flex items-center justify-between rounded-[10px] border border-border-subtle bg-surface p-4"
             >
               <div>
                 <p className="text-sm font-medium text-text-primary">

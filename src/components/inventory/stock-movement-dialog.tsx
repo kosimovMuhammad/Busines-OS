@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils";
 import { STOCK_IN_REASONS, STOCK_OUT_REASONS, useStockReason } from "./stock-reasons";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 const NONE = "__none__";
 
@@ -100,7 +100,7 @@ export function StockMovementDialog({
 
         <div className="flex flex-col gap-3">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-text-tertiary uppercase">{t("product")}</label>
+            <label className="text-[12px] font-medium text-text-secondary">{t("product")}</label>
             <Select
               value={productId || NONE}
               onValueChange={(value) => setProductId(value === NONE || !value ? "" : value)}
@@ -125,7 +125,7 @@ export function StockMovementDialog({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-text-tertiary uppercase">{t("branch")}</label>
+            <label className="text-[12px] font-medium text-text-secondary">{t("branch")}</label>
             <Select
               value={branchId || NONE}
               onValueChange={(value) => setBranchId(value === NONE || !value ? "" : value)}
@@ -151,7 +151,7 @@ export function StockMovementDialog({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="stock-quantity" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="stock-quantity" className="text-[12px] font-medium text-text-secondary">
               {t("quantity")}
             </label>
             <input
@@ -164,7 +164,7 @@ export function StockMovementDialog({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="stock-reason" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="stock-reason" className="text-[12px] font-medium text-text-secondary">
               {t("reason")}
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -193,7 +193,7 @@ export function StockMovementDialog({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="stock-reference" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="stock-reference" className="text-[12px] font-medium text-text-secondary">
               {t("reference")}
             </label>
             <input

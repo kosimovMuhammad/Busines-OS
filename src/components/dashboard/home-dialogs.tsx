@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import type { DashboardHome, DashboardMeeting } from "@/types/api";
 import { formatMoney } from "./home-ui";
 import { useForecastStory } from "./home-widgets";
+import { intlLocale } from "@/lib/chat/format";
 
 export function MeetingDialog({
   meeting,
@@ -20,8 +21,8 @@ export function MeetingDialog({
 }) {
   const t = useTranslations("pages.dashboard.home.meetingDialog");
   const locale = useLocale();
-  const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone });
-  const day = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone });
+  const time = new Intl.DateTimeFormat(intlLocale(locale), { hour: "2-digit", minute: "2-digit", timeZone });
+  const day = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "long", timeZone });
   const rows = meeting
     ? [
         { label: t("title"), value: meeting.title },
@@ -37,17 +38,17 @@ export function MeetingDialog({
 
   return (
     <Dialog open={!!meeting} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="rounded-[28px] p-8 sm:max-w-xl">
+      <DialogContent className="rounded-[10px] p-8 sm:max-w-xl">
         {meeting && (
           <>
             <DialogTitle className="text-xl font-medium">{meeting.client ?? meeting.title}</DialogTitle>
-            <DialogDescription className="text-[15px]">
+            <DialogDescription className="text-[13px]">
               {day.format(new Date(meeting.startAt))}
               {meeting.branchName ? ` · ${meeting.branchName}` : ""}
             </DialogDescription>
             <dl className="mt-2">
               {rows.map((r) => (
-                <div key={r.label} className="grid grid-cols-[120px_1fr] gap-3 border-b border-border-subtle py-3.5 text-[15px]">
+                <div key={r.label} className="grid grid-cols-[120px_1fr] gap-3 border-b border-border-subtle py-3.5 text-[13px]">
                   <dt className="text-text-secondary">{r.label}</dt>
                   <dd className="break-words text-text-primary">{r.value}</dd>
                 </div>
@@ -61,7 +62,7 @@ export function MeetingDialog({
               )}
               <Link
                 href="/calendar"
-                className="inline-flex items-center gap-2 rounded-full bg-accent-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+                className="inline-flex items-center gap-2 rounded-full bg-accent-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-accent-hover"
               >
                 {t("calendar")}
                 <ArrowUpRight className="size-4" />
@@ -103,13 +104,13 @@ export function ForecastAiDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="rounded-[28px] p-8 sm:max-w-xl">
+      <DialogContent className="rounded-[10px] p-8 sm:max-w-xl">
         <DialogTitle className="text-xl font-medium">{t("title")}</DialogTitle>
-        <DialogDescription className="text-[15px]">{t("subtitle", { branch: branchLabel })}</DialogDescription>
-        <div className="mt-2 rounded-3xl bg-accent-primary/[0.06] p-6">
+        <DialogDescription className="text-[13px]">{t("subtitle", { branch: branchLabel })}</DialogDescription>
+        <div className="mt-2 rounded-xl bg-accent-primary/[0.06] p-6">
           <span className="text-lg text-accent-primary">✸</span>
-          <p className="mt-2 font-mono text-2xl text-text-primary">{formatMoney(data.forecast.amount, data.currency, locale)}</p>
-          <p className="mt-3 text-[15px] leading-7 text-text-secondary">{story}</p>
+          <p className="mt-2 text-2xl text-text-primary">{formatMoney(data.forecast.amount, data.currency, locale)}</p>
+          <p className="mt-3 text-[13px] leading-7 text-text-secondary">{story}</p>
           {lagging && <p className="mt-3 text-sm text-dash-brown">{tf("lagging", { name: lagging.name, percent: lagging.percent ?? 0 })}</p>}
         </div>
         <form
@@ -124,12 +125,12 @@ export function ForecastAiDialog({
             onChange={(e) => setQuestion(e.target.value)}
             placeholder={t("placeholder")}
             aria-label={t("placeholder")}
-            className="h-12 flex-1 rounded-2xl border-2 border-accent-primary/60 bg-surface-elevated px-4 text-[15px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:outline-none"
+            className="h-9 flex-1 rounded-[10px] border-2 border-accent-primary/60 bg-surface-elevated px-4 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:outline-none"
           />
           <button
             type="submit"
             aria-label={t("send")}
-            className="ai-glow flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent-primary text-white hover:opacity-90"
+            className="flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-accent-primary text-primary-foreground hover:opacity-90"
           >
             <Send className="size-5" />
           </button>

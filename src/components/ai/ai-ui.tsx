@@ -3,6 +3,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { intlLocale } from "@/lib/chat/format";
 
 // Small building blocks shared by the AI Hub screens (cards, labels, chips, buttons, numbers).
 
@@ -10,7 +11,7 @@ export function AiCard({ className, children, glow }: { className?: string; chil
   return (
     <div
       className={cn(
-        "rounded-2xl p-5",
+        "rounded-[10px] p-5",
         glow ? "ai-gradient-border" : "border border-border-subtle bg-surface",
         className
       )}
@@ -22,7 +23,7 @@ export function AiCard({ className, children, glow }: { className?: string; chil
 
 export function AiLabel({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p className={cn("text-xs font-medium tracking-[0.12em] text-text-tertiary uppercase", className)}>{children}</p>
+    <p className={cn("text-[12px] font-medium text-text-secondary", className)}>{children}</p>
   );
 }
 
@@ -39,7 +40,7 @@ export function AiChip({
       className={cn(
         "rounded-full border px-3.5 py-1.5 text-sm transition-colors disabled:opacity-50",
         active
-          ? "border-accent-primary bg-accent-primary/15 font-medium text-text-primary"
+          ? "border-accent-primary bg-selected font-medium text-text-primary"
           : "border-border-subtle text-text-secondary hover:border-border-glow hover:text-text-primary",
         className
       )}
@@ -61,7 +62,7 @@ export function AiPrimaryButton({
       {...props}
       disabled={props.disabled || loading}
       className={cn(
-        "ai-glow inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent-primary px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none",
+        "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none",
         className
       )}
     >
@@ -77,7 +78,7 @@ export function AiOutlineButton({ className, ...props }: ButtonHTMLAttributes<HT
       type="button"
       {...props}
       className={cn(
-        "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border-subtle bg-background/40 px-4 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-elevated disabled:opacity-50",
+        "inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border-strong bg-surface px-2.5 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-elevated disabled:opacity-50",
         className
       )}
     />
@@ -122,7 +123,7 @@ export function AiSegmented<T extends string>({
 export function AiBigNumber({ value, unit, className }: { value: string; unit?: string; className?: string }) {
   return (
     <p className={cn("flex items-baseline gap-2 font-mono font-bold tracking-tight text-text-primary", className)}>
-      <span className="text-4xl sm:text-5xl">{value}</span>
+      <span className="text-2xl">{value}</span>
       {unit && <span className="text-lg font-semibold text-text-tertiary sm:text-xl">{unit}</span>}
     </p>
   );
@@ -152,7 +153,7 @@ export function AiAvatar({ name, badge }: { name: string; badge?: ReactNode }) {
 
 export function AiError({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-danger/30 bg-danger-bg px-4 py-3 text-sm text-danger">
       <span>{children}</span>
       {action}
     </div>
@@ -160,15 +161,15 @@ export function AiError({ children, action }: { children: ReactNode; action?: Re
 }
 
 export const aiInputClass =
-  "h-12 w-full rounded-xl border border-border-subtle bg-background/40 px-4 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "h-9 w-full rounded-md border border-border-strong bg-surface px-2.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 /** "1 240" style grouping for plain numbers. */
 export function groupNumber(value: number, locale: string, maximumFractionDigits = 0) {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits }).format(value);
+  return new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits }).format(value);
 }
 
 export const aiSelectClass =
-  "h-12 w-full appearance-none rounded-xl border border-border-subtle bg-background/40 bg-[length:16px] bg-[right_14px_center] bg-no-repeat px-4 pr-10 text-[15px] font-medium text-text-primary focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "h-9 w-full appearance-none rounded-md border border-border-strong bg-surface bg-[length:16px] bg-[right_14px_center] bg-no-repeat px-4 pr-8 text-[13px] font-medium text-text-primary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 export const aiSelectChevron = {
   backgroundImage:
     "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",

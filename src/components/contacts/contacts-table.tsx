@@ -20,6 +20,7 @@ import { intlLocale } from "@/lib/chat/format";
 import { cn } from "@/lib/utils";
 import { ContactAvatar } from "./contact-avatar";
 import type { Contact } from "@/types/api";
+import { useContactViewPrefs } from "./contacts-view-options";
 
 export type SortDir = "asc" | "desc";
 
@@ -36,12 +37,12 @@ export type ContactColumns = {
 
 export const DEFAULT_CONTACT_COLUMNS: ContactColumns = {
   phone: true,
-  email: true,
-  company: true,
+  // design D1: the company sits under the name and email is one click away, so both start hidden
+  email: false,
+  company: false,
   branch: true,
   owner: true,
-  // tags are edited on the contact itself; the list stays readable without them
-  tags: false,
+  tags: true,
   deals: true,
   activity: true,
 };
@@ -50,11 +51,11 @@ const COL_WIDTH: Record<keyof ContactColumns, string> = {
   phone: "9.5rem",
   email: "minmax(0,1.2fr)",
   company: "minmax(0,1fr)",
-  branch: "minmax(0,0.8fr)",
-  owner: "minmax(0,1fr)",
-  tags: "minmax(0,1fr)",
+  branch: "minmax(6rem,0.8fr)",
+  owner: "minmax(8rem,1fr)",
+  tags: "minmax(9rem,1.2fr)",
   deals: "8.5rem",
-  activity: "minmax(0,0.9fr)",
+  activity: "8.5rem",
 };
 
 export function contactGridTemplate(cols: ContactColumns) {
@@ -66,14 +67,8 @@ export function contactGridTemplate(cols: ContactColumns) {
 const ROW_GRID =
   "grid grid-cols-[1.5rem_minmax(0,1fr)_2.5rem] items-center gap-x-3 lg:[grid-template-columns:var(--cols)]";
 
-const OWNER_TINTS = [
-  "bg-indigo-500/25 text-indigo-300",
-  "bg-emerald-500/25 text-emerald-300",
-  "bg-amber-500/25 text-amber-300",
-  "bg-rose-500/25 text-rose-300",
-  "bg-sky-500/25 text-sky-300",
-  "bg-fuchsia-500/25 text-fuchsia-300",
-];
+// Nexus OS: initials on a neutral chip, the same for everyone
+const OWNER_TINTS = ["border border-border-subtle bg-fill text-text-secondary"];
 
 const ownerTint = (name: string) => {
   let h = 0;
@@ -101,7 +96,7 @@ const money = (n: number, locale: string) =>
 function relativeTime(iso: string, locale: string, now: number): string {
   const loc = intlLocale(locale);
   const diffMin = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60_000));
-  const rtf = new Intl.RelativeTimeFormat(loc, { numeric: "auto", style: "narrow" });
+  const rtf = new Intl.RelativeTimeFormat(loc, { numeric: "auto", style: "short" });
   if (diffMin < 1) return rtf.format(0, "minute");
   if (diffMin < 60) return rtf.format(-diffMin, "minute");
   if (diffMin < 60 * 24) return rtf.format(-Math.floor(diffMin / 60), "hour");
@@ -141,7 +136,8 @@ export function ContactsTable({
 }) {
   const t = useTranslations("pages.contacts");
   const locale = useLocale();
-  const columns = DEFAULT_CONTACT_COLUMNS;
+  const [{ columns, density }] = useContactViewPrefs();
+  const rowH = density === "compact" ? "h-8" : "h-[42px]";
   const activityOf = useContactActivity();
   const canUpdate = useCan("contacts", "update");
   const canDelete = useCan("contacts", "delete");
@@ -155,11 +151,11 @@ export function ContactsTable({
   const someSelected = !allSelected && contacts.some((c) => selectedIds.has(c.id));
   const style = { "--cols": contactGridTemplate(columns) } as React.CSSProperties;
   const SortIcon = sortDir === "asc" ? ArrowUp : ArrowDown;
-  const head = "hidden text-[12px] font-medium text-text-tertiary lg:block";
+  const head = "hidden text-[12px] font-medium text-text-secondary lg:block";
 
   return (
-    <div className="overflow-hidden border-y border-border-subtle" style={style}>
-      <div className={cn(ROW_GRID, "h-10 border-b border-border-subtle px-3")}>
+    <div className="overflow-hidden rounded-[10px] border border-border-subtle bg-surface" style={style}>
+      <div className={cn(ROW_GRID, "h-9 border-b border-border-subtle bg-surface px-3")}>
         <Checkbox
           checked={allSelected}
           indeterminate={someSelected}
@@ -170,7 +166,7 @@ export function ContactsTable({
         <button
           type="button"
           onClick={onSort}
-          className="inline-flex w-fit items-center gap-1 text-[12px] font-medium text-text-tertiary transition-colors hover:text-text-primary"
+          className="inline-flex w-fit items-center gap-1 text-[12px] font-medium text-text-secondary transition-colors hover:text-text-primary"
         >
           {t("columnName")}
           <SortIcon className="size-3" />
@@ -211,8 +207,9 @@ export function ContactsTable({
                 }}
                 className={cn(
                   ROW_GRID,
-                  "group h-[43px] cursor-pointer border-b border-border-subtle/60 px-3 transition-colors last:border-b-0 hover:bg-surface-elevated/40",
-                  selected && "bg-accent-primary/15 hover:bg-accent-primary/20"
+                  "group cursor-pointer border-b border-border-soft px-3 transition-colors last:border-b-0 hover:bg-fill",
+                  rowH,
+                  selected && "bg-selected hover:bg-selected"
                 )}
               >
                 <span onClick={(e) => e.stopPropagation()} className="flex items-center">
@@ -265,7 +262,7 @@ export function ContactsTable({
                 {columns.branch && (
                   <span className="hidden min-w-0 lg:block">
                     {contact.branchName ? (
-                      <span className="inline-flex items-center gap-1.5 text-[13px] text-text-primary">
+                      <span className="flex min-w-0 items-center gap-1.5 text-[13px] text-text-primary">
                         <span className="size-1.5 shrink-0 rounded-full bg-accent-primary" />
                         <span className="truncate">{contact.branchName}</span>
                       </span>

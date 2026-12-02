@@ -15,6 +15,7 @@ import {
 import { useWhatsAppSignup, whatsappErrorCode } from "@/lib/hooks/useWhatsAppSignup";
 import { DisconnectWhatsappAccountDialog } from "./disconnect-whatsapp-account-dialog";
 import type { WhatsappAccount } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 function ConnectedCard({
   account,
@@ -31,7 +32,7 @@ function ConnectedCard({
   const locale = useLocale();
   const [retry, { isLoading: retrying }] = useRetryWhatsappAccountMutation();
   const needsAttention = account.connectionStatus === "NeedsAttention";
-  const dateFormatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const dateFormatter = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });
 
   const errorText = (code: string) => (t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.unknown"));
 
@@ -48,7 +49,7 @@ function ConnectedCard({
   };
 
   return (
-    <div className="space-y-3 rounded-2xl border border-border-subtle bg-surface p-4">
+    <div className="space-y-3 rounded-[10px] border border-border-subtle bg-surface p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -58,8 +59,8 @@ function ConnectedCard({
             <Badge
               className={
                 needsAttention
-                  ? "border-transparent bg-warning/10 text-warning"
-                  : "border-transparent bg-success/10 text-success"
+                  ? "border-transparent bg-warning-bg text-warning"
+                  : "border-transparent bg-success-bg text-success"
               }
             >
               {needsAttention ? t("tab.needsAttentionTitle") : t("tab.connectedTitle")}
@@ -168,7 +169,7 @@ export function WhatsappAccountsPanel() {
           />
         ))
       ) : unavailable ? (
-        <div className="flex items-start gap-3 rounded-2xl border border-border-subtle bg-surface p-4">
+        <div className="flex items-start gap-3 rounded-[10px] border border-border-subtle bg-surface p-4">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-text-tertiary">
             <MessageCircle className="size-4" />
           </div>
@@ -178,7 +179,7 @@ export function WhatsappAccountsPanel() {
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-4 rounded-2xl border border-border-subtle bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 rounded-[10px] border border-border-subtle bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-text-tertiary">
               <MessageCircle className="size-4" />

@@ -25,7 +25,7 @@ import {
 import type { Category } from "@/types/api";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 const NONE = "__none__";
 
@@ -85,14 +85,14 @@ export function CategoryFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent>
+      <SheetContent side="center">
         <SheetHeader>
           <SheetTitle>{isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>
 
         <div className="flex flex-col gap-4 overflow-y-auto px-4">
           <div className="space-y-1.5">
-            <label htmlFor="category-name" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="category-name" className="text-[12px] font-medium text-text-secondary">
               {t("name")}
             </label>
             <input
@@ -104,7 +104,7 @@ export function CategoryFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="category-description" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="category-description" className="text-[12px] font-medium text-text-secondary">
               {t("description")}
             </label>
             <textarea
@@ -117,7 +117,7 @@ export function CategoryFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-text-tertiary uppercase">{t("parent")}</label>
+            <label className="text-[12px] font-medium text-text-secondary">{t("parent")}</label>
             <Select
               value={parentCategoryId || NONE}
               onValueChange={(value) => setParentCategoryId(value === NONE || !value ? "" : value)}

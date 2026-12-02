@@ -44,7 +44,7 @@ export function ProbabilityBar({ value, className }: { value: number | null; cla
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-accent-primary/10">
-        <span className="block h-full rounded-full bg-gradient-to-r from-[#c08a5b] to-accent-primary" style={{ width: `${v}%` }} />
+        <span className="block h-full rounded-full bg-accent-primary" style={{ width: `${v}%` }} />
       </span>
       <span className="w-9 shrink-0 text-right text-xs text-text-secondary tabular-nums">{v}%</span>
     </div>
@@ -64,7 +64,7 @@ export function StagePill({ name, color }: { name: string; color?: string | null
 // ---- headline numbers ----
 
 export type DealKpi = { value: number; trend: number | null; series: number[] };
-export type DealKpis = { open: DealKpi; weighted: DealKpi; wonThisMonth: DealKpi; count: DealKpi };
+export type DealKpis = { openCount: number; open: DealKpi; weighted: DealKpi; wonThisMonth: DealKpi; count: DealKpi };
 
 const WEEK = 7 * 86_400_000;
 
@@ -103,6 +103,7 @@ export function dealKpis(deals: Deal[], stages: Pick<PipelineStage, "id" | "type
   const changed = (d: Deal) => d.updatedAt;
 
   return {
+    openCount: open.length,
     open: {
       value: sum(open, (d) => d.value),
       trend: trend(sum(deals.filter((d) => inMonth(d.createdAt)), (d) => d.value), sum(deals.filter((d) => inPrev(d.createdAt)), (d) => d.value)),
@@ -136,7 +137,7 @@ export function Sparkline({ values, className }: { values: number[]; className?:
   const pts = values.map((v, i) => `${(i / Math.max(1, values.length - 1)) * w},${h - 3 - ((v - min) / span) * (h - 6)}`).join(" ");
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className={cn("h-9 w-28", className)} aria-hidden preserveAspectRatio="none">
-      <polyline points={pts} fill="none" stroke="#c8a165" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <polyline points={pts} fill="none" stroke="var(--accent-primary)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

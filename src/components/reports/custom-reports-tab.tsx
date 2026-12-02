@@ -30,12 +30,13 @@ import { RunReportDialog } from "./run-report-dialog";
 import { PermissionGuard } from "@/components/guards/permission-guard";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
 import type { SavedReport } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 export function CustomReportsTab() {
   const t = useTranslations("pages.reports.custom");
   const tField = useTranslations("pages.reports.custom.fields");
   const locale = useLocale();
-  const formatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const formatter = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });
 
   const { data: reports, isLoading } = useGetSavedReportsQuery();
   const [removeReport, { isLoading: isRemoving }] = useRemoveReportMutation();
@@ -86,7 +87,7 @@ export function CustomReportsTab() {
           }
         />
       ) : (
-        <div className="rounded-2xl border border-border-subtle bg-surface">
+        <div className="rounded-[10px] border border-border-subtle bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="border-border-subtle hover:bg-transparent">
@@ -124,7 +125,7 @@ export function CustomReportsTab() {
                         <button
                           type="button"
                           onClick={() => setDeletingReport(report)}
-                          className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger/10 hover:text-danger"
+                          className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger-bg hover:text-danger"
                           aria-label={t("delete")}
                         >
                           <Trash2 className="size-3.5" />

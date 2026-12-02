@@ -104,7 +104,7 @@ function DesignCard() {
     if (current !== "tajik") setDesign("tajik");
   };
   return (
-    <div className="rounded-2xl border border-border-subtle bg-surface p-5">
+    <div className="rounded-[10px] border border-border-subtle bg-surface p-5">
       <div className="flex items-center gap-2">
         <Palette className="size-4 text-text-tertiary" />
         <h3 className="text-sm font-semibold text-text-primary">{t("design")}</h3>
@@ -303,7 +303,7 @@ function GirihCard() {
   const isPreset = GIRIH_PRESETS.some((p) => p.hue === hue);
 
   return (
-    <div className="rounded-2xl border border-border-subtle bg-surface p-5">
+    <div className="rounded-[10px] border border-border-subtle bg-surface p-5">
       <div className="flex items-center gap-2">
         <Sparkles className="size-4 text-text-tertiary" />
         <h3 className="text-sm font-semibold text-text-primary">{t("girih")}</h3>
@@ -401,7 +401,7 @@ function LanguageCard() {
   const router = useRouter();
 
   return (
-    <div className="rounded-2xl border border-border-subtle bg-surface p-5">
+    <div className="rounded-[10px] border border-border-subtle bg-surface p-5">
       <div className="flex items-center gap-2">
         <Languages className="size-4 text-text-tertiary" />
         <h3 className="text-sm font-semibold text-text-primary">{t("language")}</h3>
@@ -442,7 +442,7 @@ function ThemeCard() {
   const isDark = mounted ? resolvedTheme === "dark" : true;
 
   return (
-    <div className="rounded-2xl border border-border-subtle bg-surface p-5">
+    <div className="rounded-[10px] border border-border-subtle bg-surface p-5">
       <div className="flex items-center gap-2">
         {isDark ? (
           <Moon className="size-4 text-text-tertiary" />

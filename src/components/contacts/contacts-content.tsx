@@ -1,5 +1,6 @@
 "use client";
 
+import { useOpenOnNew } from "@/lib/hooks/useOpenOnNew";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -18,14 +19,13 @@ import { useAppSelector } from "@/store/hooks";
 import { Pagination } from "@/components/shared/pagination";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PermissionGuard } from "@/components/guards/permission-guard";
 import { ContactsFilters } from "./contacts-filters";
@@ -38,6 +38,8 @@ import { ContactQuickView } from "./contact-quick-view";
 import { DeleteContactDialog } from "./delete-contact-dialog";
 import type { Contact } from "@/types/api";
 import { PageHeader } from "@/components/layout/page-header";
+import { ContactsViewOptions } from "./contacts-view-options";
+import { Link } from "@/i18n/navigation";
 
 const EMPTY_SET: Set<string> = new Set();
 
@@ -160,6 +162,7 @@ export function ContactsContent() {
   });
 
   const [formOpen, setFormOpen] = useState(false);
+  useOpenOnNew(() => setFormOpen(true));
   const [editingContact, setEditingContact] = useState<Contact | null>(null);
   const [deletingContact, setDeletingContact] = useState<Contact | null>(null);
   const [quickViewId, setQuickViewId] = useState<string | null>(null);
@@ -176,6 +179,7 @@ export function ContactsContent() {
   const setSelectedIds = (ids: Set<string>) =>
     setSelection({ key: queryKey, ids });
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [deleteWord, setDeleteWord] = useState("");
   const [bulkDelete, { isLoading: isBulkDeleting }] =
     useBulkDeleteContactsMutation();
 
@@ -261,13 +265,23 @@ export function ContactsContent() {
       await bulkDelete(Array.from(selectedIds)).unwrap();
       setSelectedIds(new Set());
       setBulkDeleteOpen(false);
+      setDeleteWord("");
     } catch {
       // errorToastMiddleware already surfaces this via a toast
     }
   };
 
+  // design D13c: the safer way out first - archive the selected contacts instead of deleting them
+  const archiveSelected = async () => {
+    await Promise.allSettled(Array.from(selectedIds).map((id) => archiveContact(id)));
+    setSelectedIds(new Set());
+    setBulkDeleteOpen(false);
+    setDeleteWord("");
+  };
+  const word = t("bulkDeleteWord");
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <PageHeader
         title={t("title")}
         actions={
@@ -285,15 +299,10 @@ export function ContactsContent() {
                     e.target.value = "";
                   }}
                 />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fileRef.current?.click()}
-                >
+                <Link href="/contacts/import" className={buttonVariants({ variant: "outline", size: "sm" })}>
                   <Upload className="size-3.5" />
                   {t("import")}
-                </Button>
+                </Link>
               </PermissionGuard>
               <Button
                 type="button"
@@ -322,23 +331,23 @@ export function ContactsContent() {
         }
       />
 
-      <div className="flex gap-5 overflow-x-auto border-b border-border-subtle">
+      <div className="flex gap-1 overflow-x-auto">
         {(["all", "mine", "archive"] as const).map((id) => (
           <button
             key={id}
             type="button"
             onClick={() => setTabParam(id === "all" ? "" : id)}
             className={cn(
-              "-mb-px shrink-0 border-b-2 pb-2 text-[13px] transition-colors",
+              "h-7 shrink-0 rounded-md px-2.5 text-[13px] transition-colors",
               tab === id
-                ? "border-accent-primary text-text-primary"
-                : "border-transparent text-text-tertiary hover:text-text-primary",
+                ? "bg-selected font-medium text-selected-ink"
+                : "text-text-secondary hover:bg-fill hover:text-text-primary",
             )}
           >
             {t(`tabs.${id}`)}
             {tab === id && !showSkeleton && (
-              <span className="ml-1.5 text-text-tertiary">
-                {id === "archive" ? contacts.length : total}
+              <span className="ml-1 tabular-nums">
+                · {id === "archive" ? contacts.length : total}
               </span>
             )}
           </button>
@@ -358,6 +367,7 @@ export function ContactsContent() {
         onReset={reset}
         view={view}
         onView={setViewState}
+        extra={view === "cards" ? null : <ContactsViewOptions />}
       />
 
       {view === "cards" ? (
@@ -440,7 +450,13 @@ export function ContactsContent() {
         onOpenChange={(open) => !open && setDeletingContact(null)}
       />
 
-      <Dialog open={bulkDeleteOpen} onOpenChange={setBulkDeleteOpen}>
+      <Dialog
+        open={bulkDeleteOpen}
+        onOpenChange={(o) => {
+          setBulkDeleteOpen(o);
+          if (!o) setDeleteWord("");
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("bulkDeleteTitle")}</DialogTitle>
@@ -448,17 +464,27 @@ export function ContactsContent() {
               {t("bulkDeleteDescription", { count: selectedIds.size })}
             </DialogDescription>
           </DialogHeader>
+          <p className="rounded-md border border-warning/30 bg-warning-bg px-3 py-2 text-[12px] text-warning">{t("bulkDeleteArchiveHint")}</p>
+          <label className="block space-y-1.5">
+            <span className="text-[12px] text-text-secondary">{t("bulkDeleteType", { word })}</span>
+            <input
+              value={deleteWord}
+              onChange={(e) => setDeleteWord(e.target.value)}
+              autoComplete="off"
+              className="h-9 w-full rounded-md border border-border-strong bg-surface px-3 text-[13px] text-text-primary focus:border-accent-primary focus:ring-2 focus:ring-ring focus:outline-none"
+            />
+          </label>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>
-              {t("deleteDialog.cancel")}
-            </DialogClose>
+            <Button variant="outline" onClick={archiveSelected} disabled={isBulkDeleting}>
+              {t("bulk.archive")}
+            </Button>
             <Button
               variant="destructive"
               onClick={confirmBulkDelete}
-              disabled={isBulkDeleting}
+              disabled={isBulkDeleting || deleteWord.trim().toLowerCase() !== word.toLowerCase()}
             >
               {isBulkDeleting && <Loader2 className="size-4 animate-spin" />}
-              {t("delete")}
+              {t("bulkDeleteForever")}
             </Button>
           </DialogFooter>
         </DialogContent>

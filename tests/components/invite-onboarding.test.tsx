@@ -55,7 +55,9 @@ describe("accept invite", () => {
     const store = renderWith(<AcceptInvitePage />);
 
     expect(await screen.findByDisplayValue("sam@acme.test")).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText("Code from the email"), "12a3456");
+    // six one-digit boxes: a pasted code fills them all, letters dropped
+    await userEvent.click(screen.getByLabelText("Code from the email 1"));
+    await userEvent.paste("12a3456");
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/welcome"));
@@ -69,7 +71,8 @@ describe("accept invite", () => {
     renderWith(<AcceptInvitePage />);
 
     await screen.findByDisplayValue("sam@acme.test");
-    await userEvent.type(screen.getByLabelText("Code from the email"), "000000");
+    await userEvent.click(screen.getByLabelText("Code from the email 1"));
+    await userEvent.paste("000000");
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
 
     expect(await screen.findByText("The code is wrong or has expired. Ask for a new one.")).toBeInTheDocument();

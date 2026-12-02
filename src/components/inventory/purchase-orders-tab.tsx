@@ -38,6 +38,7 @@ import { PurchaseOrderFormSheet } from "./purchase-order-form-sheet";
 import { DeletePurchaseOrderDialog } from "./delete-purchase-order-dialog";
 import type { PurchaseOrderSummary } from "@/types/api";
 import type { PurchaseOrderStatus } from "@/types/enums";
+import { intlLocale } from "@/lib/chat/format";
 
 const ALL_STATUS = "__all__";
 const ALL_SUPPLIERS = "__all__";
@@ -80,7 +81,7 @@ export function PurchaseOrdersTab() {
 
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.limit)) : 1;
 
-  const dateFormatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const dateFormatter = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });
 
   return (
     <div className="space-y-4">
@@ -159,7 +160,7 @@ export function PurchaseOrdersTab() {
       ) : !data || data.data.length === 0 ? (
         <EmptyState icon={ClipboardList} title={t("empty")} />
       ) : (
-        <div className="rounded-2xl border border-border-subtle bg-surface">
+        <div className="rounded-[10px] border border-border-subtle bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="border-border-subtle hover:bg-transparent">
@@ -239,7 +240,7 @@ export function PurchaseOrdersTab() {
                         <button
                           type="button"
                           onClick={() => setDeletingPO(po)}
-                          className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger/10 hover:text-danger"
+                          className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger-bg hover:text-danger"
                           aria-label={t("delete")}
                         >
                           <Trash2 className="size-3.5" />

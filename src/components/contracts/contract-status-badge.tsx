@@ -5,8 +5,8 @@ import type { ContractStatus } from "@/types/enums";
 const STATUS_CLASSES: Record<ContractStatus, string> = {
   Draft: "bg-surface-elevated text-text-tertiary",
   Sent: "bg-accent-secondary/10 text-accent-secondary",
-  Signed: "bg-success/10 text-success",
-  Expired: "bg-warning/10 text-warning",
+  Signed: "bg-success-bg text-success",
+  Expired: "bg-warning-bg text-warning",
   Cancelled: "bg-surface-elevated text-text-tertiary line-through",
 };
 

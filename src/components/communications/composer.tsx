@@ -455,8 +455,8 @@ export function Composer({
   // ---- per-channel composer look ----
   const variant: "ig" | "wa" | "tg" = channel === "Whatsapp" ? "wa" : channel === "Telegram" ? "tg" : "ig";
   const iconBtn =
-    "flex size-9 shrink-0 items-center justify-center rounded-full text-text-primary hover:bg-background/60";
-  const tgIcon = "flex size-9 shrink-0 items-center justify-center rounded-full text-text-secondary hover:text-text-primary";
+    "flex size-8 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-fill hover:text-text-primary";
+  const tgIcon = "flex size-8 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-fill hover:text-text-primary";
   const lookCls = variant === "tg" ? tgIcon : iconBtn;
   const attachToggle = () => setPanel(panel === "attach" ? null : "attach");
   const emojiBtn = (
@@ -465,9 +465,9 @@ export function Composer({
       aria-label={t("composer.emoji")}
       aria-expanded={panel === "emoji"}
       onClick={() => setPanel(panel === "emoji" ? null : "emoji")}
-      className={cn(lookCls, panel === "emoji" && "bg-background/60")}
+      className={cn(lookCls, panel === "emoji" && "bg-fill")}
     >
-      <Smile className="size-6" />
+      <Smile className="size-4" />
     </button>
   );
   // WhatsApp: the smiley opens emoji / stickers / GIFs in one picker
@@ -478,9 +478,9 @@ export function Composer({
       aria-label={t("composer.attach")}
       aria-expanded={panel === "attach"}
       onClick={attachToggle}
-      className={cn(lookCls, panel === "attach" && "bg-background/60")}
+      className={cn(lookCls, panel === "attach" && "bg-fill")}
     >
-      <Plus className="size-6" />
+      <Plus className="size-4" />
     </button>
   );
   const clipBtn = !editing && (
@@ -491,7 +491,7 @@ export function Composer({
       onClick={attachToggle}
       className={cn(lookCls, "text-text-secondary", panel === "attach" && "text-text-primary")}
     >
-      <Paperclip className="size-6" />
+      <Paperclip className="size-4" />
     </button>
   );
   const imageBtn = (
@@ -501,9 +501,9 @@ export function Composer({
       title={t("composer.photo")}
       aria-expanded={panel === "attach"}
       onClick={attachToggle}
-      className={cn(lookCls, panel === "attach" && "bg-background/60")}
+      className={cn(lookCls, panel === "attach" && "bg-fill")}
     >
-      <ImageIcon className="size-6" />
+      <ImageIcon className="size-4" />
     </button>
   );
   const stickerBtn = (
@@ -513,9 +513,9 @@ export function Composer({
       title={t("composer.sticker")}
       aria-expanded={panel === "stickers"}
       onClick={() => setPanel(panel === "stickers" ? null : "stickers")}
-      className={cn(lookCls, panel === "stickers" && "bg-background/60")}
+      className={cn(lookCls, panel === "stickers" && "bg-fill")}
     >
-      <StickyNote className="size-6" />
+      <StickyNote className="size-4" />
     </button>
   );
   const micBtn = (
@@ -530,7 +530,7 @@ export function Composer({
       onPointerCancel={() => void endVoice(true)}
       className={cn(lookCls, "touch-none disabled:opacity-60")}
     >
-      {voiceUploading ? <Loader2 className="size-5 animate-spin" /> : <Mic className="size-6" />}
+      {voiceUploading ? <Loader2 className="size-5 animate-spin" /> : <Mic className="size-4" />}
     </button>
   );
   const sendBtn = (
@@ -542,15 +542,10 @@ export function Composer({
       onClick={() => void handleSend()}
       className={cn(
         "flex shrink-0 items-center justify-center transition-opacity disabled:opacity-40",
-        variant === "tg"
-          ? "size-9 rounded-full"
-          : variant === "wa"
-            ? "size-10 rounded-full text-white hover:opacity-90"
-            : "h-9 w-14 rounded-full text-white hover:opacity-90"
+        "h-8 w-10 rounded-md bg-accent-primary text-primary-foreground hover:bg-accent-hover"
       )}
-      style={variant === "tg" ? { color: theme.accent } : { background: theme.sendBg }}
     >
-      {sending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
+      {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
     </button>
   );
 
@@ -594,10 +589,10 @@ export function Composer({
         <div
           data-testid="window-banner"
           className={cn(
-            "flex items-center gap-2 border-b px-4 py-2 text-xs",
+            "flex items-center gap-2 border-b px-4 py-1.5 text-[12px]",
             windowClosed
-              ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
-              : "border-border-subtle bg-surface-elevated/60 text-text-secondary"
+              ? "border-border-subtle bg-warning-bg text-warning"
+              : "border-border-subtle bg-fill text-text-secondary"
           )}
         >
           <Clock className="size-3.5 shrink-0" />
@@ -607,7 +602,7 @@ export function Composer({
           <button
             type="button"
             onClick={() => setPanel(panel === "templates" ? null : "templates")}
-            className="shrink-0 rounded-md bg-surface px-2.5 py-1 font-semibold text-text-primary hover:bg-border-subtle"
+            className="shrink-0 rounded-md border border-border-strong bg-surface px-2 py-0.5 font-medium text-text-primary hover:bg-fill"
           >
             {t("composer.useTemplate")}
           </button>
@@ -728,7 +723,7 @@ export function Composer({
         </div>
       )}
       {panel === "attach" && (
-        <div className={cn("absolute bottom-full z-30 mb-2 w-48 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-2xl", variant === "ig" ? "right-14" : "left-3")}>
+        <div className={cn("absolute bottom-full z-30 mb-2 w-48 overflow-hidden rounded-[10px] border border-border-subtle bg-surface py-1 shadow-lg", variant === "ig" ? "right-14" : "left-3")}>
           {(caps?.canSendImage || caps?.canSendVideo) && (
             <button
               type="button"
@@ -833,18 +828,16 @@ export function Composer({
           </button>
         </div>
       ) : (
-        <div className={cn(variant === "tg" ? "px-2 py-2" : "px-3 py-3 md:px-4")}>
+        <div className="px-3 py-2.5 md:px-4">
           {/* Each channel's composer looks like its own app:
               Instagram: pill, emoji left / mic, image, sticker right.
               WhatsApp : pill, "+" and smiley left / mic (green send) right.
               Telegram : flat bar, paperclip left / smiley, mic (blue send) right. */}
           <div
             className={cn(
-              "flex items-end gap-1",
-              variant === "tg"
-                ? "px-1"
-                : "rounded-[26px] border border-border-subtle bg-surface-elevated py-1 pr-2 pl-2 focus-within:ring-2 focus-within:ring-border-glow",
-              variant === "wa" && "rounded-full"
+              // design C10a: the text on top, the tools in a row under it, sending on the right
+              "flex flex-wrap items-center gap-1",
+              "rounded-[10px] border border-border-strong bg-surface p-1 focus-within:border-accent-primary focus-within:ring-2 focus-within:ring-ring"
             )}
             data-testid="composer-pill"
             data-variant={variant}
@@ -871,19 +864,21 @@ export function Composer({
               onPaste={onPaste}
               placeholder={placeholder}
               aria-label={t("composer.placeholder")}
-              className="max-h-48 min-h-9 flex-1 resize-none bg-transparent px-1.5 py-2 text-[15px] leading-5 text-text-primary [scrollbar-width:none] placeholder:text-text-secondary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 [&::-webkit-scrollbar]:hidden"
+              className="order-first max-h-48 min-h-12 w-full basis-full resize-none bg-transparent px-2 py-2 text-[13px] leading-5 text-text-primary [scrollbar-width:none] placeholder:text-text-secondary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 [&::-webkit-scrollbar]:hidden"
             />
 
             {variant === "tg" && emojiBtn}
-            {showSend ? (
-              sendBtn
-            ) : (
-              <>
-                {showMic && micBtn}
-                {variant === "ig" && !editing && imageBtn}
-                {variant === "ig" && !editing && (caps?.canSendSticker || caps?.canSendGif) && stickerBtn}
-              </>
-            )}
+            <span className="ml-auto flex items-center gap-1">
+              {showSend ? (
+                sendBtn
+              ) : (
+                <>
+                  {showMic && micBtn}
+                  {variant === "ig" && !editing && imageBtn}
+                  {variant === "ig" && !editing && (caps?.canSendSticker || caps?.canSendGif) && stickerBtn}
+                </>
+              )}
+            </span>
           </div>
         </div>
       )}

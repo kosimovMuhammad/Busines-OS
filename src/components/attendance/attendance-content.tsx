@@ -9,12 +9,10 @@ import {
   ChevronRight,
   MapPin,
   Medal,
-  Settings2,
   TriangleAlert,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
 import { cn, formatCurrency, initials } from "@/lib/utils";
 import { useRole } from "@/lib/hooks/useRole";
 import {
@@ -24,9 +22,11 @@ import {
   useGetWorkScheduleQuery,
 } from "@/lib/api/attendance.api";
 import type { AttendanceSummary, SalesRatingRow, WorkDay } from "@/types/api";
-import { ScheduleDialog } from "./schedule-dialog";
 import { useDuration } from "./use-duration";
 import { PageHeader } from "@/components/layout/page-header";
+import { intlLocale } from "@/lib/chat/format";
+import { MyDayTab } from "./my-day-tab";
+import { ScheduleTab } from "./schedule-tab";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const iso = (d: Date) =>
@@ -58,13 +58,13 @@ function DaysList({ days }: { days: WorkDay[] }) {
   const duration = useDuration();
   const time = (v: string | null) =>
     v
-      ? new Intl.DateTimeFormat(locale, {
+      ? new Intl.DateTimeFormat(intlLocale(locale), {
           hour: "2-digit",
           minute: "2-digit",
         }).format(new Date(v))
       : "…";
   const date = (d: string) =>
-    new Intl.DateTimeFormat(locale, {
+    new Intl.DateTimeFormat(intlLocale(locale), {
       weekday: "short",
       day: "numeric",
       month: "short",
@@ -92,7 +92,7 @@ function DaysList({ days }: { days: WorkDay[] }) {
           </span>
           <span className="flex flex-wrap items-center gap-1.5">
             {d.lateMinutes > 0 && (
-              <span className="rounded-md bg-danger/10 px-1.5 py-0.5 text-danger">
+              <span className="rounded-md bg-danger-bg px-1.5 py-0.5 text-danger">
                 {t("lateBy", { time: duration(d.lateMinutes) })}
               </span>
             )}
@@ -102,7 +102,7 @@ function DaysList({ days }: { days: WorkDay[] }) {
               </span>
             )}
             {d.autoClosed && (
-              <span className="rounded-md bg-warning/10 px-1.5 py-0.5 text-warning">
+              <span className="rounded-md bg-warning-bg px-1.5 py-0.5 text-warning">
                 {t("autoClosed")}
               </span>
             )}
@@ -144,7 +144,7 @@ function TeamTab({ from, to }: { from: string; to: string }) {
     return m;
   }, [data]);
 
-  if (isLoading) return <Skeleton className="h-64 w-full rounded-2xl" />;
+  if (isLoading) return <Skeleton className="h-64 w-full rounded-[10px]" />;
   if (isError || !data)
     return (
       <p className="text-sm text-text-secondary">
@@ -237,7 +237,7 @@ function TeamTab({ from, to }: { from: string; to: string }) {
   };
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border-subtle bg-surface">
+    <div className="overflow-x-auto rounded-[10px] border border-border-subtle bg-surface">
       <table className="w-full min-w-[720px] text-sm">
         <thead>
           <tr className="border-b border-border-subtle text-left text-xs text-text-tertiary">
@@ -265,7 +265,7 @@ function RatingTab({ from, to }: { from: string; to: string }) {
     to,
   });
 
-  if (isLoading) return <Skeleton className="h-64 w-full rounded-2xl" />;
+  if (isLoading) return <Skeleton className="h-64 w-full rounded-[10px]" />;
   if (isError || !data)
     return (
       <p className="text-sm text-text-secondary">
@@ -291,7 +291,7 @@ function RatingTab({ from, to }: { from: string; to: string }) {
           {podium.map((r: SalesRatingRow) => (
             <div
               key={r.userId}
-              className="flex items-center gap-3 rounded-2xl border border-border-subtle bg-surface p-4"
+              className="flex items-center gap-3 rounded-[10px] border border-border-subtle bg-surface p-4"
             >
               <Medal className={cn("size-7 shrink-0", MEDALS[r.rank - 1])} />
               <div className="min-w-0">
@@ -311,12 +311,12 @@ function RatingTab({ from, to }: { from: string; to: string }) {
           ))}
         </div>
       ) : (
-        <p className="rounded-2xl border border-dashed border-border-subtle px-4 py-6 text-center text-sm text-text-secondary">
+        <p className="rounded-[10px] border border-dashed border-border-subtle px-4 py-6 text-center text-sm text-text-secondary">
           {t("noWins")}
         </p>
       )}
 
-      <div className="overflow-x-auto rounded-2xl border border-border-subtle bg-surface">
+      <div className="overflow-x-auto rounded-[10px] border border-border-subtle bg-surface">
         <table className="w-full min-w-[880px] text-sm">
           <thead>
             <tr className="border-b border-border-subtle text-left text-xs text-text-tertiary">
@@ -414,19 +414,18 @@ export function AttendanceContent() {
   const locale = useLocale();
   const { role } = useRole();
   const [offset, setOffset] = useState(0);
-  const [scheduleOpen, setScheduleOpen] = useState(false);
   // the Analytics summary links straight to the rating (?tab=rating)
   const initialTab = useSearchParams()?.get("tab");
   const { from, to, first } = monthRange(offset);
   const { data: schedule } = useGetWorkScheduleQuery();
   const canEditSchedule = role === "Owner" || role === "Admin";
-  const month = new Intl.DateTimeFormat(locale, {
+  const month = new Intl.DateTimeFormat(intlLocale(locale), {
     month: "long",
     year: "numeric",
   }).format(first);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title={t("title")}
         subtitle={
@@ -443,17 +442,6 @@ export function AttendanceContent() {
         actions={
           <>
             <div className="flex items-center gap-2">
-              {canEditSchedule && schedule && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setScheduleOpen(true)}
-                >
-                  <Settings2 className="size-3.5" />
-                  {t("editSchedule")}
-                </Button>
-              )}
               <div className="flex items-center gap-1 rounded-lg border border-border-subtle bg-surface p-0.5">
                 <button
                   type="button"
@@ -481,26 +469,29 @@ export function AttendanceContent() {
         }
       />
 
-      <Tabs defaultValue={initialTab === "rating" ? "rating" : "team"}>
-        <TabsList>
+      <Tabs defaultValue={initialTab === "rating" ? "rating" : initialTab === "team" ? "team" : "my"}>
+        <TabsList variant="line" className="w-full justify-start gap-4 border-b border-border-subtle">
+          {/* design H39a: "My day" first */}
+          <TabsTrigger value="my">{t("tabs.my")}</TabsTrigger>
           <TabsTrigger value="team">{t("tabs.team")}</TabsTrigger>
+          {schedule && <TabsTrigger value="schedule">{t("tabs.schedule")}</TabsTrigger>}
           <TabsTrigger value="rating">{t("tabs.rating")}</TabsTrigger>
         </TabsList>
+        <TabsContent value="my" className="mt-4">
+          <MyDayTab />
+        </TabsContent>
         <TabsContent value="team" className="mt-4">
           <TeamTab from={from} to={to} />
         </TabsContent>
+        {schedule && (
+          <TabsContent value="schedule" className="mt-4">
+            <ScheduleTab schedule={schedule} canEdit={canEditSchedule} />
+          </TabsContent>
+        )}
         <TabsContent value="rating" className="mt-4">
           <RatingTab from={from} to={to} />
         </TabsContent>
       </Tabs>
-
-      {schedule && (
-        <ScheduleDialog
-          open={scheduleOpen}
-          onOpenChange={setScheduleOpen}
-          schedule={schedule}
-        />
-      )}
     </div>
   );
 }

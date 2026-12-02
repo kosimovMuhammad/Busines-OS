@@ -33,7 +33,7 @@ const TYPE_ICONS: Record<SearchResultType, LucideIcon> = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-surface py-3 pr-4 pl-11 text-base text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface py-1.5 pr-4 pl-9 text-[14px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function SearchContent() {
   const t = useTranslations("pages.search");
@@ -64,7 +64,7 @@ export function SearchContent() {
   const hasAnyResults = groups.some((g) => g.items.length > 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="relative max-w-xl">
         <Search className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-text-tertiary" />
         <input
@@ -87,7 +87,7 @@ export function SearchContent() {
       ) : !hasAnyResults ? (
         <EmptyState icon={SearchX} title={t("empty", { query: trimmed })} />
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {groups
             .filter((g) => g.items.length > 0)
             .map((group) => {
@@ -99,7 +99,7 @@ export function SearchContent() {
                     <h3 className="text-sm font-semibold text-text-primary">{tType(group.type)}</h3>
                     <span className="text-xs text-text-tertiary">{group.total}</span>
                   </div>
-                  <div className="rounded-2xl border border-border-subtle bg-surface">
+                  <div className="rounded-[10px] border border-border-subtle bg-surface">
                     {group.items.map((item, i) => (
                       <Link
                         key={item.id}

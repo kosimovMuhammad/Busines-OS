@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ContractStatusBadge } from "./contract-status-badge";
 import type { Contract } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 export function ContractsTable({
   contracts,
@@ -25,7 +26,7 @@ export function ContractsTable({
 }) {
   const t = useTranslations("pages.contracts");
   const locale = useLocale();
-  const formatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const formatter = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });
 
   if (isLoading) {
     return (
@@ -42,7 +43,7 @@ export function ContractsTable({
   }
 
   return (
-    <div className="rounded-2xl border border-border-subtle bg-surface">
+    <div className="rounded-[10px] border border-border-subtle bg-surface">
       <Table>
         <TableHeader>
           <TableRow className="border-border-subtle hover:bg-transparent">

@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Pagination } from "@/components/shared/pagination";
 import { EmptyState } from "@/components/shared/empty-state";
 import { useGetWebhookLogsQuery, useGetWebhooksQuery } from "@/lib/api/webhooks.api";
+import { intlLocale } from "@/lib/chat/format";
 
 const ALL_WEBHOOKS = "__all__";
 const ALL_STATUS = "__all__";
@@ -31,7 +32,7 @@ const LIMIT = 20;
 export function WebhookLogsTab() {
   const t = useTranslations("pages.automation.webhooks.logs");
   const locale = useLocale();
-  const formatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const formatter = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" });
 
   const { data: webhooks } = useGetWebhooksQuery();
   const [webhookId, setWebhookId] = useState("");
@@ -105,13 +106,13 @@ export function WebhookLogsTab() {
       {isLoading ? (
         <div className="space-y-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-12 w-full" />
+            <Skeleton key={i} className="h-9 w-full" />
           ))}
         </div>
       ) : !data || data.data.length === 0 ? (
         <EmptyState icon={ScrollText} title={t("empty")} />
       ) : (
-        <div className="rounded-2xl border border-border-subtle bg-surface">
+        <div className="rounded-[10px] border border-border-subtle bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="border-border-subtle hover:bg-transparent">

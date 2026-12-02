@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Languages } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { useLocale } from "next-intl";
 import {
   DropdownMenu,
@@ -24,14 +24,18 @@ export function LanguageSwitcher() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex size-9 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-elevated hover:text-text-primary">
-        <Languages className="size-[18px]" />
+      <DropdownMenuTrigger className="flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-[12px] font-medium text-text-secondary transition-colors hover:bg-fill hover:text-text-primary">
+        {locale.toUpperCase()}
+        <ChevronDown className="ml-0.5 size-3 text-text-tertiary" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
         {routing.locales.map((l) => (
           <DropdownMenuItem
             key={l}
-            onClick={() => router.replace(pathname, { locale: l })}
+            // keep the query (e.g. /register?email= on the verify step) when the language changes
+            onClick={() =>
+              router.replace({ pathname, query: Object.fromEntries(new URLSearchParams(window.location.search)) }, { locale: l })
+            }
             className="justify-between"
           >
             {LOCALE_LABELS[l]}

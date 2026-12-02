@@ -2,20 +2,24 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, CreditCard, Pencil, Printer, Receipt, Trash2 } from "lucide-react";
-import { formatCurrency } from "@/lib/utils";
+import { toast } from "sonner";
+import { Pencil, Plus, Printer, Send, Trash2 } from "lucide-react";
+import { cn, formatCurrency } from "@/lib/utils";
 import { InvoiceShipping } from "./invoice-shipping";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useGetInvoiceQuery } from "@/lib/api/invoices.api";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/shared/empty-state";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { SalesDocument } from "@/components/sales/sales-document";
+import { useRemindInvoiceMutation } from "@/lib/api/analytics.api";
+import { InvoiceStatusBadge } from "./invoice-status-badge";
 import { InvoiceStatusSelect } from "./invoice-status-select";
 import { InvoiceFormSheet } from "./invoice-form-sheet";
 import { DeleteInvoiceDialog } from "./delete-invoice-dialog";
 import { AddPaymentSheet } from "./add-payment-sheet";
 import { PermissionGuard } from "@/components/guards/permission-guard";
-import type { Invoice } from "@/types/api";
+import type { Invoice, LineItem } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 export function InvoiceDetailContent({ id }: { id: string }) {
   const t = useTranslations("pages.invoices");
@@ -27,9 +31,11 @@ export function InvoiceDetailContent({ id }: { id: string }) {
   const [editOpen, setEditOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [deletingInvoice, setDeletingInvoice] = useState<Invoice | null>(null);
+  const [remind, { isLoading: reminding }] = useRemindInvoiceMutation();
+  const [now] = useState(() => Date.now());
 
-  const dateFormatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
-  const dateTimeFormatter = new Intl.DateTimeFormat(locale, {
+  const dateFormatter = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });
+  const dateTimeFormatter = new Intl.DateTimeFormat(intlLocale(locale), {
     dateStyle: "medium",
     timeStyle: "short",
   });
@@ -43,60 +49,89 @@ export function InvoiceDetailContent({ id }: { id: string }) {
     );
   }
 
-  const contactName = [invoice.contact?.firstName, invoice.contact?.lastName]
-    .filter(Boolean)
-    .join(" ");
+  const contactName = [invoice.contact?.firstName, invoice.contact?.lastName].filter(Boolean).join(" ");
   const totalPaid = invoice.payments.reduce((sum, p) => sum + p.amount, 0);
+  const balance = Math.max(0, invoice.amount - totalPaid);
+  const due = invoice.dueDate && !Number.isNaN(new Date(invoice.dueDate).getTime()) ? new Date(invoice.dueDate) : null;
+  const rows: LineItem[] =
+    invoice.items && invoice.items.length > 0
+      ? invoice.items
+      : [
+          {
+            id: "amount",
+            productId: null,
+            name: invoice.deal?.title || invoice.notes || invoice.invoiceNumber,
+            sku: null,
+            quantity: 1,
+            unit: null,
+            unitPrice: invoice.amount,
+            discountPercent: 0,
+            taxPercent: 0,
+            net: invoice.amount,
+            tax: 0,
+            total: invoice.amount,
+          },
+        ];
+  const totals = invoice.totals ?? { gross: invoice.amount, discount: 0, net: invoice.amount, tax: 0, total: invoice.amount };
+  const canRemind = invoice.status !== "Paid" && invoice.status !== "Cancelled" && invoice.status !== "Draft";
+
+  const doRemind = async () => {
+    try {
+      const r = await remind(invoice.id).unwrap();
+      toast.success(t("reminded", { channel: r.channel === "email" ? "E-mail" : "WhatsApp" }));
+    } catch (e) {
+      if ((e as { status?: unknown })?.status === 422) toast.error(t("remindNoChannel"));
+    }
+  };
 
   return (
     <div className="space-y-4">
-      <Link
-        href="/invoices"
-        className="inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-text-primary"
-      >
-        <ArrowLeft className="size-4" />
-        {t("backToList")}
-      </Link>
-
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border-subtle bg-surface p-5">
-        <div className="flex items-center gap-4">
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-text-tertiary">
-            <Receipt className="size-6" />
+      {/* design G28c: number, status, client · deal; actions on the right */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-[22px] leading-7 font-semibold text-text-primary">{invoice.invoiceNumber}</h1>
+            <InvoiceStatusBadge status={invoice.status} />
           </div>
-          <div>
-            <h1 className="text-xl font-semibold text-text-primary">
-              {invoice.invoiceNumber}
-            </h1>
+          <p className="mt-0.5 truncate text-[13px] text-text-secondary">
             {invoice.contact ? (
-              <Link
-                href={`/contacts/${invoice.contact.id}`}
-                className="text-sm text-text-secondary hover:underline"
-              >
+              <Link href={`/contacts/${invoice.contact.id}`} className="hover:underline">
                 {contactName}
               </Link>
             ) : (
-              <p className="text-sm text-text-secondary">{contactName || "—"}</p>
+              contactName || "—"
             )}
             {invoice.deal && (
-              <p className="text-xs text-text-tertiary">{invoice.deal.title}</p>
+              <>
+                {" · "}
+                <Link href={`/deals/${invoice.deal.id}`} className="hover:underline">
+                  {invoice.deal.title}
+                </Link>
+              </>
             )}
-          </div>
+          </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <Link
-            href={`/invoices/${invoice.id}/print`}
-            className="flex size-8 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-surface-elevated hover:text-text-primary"
-            aria-label={t("print")}
-            title={t("print")}
-          >
-            <Printer className="size-4" />
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          <Link href={`/invoices/${invoice.id}/print`} className={buttonVariants({ variant: "outline" })}>
+            <Printer className="size-3.5" />
+            PDF
           </Link>
+          {canRemind && (
+            <Button variant="outline" onClick={doRemind} disabled={reminding}>
+              <Send className="size-3.5" />
+              {t("remind")}
+            </Button>
+          )}
           <InvoiceStatusSelect invoiceId={invoice.id} status={invoice.status} />
           <PermissionGuard module="invoices" action="update">
+            <Button onClick={() => setPaymentOpen(true)}>
+              <Plus className="size-3.5" />
+              {t("addPayment")}
+            </Button>
             <button
               type="button"
               onClick={() => setEditOpen(true)}
-              className="flex size-8 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-surface-elevated hover:text-text-primary"
+              className="flex size-8 items-center justify-center rounded-md text-text-secondary hover:bg-fill hover:text-text-primary"
               aria-label={t("edit")}
             >
               <Pencil className="size-4" />
@@ -107,7 +142,7 @@ export function InvoiceDetailContent({ id }: { id: string }) {
               <button
                 type="button"
                 onClick={() => setDeletingInvoice(invoice)}
-                className="flex size-8 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger/10 hover:text-danger"
+                className="flex size-8 items-center justify-center rounded-md text-text-secondary hover:bg-danger-bg hover:text-danger"
                 aria-label={t("delete")}
               >
                 <Trash2 className="size-4" />
@@ -117,123 +152,65 @@ export function InvoiceDetailContent({ id }: { id: string }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4">
-          <p className="text-xs font-medium text-text-tertiary uppercase">{t("amount")}</p>
-          <p className="mt-1 text-lg font-semibold text-text-primary">
-            {formatCurrency(invoice.amount, invoice.currency, locale)}
-          </p>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        {/* the document itself, always on a white sheet (as printed) */}
+        <div className="min-w-0 rounded-[10px] border border-border-subtle bg-fill/60 p-4 sm:p-6">
+          <SalesDocument
+            embedded
+            kind="invoice"
+            number={invoice.invoiceNumber}
+            date={invoice.issueDate}
+            dueDate={invoice.dueDate}
+            title={invoice.deal?.title}
+            client={invoice.contact ?? null}
+            rows={rows}
+            totals={totals}
+            currency={invoice.currency}
+            notes={invoice.notes}
+            backHref={`/invoices/${invoice.id}`}
+          />
         </div>
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4">
-          <p className="text-xs font-medium text-text-tertiary uppercase">{t("paid")}</p>
-          <p className="mt-1 text-lg font-semibold text-text-primary">
-            {formatCurrency(totalPaid, invoice.currency, locale)}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4">
-          <p className="text-xs font-medium text-text-tertiary uppercase">{t("dueDate")}</p>
-          <p className="mt-1 text-lg font-semibold text-text-primary">
-            {invoice.dueDate && !Number.isNaN(new Date(invoice.dueDate).getTime())
-              ? dateFormatter.format(new Date(invoice.dueDate))
-              : "—"}
-          </p>
-        </div>
-      </div>
 
-      {invoice.items && invoice.items.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl border border-border-subtle bg-surface p-4">
-          <table className="w-full min-w-[560px] text-sm">
-            <thead>
-              <tr className="text-left text-xs text-text-tertiary">
-                <th className="pb-2 font-normal">{t("items.item")}</th>
-                <th className="pb-2 text-right font-normal">{t("items.quantity")}</th>
-                <th className="pb-2 text-right font-normal">{t("items.price")}</th>
-                <th className="pb-2 text-right font-normal">{t("items.total")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {invoice.items.map((row) => (
-                <tr key={row.id} className="border-t border-border-subtle">
-                  <td className="py-2 text-text-primary">
-                    {row.name}
-                    {(row.discountPercent > 0 || row.taxPercent > 0) && (
-                      <span className="ml-2 text-xs text-text-tertiary">
-                        {[
-                          row.discountPercent > 0 ? `−${row.discountPercent}%` : null,
-                          row.taxPercent > 0 ? `+${row.taxPercent}%` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" ")}
+        <aside className="space-y-4">
+          <section className="rounded-[10px] border border-border-subtle bg-surface p-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-[12px] text-text-secondary">{t("toPay")}</span>
+              <span className="text-[20px] font-semibold text-text-primary tabular-nums">{formatCurrency(balance, invoice.currency, locale)}</span>
+            </div>
+            <div className="mt-1 flex justify-between gap-3 text-[11px] text-text-tertiary">
+              <span>{t("paidSoFar", { amount: formatCurrency(totalPaid, invoice.currency, locale) })}</span>
+              {due && <span className={cn(due.getTime() < now && balance > 0 && "text-danger")}>{t("dueShort", { date: dateFormatter.format(due) })}</span>}
+            </div>
+          </section>
+
+          <section className="rounded-[10px] border border-border-subtle bg-surface p-4">
+            <h3 className="text-[13px] font-semibold text-text-primary">{t("payments")}</h3>
+            {invoice.payments.length === 0 ? (
+              <p className="mt-2 text-[12px] text-text-tertiary">{t("noPayments")}</p>
+            ) : (
+              <ul className="mt-2 space-y-2">
+                {invoice.payments.map((payment) => (
+                  <li key={payment.id} className="flex items-start justify-between gap-3 text-[12px]">
+                    <span className="min-w-0">
+                      <span className="block text-text-primary">{tMethod(payment.method)}</span>
+                      <span className="block text-text-tertiary">
+                        {payment.paidAt && !Number.isNaN(new Date(payment.paidAt).getTime()) ? dateTimeFormatter.format(new Date(payment.paidAt)) : "—"}
+                        {payment.notes ? ` · ${payment.notes}` : ""}
                       </span>
-                    )}
-                  </td>
-                  <td className="py-2 text-right tabular-nums text-text-secondary">{row.quantity}</td>
-                  <td className="py-2 text-right tabular-nums text-text-secondary">
-                    {formatCurrency(row.unitPrice, invoice.currency, locale)}
-                  </td>
-                  <td className="py-2 text-right font-medium tabular-nums text-text-primary">
-                    {formatCurrency(row.total, invoice.currency, locale)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+                    </span>
+                    <span className="shrink-0 font-semibold text-text-primary tabular-nums">{formatCurrency(payment.amount, invoice.currency, locale)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-      <InvoiceShipping invoice={invoice} />
-
-      {invoice.notes && (
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4">
-          <p className="text-xs font-medium text-text-tertiary uppercase">{t("notes")}</p>
-          <p className="mt-1 text-sm whitespace-pre-wrap text-text-secondary">
-            {invoice.notes}
-          </p>
-        </div>
-      )}
-
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <h4 className="text-sm font-medium text-text-primary">{t("payments")}</h4>
-          <PermissionGuard module="invoices" action="update">
-            <Button type="button" size="sm" variant="outline" onClick={() => setPaymentOpen(true)}>
-              {t("addPayment")}
-            </Button>
-          </PermissionGuard>
-        </div>
-
-        {invoice.payments.length === 0 ? (
-          <EmptyState icon={CreditCard} title={t("noPayments")} />
-        ) : (
-          <ul className="space-y-2">
-            {invoice.payments.map((payment) => (
-              <li
-                key={payment.id}
-                className="flex items-center justify-between rounded-lg border border-border-subtle bg-surface p-3 text-sm"
-              >
-                <div>
-                  <p className="text-text-primary">
-                    {formatCurrency(payment.amount, invoice.currency, locale)} · {tMethod(payment.method)}
-                  </p>
-                  <p className="text-xs text-text-tertiary">
-                    {payment.paidAt && !Number.isNaN(new Date(payment.paidAt).getTime())
-                      ? dateTimeFormatter.format(new Date(payment.paidAt))
-                      : "—"}
-                  </p>
-                </div>
-                {payment.notes && (
-                  <p className="max-w-xs truncate text-xs text-text-tertiary">{payment.notes}</p>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+          <InvoiceShipping invoice={invoice} />
+        </aside>
       </div>
 
       <InvoiceFormSheet open={editOpen} onOpenChange={setEditOpen} invoice={invoice} />
-
       <AddPaymentSheet open={paymentOpen} onOpenChange={setPaymentOpen} invoiceId={invoice.id} />
-
       <DeleteInvoiceDialog
         invoice={deletingInvoice}
         onOpenChange={(open) => !open && setDeletingInvoice(null)}

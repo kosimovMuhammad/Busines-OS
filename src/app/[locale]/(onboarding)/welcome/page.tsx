@@ -13,8 +13,8 @@ import { ageOn } from "@/lib/auth/age";
 import type { UserRole } from "@/types/enums";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
-const labelClass = "text-xs font-medium tracking-wide text-text-tertiary uppercase";
+  "h-9 w-full rounded-md border border-border-strong bg-surface px-3 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-2 focus:ring-ring focus:outline-none";
+const labelClass = "text-[12px] font-medium text-text-primary";
 
 const MIN_AGE = 14;
 const MAX_AGE = 100;
@@ -87,23 +87,23 @@ export default function WelcomePage() {
       </label>
       {input}
       {show(key) ? (
-        <p className="text-xs text-danger">{show(key)}</p>
+        <p className="text-[11px] text-danger">{show(key)}</p>
       ) : (
-        hint && <p className="text-xs text-text-tertiary">{hint}</p>
+        hint && <p className="text-[11px] text-text-tertiary">{hint}</p>
       )}
     </div>
   );
 
   return (
-    <div className="mx-auto w-full max-w-[480px]">
+    <div className="mx-auto w-full max-w-[440px]">
       <AuthBrand />
 
-      <div className="rounded-xl border border-border-subtle bg-surface p-8">
-        <h2 className="text-xl font-semibold text-text-primary">{t("title")}</h2>
-        <p className="mt-1 text-[14px] text-text-tertiary">{t("subtitle")}</p>
+      <div className="rounded-[10px] border border-border-subtle bg-surface p-6">
+        <h1 className="text-[20px] font-semibold text-text-primary">{t("title")}</h1>
+        <p className="mt-1 text-[13px] text-text-secondary">{t("subtitle")}</p>
 
         {/* Set by the inviter: shown, not editable. */}
-        <dl className="mt-6 grid grid-cols-1 gap-3 rounded-xl border border-border-subtle bg-background p-4 text-sm sm:grid-cols-3">
+        <dl className="mt-5 grid grid-cols-1 gap-3 rounded-md border border-border-subtle bg-fill/60 px-3 py-2.5 text-[13px] sm:grid-cols-3">
           <div className="min-w-0">
             <dt className={labelClass}>{t("email")}</dt>
             <dd className="mt-1 truncate text-text-primary" title={user.email}>
@@ -120,7 +120,7 @@ export default function WelcomePage() {
           </div>
         </dl>
 
-        <form className="mt-6 space-y-4" onSubmit={onSubmit} noValidate>
+        <form className="mt-5 space-y-3.5" onSubmit={onSubmit} noValidate>
           {field(
             "name",
             t("name"),
@@ -196,7 +196,7 @@ export default function WelcomePage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="bg-accent-gradient flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="flex h-9 w-full items-center justify-center gap-2 rounded-md bg-accent-primary text-[13px] font-medium text-primary-foreground transition-colors hover:bg-accent-hover disabled:opacity-60"
           >
             {isLoading && <Loader2 className="size-4 animate-spin" />}
             {t("save")}

@@ -58,14 +58,14 @@ export function FileUploaderSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent>
+      <SheetContent side="center">
         <SheetHeader>
           <SheetTitle>{t("title")}</SheetTitle>
         </SheetHeader>
 
         <div className="flex flex-col gap-4 px-4">
           <div className="space-y-1.5">
-            <label htmlFor="upload-contact" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="upload-contact" className="text-[12px] font-medium text-text-secondary">
               {t("relatedContact")}
             </label>
             <Select
@@ -94,7 +94,7 @@ export function FileUploaderSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="upload-deal" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="upload-deal" className="text-[12px] font-medium text-text-secondary">
               {t("relatedDeal")}
             </label>
             <Select

@@ -15,7 +15,7 @@ import { useCreateRoleMutation, useUpdateRoleMutation } from "@/lib/api/roles.ap
 import type { RbacRole } from "@/types/api";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function RoleFormSheet({
   open,
@@ -72,14 +72,14 @@ export function RoleFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent>
+      <SheetContent side="center">
         <SheetHeader>
           <SheetTitle>{isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>
 
         <div className="flex flex-col gap-4 px-4">
           <div className="space-y-1.5">
-            <label htmlFor="role-name" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="role-name" className="text-[12px] font-medium text-text-secondary">
               {t("name")}
             </label>
             <input
@@ -91,7 +91,7 @@ export function RoleFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="role-description" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="role-description" className="text-[12px] font-medium text-text-secondary">
               {t("description")}
             </label>
             <textarea

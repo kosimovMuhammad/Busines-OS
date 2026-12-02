@@ -1054,6 +1054,19 @@ export type Task = {
   isArchived?: boolean;
 };
 
+/** GET /contacts/{id}/timeline: activity-log changes and messages merged, newest first. */
+export type TimelineEvent = {
+  source: "ActivityLog" | "Communication";
+  entityType: string;
+  entityId: string;
+  /** "Created" / "Updated" … for changes; "Whatsapp Inbound" … for messages */
+  action: string;
+  description: string | null;
+  userId: string | null;
+  userName: string | null;
+  timestamp: string;
+};
+
 export type TaskTimelineEvent = {
   source: string;
   entityType: string;
@@ -1111,6 +1124,7 @@ export type Communication = {
   companyId: string;
   // null when the contact was later deleted.
   contactId: string | null;
+  contactName?: string | null;
   channel: CommChannel;
   content: string;
   direction: "INBOUND" | "OUTBOUND";
@@ -1393,7 +1407,7 @@ export type AiDraftEmailResult = {
 // Verified live 2026-08-10 (uploads are now configured, unlike the earlier
 // "AWS S3 not configured" 422 this was originally inferred against) - the
 // real shape has neither `subtotal`/`total` nor a nested `file`, just a
-// flat `totalAmount` + `downloadUrl`. See BACKEND_ISSUES.md.
+// flat `totalAmount` + `downloadUrl`. See docs/BACKEND_ISSUES.md.
 export type AiQuotationResult = {
   id: string;
   dealId: string;
@@ -1411,7 +1425,7 @@ export type AiForecastPoint = { label: string; amount: number };
 
 // Response shape inferred from the feature spec, not yet observed as a live
 // 200 (swagger has no response schema for /ai/forecast - request body only).
-// Revisit once live-tested; see BACKEND_ISSUES.md if the shape drifts.
+// Revisit once live-tested; see docs/BACKEND_ISSUES.md if the shape drifts.
 export type AiForecastPayment = {
   contactId: string;
   contactName: string;
@@ -1451,7 +1465,7 @@ export type AiAssistantMessageResponse = {
 // is created upfront (empty content) and filled in - or marked Failed -
 // once generation finishes. In this dev environment (no AI provider
 // configured) assistant messages consistently come back
-// {content: "", status: "Failed"} - see BACKEND_ISSUES.md.
+// {content: "", status: "Failed"} - see docs/BACKEND_ISSUES.md.
 export type AiAssistantMessage = {
   id: string;
   role: "User" | "Assistant";
@@ -1833,7 +1847,7 @@ export type ActivityLogEntry = {
   entityType: string;
   entityId: string;
   userId: string;
-  userName: string;
+  userName: string | null;
   action: string;
   changesJson: string | null;
   createdAt: string;

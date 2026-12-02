@@ -13,7 +13,7 @@ import { useGetUsersQuery } from "@/lib/api/users.api";
 import type { WebForm, WebFormInput } from "@/types/api";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function defaultWebForm(t: (k: string) => string): WebFormInput {
   return {
@@ -94,11 +94,13 @@ export function WebFormSheet({ open, onOpenChange, form }: { open: boolean; onOp
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex w-full flex-col gap-0 sm:max-w-md">
-        <SheetHeader>
+      <SheetContent side="center" className="flex w-full flex-col gap-0 sm:max-w-3xl">
+        <SheetHeader className="border-b border-border-subtle">
           <SheetTitle>{form ? t("editTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>
-        <form onSubmit={submit} className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+        {/* design E23b: settings on the left, the form as the site visitor sees it on the right */}
+        <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_300px]">
+        <form onSubmit={submit} className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4">
           <Field label={t("name")} hint={t("nameHint")}>
             <input aria-label={t("name")} value={v.name} onChange={(e) => set("name", e.target.value)} maxLength={200} className={inputClass} />
           </Field>
@@ -109,8 +111,8 @@ export function WebFormSheet({ open, onOpenChange, form }: { open: boolean; onOp
             <textarea aria-label={t("description")} rows={2} value={v.description ?? ""} onChange={(e) => set("description", e.target.value)} maxLength={1000} className={inputClass} />
           </Field>
 
-          <div className="rounded-xl border border-border-subtle px-3 py-1.5">
-            <p className="pt-1 text-xs font-medium text-text-secondary">{t("fields")}</p>
+          <div className="rounded-[10px] border border-border-subtle px-3 py-1.5">
+            <p className="pt-1 text-[12px] font-medium text-text-secondary">{t("fields")}</p>
             {toggle("askPhone", t("askPhone"))}
             {toggle("askEmail", t("askEmail"))}
             {toggle("askCompany", t("askCompany"))}
@@ -122,14 +124,14 @@ export function WebFormSheet({ open, onOpenChange, form }: { open: boolean; onOp
               <input aria-label={t("button")} value={v.buttonText} onChange={(e) => set("buttonText", e.target.value)} maxLength={60} className={inputClass} />
             </Field>
             <Field label={t("color")}>
-              <input type="color" aria-label={t("color")} value={v.color} onChange={(e) => set("color", e.target.value.toUpperCase())} className="h-[38px] w-full cursor-pointer rounded-xl border border-border-subtle bg-background px-1" />
+              <input type="color" aria-label={t("color")} value={v.color} onChange={(e) => set("color", e.target.value.toUpperCase())} className="h-9 w-full cursor-pointer rounded-md border border-border-strong bg-surface px-1" />
             </Field>
           </div>
           <Field label={t("success")}>
             <input aria-label={t("success")} value={v.successMessage} onChange={(e) => set("successMessage", e.target.value)} maxLength={500} className={inputClass} />
           </Field>
 
-          <div className="rounded-xl border border-border-subtle px-3 py-1.5">
+          <div className="rounded-[10px] border border-border-subtle px-3 py-1.5">
             {toggle("createDeal", t("createDeal"))}
             {v.createDeal && (
               <div className="space-y-3 pb-2">
@@ -171,7 +173,7 @@ export function WebFormSheet({ open, onOpenChange, form }: { open: boolean; onOp
           <Field label={t("tag")} hint={t("tagHint")}>
             <input aria-label={t("tag")} value={v.tag ?? ""} onChange={(e) => set("tag", e.target.value)} maxLength={50} className={inputClass} />
           </Field>
-          <div className="rounded-xl border border-border-subtle px-3 py-1.5">{toggle("isActive", t("active"))}</div>
+          <div className="rounded-[10px] border border-border-subtle px-3 py-1.5">{toggle("isActive", t("active"))}</div>
 
           {problem && <p className="text-xs text-danger">{t(`errors.${problem}`)}</p>}
           <div className="mt-auto flex justify-end gap-2 pt-2">
@@ -184,6 +186,37 @@ export function WebFormSheet({ open, onOpenChange, form }: { open: boolean; onOp
             </Button>
           </div>
         </form>
+        <aside className="border-t border-border-subtle bg-fill/60 p-4 md:border-t-0 md:border-l">
+          <p className="text-[11px] text-text-tertiary">{t("previewTitle")}</p>
+          <div className="mt-3 space-y-2.5 rounded-[10px] border border-border-subtle bg-white p-4 text-neutral-900" aria-hidden>
+            <p className="text-[15px] font-semibold">{v.title || "—"}</p>
+            {v.description && <p className="text-[12px] text-neutral-600">{v.description}</p>}
+            {[
+              [true, t("previewName")],
+              [v.askCompany, t("askCompany")],
+              [v.askPhone, t("askPhone")],
+              [v.askEmail, t("askEmail")],
+            ]
+              .filter(([on]) => on)
+              .map(([, label]) => (
+                <div key={String(label)} className="space-y-1">
+                  <span className="block text-[11px] font-medium text-neutral-700">{label}</span>
+                  <span className="block h-8 rounded-md border border-neutral-300" />
+                </div>
+              ))}
+            {v.askMessage && (
+              <div className="space-y-1">
+                <span className="block text-[11px] font-medium text-neutral-700">{t("askMessage")}</span>
+                <span className="block h-14 rounded-md border border-neutral-300" />
+              </div>
+            )}
+            <span className="flex h-8 items-center justify-center rounded-md text-[12px] font-medium text-white" style={{ backgroundColor: v.color }}>
+              {v.buttonText || "—"}
+            </span>
+          </div>
+          <p className="mt-3 text-[11px] text-text-tertiary">{t("previewHint")}</p>
+        </aside>
+        </div>
       </SheetContent>
     </Sheet>
   );

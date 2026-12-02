@@ -1,18 +1,15 @@
-import { Layers } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+/** Small Nexus OS lockup above stand-alone cards (onboarding): ink square + name. */
 export function AuthBrand() {
   const t = useTranslations("brand");
-
+  const name = t("name").replace(/\s+/g, "");
   return (
-    <div data-auth-brand className="mb-0 flex  justify-center items-center gap-3 mb-3 text-center">
-      <div className="bg-accent-gradient glow-accent mb-1  flex size-10 items-center justify-center rounded-xl text-white">
-        <Layers className="size-5" />
-      </div>
-      <div className="flex flex-col  w-36 text-start gap-0 ">
-        <h1 className="text-xl font-semibold text-text-primary">{t("name")}</h1>
-        <p className=" text-[12px] text-text-secondary">{t("tagline")}</p>
-      </div>
+    <div data-auth-brand className="mb-5 flex items-center justify-center gap-2">
+      <span className="flex size-6 items-center justify-center rounded-[6px] bg-text-primary text-[12px] font-bold text-background">
+        {name.charAt(0)}
+      </span>
+      <span className="text-[13px] font-semibold text-text-primary">{name}</span>
     </div>
   );
 }

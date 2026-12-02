@@ -22,7 +22,7 @@ function Sparkline({ values }: { values: number[] }) {
     .map((v, i) => `${(i / (values.length - 1)) * 100},${36 - ((v - min) / span) * 32}`)
     .join(" ");
   return (
-    <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="h-12 w-full" aria-hidden>
+    <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="h-9 w-full" aria-hidden>
       <polyline points={points} fill="none" stroke="var(--accent-primary)" strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
     </svg>
   );
@@ -46,7 +46,7 @@ function ToolCard({
       type="button"
       onClick={() => onOpen(tool)}
       className={cn(
-        "group relative flex min-h-[13rem] flex-col rounded-2xl border border-border-subtle bg-surface p-5 text-left transition-colors hover:border-border-glow hover:bg-surface-elevated/50",
+        "group relative flex min-h-[13rem] flex-col rounded-[10px] border border-border-subtle bg-surface p-5 text-left transition-colors hover:border-border-glow hover:bg-surface-elevated/50",
         className
       )}
     >
@@ -96,17 +96,17 @@ export function AiOverview({ onOpen }: { onOpen: (tool: AiTool, extra?: Record<s
   const money = (v: number) => groupNumber(v, locale);
 
   return (
-    <div className="space-y-6">
-      <div className="ai-stars overflow-hidden rounded-3xl border border-border-subtle bg-surface/60 px-6 py-10 sm:px-14 sm:py-14">
+    <div className="space-y-4">
+      <div className="ai-stars overflow-hidden rounded-xl border border-border-subtle bg-surface/60 px-6 py-10 sm:px-14 sm:py-14">
         <p className="flex items-center gap-1.5 text-sm text-text-secondary">
           <AiMark />
           AI Hub
         </p>
-        <h1 className="mt-3 max-w-3xl text-4xl leading-[1.05] font-bold tracking-tight text-text-primary sm:text-6xl">
+        <h1 className="mt-3 max-w-3xl text-2xl leading-[1.05] font-bold tracking-tight text-text-primary">
           {firstName ? t("overview.greeting", { name: firstName }) : t("overview.greetingNoName")}
         </h1>
         <form
-          className="ai-gradient-border mt-8 flex max-w-4xl items-center gap-3 rounded-2xl px-5"
+          className="ai-gradient-border mt-8 flex max-w-4xl items-center gap-3 rounded-[10px] px-5"
           onSubmit={(e) => {
             e.preventDefault();
             ask();
@@ -130,7 +130,7 @@ export function AiOverview({ onOpen }: { onOpen: (tool: AiTool, extra?: Record<s
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <ToolCard tool="assistant" onOpen={onOpen} className="sm:col-span-2 xl:row-span-2">
           <span className="mt-5 block space-y-1 border-t border-border-subtle pt-4">
-            <span className="block text-xs font-medium tracking-[0.12em] text-text-tertiary uppercase">
+            <span className="block text-[12px] font-medium text-text-secondary">
               {t("overview.recentChats")}
             </span>
             {(chats ?? []).length === 0 ? (
@@ -156,7 +156,7 @@ export function AiOverview({ onOpen }: { onOpen: (tool: AiTool, extra?: Record<s
         <ToolCard tool="forecast" onOpen={onOpen} className="sm:col-span-2 xl:col-span-2">
           {forecast && (
             <span className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="font-mono text-2xl font-bold text-text-primary">
+              <span className="tabular-nums text-2xl font-bold text-text-primary">
                 {money(forecast.estimatedAmount)} <span className="text-sm text-text-tertiary">{forecast.currency}</span>
               </span>
               {forecast.changePercent != null && (
@@ -170,7 +170,7 @@ export function AiOverview({ onOpen }: { onOpen: (tool: AiTool, extra?: Record<s
         </ToolCard>
         <ToolCard tool="usage" onOpen={onOpen}>
           {usage && (
-            <span className="mt-3 block font-mono text-2xl font-bold text-text-primary">
+            <span className="mt-3 block tabular-nums text-2xl font-bold text-text-primary">
               {groupNumber(usage.totalRequests, locale)}{" "}
               <span className="text-sm font-normal text-text-tertiary">{t("overview.requests")}</span>
             </span>

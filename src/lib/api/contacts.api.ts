@@ -2,7 +2,7 @@ import { baseApi } from "./baseApi";
 import { chatBaseApi } from "./chatBase";
 import type {
   BulkOperationResult,
-  Communication,
+  TimelineEvent,
   Contact,
   ContactDetail,
   CreateContactRequest,
@@ -96,11 +96,11 @@ export const contactsApi = baseApi.injectEndpoints({
         { type: "Contacts", id: "LIST" },
       ],
     }),
-    importContacts: builder.mutation<{ importedCount: number; skippedCount: number }, FormData>({
+    importContacts: builder.mutation<{ importedCount: number; skippedCount: number; errors?: { rowNumber: number; message: string }[] }, FormData>({
       query: (body) => ({ url: "/contacts/import", method: "POST", body }),
       invalidatesTags: [{ type: "Contacts", id: "LIST" }],
     }),
-    getContactTimeline: builder.query<Communication[], string>({
+    getContactTimeline: builder.query<TimelineEvent[], string>({
       query: (id) => `/contacts/${id}/timeline`,
       providesTags: (_result, _error, id) => [{ type: "Communications", id }],
     }),

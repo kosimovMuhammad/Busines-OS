@@ -74,17 +74,17 @@ export function AiSmartReplyPanel() {
 
       <div className="min-w-0 space-y-5">
         {!conversation ? (
-          <div className="ai-stars flex min-h-[20rem] flex-col items-center justify-center gap-3 rounded-2xl border border-border-subtle px-6 text-center">
+          <div className="ai-stars flex min-h-[20rem] flex-col items-center justify-center gap-3 rounded-[10px] border border-border-subtle px-6 text-center">
             <AiMark className="size-9" />
-            <p className="text-[15px] text-text-secondary">{t("pickChat")}</p>
+            <p className="text-[13px] text-text-secondary">{t("pickChat")}</p>
           </div>
         ) : (
           <AiCard className="space-y-5">
-            <div className="max-w-xl rounded-2xl bg-surface-elevated px-4 py-3">
+            <div className="max-w-xl rounded-[10px] bg-surface-elevated px-4 py-3">
               <p className="text-xs text-text-tertiary">
                 {conversation.displayName} · {channelName(conversation.channel)}
               </p>
-              <p className="mt-1 text-[15px] font-semibold text-text-primary">
+              <p className="mt-1 text-[13px] font-semibold text-text-primary">
                 {conversation.lastMessagePreview ?? "—"}
               </p>
             </div>
@@ -108,7 +108,7 @@ export function AiSmartReplyPanel() {
                 aria-label={t("extraPlaceholder")}
                 className={aiInputClass}
               />
-              <AiPrimaryButton onClick={run} loading={state.kind === "loading"} className="h-12">
+              <AiPrimaryButton onClick={run} loading={state.kind === "loading"} className="h-9">
                 {t("generate")}
               </AiPrimaryButton>
             </div>
@@ -118,7 +118,7 @@ export function AiSmartReplyPanel() {
         {state.kind === "loading" && (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-56 animate-pulse rounded-2xl bg-surface-elevated" />
+              <div key={i} className="h-56 animate-pulse rounded-[10px] bg-surface-elevated" />
             ))}
           </div>
         )}
@@ -128,9 +128,9 @@ export function AiSmartReplyPanel() {
         {state.kind === "done" && (
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {state.suggestions.map((text, i) => (
-              <li key={i} className="ai-gradient-border flex flex-col rounded-2xl p-5">
+              <li key={i} className="ai-gradient-border flex flex-col rounded-[10px] p-5">
                 <p className="text-xs text-text-tertiary">{t("variant", { n: i + 1 })}</p>
-                <p className="mt-2 flex-1 text-[15px] leading-relaxed font-medium whitespace-pre-wrap text-text-primary">{text}</p>
+                <p className="mt-2 flex-1 text-[13px] leading-relaxed font-medium whitespace-pre-wrap text-text-primary">{text}</p>
                 <div className="mt-4 flex items-center justify-between gap-2">
                   <AiOutlineButton onClick={() => copy(text)}>
                     <Copy className="size-4" />

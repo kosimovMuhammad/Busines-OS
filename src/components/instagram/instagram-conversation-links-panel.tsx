@@ -44,7 +44,7 @@ function ConversationLinkRow({ link }: { link: InstagramConversationLink }) {
   };
 
   return (
-    <li className="rounded-2xl border border-border-subtle bg-surface p-4">
+    <li className="rounded-[10px] border border-border-subtle bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-medium text-text-primary">{displayName}</p>

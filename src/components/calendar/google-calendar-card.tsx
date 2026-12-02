@@ -35,21 +35,15 @@ export function GoogleCalendarCard() {
   };
 
   return (
-    <div className="flex items-center justify-between rounded-2xl border border-border-subtle bg-surface p-4">
-      <div className="flex items-center gap-3">
-        <div
-          className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
-            connected ? "bg-success/10 text-success" : "bg-surface-elevated text-text-tertiary"
-          }`}
-        >
-          <CalendarDays className="size-4" />
-        </div>
-        <div>
-          <p className="text-sm font-medium text-text-primary">{t("title")}</p>
-          <p className="text-xs text-text-tertiary">
-            {connected ? t("connected") : t("notConnected")}
-          </p>
-        </div>
+    <div
+      className={`flex items-center justify-between gap-3 rounded-md border px-3 py-1.5 ${
+        connected ? "border-border-subtle bg-surface" : "border-warning/30 bg-warning-bg"
+      }`}
+    >
+      <div className="flex min-w-0 items-center gap-2 text-[12px]">
+        <CalendarDays className={`size-3.5 shrink-0 ${connected ? "text-success" : "text-warning"}`} />
+        <span className="font-medium text-text-primary">{t("title")}</span>
+        <span className="truncate text-text-secondary">· {connected ? t("connected") : t("notConnected")}</span>
       </div>
       {connected ? (
         <Button
@@ -62,7 +56,7 @@ export function GoogleCalendarCard() {
           {t("disconnect")}
         </Button>
       ) : (
-        <Button type="button" size="sm" onClick={handleConnect} disabled={isConnecting}>
+        <Button type="button" size="sm" variant="outline" onClick={handleConnect} disabled={isConnecting}>
           {t("connect")}
         </Button>
       )}

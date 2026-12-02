@@ -28,6 +28,7 @@ export function filterNavEntries(
 
   return entries
     .map((entry): NavEntry | null => {
+      if (entry.kind === "section") return entry;
       if (entry.kind === "link") {
         const item = visibleItem(entry.item);
         return item ? { kind: "link", item } : null;
@@ -36,5 +37,7 @@ export function filterNavEntries(
       if (items.length === 0) return null;
       return { kind: "group", group: { ...entry.group, items } };
     })
-    .filter((entry): entry is NavEntry => entry !== null);
+    .filter((entry): entry is NavEntry => entry !== null)
+    // a section label stays only when a link follows it
+    .filter((entry, i, all) => entry.kind !== "section" || all[i + 1]?.kind === "link");
 }

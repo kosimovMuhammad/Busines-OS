@@ -16,7 +16,7 @@ import { useCreateBranchMutation, useUpdateBranchMutation } from "@/lib/api/bran
 import type { Branch } from "@/types/api";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function BranchFormSheet({
   open,
@@ -85,21 +85,21 @@ export function BranchFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent>
+      <SheetContent side="center">
         <SheetHeader>
           <SheetTitle>{isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>
 
         <div className="flex flex-col gap-4 px-4">
           <div className="space-y-1.5">
-            <label htmlFor="branch-name" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="branch-name" className="text-[12px] font-medium text-text-secondary">
               {t("name")}
             </label>
             <input id="branch-name" className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="branch-address" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="branch-address" className="text-[12px] font-medium text-text-secondary">
               {t("address")}
             </label>
             <input id="branch-address" className={inputClass} value={address} onChange={(e) => setAddress(e.target.value)} />
@@ -107,13 +107,13 @@ export function BranchFormSheet({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="branch-city" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="branch-city" className="text-[12px] font-medium text-text-secondary">
                 {t("city")}
               </label>
               <input id="branch-city" className={inputClass} value={city} onChange={(e) => setCity(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="branch-country" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="branch-country" className="text-[12px] font-medium text-text-secondary">
                 {t("country")}
               </label>
               <input id="branch-country" className={inputClass} value={country} onChange={(e) => setCountry(e.target.value)} />
@@ -121,7 +121,7 @@ export function BranchFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="branch-timezone" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="branch-timezone" className="text-[12px] font-medium text-text-secondary">
               {t("timezone")}
             </label>
             <input
@@ -134,7 +134,7 @@ export function BranchFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="branch-target" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="branch-target" className="text-[12px] font-medium text-text-secondary">
               {t("monthlyTarget")}
             </label>
             <input

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useGetCompanySettingsQuery } from "@/lib/api/company.api";
 import { formatCurrency } from "@/lib/utils";
 import type { Contact, LineItem, LineTotals } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 export type SalesDocumentProps = {
   kind: "quote" | "invoice";
@@ -20,6 +21,8 @@ export type SalesDocumentProps = {
   currency: string;
   notes?: string | null;
   backHref: string;
+  /** Shown inside a page (no back link, no print button). */
+  embedded?: boolean;
 };
 
 /**
@@ -33,7 +36,7 @@ export function SalesDocument(p: SalesDocumentProps) {
   const locale = useLocale();
   const { data: company } = useGetCompanySettingsQuery();
   const money = (v: number) => formatCurrency(v, p.currency, locale);
-  const date = (v: string) => new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(v));
+  const date = (v: string) => new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "long" }).format(new Date(v));
   const unit = (u: string | null) => {
     if (!u) return "";
     try {
@@ -48,6 +51,7 @@ export function SalesDocument(p: SalesDocumentProps) {
 
   return (
     <div className="space-y-4">
+      {!p.embedded && (
       <div className="print-hide flex flex-wrap items-center justify-between gap-3">
         <Link href={p.backHref} className="inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-text-primary">
           <ArrowLeft className="size-4" />
@@ -58,6 +62,7 @@ export function SalesDocument(p: SalesDocumentProps) {
           {t("print")}
         </Button>
       </div>
+      )}
 
       <article className="print-sheet mx-auto w-full max-w-[210mm] rounded-xl bg-white p-[14mm] text-[13px] leading-relaxed text-neutral-900 shadow-sm ring-1 ring-black/5">
         <header className="flex items-start justify-between gap-6 border-b border-neutral-200 pb-6">

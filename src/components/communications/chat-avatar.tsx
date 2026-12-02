@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { avatarColorFor, CHANNEL_THEME, initialsOf } from "@/lib/chat/channels";
+import { CHANNEL_THEME, initialsOf } from "@/lib/chat/channels";
 import type { ChatChannel } from "@/lib/chat/types";
 import { cn } from "@/lib/utils";
 import { ChannelIcon } from "./channel-icons";
@@ -36,8 +36,8 @@ export function ChatAvatar({
         />
       ) : (
         <div
-          className="flex size-full items-center justify-center rounded-full font-semibold text-white"
-          style={{ background: avatarColorFor(name), fontSize: size * 0.36 }}
+          className="flex size-full items-center justify-center rounded-full border border-border-subtle bg-fill font-semibold text-text-secondary"
+          style={{ fontSize: size * 0.34 }}
         >
           {initialsOf(name)}
         </div>

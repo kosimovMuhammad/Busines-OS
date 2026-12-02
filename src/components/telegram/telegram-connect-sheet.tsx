@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { useConnectTelegramAccountMutation } from "@/lib/api/telegram.api";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function TelegramConnectSheet({
   open,
@@ -52,7 +52,7 @@ export function TelegramConnectSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="overflow-y-auto">
+      <SheetContent side="center" className="overflow-y-auto">
         <SheetHeader>
           <SheetTitle>{t("title")}</SheetTitle>
         </SheetHeader>
@@ -61,7 +61,7 @@ export function TelegramConnectSheet({
           <p className="text-xs text-text-tertiary">{t("description")}</p>
 
           <div className="space-y-1.5">
-            <label htmlFor="telegram-botToken" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="telegram-botToken" className="text-[12px] font-medium text-text-secondary">
               {t("botToken")}
             </label>
             <input

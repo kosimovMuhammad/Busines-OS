@@ -11,6 +11,7 @@ import { useContactActivity } from "@/lib/hooks/useContactActivity";
 import { chatHref } from "@/lib/hooks/useOpenChat";
 import { ContactAvatar } from "./contact-avatar";
 import type { ContactDetail } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -69,18 +70,18 @@ function QuickViewBody({ contact }: { contact: ContactDetail }) {
   const [now] = useState(() => Date.now());
   const locale = useLocale();
   const fmtDate = (iso: string) =>
-    new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(
+    new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "long", year: "numeric" }).format(
       new Date(iso)
     );
   const fmtShort = (iso: string) =>
-    new Intl.DateTimeFormat(locale, {
+    new Intl.DateTimeFormat(intlLocale(locale), {
       day: "numeric",
       month: "short",
       hour: "2-digit",
       minute: "2-digit",
     }).format(new Date(iso));
   const fmtMoney = (value: number, currency: string) =>
-    `${new Intl.NumberFormat(locale).format(value)} ${currency}`;
+    `${new Intl.NumberFormat(intlLocale(locale)).format(value)} ${currency}`;
 
   const fullName = [contact.firstName, contact.lastName].filter(Boolean).join(" ");
   const subtitle = [contact.position, contact.companyName].filter(Boolean).join(", ");
@@ -113,7 +114,7 @@ function QuickViewBody({ contact }: { contact: ContactDetail }) {
       <div className="flex flex-wrap gap-2 px-5 pb-5">
         <Link
           href={lastChat ? chatHref(lastChat.channel, lastChat.id) : "/communications"}
-          className="inline-flex h-9 items-center gap-2 rounded-lg bg-accent-primary px-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
+          className="inline-flex h-9 items-center gap-2 rounded-lg bg-accent-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
         >
           <MessageCircle className="size-4" />
           {t("write")}

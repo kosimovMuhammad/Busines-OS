@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { isActive, isDueToday, isOverdue } from "@/lib/tasks/utils";
 import { TasksTable } from "./tasks-table";
 import type { ActiveTimeEntry, Task } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 // "Today" tab: big date heading, then Overdue / Today / "no due date but important" sections.
 export function TasksTodayView({
@@ -25,7 +26,7 @@ export function TasksTodayView({
 }) {
   const t = useTranslations("pages.tasks.today");
   const locale = useLocale();
-  const heading = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  const heading = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 
   const open = tasks.filter(isActive);
   const overdue = open.filter(isOverdue);
@@ -39,7 +40,7 @@ export function TasksTodayView({
   ].filter((s) => s.list.length > 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <h2 className="text-2xl font-semibold text-text-primary capitalize">{heading}</h2>
 
       {sections.length === 0 && <p className="text-sm text-text-tertiary">{t("empty")}</p>}

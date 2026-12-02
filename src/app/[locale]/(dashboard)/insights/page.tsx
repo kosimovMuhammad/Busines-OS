@@ -9,7 +9,7 @@ export default async function InsightsPage() {
 
   return (
     <RouteGuard module="dashboard">
-      <div className="space-y-6">
+      <div className="space-y-4">
         <PageHeader title={t("title")} subtitle={t("subtitle")} />
         <InsightsOverview />
       </div>

@@ -16,6 +16,7 @@ import { StatCard } from "@/components/shared/stat-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { formatCompactNumber, formatCurrency } from "@/lib/utils";
 import { useGetAiUsageQuery } from "@/lib/api/ai.api";
+import { intlLocale } from "@/lib/chat/format";
 
 const ENDPOINT_LABEL_KEYS: Record<string, string> = {
   summarize: "summarize",
@@ -30,7 +31,7 @@ const ENDPOINT_LABEL_KEYS: Record<string, string> = {
 };
 
 function formatDate(iso: string, locale: string) {
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(new Date(iso));
+  return new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short" }).format(new Date(iso));
 }
 
 export function AiUsagePanel() {
@@ -50,12 +51,12 @@ export function AiUsagePanel() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Skeleton className="h-28 w-full rounded-2xl" />
-          <Skeleton className="h-28 w-full rounded-2xl" />
+          <Skeleton className="h-28 w-full rounded-[10px]" />
+          <Skeleton className="h-28 w-full rounded-[10px]" />
         </div>
-        <Skeleton className="h-64 w-full rounded-2xl" />
+        <Skeleton className="h-64 w-full rounded-[10px]" />
       </div>
     );
   }
@@ -63,13 +64,13 @@ export function AiUsagePanel() {
   if (!data) return null;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-2 text-xs font-medium text-text-tertiary uppercase">
+    <div className="space-y-4">
+      <div className="flex items-center gap-2 text-[12px] font-medium text-text-secondary">
         <Sparkles className="size-3.5 text-accent-primary" />
         {t("currentPeriod")} {formatDate(data.periodStart, locale)} – {formatDate(data.periodEnd, locale)}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[10px] border border-border-subtle bg-border-subtle sm:grid-cols-2">
         <StatCard icon={Zap} label={t("totalRequests")} value={formatCompactNumber(data.totalRequests, locale)} />
         <StatCard
           icon={Sparkles}
@@ -78,7 +79,7 @@ export function AiUsagePanel() {
         />
       </div>
 
-      <div className="rounded-2xl border border-border-subtle bg-surface p-5">
+      <div className="rounded-[10px] border border-border-subtle bg-surface p-5">
         <h3 className="text-sm font-medium text-text-primary">{t("chartTitle")}</h3>
         <div className="mt-4 h-56">
           {chartData.length === 0 ? (
@@ -111,7 +112,7 @@ export function AiUsagePanel() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border-subtle bg-surface">
+      <div className="rounded-[10px] border border-border-subtle bg-surface">
         <Table>
           <TableHeader>
             <TableRow className="border-border-subtle">

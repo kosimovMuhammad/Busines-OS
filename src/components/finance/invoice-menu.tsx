@@ -48,7 +48,7 @@ export function InvoiceMenu({ invoice, actions }: { invoice: Invoice; actions: I
       >
         <MoreHorizontal className="size-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-52 rounded-2xl p-1.5" onClick={(e) => e.stopPropagation()}>
+      <DropdownMenuContent align="end" className="w-52 rounded-[10px] p-1.5" onClick={(e) => e.stopPropagation()}>
         <DropdownMenuItem className="gap-2.5 rounded-lg px-2.5 py-2" onClick={() => actions.open(invoice)}>
           <FileText /> {t("open")}
         </DropdownMenuItem>

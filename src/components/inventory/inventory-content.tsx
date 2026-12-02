@@ -10,46 +10,44 @@ import { PurchaseOrdersTab } from "./purchase-orders-tab";
 import { StockTab } from "./stock-tab";
 import { ExpensesTab } from "./expenses-tab";
 
-function InventoryInner() {
+export type InventorySection = "products" | "categories" | "suppliers" | "purchaseOrders" | "stock" | "expenses";
+const ALL: InventorySection[] = ["products", "categories", "suppliers", "purchaseOrders", "stock", "expenses"];
+const PANEL: Record<InventorySection, () => React.ReactNode> = {
+  products: () => <ProductsTab />,
+  categories: () => <CategoriesTab />,
+  suppliers: () => <SuppliersTab />,
+  purchaseOrders: () => <PurchaseOrdersTab />,
+  stock: () => <StockTab />,
+  expenses: () => <ExpensesTab />,
+};
+
+// Design G: Products, Stock, Purchases and Expenses each have a page in the Finance menu; a page with one
+// section shows it without tabs.
+function InventoryInner({ sections }: { sections: InventorySection[] }) {
   const t = useTranslations("pages.inventory.tabs");
-
+  if (sections.length === 1) return <>{PANEL[sections[0]]()}</>;
   return (
-    <Tabs defaultValue="products">
-      <TabsList>
-        <TabsTrigger value="products">{t("products")}</TabsTrigger>
-        <TabsTrigger value="categories">{t("categories")}</TabsTrigger>
-        <TabsTrigger value="suppliers">{t("suppliers")}</TabsTrigger>
-        <TabsTrigger value="purchaseOrders">{t("purchaseOrders")}</TabsTrigger>
-        <TabsTrigger value="stock">{t("stock")}</TabsTrigger>
-        <TabsTrigger value="expenses">{t("expenses")}</TabsTrigger>
+    <Tabs defaultValue={sections[0]}>
+      <TabsList variant="line" className="w-full justify-start gap-4 border-b border-border-subtle">
+        {sections.map((s) => (
+          <TabsTrigger key={s} value={s}>
+            {t(s)}
+          </TabsTrigger>
+        ))}
       </TabsList>
-
-      <TabsContent value="products" className="mt-4">
-        <ProductsTab />
-      </TabsContent>
-      <TabsContent value="categories" className="mt-4">
-        <CategoriesTab />
-      </TabsContent>
-      <TabsContent value="suppliers" className="mt-4">
-        <SuppliersTab />
-      </TabsContent>
-      <TabsContent value="purchaseOrders" className="mt-4">
-        <PurchaseOrdersTab />
-      </TabsContent>
-      <TabsContent value="stock" className="mt-4">
-        <StockTab />
-      </TabsContent>
-      <TabsContent value="expenses" className="mt-4">
-        <ExpensesTab />
-      </TabsContent>
+      {sections.map((s) => (
+        <TabsContent key={s} value={s} className="mt-4">
+          {PANEL[s]()}
+        </TabsContent>
+      ))}
     </Tabs>
   );
 }
 
-export function InventoryContent() {
+export function InventoryContent({ sections = ALL }: { sections?: InventorySection[] }) {
   return (
     <RequireRole roles={["Owner", "Admin", "Manager", "Sales", "ReadOnly"]}>
-      <InventoryInner />
+      <InventoryInner sections={sections} />
     </RequireRole>
   );
 }

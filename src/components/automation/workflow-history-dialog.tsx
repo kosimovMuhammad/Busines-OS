@@ -44,10 +44,10 @@ export function WorkflowHistoryDialog({
         onOpenChange(open);
       }}
     >
-      <DialogContent className="max-h-[85vh] gap-0 overflow-hidden rounded-2xl border border-border-subtle bg-surface p-0 sm:max-w-4xl">
+      <DialogContent className="max-h-[85vh] gap-0 overflow-hidden rounded-[10px] border border-border-subtle bg-surface p-0 sm:max-w-4xl">
         <div className="px-8 pt-8">
           <DialogTitle className="text-2xl font-bold text-text-primary">{t("title")}</DialogTitle>
-          <DialogDescription className="mt-3 text-[15px] text-text-secondary">
+          <DialogDescription className="mt-3 text-[13px] text-text-secondary">
             {t("subtitle", { name: workflow?.name ?? "" })}
           </DialogDescription>
           <div role="tablist" className="mt-6 flex flex-wrap gap-2">
@@ -59,7 +59,7 @@ export function WorkflowHistoryDialog({
                 aria-selected={tab === k}
                 onClick={() => setTab(k)}
                 className={cn(
-                  "rounded-xl px-4 py-2 text-[15px] transition-colors",
+                  "rounded-xl px-4 py-2 text-[13px] transition-colors",
                   tab === k ? "bg-accent-primary/20 font-medium text-accent-text" : "text-text-primary hover:bg-surface-elevated"
                 )}
               >
@@ -80,7 +80,7 @@ export function WorkflowHistoryDialog({
             <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
               <Clock className="size-7 text-accent-primary" />
               <p className="text-xl font-bold text-text-primary">{t("emptyTitle")}</p>
-              <p className="text-[15px] text-text-secondary">{t("emptyText")}</p>
+              <p className="text-[13px] text-text-secondary">{t("emptyText")}</p>
             </div>
           ) : (
             <ul className="divide-y divide-border-subtle">
@@ -90,7 +90,7 @@ export function WorkflowHistoryDialog({
                   <li key={run.id} className="flex items-start gap-3 py-3.5">
                     <s.icon className={cn("mt-0.5 size-5 shrink-0", s.className)} />
                     <div className="min-w-0 flex-1">
-                      <p className="flex flex-wrap items-center gap-x-3 text-[15px] font-medium text-text-primary">
+                      <p className="flex flex-wrap items-center gap-x-3 text-[13px] font-medium text-text-primary">
                         {t(`status.${run.status}`)}
                         <span className="text-xs font-normal text-text-tertiary">
                           {t(`source.${run.triggeredBy}`)}

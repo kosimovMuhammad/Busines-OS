@@ -29,7 +29,7 @@ import type { Department } from "@/types/api";
 const NONE = "__none__";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function DepartmentFormSheet({
   open,
@@ -91,21 +91,21 @@ export function DepartmentFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent>
+      <SheetContent side="center">
         <SheetHeader>
           <SheetTitle>{isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>
 
         <div className="flex flex-col gap-4 px-4">
           <div className="space-y-1.5">
-            <label htmlFor="dept-name" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="dept-name" className="text-[12px] font-medium text-text-secondary">
               {t("name")}
             </label>
             <input id="dept-name" className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="dept-description" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="dept-description" className="text-[12px] font-medium text-text-secondary">
               {t("description")}
             </label>
             <textarea
@@ -117,7 +117,7 @@ export function DepartmentFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="dept-parent" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="dept-parent" className="text-[12px] font-medium text-text-secondary">
               {t("parent")}
             </label>
             <Select
@@ -145,7 +145,7 @@ export function DepartmentFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="dept-manager" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="dept-manager" className="text-[12px] font-medium text-text-secondary">
               {t("manager")}
             </label>
             <Select

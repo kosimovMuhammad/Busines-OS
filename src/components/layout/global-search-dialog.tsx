@@ -42,6 +42,7 @@ export function GlobalSearchDialog({
   const router = useRouter();
 
   const [query, setQuery] = useState("");
+  const [scope, setScope] = useState<SearchResultType | "all">("all");
   const debouncedQuery = useDebounce(query, 250);
   const trimmed = debouncedQuery.trim();
 
@@ -50,7 +51,8 @@ export function GlobalSearchDialog({
     { skip: trimmed.length < 2 }
   );
 
-  const groups = (data?.groups ?? []).filter((g) => g.allowed && g.items.length > 0);
+  const found = (data?.groups ?? []).filter((g) => g.allowed && g.items.length > 0);
+  const groups = found.filter((g) => scope === "all" || g.type === scope);
 
   const goTo = (link: string) => {
     router.push(link);
@@ -69,15 +71,32 @@ export function GlobalSearchDialog({
         showCloseButton={false}
         className="top-24 max-w-xl translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl"
       >
-        <div className="flex items-center gap-3 border-b border-border-subtle px-4 py-3">
+        <div className="flex items-center gap-3 border-b border-border-subtle px-4 py-2.5">
           <Search className="size-4 shrink-0 text-text-tertiary" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("placeholder")}
-            className="w-full bg-transparent text-sm text-text-primary placeholder:text-text-tertiary focus:outline-none"
+            className="w-full bg-transparent text-[14px] text-text-primary placeholder:text-text-tertiary focus:outline-none"
           />
+          {found.length > 1 && (
+            <div className="flex shrink-0 rounded-md bg-fill p-0.5">
+              {(["all", ...found.map((g) => g.type)] as (SearchResultType | "all")[]).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setScope(k)}
+                  className={
+                    "h-6 rounded-[5px] px-2 text-[11px] " +
+                    (scope === k ? "bg-surface font-medium text-text-primary shadow-sm" : "text-text-secondary hover:text-text-primary")
+                  }
+                >
+                  {k === "all" ? t("all") : tType(k)}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="max-h-96 overflow-y-auto p-2">
@@ -96,7 +115,7 @@ export function GlobalSearchDialog({
               const Icon = TYPE_ICONS[group.type];
               return (
                 <div key={group.type} className="mb-1">
-                  <p className="px-3 py-1.5 text-xs font-semibold tracking-wide text-text-tertiary uppercase">
+                  <p className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-text-tertiary">
                     {tType(group.type)}
                   </p>
                   {group.items.map((item) => (
@@ -104,17 +123,11 @@ export function GlobalSearchDialog({
                       key={item.id}
                       type="button"
                       onClick={() => goTo(item.link)}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-surface-elevated"
+                      className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left transition-colors hover:bg-selected focus-visible:bg-selected focus-visible:outline-none"
                     >
-                      <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-text-tertiary">
-                        <Icon className="size-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-text-primary">{item.title}</p>
-                        {item.subtitle && (
-                          <p className="truncate text-xs text-text-tertiary">{item.subtitle}</p>
-                        )}
-                      </div>
+                      <Icon className="size-3.5 shrink-0 text-text-tertiary" />
+                      <span className="min-w-0 truncate text-[13px] text-text-primary">{item.title}</span>
+                      {item.subtitle && <span className="min-w-0 truncate text-[12px] text-text-tertiary">{item.subtitle}</span>}
                     </button>
                   ))}
                 </div>
@@ -127,7 +140,7 @@ export function GlobalSearchDialog({
           <button
             type="button"
             onClick={() => goTo(`/search?q=${encodeURIComponent(trimmed)}`)}
-            className="border-t border-border-subtle px-4 py-2.5 text-left text-sm text-accent-primary hover:underline"
+            className="border-t border-border-subtle px-4 py-2 text-left text-[12px] text-accent-text hover:underline"
           >
             {t("viewAll", { query: trimmed })}
           </button>

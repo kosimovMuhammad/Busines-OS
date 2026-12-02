@@ -5,7 +5,7 @@ import type { PurchaseOrderStatus } from "@/types/enums";
 const STATUS_CLASSES: Record<PurchaseOrderStatus, string> = {
   Draft: "bg-surface-elevated text-text-tertiary",
   Ordered: "bg-accent-secondary/10 text-accent-secondary",
-  Received: "bg-success/10 text-success",
+  Received: "bg-success-bg text-success",
   Cancelled: "bg-surface-elevated text-text-tertiary line-through",
 };
 

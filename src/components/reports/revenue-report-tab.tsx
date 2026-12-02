@@ -72,7 +72,7 @@ export function RevenueReportTab() {
         <Skeleton className="h-64 w-full" />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[10px] border border-border-subtle bg-border-subtle sm:grid-cols-3">
             <StatCard
               icon={Wallet}
               label={t("totalRevenue")}
@@ -100,7 +100,7 @@ export function RevenueReportTab() {
           {data.byPeriod.length === 0 ? (
             <EmptyState icon={TrendingUp} title={t("empty")} />
           ) : (
-            <div className="rounded-2xl border border-border-subtle bg-surface">
+            <div className="rounded-[10px] border border-border-subtle bg-surface">
               <Table>
                 <TableHeader>
                   <TableRow className="border-border-subtle hover:bg-transparent">

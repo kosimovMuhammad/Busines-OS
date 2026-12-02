@@ -27,9 +27,9 @@ export function ThemeToggle() {
       size="icon"
       aria-label={isDark ? t("themeToggleLight") : t("themeToggleDark")}
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="size-9 rounded-full text-text-secondary hover:bg-surface-elevated hover:text-text-primary"
+      className="size-8 rounded-md text-text-secondary hover:bg-fill hover:text-text-primary"
     >
-      {mounted && (isDark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />)}
+      {mounted && (isDark ? <Sun className="size-4" strokeWidth={1.75} /> : <Moon className="size-4" strokeWidth={1.75} />)}
     </Button>
   );
 }

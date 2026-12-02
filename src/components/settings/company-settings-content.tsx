@@ -13,9 +13,10 @@ import {
   useUpdateCompanyMutation,
   useUpdateCompanySettingsMutation,
 } from "@/lib/api/company.api";
+import { SettingsRow } from "./settings-row";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none disabled:opacity-60";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none disabled:opacity-60";
 
 export function CompanySettingsContent() {
   const t = useTranslations("pages.settings");
@@ -25,7 +26,8 @@ export function CompanySettingsContent() {
   const { data: company, isLoading } = useGetCompanyQuery();
   const [updateCompany, { isLoading: isSaving }] = useUpdateCompanyMutation();
   const { data: settings } = useGetCompanySettingsQuery();
-  const [updateSettings, { isLoading: isTogglingLeads }] = useUpdateCompanySettingsMutation();
+  const [updateSettings, { isLoading: isTogglingLeads }] =
+    useUpdateCompanySettingsMutation();
 
   const [name, setName] = useState("");
   const [industry, setIndustry] = useState("");
@@ -60,70 +62,94 @@ export function CompanySettingsContent() {
   };
 
   return (
-    <div className="max-w-lg space-y-4 rounded-2xl border border-border-subtle bg-surface p-5">
-      <div className="space-y-1.5">
-        <label htmlFor="settings-name" className="text-xs font-medium text-text-tertiary uppercase">
-          {t("name")}
-        </label>
-        <input
-          id="settings-name"
-          className={inputClass}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          disabled={!canEdit}
-        />
-      </div>
+    // design I44: sections as rows (details, then how leads are handled)
+    <div className="max-w-5xl">
+      <SettingsRow title={t("rows.details")} hint={t("rows.detailsHint")}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5 sm:col-span-2">
+            <label
+              htmlFor="settings-name"
+              className="text-[12px] font-medium text-text-secondary"
+            >
+              {t("name")}
+            </label>
+            <input
+              id="settings-name"
+              className={inputClass}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              disabled={!canEdit}
+            />
+          </div>
 
-      <div className="space-y-1.5">
-        <label htmlFor="settings-industry" className="text-xs font-medium text-text-tertiary uppercase">
-          {t("industry")}
-        </label>
-        <input
-          id="settings-industry"
-          className={inputClass}
-          value={industry}
-          onChange={(e) => setIndustry(e.target.value)}
-          disabled={!canEdit}
-        />
-      </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="settings-industry"
+              className="text-[12px] font-medium text-text-secondary"
+            >
+              {t("industry")}
+            </label>
+            <input
+              id="settings-industry"
+              className={inputClass}
+              value={industry}
+              onChange={(e) => setIndustry(e.target.value)}
+              disabled={!canEdit}
+            />
+          </div>
 
-      <div className="space-y-1.5">
-        <label htmlFor="settings-timezone" className="text-xs font-medium text-text-tertiary uppercase">
-          {t("timezone")}
-        </label>
-        <input
-          id="settings-timezone"
-          className={inputClass}
-          value={timezone}
-          onChange={(e) => setTimezone(e.target.value)}
-          disabled={!canEdit}
-          placeholder="Asia/Dushanbe"
-        />
-      </div>
-
-      <div className="flex items-start justify-between gap-4 rounded-xl border border-border-subtle bg-background p-3.5">
-        <div className="space-y-1">
-          <label htmlFor="settings-auto-lead" className="text-sm font-medium text-text-primary">
-            {t("autoLead.title")}
-          </label>
-          <p className="text-xs text-text-secondary">{t("autoLead.description")}</p>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="settings-timezone"
+              className="text-[12px] font-medium text-text-secondary"
+            >
+              {t("timezone")}
+            </label>
+            <input
+              id="settings-timezone"
+              className={inputClass}
+              value={timezone}
+              onChange={(e) => setTimezone(e.target.value)}
+              disabled={!canEdit}
+              placeholder="Asia/Dushanbe"
+            />
+          </div>
         </div>
-        <Switch
-          id="settings-auto-lead"
-          checked={settings?.autoCreateLeadDeals ?? false}
-          disabled={!canEdit || !settings || isTogglingLeads}
-          onCheckedChange={(checked) => {
-            void updateSettings({ autoCreateLeadDeals: checked });
-          }}
-        />
-      </div>
-
-      {canEdit && (
-        <Button type="button" onClick={handleSave} disabled={isSaving || !name.trim()}>
-          {isSaving && <Loader2 className="size-4 animate-spin" />}
-          {t("save")}
-        </Button>
-      )}
+        {canEdit && (
+          <Button
+            type="button"
+            className="mt-4"
+            onClick={handleSave}
+            disabled={isSaving || !name.trim()}
+          >
+            {isSaving && <Loader2 className="size-4 animate-spin" />}
+            {t("save")}
+          </Button>
+        )}
+      </SettingsRow>
+      <SettingsRow title={t("rows.leads")} hint={t("rows.leadsHint")}>
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <label
+              htmlFor="settings-auto-lead"
+              className="text-[13px] font-medium text-text-primary"
+            >
+              {t("autoLead.title")}
+            </label>
+            <p className="text-[12px] text-text-secondary">
+              {t("autoLead.description")}
+            </p>
+          </div>
+          <Switch
+            id="settings-auto-lead"
+            checked={settings?.autoCreateLeadDeals ?? false}
+            disabled={!canEdit || !settings || isTogglingLeads}
+            onCheckedChange={(checked) => {
+              void updateSettings({ autoCreateLeadDeals: checked });
+            }}
+          />
+        </div>
+      </SettingsRow>
     </div>
   );
 }

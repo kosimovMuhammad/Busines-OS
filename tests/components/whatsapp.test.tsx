@@ -40,22 +40,24 @@ const tpl = (over: Partial<WhatsAppTemplateDto>): WhatsAppTemplateDto => ({
 describe("WhatsApp empty state", () => {
   it("conversation list shows the empty state, WhatsApp filters and the WhatsApp search placeholder", async () => {
     const { calls } = mockApi([{ match: /^GET \/conversations\?/, body: emptyPage }]);
-    renderChat(<ConversationList channel="Whatsapp" activeId={null} onSelect={() => {}} />);
+    renderChat(<ConversationList channel="Whatsapp" activeId={null} onSelect={() => {}} onChannelChange={() => {}} />);
 
     expect(await screen.findByText("No conversations yet.")).toBeInTheDocument();
-    expect(screen.getByTestId("list-title")).toHaveTextContent("WhatsApp");
+    expect(screen.getByTestId("list-title")).toHaveTextContent("Inbox");
+    // the active channel is the selected chip in the channel filter
+    expect(await screen.findByRole("tab", { name: "WhatsApp" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByPlaceholderText("Search or start new chat")).toBeInTheDocument();
     for (const f of ["All", "Unread", "Mine", "Archived"]) expect(screen.getByRole("tab", { name: f })).toBeInTheDocument();
     // Instagram folder sub-tabs are not part of the API and must not appear anywhere.
     for (const f of ["Primary", "General", "Requests"]) expect(screen.queryByText(f)).not.toBeInTheDocument();
     expect(screen.queryAllByTestId("conversation-row")).toHaveLength(0);
-    const first = calls.find((c) => c.url.pathname === "/conversations");
+    const first = calls.find((c) => c.url.pathname === "/conversations" && c.url.searchParams.get("channel") !== "Sms");
     expect(first?.url.searchParams.get("channel")).toBe("Whatsapp");
   });
 
   it("a search with no hits says so, and the Unread filter requests unreadOnly", async () => {
     const { calls } = mockApi([{ match: /^GET \/conversations\?/, body: emptyPage }]);
-    renderChat(<ConversationList channel="Whatsapp" activeId={null} onSelect={() => {}} />);
+    renderChat(<ConversationList channel="Whatsapp" activeId={null} onSelect={() => {}} onChannelChange={() => {}} />);
     await screen.findByText("No conversations yet.");
 
     await userEvent.click(screen.getByRole("tab", { name: "Unread" }));
@@ -68,7 +70,7 @@ describe("WhatsApp empty state", () => {
 
   it("a failed load offers Retry instead of the empty state", async () => {
     mockApi([{ match: /^GET \/conversations\?/, status: 500, body: { statusCode: 500, message: "boom" } }]);
-    renderChat(<ConversationList channel="Whatsapp" activeId={null} onSelect={() => {}} />);
+    renderChat(<ConversationList channel="Whatsapp" activeId={null} onSelect={() => {}} onChannelChange={() => {}} />);
     expect(await screen.findByText("Couldn't load conversations.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
   });

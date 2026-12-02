@@ -38,6 +38,7 @@ export function PermissionMatrix({
   onToggle: (permissionId: string, checked: boolean) => void;
 }) {
   const t = useTranslations("pages.settingsRoles");
+  const tm = useTranslations("pages.settingsRoles.modules");
 
   const { rows, other } = useMemo(() => {
     const rowMap = new Map<string, Partial<Record<Column, Permission>>>();
@@ -59,15 +60,18 @@ export function PermissionMatrix({
     };
   }, [permissions]);
 
+  // API module keys ("contacts", "purchaseorders") shown in the user's language; unknown keys stay as they are
+  const moduleLabel = (m: string) => (tm.has(m.toLowerCase()) ? tm(m.toLowerCase()) : m);
+
   return (
     <div className="space-y-5">
-      <div className="overflow-x-auto rounded-2xl border border-border-subtle">
-        <table className="w-full min-w-[34rem] text-sm">
+      <div className="overflow-x-auto rounded-[10px] border border-border-subtle bg-surface">
+        <table className="w-full min-w-[34rem] text-[13px]">
           <thead>
-            <tr className="border-b border-border-subtle text-left text-xs text-text-tertiary">
-              <th className="px-4 py-3 font-normal">{t("matrix.module")}</th>
+            <tr className="border-b border-border-subtle bg-fill/50 text-left text-[12px] text-text-secondary">
+              <th className="h-9 px-3 font-medium">{t("matrix.module")}</th>
               {COLUMNS.map((c) => (
-                <th key={c} className="px-3 py-3 text-center font-normal">
+                <th key={c} className="h-9 px-3 text-center font-medium">
                   {t(`matrix.${c}`)}
                 </th>
               ))}
@@ -75,12 +79,12 @@ export function PermissionMatrix({
           </thead>
           <tbody>
             {rows.map(([module, cells]) => (
-              <tr key={module} className="border-b border-border-subtle last:border-b-0">
-                <td className="px-4 py-3 font-medium text-text-primary">{module}</td>
+              <tr key={module} className="border-b border-border-soft last:border-b-0 hover:bg-fill">
+                <td className="h-9 px-3 text-text-primary">{moduleLabel(module)}</td>
                 {COLUMNS.map((c) => {
                   const p = cells[c];
                   return (
-                    <td key={c} className="px-3 py-3 text-center">
+                    <td key={c} className="px-3 text-center">
                       {p ? (
                         <Checkbox
                           checked={selectedIds.has(p.id)}
@@ -102,7 +106,7 @@ export function PermissionMatrix({
 
       {other.map(([module, list]) => (
         <div key={module} className="space-y-2">
-          <p className="text-xs font-semibold tracking-wide text-text-tertiary uppercase">{module}</p>
+          <p className="text-[12px] font-medium text-text-secondary">{moduleLabel(module)}</p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {list.map((permission) => (
               <label

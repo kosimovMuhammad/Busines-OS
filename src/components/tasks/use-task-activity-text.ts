@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useGetUsersQuery } from "@/lib/api/users.api";
 import type { ActivityLine } from "@/lib/tasks/activity";
 import type { TaskPriority, TaskStatus } from "@/types/enums";
+import { intlLocale } from "@/lib/chat/format";
 
 /** One readable sentence per task change line ("changed status: To do → Done"). Shared by the task sheet and the deal feed. */
 export function useTaskActivityText() {
@@ -12,7 +13,7 @@ export function useTaskActivityText() {
   const tPriority = useTranslations("enums.taskPriority");
   const locale = useLocale();
   const { data: users } = useGetUsersQuery();
-  const dateTime = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const dateTime = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" });
 
   return (line: ActivityLine): string => {
     switch (line.kind) {

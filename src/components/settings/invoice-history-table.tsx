@@ -18,13 +18,14 @@ import { Pagination } from "@/components/shared/pagination";
 import { useGetCompanyInvoicesQuery } from "@/lib/api/company.api";
 import { useInvoicePdfDownload } from "@/lib/hooks/useInvoicePdfDownload";
 import { formatCurrency } from "@/lib/utils";
+import { intlLocale } from "@/lib/chat/format";
 
 const LIMIT = 10;
 
 export function InvoiceHistoryTable() {
   const t = useTranslations("pages.settingsPlan.invoices");
   const locale = useLocale();
-  const formatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const formatter = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });
   const downloadPdf = useInvoicePdfDownload();
 
   const [page, setPage] = useState(1);
@@ -38,13 +39,13 @@ export function InvoiceHistoryTable() {
       {isLoading ? (
         <div className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-12 w-full" />
+            <Skeleton key={i} className="h-9 w-full" />
           ))}
         </div>
       ) : !data || data.data.length === 0 ? (
         <EmptyState icon={Receipt} title={t("empty")} />
       ) : (
-        <div className="rounded-2xl border border-border-subtle bg-surface">
+        <div className="rounded-[10px] border border-border-subtle bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="border-border-subtle hover:bg-transparent">

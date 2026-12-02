@@ -69,7 +69,7 @@ function TaskCard({
         overlay && "rotate-1 scale-105 shadow-2xl ring-1 ring-border-subtle"
       )}
     >
-      <p className="font-mono text-[10px] tracking-wide text-text-tertiary">{taskTag(task.id)}</p>
+      <p className="tabular-nums text-[10px] tracking-wide text-text-tertiary">{taskTag(task.id)}</p>
       <p className="text-sm font-medium text-text-primary">{task.title}</p>
       {/* Wraps instead of overlapping: on a narrow column the assignee moves under the chips. */}
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pt-1">

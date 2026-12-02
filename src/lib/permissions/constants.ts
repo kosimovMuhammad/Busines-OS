@@ -69,6 +69,16 @@ export const ALL_NAV_MODULE_KEYS: NavLabelKey[] = [
   "clientAnalytics",
   "automation",
   "inventory",
+  "calls",
+  "commLog",
+  "activityLog",
+  "employees",
+  "structure",
+  "rolesAccess",
+  "templates",
+  "expenses",
+  "stock",
+  "purchases",
 ];
 
 export type ModuleKey = NavLabelKey | SettingsModuleKey;
@@ -109,6 +119,9 @@ export const ROLE_MODULE_MAP: Record<Role, ModuleKey[]> = {
     "aiAssistant",
     "automation",
     "inventory",
+    "calls",
+    "commLog",
+    "activityLog",
     "settingsProfile",
     "settingsCompany",
     "settingsTeam",
@@ -144,6 +157,9 @@ export const ROLE_MODULE_MAP: Record<Role, ModuleKey[]> = {
     "reports",
     "clientAnalytics",
     "aiAssistant",
+    "calls",
+    "commLog",
+    "activityLog",
     "settingsProfile",
     "settingsCompany",
     "settingsTeam",
@@ -169,6 +185,8 @@ export const ROLE_MODULE_MAP: Record<Role, ModuleKey[]> = {
     "files",
     "invoicing", // view-only, enforced at action level in Phase 6
     "aiAssistant",
+    "calls",
+    "commLog",
     "settingsProfile",
     "settingsCompany",
     "settingsTeam",
@@ -190,6 +208,8 @@ export const ROLE_MODULE_MAP: Record<Role, ModuleKey[]> = {
     "calendar",
     "files",
     "aiAssistant",
+    "calls",
+    "commLog",
     "settingsProfile",
     "settingsCompany",
     "settingsTeam",
@@ -207,6 +227,7 @@ export const ROLE_MODULE_MAP: Record<Role, ModuleKey[]> = {
     "contacts",
     "companies",
     "aiAssistant",
+    "calls",
     "settingsProfile",
     "settingsCompany",
     "settingsTeam",
@@ -234,6 +255,24 @@ export const ROLE_MODULE_MAP: Record<Role, ModuleKey[]> = {
     // all view-only - every mutating control disabled at action level (Phase 6/7)
   ],
 };
+
+// The team pages in the sidebar follow their settings screens: whoever may open Settings -> Team /
+// Organization / Roles sees Employees / Structure / Roles under "Team".
+for (const role of Object.keys(ROLE_MODULE_MAP) as Role[]) {
+  const modules = ROLE_MODULE_MAP[role];
+  const link = (from: ModuleKey, to: ModuleKey) => {
+    if (modules.includes(from) && !modules.includes(to)) modules.push(to);
+  };
+  link("settingsTeam", "employees");
+  link("settingsOrganization", "structure");
+  link("settingsRoles", "rolesAccess");
+  // templates are written by whoever runs campaigns
+  link("campaigns", "templates");
+  // the Finance pages split out of the inventory screen follow it
+  link("inventory", "expenses");
+  link("inventory", "stock");
+  link("inventory", "purchases");
+}
 
 // Reverse lookup off ROLE_MODULE_MAP - used by RouteGuard on page.tsx files
 // so each page declares its guard as "whoever the module map allows" rather
@@ -316,6 +355,16 @@ export const MODULE_READ_PERMISSION: Partial<Record<ModuleKey, string>> = {
   clientAnalytics: "analytics.read",
   automation: "automation.read",
   inventory: "inventory.read",
+  calls: "communications.read",
+  commLog: "communications.read",
+  activityLog: "activity.read",
+  employees: "users.read",
+  structure: "organization.read",
+  rolesAccess: "rbac.read",
+  templates: "templates.read",
+  expenses: "expenses.read",
+  stock: "inventory.read",
+  purchases: "purchaseorders.read",
   settingsTeam: "users.read",
   settingsOrganization: "organization.read",
   settingsRoles: "rbac.read",

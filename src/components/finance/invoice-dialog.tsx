@@ -38,7 +38,7 @@ export const contactLabel = (c: Pick<Contact, "firstName" | "lastName"> & { comp
   c.companyName?.trim() || [c.firstName, c.lastName].filter(Boolean).join(" ");
 
 const cell =
-  "h-10 w-full min-w-0 rounded-xl border border-border-subtle bg-surface px-3 text-sm text-text-primary tabular-nums placeholder:text-text-tertiary focus:border-[#c8a165] focus:ring-2 focus:ring-[#c8a165]/30 focus:outline-none";
+  "h-9 w-full min-w-0 rounded-md border border-border-strong bg-surface px-2.5 text-[13px] text-text-primary tabular-nums placeholder:text-text-tertiary focus:border-accent-primary focus:ring-2 focus:ring-ring focus:outline-none";
 
 /**
  * New invoice / edit invoice: the client (searched and picked from a list), the due date and currency, the goods
@@ -60,7 +60,7 @@ export function InvoiceDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="no-scrollbar max-h-[92vh] gap-0 overflow-y-auto rounded-3xl bg-background p-0 sm:max-w-3xl">
+      <DialogContent className="no-scrollbar max-h-[92vh] gap-0 overflow-y-auto rounded-xl bg-background p-0 sm:max-w-3xl">
         <DialogHeader className="px-7 pt-7">
           <DialogTitle className="text-xl font-semibold text-text-primary">{invoice ? t("editTitle") : t("createTitle")}</DialogTitle>
           <DialogDescription>{t("subtitle")}</DialogDescription>
@@ -69,7 +69,7 @@ export function InvoiceDialog({
           <InvoiceForm key={invoice?.id ?? "new"} invoice={detail ?? null} onDone={() => onOpenChange(false)} />
         ) : (
           <div className="space-y-3 p-7">
-            <Skeleton className="h-11 w-full" />
+            <Skeleton className="h-9 w-full" />
             <Skeleton className="h-40 w-full" />
           </div>
         )}
@@ -291,7 +291,7 @@ function InvoiceForm({ invoice, onDone }: { invoice: InvoiceDetail | null; onDon
           {tried && errors.rows && <p className="text-xs text-danger">{t("needItem")}</p>}
         </div>
 
-        <dl className="space-y-2 rounded-2xl bg-surface-elevated/70 p-5 text-sm">
+        <dl className="space-y-2 rounded-[10px] bg-surface-elevated/70 p-5 text-sm">
           {(
             [
               ["gross", totals.gross],
@@ -329,10 +329,10 @@ function InvoiceForm({ invoice, onDone }: { invoice: InvoiceDetail | null; onDon
       </form>
 
       <div className="flex items-center justify-end gap-2 px-7 pt-6 pb-7">
-        <Button type="button" variant="outline" className="h-11 rounded-full px-5" onClick={onDone}>
+        <Button type="button" variant="outline" className="h-9 px-3" onClick={onDone}>
           {t("cancel")}
         </Button>
-        <Button type="button" className="h-11 rounded-full px-6" onClick={submit} disabled={busy || !canMutate}>
+        <Button type="button" className="h-9 px-3" onClick={submit} disabled={busy || !canMutate}>
           {busy && <Loader2 className="size-4 animate-spin" />}
           {invoice ? t("save") : t("create")}
         </Button>

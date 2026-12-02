@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Coffee, Loader2, Play, Square } from "lucide-react";
+import { Coffee, Loader2, Play, Square, Pause } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,7 @@ import {
 } from "@/lib/api/attendance.api";
 import type { WorkDay } from "@/types/api";
 import { useDuration } from "./use-duration";
+import { intlLocale } from "@/lib/chat/format";
 
 /** Worked minutes right now: the server value plus the time since it was fetched, while working. */
 function useLiveMinutes(day: WorkDay | null | undefined, fetchedAt: number) {
@@ -36,7 +37,7 @@ function useLiveMinutes(day: WorkDay | null | undefined, fetchedAt: number) {
  * "Start the working day" in the top bar: one click checks in (with the location when the browser allows it),
  * then it shows the worked time and offers a break or finishing the day with a short report.
  */
-export function WorkDayWidget() {
+export function WorkDayWidget({ compact = false }: { compact?: boolean } = {}) {
   const t = useTranslations("attendance.widget");
   const locale = useLocale();
   const duration = useDuration();
@@ -55,7 +56,7 @@ export function WorkDayWidget() {
   if (isLoading || !data) return null;
 
   const time = (iso: string | null) =>
-    iso ? new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(new Date(iso)) : "—";
+    iso ? new Intl.DateTimeFormat(intlLocale(locale), { hour: "2-digit", minute: "2-digit" }).format(new Date(iso)) : "—";
 
   const doStart = async () => {
     try {
@@ -96,10 +97,15 @@ export function WorkDayWidget() {
         type="button"
         onClick={doStart}
         disabled={busy}
-        className="flex items-center gap-1.5 rounded-full bg-accent-primary px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+        title={t("start")}
+        aria-label={t("start")}
+        className={cn(
+          "flex items-center gap-1.5 rounded-md text-[13px] font-medium text-text-primary transition-colors hover:bg-fill disabled:opacity-60",
+          compact ? "size-7 justify-center" : "h-8 border border-border-strong bg-surface px-2.5"
+        )}
       >
-        {starting ? <Loader2 className="size-3.5 animate-spin" /> : <Play className="size-3.5" fill="currentColor" />}
-        <span className="hidden sm:inline">{t("start")}</span>
+        {starting ? <Loader2 className="size-3.5 animate-spin" /> : <Play className="size-3 text-success" fill="currentColor" />}
+        {!compact && <span className="hidden sm:inline">{t("start")}</span>}
       </button>
     );
   }
@@ -114,14 +120,23 @@ export function WorkDayWidget() {
           <button
             type="button"
             aria-label={t("aria", { status: t(`status.${day.status}`) })}
-            className="flex items-center gap-2 rounded-full border border-border-subtle bg-surface py-1.5 pr-3 pl-2.5 text-xs text-text-primary transition-colors hover:bg-surface-elevated"
+            className={cn(
+              "flex items-center gap-2 rounded-md text-[13px] text-text-primary transition-colors hover:bg-fill",
+              compact ? "size-7 justify-center text-text-secondary" : "h-8 border border-border-subtle bg-surface pr-2.5 pl-2"
+            )}
           />
         }
       >
-        <span className={cn("size-2 rounded-full", dot, day.status === "working" && "animate-pulse")} />
-        <span className="font-medium tabular-nums">{label}</span>
+        {compact ? (
+          day.status === "working" ? <Pause className="size-3.5" /> : <Play className="size-3.5" />
+        ) : (
+          <>
+            <span className={cn("size-2 rounded-full", dot, day.status === "working" && "animate-pulse")} />
+            <span className="font-medium tabular-nums">{label}</span>
+          </>
+        )}
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 gap-3 p-4">
+      <PopoverContent align={compact ? "start" : "end"} side={compact ? "top" : "bottom"} className="w-80 gap-3 p-4">
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold text-text-primary">{t(`status.${day.status}`)}</p>
           <span className="text-xs text-text-tertiary">
@@ -154,7 +169,7 @@ export function WorkDayWidget() {
               onChange={(e) => setReport(e.target.value)}
               rows={3}
               maxLength={2000}
-              className="w-full rounded-lg border border-border-subtle bg-background px-3 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:ring-2 focus:ring-border-glow focus:outline-none"
+              className="w-full rounded-md border border-border-strong bg-surface px-3 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none"
             />
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => setFinishing(false)}>

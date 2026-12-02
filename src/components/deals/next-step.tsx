@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { AlertCircle, CalendarClock, CircleDashed, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Deal, NextStepState } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 /** The board's three warning filters; "planned" deals are fine and need no attention. */
 export const STEP_FILTERS = ["none", "overdue", "today"] as const;
@@ -36,11 +37,11 @@ function useDue() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const diff = Math.round((day.getTime() - today.getTime()) / 86_400_000);
-    const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(d);
+    const time = new Intl.DateTimeFormat(intlLocale(locale), { hour: "2-digit", minute: "2-digit" }).format(d);
     if (diff === 0) return t("todayAt", { time });
     if (diff === 1) return t("tomorrowAt", { time });
     if (diff < 0) return t("daysAgo", { count: -diff });
-    return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(d);
+    return new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short" }).format(d);
   };
 }
 

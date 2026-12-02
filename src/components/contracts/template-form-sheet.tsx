@@ -26,7 +26,7 @@ import type { TemplateType } from "@/types/enums";
 const TYPES: TemplateType[] = ["Contract", "Email", "Other"];
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function TemplateFormSheet({
   open,
@@ -80,21 +80,21 @@ export function TemplateFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="overflow-y-auto">
+      <SheetContent side="center" className="overflow-y-auto">
         <SheetHeader>
           <SheetTitle>{isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>
 
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
           <div className="space-y-1.5">
-            <label htmlFor="template-name" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="template-name" className="text-[12px] font-medium text-text-secondary">
               {t("name")}
             </label>
             <input id="template-name" className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="template-type" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="template-type" className="text-[12px] font-medium text-text-secondary">
               {t("type")}
             </label>
             <Select value={type} onValueChange={(value) => setType(value as TemplateType)}>
@@ -112,7 +112,7 @@ export function TemplateFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="template-content" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="template-content" className="text-[12px] font-medium text-text-secondary">
               {t("content")}
             </label>
             <textarea

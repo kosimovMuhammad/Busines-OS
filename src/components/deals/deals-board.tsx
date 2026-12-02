@@ -1,5 +1,6 @@
 "use client";
 
+import { useOpenOnNew } from "@/lib/hooks/useOpenOnNew";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   DndContext,
@@ -21,7 +22,7 @@ import { useGetContactsQuery } from "@/lib/api/contacts.api";
 import { useGetUsersQuery } from "@/lib/api/users.api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCan, useCanMutate } from "@/lib/hooks/usePermissions";
-import { Bot, Columns3, Download, Plus, Scale, Sheet as TableIcon, Trophy, Layers, Coins, TrendingDown, TrendingUp } from "lucide-react";
+import { Bot, Columns3, Download, Plus, Sheet as TableIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ import { StageRobotsSheet } from "./robots/stage-robots-sheet";
 import { DealColumn } from "./deal-column";
 import { DealsTable } from "./deals-table";
 import { DealQuickSheet } from "./deal-quick-sheet";
-import { Initials, Sparkline, clientOf, dealKpis, type DealKpi } from "./deal-visuals";
+import { Initials, clientOf, dealKpis } from "./deal-visuals";
 import { DealFormSheet } from "./deal-form-sheet";
 import { PageHeader, SearchInput } from "@/components/layout/page-header";
 import { DeleteDealDialog } from "./delete-deal-dialog";
@@ -63,36 +64,6 @@ function store(key: string, value: string) {
 }
 
 /** One of the four headline cards: icon, change against last month, the number and an 8-week sparkline. */
-function KpiCard({ icon: Icon, label, value, kpi }: { icon: typeof Coins; label: string; value: string; kpi: DealKpi }) {
-  const t = useTranslations("pages.deals.board");
-  const up = (kpi.trend ?? 0) >= 0;
-  return (
-    <div className="@container flex flex-col gap-4 rounded-3xl bg-surface p-6 shadow-[0_1px_2px_rgba(60,30,20,0.06),0_4px_14px_rgba(60,30,20,0.05)]">
-      <div className="flex items-start justify-between">
-        <span className="flex size-11 items-center justify-center rounded-full bg-accent-primary/10 text-accent-text">
-          <Icon className="size-5" />
-        </span>
-        {kpi.trend != null && (
-          <span
-            title={t("trendHint")}
-            className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium tabular-nums", up ? "bg-success/10 text-success" : "bg-danger/10 text-danger")}
-          >
-            {up ? <TrendingUp className="size-3.5" /> : <TrendingDown className="size-3.5" />}
-            {Math.abs(kpi.trend)}%
-          </span>
-        )}
-      </div>
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm text-text-secondary">{label}</p>
-          <p className="mt-1 text-2xl leading-none font-semibold whitespace-nowrap text-text-primary tabular-nums @[19rem]:text-[26px]">{value}</p>
-        </div>
-        {/* only when the card has room next to the number */}
-        <Sparkline values={kpi.series} className="hidden shrink-0 @[17rem]:block" />
-      </div>
-    </div>
-  );
-}
 
 
 export function DealsBoard() {
@@ -146,6 +117,7 @@ export function DealsBoard() {
   const [stepFilter, setStepFilter] = useState<StepFilter | "">("");
   const [activeDealId, setActiveDealId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  useOpenOnNew(() => setSheetOpen(true));
   const [editingDeal, setEditingDeal] = useState<Deal | null>(null);
   const [createStageId, setCreateStageId] = useState<string | undefined>();
   const [deletingDeal, setDeletingDeal] = useState<Deal | null>(null);
@@ -407,22 +379,50 @@ export function DealsBoard() {
   return (
     <div className="flex min-h-[calc(100vh-8rem)] flex-col gap-6">
       <PageHeader
-        title={tNav("deals")}
-        beside={pipelines && pipeline ? <PipelineSwitcher pipelines={pipelines} value={pipeline.id} onChange={selectPipeline} /> : null}
+        title={pipeline?.name ?? tNav("deals")}
+        beside={
+          <>
+            {pipelines && pipeline ? <PipelineSwitcher compact pipelines={pipelines} value={pipeline.id} onChange={selectPipeline} /> : null}
+            {/* design D3: the totals as one quiet line next to the pipeline name */}
+            {!isLoading && (
+              <p className="text-[13px] text-text-secondary tabular-nums">
+                {t("summaryLine", { count: kpis.openCount, open: money(kpis.open.value), weighted: money(kpis.weighted.value) })}
+              </p>
+            )}
+          </>
+        }
         actions={
           <>
+          <div className="flex h-8 items-center rounded-md bg-fill p-0.5" role="radiogroup" aria-label={t("view")}>
+            {(
+              [
+                ["kanban", Columns3],
+                ["table", TableIcon],
+              ] as const
+            ).map(([v, Icon]) => (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={view === v}
+                onClick={() => switchView(v)}
+                className={cn("inline-flex h-7 items-center gap-1.5 rounded-[5px] px-2.5 text-[13px] font-medium transition-colors", view === v ? "bg-surface text-text-primary shadow-sm" : "text-text-secondary hover:text-text-primary")}
+              >
+                <Icon className="size-3.5" />
+                {t(`views.${v}`)}
+              </button>
+            ))}
+          </div>
           {canSeeRobots && pipeline && (
-            <Button type="button" variant="ghost" onClick={() => setRobotsOpen(true)}>
+            <Button type="button" variant="ghost" size="icon" title={tRobots("open")} aria-label={tRobots("open")} onClick={() => setRobotsOpen(true)}>
               <Bot className="size-4" />
-              {tRobots("open")}
             </Button>
           )}
-          <Button type="button" variant="ghost" onClick={exportCsv}>
+          <Button type="button" variant="ghost" size="icon" title={t("export")} aria-label={t("export")} onClick={exportCsv}>
             <Download className="size-4" />
-            {t("export")}
           </Button>
           {canCreate && (
-            <Button type="button" className="shadow-[0_6px_16px_rgba(120,30,30,0.25)]" onClick={() => openCreate()}>
+            <Button type="button" onClick={() => openCreate()}>
               <Plus className="size-4" />
               {t("newDeal")}
             </Button>
@@ -445,45 +445,18 @@ export function DealsBoard() {
                 onClick={() => setOwnerId(ownerId === o.id ? "" : o.id)}
                 className={cn("rounded-full ring-2 transition-transform hover:z-10 hover:-translate-y-0.5", ownerId === o.id ? "z-10 ring-accent-primary" : "ring-background")}
               >
-                <Initials name={o.name} className="size-10 text-[11px]" />
+                <Initials name={o.name} className="size-7 text-[10px]" />
               </button>
             ))}
           </div>
         )}
         {!isLoading && <NextStepCounters counts={stepCounts} value={stepFilter} onChange={setStepFilter} />}
-        <div className="ml-auto flex h-10 items-center rounded-full border border-border-subtle bg-surface p-1 shadow-[0_1px_2px_rgba(60,30,20,0.05)]" role="radiogroup" aria-label={t("view")}>
-          {(
-            [
-              ["kanban", Columns3],
-              ["table", TableIcon],
-            ] as const
-          ).map(([v, Icon]) => (
-            <button
-              key={v}
-              type="button"
-              role="radio"
-              aria-checked={view === v}
-              onClick={() => switchView(v)}
-              className={cn("inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm transition-colors", view === v ? "bg-accent-primary text-white" : "text-text-secondary hover:text-text-primary")}
-            >
-              <Icon className="size-4" />
-              {t(`views.${v}`)}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard icon={Coins} label={t("kpi.open")} value={money(kpis.open.value)} kpi={kpis.open} />
-        <KpiCard icon={Scale} label={t("kpi.weighted")} value={money(kpis.weighted.value)} kpi={kpis.weighted} />
-        <KpiCard icon={Trophy} label={t("kpi.won")} value={money(kpis.wonThisMonth.value)} kpi={kpis.wonThisMonth} />
-        <KpiCard icon={Layers} label={t("kpi.count")} value={String(kpis.count.value)} kpi={kpis.count} />
       </div>
 
       {isLoading ? (
         <div className="flex gap-4">
           {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-96 w-[340px] shrink-0 rounded-2xl" />
+            <Skeleton key={i} className="h-96 w-[264px] shrink-0 rounded-[10px]" />
           ))}
         </div>
       ) : view === "table" ? (
@@ -508,7 +481,7 @@ export function DealsBoard() {
           onDragEnd={handleDragEnd}
           onDragCancel={handleDragCancel}
         >
-          <div className="no-scrollbar flex min-h-[28rem] flex-1 gap-4 overflow-x-auto pb-2">
+          <div className="no-scrollbar flex min-h-[28rem] flex-1 gap-3 overflow-x-auto pb-2">
             {stages.map((stage) => (
               <DealColumn
                 key={stage.id}

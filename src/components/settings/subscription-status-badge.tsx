@@ -4,8 +4,8 @@ import type { SubscriptionStatus } from "@/types/enums";
 
 const STATUS_CLASSES: Record<SubscriptionStatus, string> = {
   Trialing: "bg-accent-secondary/10 text-accent-secondary",
-  Active: "bg-success/10 text-success",
-  PastDue: "bg-warning/10 text-warning",
+  Active: "bg-success-bg text-success",
+  PastDue: "bg-warning-bg text-warning",
   Canceled: "bg-surface-elevated text-text-tertiary",
 };
 

@@ -53,7 +53,7 @@ export function Pagination({
             className={cn(
               "flex size-8 items-center justify-center rounded-lg text-sm transition-colors",
               p === page
-                ? "bg-accent-primary text-white"
+                ? "bg-accent-primary text-primary-foreground"
                 : "text-text-secondary hover:bg-surface-elevated"
             )}
             aria-current={p === page ? "page" : undefined}

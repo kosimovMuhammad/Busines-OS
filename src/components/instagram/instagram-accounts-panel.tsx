@@ -85,7 +85,7 @@ function AccountRow({
         : null;
 
   return (
-    <li className="rounded-2xl border border-border-subtle bg-surface p-4">
+    <li className="rounded-[10px] border border-border-subtle bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <Avatar>
@@ -110,7 +110,7 @@ function AccountRow({
           <Badge
             className={cn(
               "border-transparent",
-              account.isActive ? "bg-success/10 text-success" : "bg-warning/10 text-warning"
+              account.isActive ? "bg-success-bg text-success" : "bg-warning-bg text-warning"
             )}
           >
             {account.isActive ? t("accountRow.active") : t("accountRow.inactive")}
@@ -131,7 +131,7 @@ function AccountRow({
       </div>
 
       {warning && (
-        <div className="mt-3 flex items-start gap-2 rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+        <div className="mt-3 flex items-start gap-2 rounded-xl border border-warning/30 bg-warning-bg p-3 text-xs text-warning">
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
           <span>{warning}</span>
         </div>
@@ -210,7 +210,7 @@ export function InstagramAccountsPanel() {
   // 403 = the Instagram module isn't enabled for this company.
   if ((error as { status?: number } | undefined)?.status === 403) {
     return (
-      <div className="flex items-start gap-3 rounded-2xl border border-border-subtle bg-surface p-5">
+      <div className="flex items-start gap-3 rounded-[10px] border border-border-subtle bg-surface p-5">
         <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-text-tertiary">
           <Lock className="size-4" />
         </div>
@@ -237,7 +237,7 @@ export function InstagramAccountsPanel() {
   return (
     <div className="space-y-4">
       {noticeInfo && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-danger/30 bg-danger-bg p-4 text-sm text-danger">
           <span className="flex items-start gap-2">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" />
             {noticeInfo.text}
@@ -274,7 +274,7 @@ export function InstagramAccountsPanel() {
           ))}
         </ul>
       ) : (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-border-subtle bg-surface px-6 py-10 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-[10px] border border-border-subtle bg-surface px-6 py-10 text-center">
           <div className="flex size-12 items-center justify-center rounded-full bg-surface-elevated text-text-tertiary">
             <Camera className="size-5" />
           </div>

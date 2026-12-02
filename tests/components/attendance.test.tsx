@@ -94,6 +94,8 @@ describe("attendance page", () => {
     const user = userEvent.setup();
     wrap(<AttendanceContent />);
     expect(await screen.findByText("Schedule: 09:00–18:00, Mon, Tue, Wed, Thu, Fri")).toBeInTheDocument();
+    // "My day" opens first (design H39a); the team is the next tab
+    await user.click(screen.getByRole("tab", { name: "Team" }));
     const row = (await screen.findByText("Farrukh")).closest("tr")!;
     expect(within(row).getByText("2 of 3")).toBeInTheDocument();
     expect(within(row).getByText("1 day · 30 min")).toBeInTheDocument();
@@ -122,7 +124,7 @@ describe("attendance page", () => {
     ]);
     const user = userEvent.setup();
     wrap(<AttendanceContent />);
-    await user.click(await screen.findByRole("tab", { name: "Sales leaderboard" }));
+    await user.click(await screen.findByRole("tab", { name: "Rating" }));
     const table = await screen.findByRole("table");
     const names = within(table).getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell")[1].textContent);
     expect(names).toEqual(["NNigina", "FFarrukh", "OOwner"]);

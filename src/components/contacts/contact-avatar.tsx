@@ -1,13 +1,7 @@
 import { cn } from "@/lib/utils";
 
-const PALETTE = [
-  "bg-indigo-500/15 text-indigo-300",
-  "bg-emerald-500/15 text-emerald-300",
-  "bg-amber-500/15 text-amber-300",
-  "bg-sky-500/15 text-sky-300",
-  "bg-rose-500/15 text-rose-300",
-  "bg-violet-500/15 text-violet-300",
-];
+// Nexus OS: initials sit on a neutral fill (no per-person colours).
+const PALETTE = ["border border-border-subtle bg-fill text-text-secondary"];
 
 export function contactInitials(first: string, last?: string | null) {
   // Array.from keeps emoji / surrogate pairs whole (first?.[0] would cut them in half and render "�").

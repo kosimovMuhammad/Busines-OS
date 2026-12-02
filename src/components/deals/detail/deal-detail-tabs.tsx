@@ -29,14 +29,15 @@ import { InvoiceFormSheet } from "@/components/invoices/invoice-form-sheet";
 import { formatCurrency } from "@/lib/utils";
 import type { Deal } from "@/types/api";
 import { useDealActivityText } from "./use-deal-activity-text";
+import { intlLocale } from "@/lib/chat/format";
 
-const card = "rounded-2xl border border-border-subtle bg-surface p-5";
+const card = "rounded-[10px] border border-border-subtle bg-surface p-5";
 
 function useDateFormatter(style: "short" | "long" = "short") {
   const locale = useLocale();
   return useMemo(
     () =>
-      new Intl.DateTimeFormat(locale, {
+      new Intl.DateTimeFormat(intlLocale(locale), {
         dateStyle: "medium",
         ...(style === "long" ? { timeStyle: "short" } : {}),
       }),
@@ -47,8 +48,8 @@ function useDateFormatter(style: "short" | "long" = "short") {
 function ListSkeleton() {
   return (
     <div className="space-y-3">
-      <Skeleton className="h-12 w-full" />
-      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-9 w-full" />
+      <Skeleton className="h-9 w-full" />
     </div>
   );
 }
@@ -118,7 +119,7 @@ export function ActivityTab({ deal, canMutate }: { deal: Deal; canMutate: boolea
             onChange={(e) => setNote(e.target.value)}
             placeholder={t("notePlaceholder")}
             aria-label={t("notePlaceholder")}
-            className="min-h-16 flex-1 resize-none rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none"
+            className="min-h-16 flex-1 resize-none rounded-md border border-border-strong bg-surface px-3 py-2 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-2 focus:ring-ring focus:outline-none"
           />
           <Button type="button" className="self-end" onClick={addNote} disabled={isSaving || !note.trim()}>
             {isSaving && <Loader2 className="size-4 animate-spin" />}

@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import {
   CalendarCheck,
   Copy,
-  ExternalLink,
   Pencil,
   Plus,
   Trash2,
@@ -20,13 +19,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -35,10 +27,16 @@ import {
   useGetBookingPagesQuery,
   useGetBookingsQuery,
   useRemoveBookingPageMutation,
+  useUpdateBookingPageMutation,
 } from "@/lib/api/booking.api";
+import { useGetUsersQuery } from "@/lib/api/users.api";
+import { useUpdateMeetingStatusMutation } from "@/lib/api/calendar.api";
+import { Switch } from "@/components/ui/switch";
+import { Initials } from "@/components/finance/finance-ui";
 import type { BookingPage } from "@/types/api";
 import { BookingPageSheet } from "./booking-page-sheet";
 import { PageHeader } from "@/components/layout/page-header";
+import { intlLocale } from "@/lib/chat/format";
 
 /** The public link of a booking page and the snippet to paste into a website. */
 export function bookingLinks(origin: string, locale: string, key: string) {
@@ -79,78 +77,68 @@ function CopyRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function BookingsSheet({
-  page,
-  onClose,
-}: {
-  page: BookingPage | null;
-  onClose: () => void;
-}) {
+const STATUS_TONE: Record<string, string> = {
+  Scheduled: "bg-info-bg text-info",
+  Completed: "bg-success-bg text-success",
+  Cancelled: "border border-border-subtle text-text-secondary",
+};
+
+/** Design D20c: the bookings of one page as table rows (client, page, when, status, cancel). */
+function BookingRows({ page, canEdit }: { page: BookingPage; canEdit: boolean }) {
   const t = useTranslations("booking");
+  const tStatus = useTranslations("enums.meetingStatus");
   const locale = useLocale();
-  const { data, isLoading } = useGetBookingsQuery(page?.id ?? "", {
-    skip: !page,
-  });
+  const { data } = useGetBookingsQuery(page.id);
+  const [setStatus] = useUpdateMeetingStatusMutation();
   const when = (v: string) =>
-    new Intl.DateTimeFormat(locale, {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(v));
+    new Intl.DateTimeFormat(intlLocale(locale), { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(v));
   return (
-    <Sheet open={!!page} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="flex flex-col gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
-        <SheetHeader className="border-b border-border-subtle">
-          <SheetTitle>
-            {t("bookingsTitle", { name: page?.name ?? "" })}
-          </SheetTitle>
-          <SheetDescription>{t("bookingsHint")}</SheetDescription>
-        </SheetHeader>
-        <div className="flex-1 overflow-y-auto p-4">
-          {isLoading ? (
-            <Skeleton className="h-24 w-full" />
-          ) : !data || data.length === 0 ? (
-            <p className="text-sm text-text-secondary">{t("noBookings")}</p>
-          ) : (
-            <ul className="divide-y divide-border-subtle rounded-xl border border-border-subtle">
-              {data.map((b) => (
-                <li
-                  key={b.meetingId}
-                  className={cn(
-                    "space-y-0.5 px-3 py-2.5 text-sm",
-                    b.status === "Cancelled" && "opacity-50",
-                  )}
-                >
-                  <p className="font-medium text-text-primary first-letter:uppercase">
-                    {when(b.startAt)}
-                  </p>
-                  <p className="text-text-secondary">
-                    {b.contactId ? (
-                      <Link
-                        href={`/contacts/${b.contactId}`}
-                        className="hover:underline"
-                      >
-                        {b.contactName}
-                      </Link>
-                    ) : (
-                      b.contactName
-                    )}
-                    {b.phone && (
-                      <span className="text-text-tertiary"> · {b.phone}</span>
-                    )}
-                  </p>
-                  <p className="text-xs text-text-tertiary">
-                    {b.title.split(":")[0]} · {b.staffName}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </SheetContent>
-    </Sheet>
+    <>
+      {(data ?? []).map((bk) => (
+        <tr key={bk.meetingId} className="border-b border-border-soft last:border-0">
+          <td className="px-4 py-2.5">
+            <span className="flex items-center gap-2.5">
+              <Initials name={bk.contactName ?? "?"} className="size-7 text-[10px]" />
+              <span className="min-w-0">
+                {bk.contactId ? (
+                  <Link href={`/contacts/${bk.contactId}`} className="block truncate font-medium text-text-primary hover:underline">
+                    {bk.contactName}
+                  </Link>
+                ) : (
+                  <span className="block truncate font-medium text-text-primary">{bk.contactName}</span>
+                )}
+                {bk.phone && <span className="block truncate text-[12px] text-text-tertiary">{bk.phone}</span>}
+              </span>
+            </span>
+          </td>
+          <td className="px-4 py-2.5 text-text-secondary">{page.name}</td>
+          <td className="px-4 py-2.5 text-text-primary tabular-nums first-letter:uppercase">{when(bk.startAt)}</td>
+          <td className="px-4 py-2.5">
+            <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium", STATUS_TONE[bk.status] ?? STATUS_TONE.Cancelled)}>
+              <span className="size-1.5 rounded-full bg-current" />
+              {tStatus.has(bk.status) ? tStatus(bk.status as never) : bk.status}
+            </span>
+          </td>
+          <td className="px-4 py-2.5 text-right">
+            {canEdit && bk.status === "Scheduled" && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  setStatus({ id: bk.meetingId, body: { status: "Cancelled" } })
+                    .unwrap()
+                    .then(() => toast.success(t("cancelled")))
+                    .catch(() => {})
+                }
+              >
+                {t("cancelBooking")}
+              </Button>
+            )}
+          </td>
+        </tr>
+      ))}
+    </>
   );
 }
 
@@ -165,7 +153,16 @@ export function BookingPagesContent() {
   const [editing, setEditing] = useState<BookingPage | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [linksFor, setLinksFor] = useState<BookingPage | null>(null);
-  const [listFor, setListFor] = useState<BookingPage | null>(null);
+  const [tab, setTab] = useState<"pages" | "bookings">("pages");
+  const { data: users } = useGetUsersQuery();
+  const [update] = useUpdateBookingPageMutation();
+  const totalUpcoming = (pages ?? []).reduce((n, p) => n + p.upcomingBookings, 0);
+  const toggleActive = (p: BookingPage, isActive: boolean) => {
+    const { name, title, description, location, color, staffUserIds, slotMinutes, minNoticeMinutes, maxDaysAhead, dayStart, dayEnd, createDeal, tag, services } = p;
+    update({ id: p.id, body: { name, title, description, location, color, staffUserIds, slotMinutes, minNoticeMinutes, maxDaysAhead, dayStart, dayEnd, createDeal, tag, isActive, services: services.map((x) => ({ id: x.id, name: x.name, durationMinutes: x.durationMinutes, price: x.price })) } })
+      .unwrap()
+      .catch(() => {});
+  };
   const [deleting, setDeleting] = useState<BookingPage | null>(null);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
 
@@ -181,10 +178,9 @@ export function BookingPagesContent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title={t("title")}
-        subtitle={t("subtitle")}
         actions={
           <>
             {canEdit && (
@@ -204,96 +200,117 @@ export function BookingPagesContent() {
         }
       />
 
+      <div className="flex gap-4 border-b border-border-subtle" role="tablist">
+        {(["pages", "bookings"] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={tab === k}
+            onClick={() => setTab(k)}
+            className={cn(
+              "-mb-px border-b-2 pb-2 text-[13px] transition-colors",
+              tab === k ? "border-accent-primary font-medium text-text-primary" : "border-transparent text-text-secondary hover:text-text-primary"
+            )}
+          >
+            {t(`tabs.${k}`)}
+            {k === "bookings" && <span className="ml-1.5 text-text-tertiary tabular-nums">{totalUpcoming}</span>}
+          </button>
+        ))}
+      </div>
+
       {isLoading ? (
-        <Skeleton className="h-40 w-full rounded-2xl" />
+        <Skeleton className="h-40 w-full rounded-[10px]" />
       ) : !pages || pages.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border-subtle px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-[10px] border border-dashed border-border-subtle px-6 py-12 text-center">
           <CalendarCheck className="size-7 text-text-tertiary" />
           <p className="max-w-md text-sm text-text-secondary">{t("empty")}</p>
         </div>
+      ) : tab === "pages" ? (
+        <div className="overflow-x-auto rounded-[10px] border border-border-subtle bg-surface">
+          <table className="w-full min-w-[820px] text-[13px]">
+            <thead>
+              <tr className="border-b border-border-subtle bg-fill/60 text-left text-[12px] text-text-secondary">
+                <th className="px-4 py-2 font-normal">{t("col.page")}</th>
+                <th className="px-4 py-2 font-normal">{t("col.duration")}</th>
+                <th className="px-4 py-2 font-normal">{t("col.staff")}</th>
+                <th className="px-4 py-2 font-normal">{t("col.link")}</th>
+                <th className="px-4 py-2 text-right font-normal">{t("col.upcoming")}</th>
+                <th className="px-4 py-2 font-normal">{t("col.active")}</th>
+                <th className="w-20 px-2 py-2" />
+              </tr>
+            </thead>
+            <tbody>
+              {pages.map((p) => {
+                const link = bookingLinks(origin, locale, p.publicKey).url;
+                const minutes = p.services[0]?.durationMinutes ?? p.slotMinutes;
+                return (
+                  <tr key={p.id} className="border-b border-border-soft last:border-0 hover:bg-fill/50">
+                    <td className="max-w-[220px] px-4 py-2.5">
+                      <span className="flex items-center gap-2">
+                        <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: p.color }} />
+                        <span className="truncate font-medium text-text-primary">{p.name}</span>
+                      </span>
+                    </td>
+                    <td className="px-4 py-2.5 text-text-secondary tabular-nums">{t("minutes", { count: minutes })}</td>
+                    <td className="max-w-[200px] truncate px-4 py-2.5 text-text-secondary">
+                      {p.staffUserIds.map((id) => users?.find((u) => u.id === id)?.name).filter(Boolean).join(", ") || "—"}
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <span className="flex items-center gap-1.5">
+                        <a href={link} target="_blank" rel="noreferrer" className="max-w-[220px] truncate text-accent-text hover:underline">
+                          {link.replace(/^https?:\/\//, "")}
+                        </a>
+                        <button type="button" onClick={() => setLinksFor(p)} aria-label={t("links")} className="text-text-tertiary hover:text-text-primary">
+                          <Copy className="size-3.5" />
+                        </button>
+                      </span>
+                    </td>
+                    <td className="px-4 py-2.5 text-right">
+                      <button type="button" onClick={() => setTab("bookings")} className="tabular-nums text-text-primary hover:underline" aria-label={t("upcoming", { count: p.upcomingBookings })}>
+                        {p.upcomingBookings}
+                      </button>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <Switch checked={p.isActive} disabled={!canEdit} onCheckedChange={(on) => toggleActive(p, on)} aria-label={t("col.active")} />
+                    </td>
+                    <td className="px-2 py-2.5 text-right whitespace-nowrap">
+                      {canEdit && (
+                        <>
+                          <Button type="button" variant="ghost" size="icon-sm" onClick={() => { setEditing(p); setSheetOpen(true); }} aria-label={t("edit", { name: p.name })}>
+                            <Pencil className="size-3.5" />
+                          </Button>
+                          <Button type="button" variant="ghost" size="icon-sm" onClick={() => setDeleting(p)} aria-label={t("delete", { name: p.name })}>
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
-          {pages.map((p) => (
-            <div
-              key={p.id}
-              className={cn(
-                "flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4",
-                !p.isActive && "opacity-60",
-              )}
-            >
-              <div className="flex items-start gap-3">
-                <span
-                  className="mt-0.5 size-3 shrink-0 rounded-full"
-                  style={{ backgroundColor: p.color }}
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-text-primary">
-                    {p.name}
-                  </p>
-                  <p className="truncate text-xs text-text-tertiary">
-                    {p.services.map((s) => s.name).join(" · ")}
-                  </p>
-                </div>
-                {!p.isActive && (
-                  <span className="rounded-md bg-surface-elevated px-1.5 py-0.5 text-xs text-text-secondary">
-                    {t("inactive")}
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => setListFor(p)}
-                className="self-start text-sm text-accent-text hover:underline"
-              >
-                {t("upcoming", { count: p.upcomingBookings })}
-              </button>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setLinksFor(p)}
-                >
-                  <Copy className="size-3.5" />
-                  {t("links")}
-                </Button>
-                <a
-                  href={bookingLinks(origin, locale, p.publicKey).url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-subtle px-3 text-sm text-text-primary hover:bg-surface-elevated"
-                >
-                  <ExternalLink className="size-3.5" />
-                  {t("open")}
-                </a>
-                {canEdit && (
-                  <>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setEditing(p);
-                        setSheetOpen(true);
-                      }}
-                      aria-label={t("edit", { name: p.name })}
-                    >
-                      <Pencil className="size-3.5" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setDeleting(p)}
-                      aria-label={t("delete", { name: p.name })}
-                    >
-                      <Trash2 className="size-3.5" />
-                    </Button>
-                  </>
-                )}
-              </div>
-            </div>
-          ))}
+        <div className="overflow-x-auto rounded-[10px] border border-border-subtle bg-surface">
+          <table className="w-full min-w-[760px] text-[13px]">
+            <thead>
+              <tr className="border-b border-border-subtle bg-fill/60 text-left text-[12px] text-text-secondary">
+                <th className="px-4 py-2 font-normal">{t("col.client")}</th>
+                <th className="px-4 py-2 font-normal">{t("col.page")}</th>
+                <th className="px-4 py-2 font-normal">{t("col.when")}</th>
+                <th className="px-4 py-2 font-normal">{t("col.status")}</th>
+                <th className="px-4 py-2" />
+              </tr>
+            </thead>
+            <tbody>
+              {pages.map((p) => (
+                <BookingRows key={p.id} page={p} canEdit={canEdit} />
+              ))}
+            </tbody>
+          </table>
+          {totalUpcoming === 0 && <p className="px-4 py-6 text-center text-[13px] text-text-tertiary">{t("noBookings")}</p>}
         </div>
       )}
 
@@ -302,7 +319,6 @@ export function BookingPagesContent() {
         onOpenChange={setSheetOpen}
         page={editing}
       />
-      <BookingsSheet page={listFor} onClose={() => setListFor(null)} />
 
       <Dialog open={!!linksFor} onOpenChange={(o) => !o && setLinksFor(null)}>
         <DialogContent className="sm:max-w-xl">

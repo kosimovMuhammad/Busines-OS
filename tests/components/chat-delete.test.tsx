@@ -47,7 +47,7 @@ function setup(permissionKeys: string[]) {
     },
   ]);
   const onActiveDeleted = vi.fn();
-  renderChat(<ConversationList channel="Telegram" activeId="c2" onSelect={vi.fn()} onActiveDeleted={onActiveDeleted} />, "Manager");
+  renderChat(<ConversationList channel="Telegram" activeId="c2" onSelect={vi.fn()} onActiveDeleted={onActiveDeleted} onChannelChange={vi.fn()} />, "Manager");
   return { ...api, onActiveDeleted };
 }
 

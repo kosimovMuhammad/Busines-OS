@@ -2,16 +2,16 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, CartesianGrid, Cell, ComposedChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   ArrowUpRight,
   Check,
   ChevronRight,
-  CircleAlert,
   CircleCheck,
   FileSignature,
   Handshake,
   MessageCircle,
+  Send,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -24,72 +24,105 @@ import type {
   DashboardActivity,
   DashboardActivityKind,
   DashboardHome,
-  DashboardKpi,
   DashboardMeeting,
 } from "@/types/api";
-import {
-  CountBadge,
-  DeltaChip,
-  DeltaInline,
-  Initials,
-  Money,
-  Sparkline,
-  WidgetCard,
-  formatMoney,
-  relativeTime,
-} from "./home-ui";
+import { Money, WidgetCard, formatMoney, relativeTime } from "./home-ui";
+import { intlLocale } from "@/lib/chat/format";
 
 type Common = { data: DashboardHome; menu: ReactNode };
 
-const KPI_HREF: Record<DashboardKpi["key"], string> = {
-  revenue: "/deals",
-  received: "/invoices",
-  outstanding: "/invoices",
-  overdue: "/invoices",
-};
-
 // ---------------------------------------------------------------- KPI cards
 
+/** Design B6: revenue this month, open deals, lead → deal conversion and what is still to be paid. */
 export function KpiCards({ data }: { data: DashboardHome }) {
   const t = useTranslations("pages.dashboard.home.kpi");
   const locale = useLocale();
-  const color: Record<DashboardKpi["key"], string> = {
-    revenue: "var(--dash-money)",
-    received: "var(--dash-money)",
-    outstanding: "var(--accent-primary)",
-    overdue: "var(--dash-red)",
+  const num = (v: number, digits = 1) => new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: digits }).format(v);
+  const monthName = (offset: number) => {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + offset);
+    return new Intl.DateTimeFormat(intlLocale(locale), { month: "long" }).format(d);
   };
+  const revenue = data.kpis.find((k) => k.key === "revenue");
+  const stages = data.funnel.stages;
+  const open = stages.filter((s) => s.stage !== "Won" && s.stage !== "Lost");
+  const openCount = open.reduce((n, s) => n + s.count, 0);
+  const total = stages.reduce((n, s) => n + s.count, 0);
+  const won = stages.find((s) => s.stage === "Won")?.count ?? 0;
+  const change = revenue?.changePercent;
+
+  const tiles: { key: string; href: string; title: string; value: ReactNode; caption: ReactNode; danger?: boolean }[] = [
+    {
+      key: "revenue",
+      href: "/deals",
+      title: t("month.title", { month: monthName(0) }),
+      value: <Money value={revenue?.value ?? 0} currency={data.currency} locale={locale} />,
+      caption:
+        change != null ? (
+          <>
+            {t("month.vs", { month: monthName(-1) })}{" "}
+            <span className={cn("tabular-nums", change < 0 && "text-danger")}>
+              {change > 0 ? "+" : ""}
+              {num(change)} %
+            </span>
+          </>
+        ) : (
+          t("revenue.caption", { count: revenue?.count ?? 0 })
+        ),
+    },
+    {
+      key: "deals",
+      href: "/deals",
+      title: t("openDeals.title"),
+      value: (
+        <>
+          {openCount} · {new Intl.NumberFormat(intlLocale(locale), { notation: "compact", maximumFractionDigits: 2 }).format(data.funnel.openValue)}
+        </>
+      ),
+      caption: t("openDeals.caption", { currency: data.currency }),
+    },
+    {
+      key: "conversion",
+      href: "/reports",
+      title: t("conversion.title"),
+      value: <>{num(data.funnel.conversionPercent)} %</>,
+      caption: t("conversion.caption", { won, total }),
+    },
+    {
+      key: "outstanding",
+      href: "/invoices",
+      title: t("outstanding.title"),
+      value: <Money value={data.finance.outstanding + data.finance.overdue} currency={data.currency} locale={locale} />,
+      caption: t("toPay.caption", { count: data.greeting.overdueInvoices }),
+      danger: data.greeting.overdueInvoices > 0,
+    },
+  ];
+
+  // One strip split by 1px lines; revenue is the main tile, the rest support it.
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {data.kpis.map((kpi) => (
+    <div className="grid grid-cols-2 overflow-hidden rounded-[10px] border border-border-subtle bg-surface xl:grid-cols-[1.45fr_1fr_1fr_1fr]">
+      {tiles.map((tile, i) => (
         <Link
-          key={kpi.key}
-          href={KPI_HREF[kpi.key]}
-          className="group rounded-[28px] border border-border-subtle bg-surface p-6 transition-colors hover:border-border-glow"
+          key={tile.key}
+          href={tile.href}
+          className={cn(
+            "group min-w-0 p-4 transition-colors hover:bg-fill/60",
+            i > 0 && "border-l border-border-subtle",
+            i === 2 && "max-xl:border-t max-xl:border-l-0",
+            i === 3 && "max-xl:border-t"
+          )}
         >
-          <div className="flex items-start justify-between text-[15px] text-text-secondary">
-            {t(`${kpi.key}.title`)}
-            {kpi.key === "overdue" ? (
-              <span className="mt-1.5 size-2 rounded-full bg-dash-red" aria-hidden />
-            ) : (
-              <ArrowUpRight className="size-4 text-text-tertiary group-hover:text-text-primary" />
-            )}
-          </div>
+          <p className="text-[12px] leading-4 text-text-secondary first-letter:uppercase">{tile.title}</p>
           <p
             className={cn(
-              "mt-5 inline-block border-b border-border-subtle pb-1 font-mono text-[28px] leading-tight tabular-nums sm:text-[32px]",
-              kpi.key === "overdue" ? "text-dash-red" : kpi.key === "outstanding" ? "text-text-primary" : "text-dash-money"
+              "mt-1.5 truncate leading-tight font-semibold tracking-[-0.01em] text-text-primary tabular-nums",
+              i === 0 ? "text-[24px]" : "text-[20px]"
             )}
           >
-            {formatMoney(kpi.value, data.currency, locale)}
+            {tile.value}
           </p>
-          <div className="mt-5 flex items-end justify-between gap-2">
-            <div className="space-y-3">
-              <DeltaChip value={kpi.changePercent} locale={locale} goodWhenDown={kpi.key === "overdue"} />
-              <p className="text-xs text-text-secondary">{t(`${kpi.key}.caption`, { count: kpi.count })}</p>
-            </div>
-            <Sparkline values={kpi.trend} color={color[kpi.key]} className="shrink-0" />
-          </div>
+          <p className={cn("mt-1.5 text-[12px] leading-4", tile.danger ? "text-danger" : "text-text-secondary")}>{tile.caption}</p>
         </Link>
       ))}
     </div>
@@ -100,153 +133,103 @@ export function KpiCards({ data }: { data: DashboardHome }) {
 
 function monthShort(period: string, locale: string) {
   const [y, m] = period.split("-").map(Number);
-  return new Intl.DateTimeFormat(locale, { month: "short" }).format(new Date(y, (m ?? 1) - 1, 1)).replace(".", "");
+  return new Intl.DateTimeFormat(intlLocale(locale), { month: "short" }).format(new Date(y, (m ?? 1) - 1, 1)).replace(".", "");
 }
 
 function compact(value: number, locale: string) {
-  return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 0 }).format(value);
+  return new Intl.NumberFormat(intlLocale(locale), { notation: "compact", maximumFractionDigits: 0 }).format(value);
 }
 
+const tooltipStyle = {
+  background: "var(--surface)",
+  border: "1px solid var(--border-subtle)",
+  borderRadius: 8,
+  fontSize: 12,
+  color: "var(--text-primary)",
+};
+
+/** Design B6: monthly bars (the current month in full indigo), the paid amount as an ink tick on each bar. */
 export function RevenueWidget({ data, menu, branchLabel }: Common & { branchLabel: string }) {
   const t = useTranslations("pages.dashboard.home.revenue");
   const locale = useLocale();
-  const [series, setSeries] = useState<"revenue" | "paid">("revenue");
-  const kpi = data.kpis.find((k) => k.key === (series === "revenue" ? "revenue" : "received"));
   const points = data.revenue.months.map((m) => ({ ...m, label: monthShort(m.period, locale) }));
-  const lastLabel = points.at(-1)?.label;
-  const years = [...new Set(data.revenue.months.map((m) => m.period.slice(0, 4)))];
-  const hasData = points.some((p) => p[series] > 0);
+  const hasData = points.some((p) => p.revenue > 0 || p.paid > 0);
+  const last = points.length - 1;
 
   return (
-    <WidgetCard title={t("title")} subtitle={t("subtitle", { branch: branchLabel })} menu={menu}>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-baseline gap-3">
-          <Money
-            value={kpi?.value ?? 0}
-            currency={data.currency}
-            locale={locale}
-            className="border-b border-border-subtle pb-1 text-2xl text-dash-money"
-          />
-          <DeltaInline value={kpi?.changePercent ?? null} locale={locale} />
-        </div>
-        <div className="inline-flex rounded-full bg-surface-elevated p-1" role="tablist">
-          {(["revenue", "paid"] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              role="tab"
-              aria-selected={series === s}
-              onClick={() => setSeries(s)}
-              className={cn(
-                "rounded-full px-3 py-1.5 text-sm transition-colors",
-                series === s ? "bg-surface text-text-primary shadow-sm" : "text-text-secondary hover:text-text-primary"
-              )}
-            >
-              {t(s)}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-6 h-64">
+    <WidgetCard
+      title={t("title")}
+      subtitle={t("subtitle", { branch: branchLabel })}
+      menu={
+        <span className="flex items-center gap-3">
+          <span className="hidden items-center gap-3 text-[11px] text-text-secondary sm:flex">
+            <span className="flex items-center gap-1.5">
+              <span className="size-2 rounded-[2px] bg-acc-300" />
+              {t("revenue")}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-0.5 w-3 bg-text-primary" />
+              {t("paid")}
+            </span>
+          </span>
+          {menu}
+        </span>
+      }
+    >
+      <div className="mt-4 h-56">
         {hasData ? (
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={points} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="dashRevenueFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--dash-money)" stopOpacity={0.14} />
-                  <stop offset="100%" stopColor="var(--dash-money)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid vertical={false} stroke="var(--border-subtle)" strokeDasharray="4 4" />
+            <ComposedChart data={points} margin={{ top: 16, right: 0, left: 0, bottom: 0 }} barCategoryGap="22%">
+              <CartesianGrid vertical={false} stroke="var(--border-soft)" />
               <YAxis
-                width={44}
+                width={52}
                 tickLine={false}
                 axisLine={false}
                 tickCount={4}
                 tickFormatter={(v: number) => compact(v, locale)}
-                tick={{ fill: "var(--text-tertiary)", fontSize: 12, fontFamily: "var(--font-mono)" }}
+                tick={{ fill: "var(--text-tertiary)", fontSize: 11 }}
               />
               <XAxis
                 dataKey="label"
                 tickLine={false}
                 axisLine={false}
                 interval={0}
-                tick={({ x, y, payload }: { x: string | number; y: string | number; payload: { value: string } }) => {
-                  const last = payload.value === lastLabel;
-                  return (
-                    <g transform={`translate(${x},${Number(y) + 14})`}>
-                      {last && <rect x={-18} y={-12} width={36} height={18} rx={5} fill="var(--dash-money-soft)" />}
-                      <text textAnchor="middle" fontSize={12} fill={last ? "var(--dash-money)" : "var(--text-tertiary)"}>
-                        {payload.value}
-                      </text>
-                    </g>
-                  );
-                }}
+                tick={({ x, y, payload, index }: { x: string | number; y: string | number; payload: { value: string }; index: number }) => (
+                  <text x={x} y={Number(y) + 12} textAnchor="middle" fontSize={11} fontWeight={index === last ? 600 : 400} fill={index === last ? "var(--text-primary)" : "var(--text-tertiary)"}>
+                    {payload.value}
+                  </text>
+                )}
               />
               <Tooltip
-                cursor={{ stroke: "var(--border-subtle)" }}
-                contentStyle={{
-                  background: "var(--surface-elevated)",
-                  border: "1px solid var(--border-subtle)",
-                  borderRadius: 12,
-                  fontSize: 12,
-                  color: "var(--text-primary)",
-                }}
-                formatter={(value) => [formatMoney(Number(value), data.currency, locale), t(series)]}
+                cursor={{ fill: "var(--fill)" }}
+                contentStyle={tooltipStyle}
+                formatter={(value, name) => [formatMoney(Number(value), data.currency, locale), t(name === "paid" ? "paid" : "revenue")]}
               />
-              <Area
-                type="linear"
-                dataKey={series}
-                stroke="var(--dash-money)"
-                strokeWidth={2}
-                fill="url(#dashRevenueFill)"
-                dot={false}
-                activeDot={{ r: 4, fill: "var(--dash-money)" }}
+              <Bar dataKey="revenue" radius={[3, 3, 0, 0]} maxBarSize={34}>
+                {points.map((_, i) => (
+                  <Cell key={i} fill={i === last ? "var(--accent-primary)" : "var(--acc-300)"} />
+                ))}
+              </Bar>
+              <Line
+                dataKey="paid"
+                stroke="none"
+                isAnimationActive={false}
+                activeDot={false}
+                dot={(props: { cx?: number; cy?: number; index?: number }) => (
+                  <line key={props.index} x1={(props.cx ?? 0) - 11} x2={(props.cx ?? 0) + 11} y1={props.cy} y2={props.cy} stroke="var(--text-primary)" strokeWidth={1.5} />
+                )}
               />
-            </AreaChart>
+            </ComposedChart>
           </ResponsiveContainer>
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-text-tertiary">{t("empty")}</div>
+          <div className="flex h-full items-center justify-center text-[13px] text-text-tertiary">{t("empty")}</div>
         )}
       </div>
-
-      <footer className="mt-6 flex items-center justify-between border-t border-border-subtle pt-5 text-[15px] text-text-secondary">
-        <span className="flex items-center gap-2">
-          <span className="size-2 rounded-full bg-dash-money" />
-          {t(series)}
-        </span>
-        <span className="font-mono">{years.join(" — ")}</span>
-      </footer>
     </WidgetCard>
   );
 }
 
 // ---------------------------------------------------------------- Forecast
-
-function Ring({ percent }: { percent: number }) {
-  const r = 40;
-  const c = 2 * Math.PI * r;
-  return (
-    <svg width="96" height="96" viewBox="0 0 96 96" className="shrink-0" aria-hidden>
-      <circle cx="48" cy="48" r={r} fill="none" stroke="var(--border-subtle)" strokeWidth="5" />
-      <circle
-        cx="48"
-        cy="48"
-        r={r}
-        fill="none"
-        stroke="var(--accent-primary)"
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeDasharray={`${(c * Math.min(100, percent)) / 100} ${c}`}
-        transform="rotate(-90 48 48)"
-      />
-      <text x="48" y="55" textAnchor="middle" fontSize="20" fill="var(--text-primary)" fontFamily="var(--font-mono)">
-        {percent}%
-      </text>
-    </svg>
-  );
-}
 
 export function useForecastStory(data: DashboardHome) {
   const t = useTranslations("pages.dashboard.home.forecast");
@@ -260,193 +243,142 @@ export function useForecastStory(data: DashboardHome) {
   if (f.finalStageDeals > 0) drivers.push(t("finalStage", { count: f.finalStageDeals }));
   if (f.topClient) drivers.push(t("repeatClient", { client: f.topClient }));
   if (drivers.length > 0) {
-    const text = t("drivers", { list: new Intl.ListFormat(locale, { type: "conjunction" }).format(drivers) });
+    const text = t("drivers", { list: new Intl.ListFormat(intlLocale(locale), { type: "conjunction" }).format(drivers) });
     parts.push(text.charAt(0).toLocaleUpperCase(locale) + text.slice(1));
   }
   return parts.join(" ") || t("noStory");
 }
 
+/** Design B6: the last months as a solid line, the next 30 days as a dashed continuation. */
 export function ForecastWidget({ data, menu, aiEnabled, onMore }: Common & { aiEnabled: boolean; onMore: () => void }) {
   const t = useTranslations("pages.dashboard.home.forecast");
   const locale = useLocale();
   const f = data.forecast;
   const story = useForecastStory(data);
+  const history = data.revenue.months.slice(-6).map((m) => ({ label: monthShort(m.period, locale), fact: m.revenue as number | null, plan: null as number | null }));
+  if (history.length) history[history.length - 1].plan = history[history.length - 1].fact;
+  const lastPeriod = data.revenue.months.at(-1)?.period;
+  let nextLabel = t("next");
+  if (lastPeriod) {
+    const [y, m] = lastPeriod.split("-").map(Number);
+    nextLabel = monthShort(`${m === 12 ? y + 1 : y}-${String((m % 12) + 1).padStart(2, "0")}`, locale);
+  }
+  const points = [...history, { label: nextLabel, fact: null, plan: f.amount }];
+
   return (
-    <section
-      className={cn(
-        "flex flex-col rounded-[28px] p-7",
-        aiEnabled ? "ai-gradient-border" : "border border-border-subtle bg-surface"
-      )}
+    <WidgetCard
+      title={t("title")}
+      subtitle={t("confidenceShort", { percent: f.confidencePercent })}
+      menu={menu}
     >
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="flex items-center gap-2 text-[17px] font-medium text-text-primary">
-            {aiEnabled && <span className="text-accent-primary">✸</span>}
-            {t("title")}
-          </h2>
-          <p className="mt-1 text-[15px] text-text-secondary">{aiEnabled ? t("subtitleAi") : t("subtitle")}</p>
-        </div>
-        {menu}
-      </header>
-      <div className="mt-8 flex flex-wrap items-center gap-3">
-        <Money value={f.amount} currency={data.currency} locale={locale} className="border-b border-border-subtle pb-1 text-[32px] text-text-primary" />
-        {f.growthPercent !== null && (
-          <span
-            className={cn(
-              "rounded-full px-2.5 py-1 font-mono text-sm",
-              f.growthPercent >= 0 ? "bg-[var(--dash-money-soft)] text-dash-money" : "bg-[var(--dash-red-soft)] text-dash-red"
-            )}
-          >
-            {f.growthPercent >= 0 ? "↗" : "↘"} {Math.abs(Math.round(f.growthPercent))}%
-          </span>
-        )}
+      <div className="mt-4 h-40">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={points} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}>
+            <CartesianGrid vertical={false} stroke="var(--border-soft)" />
+            <YAxis width={52} tickLine={false} axisLine={false} tickCount={3} tickFormatter={(v: number) => compact(v, locale)} tick={{ fill: "var(--text-tertiary)", fontSize: 11 }} />
+            <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0} tick={{ fill: "var(--text-tertiary)", fontSize: 11 }} />
+            <Tooltip contentStyle={tooltipStyle} formatter={(value) => [formatMoney(Number(value), data.currency, locale), ""]} />
+            <Line dataKey="fact" stroke="var(--accent-primary)" strokeWidth={1.75} dot={false} connectNulls={false} isAnimationActive={false} />
+            <Line dataKey="plan" stroke="var(--accent-primary)" strokeWidth={1.75} strokeDasharray="4 3" dot={{ r: 2.5, fill: "var(--accent-primary)" }} connectNulls isAnimationActive={false} />
+          </LineChart>
+        </ResponsiveContainer>
       </div>
-      <div className="mt-8 flex items-center gap-6">
-        <Ring percent={f.confidencePercent} />
-        <div>
-          <p className="text-[15px] font-medium text-text-primary">{t("confidence")}</p>
-          <p className="mt-1 text-sm text-text-secondary">
-            {t("basis", { deals: f.dealsCount, clients: f.repeatClients })}
-          </p>
-        </div>
-      </div>
-      <p className="mt-8 text-[15px] leading-7 text-text-secondary">{story}</p>
+      <p className="mt-3 text-[12px] leading-relaxed text-text-secondary">
+        <span className="font-medium text-text-primary tabular-nums">{formatMoney(f.amount, data.currency, locale)}</span> — <span>{story}</span>
+      </p>
       {aiEnabled && (
-        <button
-          type="button"
-          onClick={onMore}
-          className="mt-6 inline-flex items-center gap-2 self-start text-[15px] font-medium text-accent-primary hover:underline"
-        >
+        <button type="button" onClick={onMore} className="mt-2 inline-flex items-center gap-1 self-start text-[12px] font-medium text-accent-text hover:underline">
           {t("more")}
-          <ArrowUpRight className="size-4" />
+          <ArrowUpRight className="size-3.5" />
         </button>
       )}
-    </section>
+    </WidgetCard>
   );
 }
 
-// ---------------------------------------------------------------- Funnel + branches
-
-const STAGE_COLOR: Record<string, string> = {
-  Lead: "color-mix(in oklab, var(--accent-primary) 22%, var(--surface))",
-  Qualified: "color-mix(in oklab, var(--accent-primary) 38%, var(--surface))",
-  Proposal: "color-mix(in oklab, var(--accent-primary) 58%, var(--surface))",
-  Negotiation: "var(--accent-primary)",
-  Won: "var(--dash-money)",
-  Lost: "var(--dash-lost)",
-};
+// ---------------------------------------------------------------- Funnel
 
 export function FunnelWidget({ data, menu }: Common) {
   const t = useTranslations("pages.dashboard.home.funnel");
-  const locale = useLocale();
-  const [hover, setHover] = useState<string | null>(null);
   const stages = data.funnel.stages;
-  const total = stages.reduce((s, x) => s + x.value, 0);
-  const planned = data.branches.filter((b) => b.percent !== null);
-  const lagging = [...planned].sort((a, b) => (a.percent ?? 0) - (b.percent ?? 0)).find((b) => (b.percent ?? 100) < 80);
+  const max = Math.max(1, ...stages.map((s) => s.count));
 
   return (
-    <WidgetCard title={t("title")} subtitle={t("subtitle")} menu={menu}>
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-3">
-        <p className="text-[15px] text-text-secondary">
-          {t("inWork")}{" "}
-          <Money value={data.funnel.openValue} currency={data.currency} locale={locale} className="ml-1 text-text-primary" />
-        </p>
-        <p className="flex items-baseline gap-2 text-[15px] text-text-secondary">
-          {t("conversion")}
-          <span className="text-4xl font-light text-text-primary">{data.funnel.conversionPercent}</span>
-          <span className="-ml-1 text-sm">%</span>
-        </p>
-      </div>
-
-      {total === 0 ? (
-        <p className="mt-8 rounded-2xl bg-surface-elevated p-6 text-center text-sm text-text-tertiary">{t("empty")}</p>
+    <WidgetCard
+      title={t("title")}
+      subtitle={`${t("conversion")} ${data.funnel.conversionPercent} %`}
+      menu={
+        <span className="flex items-center gap-2">
+          <Link href="/deals" className="text-[12px] font-medium text-accent-text hover:underline">
+            {t("open")}
+          </Link>
+          {menu}
+        </span>
+      }
+    >
+      {stages.every((s) => s.count === 0) ? (
+        <p className="mt-6 text-center text-[13px] text-text-tertiary">{t("empty")}</p>
       ) : (
-        <>
-          <div className="relative mt-6 flex h-[50px] gap-1.5">
-            {stages.map((s) => (
-              <div
-                key={s.stage}
-                className="relative h-full rounded-2xl transition-opacity"
-                style={{
-                  flexGrow: Math.max(s.value / total, 0.06),
-                  flexBasis: 0,
-                  background: STAGE_COLOR[s.stage] ?? "var(--surface-elevated)",
-                  opacity: hover && hover !== s.stage ? 0.55 : 1,
-                }}
-                onMouseEnter={() => setHover(s.stage)}
-                onMouseLeave={() => setHover(null)}
-                aria-label={`${t(`stages.${s.stage}`)}: ${formatMoney(s.value, data.currency, locale)}`}
-                role="img"
-              >
-                {hover === s.stage && s.topDeals.length > 0 && (
-                  <div className="absolute top-full left-0 z-20 mt-2 min-w-64 rounded-2xl bg-[#1c1b26] p-4 text-white shadow-xl">
-                    <p className="text-sm text-white/60">{t(`stages.${s.stage}`)}</p>
-                    <ul className="mt-2 space-y-2">
-                      {s.topDeals.map((d) => (
-                        <li key={d.id} className="flex justify-between gap-6 text-[15px]">
-                          <span className="truncate font-medium">{d.client ?? d.title}</span>
-                          <span className="shrink-0 font-mono">{formatMoney(d.value, data.currency, locale)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-          <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-6">
-            {stages.map((s) => (
-              <div key={s.stage} className="min-w-0">
-                <p className="truncate text-[13px] text-text-secondary">{t(`stages.${s.stage}`)}</p>
-                <Money value={s.value} currency={data.currency} locale={locale} className="mt-1.5 block text-[15px] text-text-primary" />
-                <p className="mt-1.5 text-xs text-text-secondary">{t("deals", { count: s.count })}</p>
-              </div>
-            ))}
-          </div>
-        </>
+        <ul className="mt-4 space-y-2">
+          {stages.map((s, i) => {
+            const prev = stages[i - 1]?.count ?? 0;
+            const conv = i > 0 && prev > 0 && s.stage !== "Lost" ? Math.round((s.count / prev) * 100) : null;
+            return (
+              <li key={s.stage} className="grid grid-cols-[minmax(0,110px)_minmax(0,1fr)_32px_48px] items-center gap-3 text-[12px]" title={s.topDeals.map((d) => d.client ?? d.title).join(", ")}>
+                <span className="truncate text-text-primary">{t(`stages.${s.stage}`)}</span>
+                <span className="h-3.5 overflow-hidden rounded-[3px] bg-fill">
+                  <span
+                    className={cn("block h-full rounded-[3px]", s.stage === "Won" ? "bg-success" : s.stage === "Lost" ? "bg-fill-2" : "bg-accent-primary")}
+                    style={{ width: `${(s.count / max) * 100}%`, opacity: s.stage === "Won" || s.stage === "Lost" ? 1 : 1 - i * 0.12 }}
+                  />
+                </span>
+                <span className="text-right font-semibold text-text-primary tabular-nums">{s.count}</span>
+                <span className="text-right whitespace-nowrap text-text-tertiary tabular-nums">{conv !== null ? `${conv} %` : ""}</span>
+              </li>
+            );
+          })}
+        </ul>
       )}
+    </WidgetCard>
+  );
+}
 
-      {data.branches.length > 0 && (
-        <div className="mt-8 border-t border-border-subtle pt-6">
-          <div className="flex justify-between text-[15px] text-text-secondary">
-            <span>{t("branches")}</span>
-            <span>{t("toPlan")}</span>
-          </div>
-          {planned.length === 0 ? (
-            <Link href="/settings/branches" className="mt-4 inline-flex items-center gap-1 text-sm text-accent-primary hover:underline">
-              {t("setPlan")}
-              <ChevronRight className="size-4" />
-            </Link>
-          ) : (
-            <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-3">
-              {planned.slice(0, 6).map((b) => {
-                const good = (b.percent ?? 0) >= 90;
-                return (
-                  <div key={b.id}>
-                    <div className="flex justify-between text-[15px]">
-                      <span className="truncate font-medium text-text-primary">{b.name}</span>
-                      <span className={cn("font-mono", good ? "text-dash-money" : "text-dash-brown")}>{b.percent}%</span>
-                    </div>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-elevated">
-                      <div
-                        className={cn("h-full rounded-full", good ? "bg-dash-money opacity-70" : "bg-dash-brown")}
-                        style={{ width: `${Math.min(100, b.percent ?? 0)}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          {lagging && (
-            <p className="mt-4 flex items-center gap-2 text-sm text-dash-brown">
-              <CircleAlert className="size-4" />
-              {t("lagging", { name: lagging.name, percent: lagging.percent ?? 0 })}
-            </p>
-          )}
-        </div>
+// ---------------------------------------------------------------- Branches
+
+/** Design B6: received money per branch against its monthly plan (the tick is 100 %). */
+export function BranchesWidget({ data, menu }: Common) {
+  const t = useTranslations("pages.dashboard.home.funnel");
+  const locale = useLocale();
+  const planned = data.branches.filter((b) => b.percent !== null);
+  const lagging = [...planned].sort((a, b) => (a.percent ?? 0) - (b.percent ?? 0)).find((b) => (b.percent ?? 100) < 90);
+  return (
+    <WidgetCard title={t("branchesTitle")} menu={<span className="flex items-center gap-2 text-[11px] text-text-tertiary">{t("tickIsPlan")}{menu}</span>}>
+      {planned.length === 0 ? (
+        <Link href="/settings/branches" className="mt-4 inline-flex items-center gap-1 text-[13px] text-accent-text hover:underline">
+          {t("setPlan")}
+          <ChevronRight className="size-4" />
+        </Link>
+      ) : (
+        <ul className="mt-4 space-y-2.5">
+          {planned.slice(0, 6).map((b) => {
+            const pct = b.percent ?? 0;
+            const behind = pct < 90;
+            return (
+              <li key={b.id} className="grid grid-cols-[minmax(0,90px)_minmax(0,1fr)_auto] items-center gap-3 text-[12px]">
+                <span className="truncate text-text-primary">{b.name}</span>
+                <span className="relative h-1.5 rounded-full bg-fill">
+                  <span className="absolute inset-y-0 left-0 rounded-full bg-accent-primary" style={{ width: `${Math.min(100, pct) * 0.8}%` }} />
+                  <span className="absolute -top-1 h-3.5 w-0.5 bg-text-primary" style={{ left: "80%" }} />
+                </span>
+                <span className="text-right text-text-secondary tabular-nums">
+                  {compact(b.revenue, locale)} · <span className={cn(behind ? "text-warning" : "text-text-primary")}>{pct} %</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       )}
+      {lagging && <p className="mt-3 text-[12px] text-text-secondary">{t("lagging", { name: lagging.name, percent: lagging.percent ?? 0 })}</p>}
     </WidgetCard>
   );
 }
@@ -460,78 +392,45 @@ function isUrl(text: string | null) {
 export function MeetingsWidget({ data, menu, now, onOpen }: Common & { now: number; onOpen: (m: DashboardMeeting) => void }) {
   const t = useTranslations("pages.dashboard.home.meetings");
   const locale = useLocale();
-  const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: data.timeZone });
-  const next = data.meetings.find((m) => new Date(m.endAt).getTime() > now);
+  const time = new Intl.DateTimeFormat(intlLocale(locale), { hour: "2-digit", minute: "2-digit", timeZone: data.timeZone });
+  const minutes = (m: DashboardMeeting) => Math.max(0, Math.round((new Date(m.endAt).getTime() - new Date(m.startAt).getTime()) / 60000));
 
   return (
-    <WidgetCard title={t("title")} subtitle={t("subtitle")} menu={menu}>
+    <WidgetCard
+      title={t("todayCount", { count: data.meetings.length })}
+      menu={
+        <span className="flex items-center gap-2">
+          <Link href="/calendar" className="text-[12px] font-medium text-accent-text hover:underline">
+            {t("calendar")}
+          </Link>
+          {menu}
+        </span>
+      }
+    >
       {data.meetings.length === 0 ? (
-        <p className="mt-8 rounded-2xl bg-surface-elevated p-6 text-center text-sm text-text-tertiary">{t("empty")}</p>
+        <p className="mt-4 text-[13px] text-text-tertiary">{t("empty")}</p>
       ) : (
-        <ul className="mt-6 space-y-3">
+        <ul className="mt-3 space-y-3">
           {data.meetings.map((m) => {
-            const highlighted = m.id === next?.id;
             const past = new Date(m.endAt).getTime() <= now;
-            const startsIn = Math.round((new Date(m.startAt).getTime() - now) / 60000);
             return (
-              <li
-                key={m.id}
-                className={cn(
-                  "rounded-3xl p-4",
-                  highlighted && "border border-accent-primary/25 bg-accent-primary/[0.06]",
-                  past && "opacity-60"
-                )}
-              >
-                <div className="flex gap-4">
-                  <span className="w-12 shrink-0 font-mono text-[15px] text-text-secondary">{time.format(new Date(m.startAt))}</span>
-                  <div className="min-w-0 flex-1">
-                    <button type="button" onClick={() => onOpen(m)} className="block max-w-full truncate text-left text-[16px] font-medium text-text-primary hover:underline">
-                      {m.title}
-                    </button>
-                    {m.client && <p className="mt-1 truncate text-[15px] text-text-secondary">{m.client}</p>}
-                    {m.ownerName && (
-                      <p className="mt-3 flex items-center gap-2 text-sm text-text-secondary">
-                        <Initials name={m.ownerName} />
-                        <span className="truncate">{m.ownerName}</span>
-                      </p>
+              <li key={m.id} className={cn("flex gap-3", past && "opacity-55")}>
+                <span className="w-11 shrink-0 text-[12px] leading-tight">
+                  <span className="block font-medium text-text-primary tabular-nums">{time.format(new Date(m.startAt))}</span>
+                  <span className="text-[11px] text-text-tertiary">{t("duration", { minutes: minutes(m) })}</span>
+                </span>
+                <div className="min-w-0 flex-1 border-l-2 border-accent-primary pl-2.5">
+                  <button type="button" onClick={() => onOpen(m)} className="block max-w-full truncate text-left text-[13px] font-medium text-text-primary hover:underline">
+                    {m.title}
+                  </button>
+                  <span className="block truncate text-[11px] text-text-secondary">
+                    {[m.contactName ?? m.client, isUrl(m.location) ? null : m.location].filter(Boolean).join(" · ")}
+                    {isUrl(m.location) && !past && (
+                      <a href={m.location!.trim()} target="_blank" rel="noreferrer" className="ml-1 font-medium text-accent-text hover:underline">
+                        {t("join")}
+                      </a>
                     )}
-                    {highlighted ? (
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                        <span className="text-xs text-accent-primary">
-                          {startsIn > 0 ? t("inMinutes", { minutes: startsIn }) : t("now")}
-                        </span>
-                        {isUrl(m.location) ? (
-                          <a
-                            href={m.location!.trim()}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-2 rounded-full bg-accent-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
-                          >
-                            {t("join")}
-                            <ArrowUpRight className="size-4" />
-                          </a>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => onOpen(m)}
-                            className="inline-flex items-center gap-2 rounded-full bg-accent-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
-                          >
-                            {t("open")}
-                            <ArrowUpRight className="size-4" />
-                          </button>
-                        )}
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => onOpen(m)}
-                        className="mt-3 inline-flex items-center gap-1 text-[15px] text-text-secondary hover:text-text-primary"
-                      >
-                        {t("open")}
-                        <ChevronRight className="size-4" />
-                      </button>
-                    )}
-                  </div>
+                  </span>
                 </div>
               </li>
             );
@@ -544,62 +443,14 @@ export function MeetingsWidget({ data, menu, now, onOpen }: Common & { now: numb
 
 // ---------------------------------------------------------------- Tasks
 
-const TASK_STATUS = [
-  { key: "Todo", color: "var(--accent-primary)" },
-  { key: "InProgress", color: "var(--dash-brown)" },
-  { key: "Completed", color: "var(--dash-money)" },
-] as const;
-
-const PRIORITY = [
-  { key: "Low", color: "var(--border-glow, #c9c9d3)" },
-  { key: "Medium", color: "var(--accent-primary)" },
-  { key: "High", color: "var(--dash-brown)" },
-  { key: "Urgent", color: "var(--dash-red)" },
-] as const;
-
-function Donut({ parts, total }: { parts: { value: number; color: string }[]; total: number }) {
-  const r = 42;
-  const c = 2 * Math.PI * r;
-  const sum = parts.reduce((s, p) => s + p.value, 0) || 1;
-  const gap = parts.filter((p) => p.value > 0).length > 1 ? 6 : 0;
-  const starts = parts.map((_, i) => parts.slice(0, i).reduce((acc, q) => acc + (q.value / sum) * c, 0));
-  return (
-    <svg width="104" height="104" viewBox="0 0 104 104" className="shrink-0" aria-hidden>
-      <circle cx="52" cy="52" r={r} fill="none" stroke="var(--surface-elevated)" strokeWidth="8" />
-      {parts.map((p, i) => {
-        const len = (p.value / sum) * c;
-        return (
-          p.value > 0 ? (
-            <circle
-              key={i}
-              cx="52"
-              cy="52"
-              r={r}
-              fill="none"
-              stroke={p.color}
-              strokeWidth="8"
-              strokeLinecap="round"
-              strokeDasharray={`${Math.max(len - gap, 0.1)} ${c}`}
-              strokeDashoffset={-starts[i]}
-              transform="rotate(-90 52 52)"
-            />
-          ) : null
-        );
-      })}
-      <text x="52" y="60" textAnchor="middle" fontSize="24" fill="var(--text-primary)">
-        {total}
-      </text>
-    </svg>
-  );
-}
-
 export function TasksWidget({ data, menu }: Common) {
   const t = useTranslations("pages.dashboard.home.tasks");
   const locale = useLocale();
   const [updateStatus] = useUpdateTaskStatusMutation();
   const [done, setDone] = useState<Set<string>>(new Set());
-  const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: data.timeZone });
-  const priorityTotal = PRIORITY.reduce((s, p) => s + (data.tasks.byPriority[p.key] ?? 0), 0);
+  const time = new Intl.DateTimeFormat(intlLocale(locale), { hour: "2-digit", minute: "2-digit", timeZone: data.timeZone });
+  const day = new Intl.DateTimeFormat(intlLocale(locale), { day: "2-digit", month: "2-digit", timeZone: data.timeZone });
+  const isToday = (iso: string) => day.format(new Date(iso)) === day.format(new Date());
 
   const complete = async (id: string) => {
     setDone((prev) => new Set(prev).add(id));
@@ -616,63 +467,42 @@ export function TasksWidget({ data, menu }: Common) {
   };
 
   return (
-    <WidgetCard title={t("title")} subtitle={t("subtitle")} badge={<CountBadge count={data.tasks.overdue} />} menu={menu}>
-      <div className="mt-6 flex items-center gap-6">
-        <Donut
-          total={data.tasks.total}
-          parts={TASK_STATUS.map((s) => ({ value: data.tasks.byStatus[s.key] ?? 0, color: s.color }))}
-        />
-        <ul className="flex-1 space-y-2">
-          {TASK_STATUS.map((s) => (
-            <li key={s.key} className="flex items-center gap-2 text-[15px] text-text-secondary">
-              <span className="size-2 rounded-full" style={{ background: s.color }} />
-              <span className="flex-1">{t(`status.${s.key}`)}</span>
-              <span className="font-mono text-text-primary">{data.tasks.byStatus[s.key] ?? 0}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="mt-6 flex gap-1.5">
-        {PRIORITY.map((p) => (
-          <div key={p.key} className="min-w-0" style={{ flexGrow: Math.max((data.tasks.byPriority[p.key] ?? 0) / (priorityTotal || 1), 0.12), flexBasis: 0 }}>
-            <div className="h-1.5 rounded-full" style={{ background: p.color }} title={String(data.tasks.byPriority[p.key] ?? 0)} />
-          </div>
-        ))}
-      </div>
-      <div className="mt-2 flex justify-between text-[11px] text-text-secondary">
-        {PRIORITY.map((p) => (
-          <span key={p.key}>{t(`priority.${p.key}`)}</span>
-        ))}
-      </div>
-
-      <p className="mt-7 text-[15px] text-text-secondary">{t("myToday")}</p>
+    <WidgetCard
+      title={t("mine")}
+      menu={
+        <span className="flex items-center gap-2 text-[11px] text-text-tertiary tabular-nums">
+          {data.tasks.myToday.length}
+          {data.tasks.overdue > 0 && <span className="text-danger">· {t("overdueCount", { count: data.tasks.overdue })}</span>}
+          {menu}
+        </span>
+      }
+    >
       {data.tasks.myToday.length === 0 ? (
-        <p className="mt-3 text-sm text-text-tertiary">{t("emptyMine")}</p>
+        <p className="mt-4 text-[13px] text-text-tertiary">{t("emptyMine")}</p>
       ) : (
-        <ul className="mt-3 space-y-2.5">
+        <ul className="mt-3 space-y-2">
           {data.tasks.myToday.map((task) => {
             const checked = done.has(task.id);
             return (
-              <li key={task.id} className="flex items-center gap-3">
+              <li key={task.id} className="flex items-center gap-2.5">
                 <button
                   type="button"
                   aria-label={t("markDone", { title: task.title })}
                   disabled={checked}
                   onClick={() => complete(task.id)}
                   className={cn(
-                    "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
-                    checked ? "border-dash-money bg-dash-money text-white" : "border-border-subtle hover:border-dash-money"
+                    "flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors",
+                    checked ? "border-success bg-success text-white" : "border-border-strong hover:border-success"
                   )}
                 >
-                  {checked && <Check className="size-3" />}
+                  {checked && <Check className="size-2.5" />}
                 </button>
-                <Link href="/tasks" className={cn("flex-1 truncate text-[15px] text-text-primary hover:underline", checked && "text-text-tertiary line-through")}>
+                <Link href="/tasks" className={cn("min-w-0 flex-1 truncate text-[13px] text-text-primary hover:underline", checked && "text-text-tertiary line-through")}>
                   {task.title}
                 </Link>
                 {task.dueDate && (
-                  <span className={cn("font-mono text-sm", task.overdue && !checked ? "text-dash-red" : "text-text-secondary")}>
-                    {time.format(new Date(task.dueDate))}
+                  <span className={cn("shrink-0 text-[11px] tabular-nums", task.overdue && !checked ? "text-danger" : "text-text-tertiary")}>
+                    {isToday(task.dueDate) ? time.format(new Date(task.dueDate)) : day.format(new Date(task.dueDate))}
                   </span>
                 )}
               </li>
@@ -695,73 +525,85 @@ export function FinanceWidget({ data, menu, now }: Common & { now: number }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [reminded, setReminded] = useState<Set<string>>(new Set());
   const f = data.finance;
-  const sum = f.paid + f.outstanding + f.overdue || 1;
+  const isReminded = (inv: (typeof f.overdueInvoices)[number]) =>
+    reminded.has(inv.id) || (inv.lastRemindedAt !== null && now - new Date(inv.lastRemindedAt).getTime() < REMINDED_FOR_MS);
+  const pending = f.overdueInvoices.filter((i) => !isReminded(i));
 
-  const send = async (id: string) => {
+  const send = async (id: string, quiet = false) => {
     setBusy(id);
     try {
       const result = await remind(id).unwrap();
       setReminded((prev) => new Set(prev).add(id));
-      toast.success(t("sent", { channel: result.channel === "email" ? "E-mail" : "WhatsApp" }));
+      if (!quiet) toast.success(t("sent", { channel: result.channel === "email" ? "E-mail" : "WhatsApp" }));
+      return true;
     } catch (e) {
       const status = (e as { status?: unknown })?.status;
-      if (status === 422) toast.error(t("noChannel"));
+      if (status === 422 && !quiet) toast.error(t("noChannel"));
+      return false;
     } finally {
       setBusy(null);
     }
   };
+  const sendAll = async () => {
+    let ok = 0;
+    for (const inv of pending) if (await send(inv.id, true)) ok++;
+    toast.success(t("sentAll", { count: ok }));
+  };
 
   return (
-    <WidgetCard title={t("title")} subtitle={t("subtitle")} menu={menu}>
-      <div className="mt-6 flex h-2 gap-0.5 overflow-hidden rounded-full bg-surface-elevated">
-        {[
-          { v: f.paid, c: "bg-dash-money" },
-          { v: f.outstanding, c: "bg-accent-primary" },
-          { v: f.overdue, c: "bg-dash-red" },
-        ].map((p, i) => (p.v > 0 ? <div key={i} className={p.c} style={{ width: `${(p.v / sum) * 100}%` }} /> : null))}
-      </div>
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-secondary">
-        <span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-dash-money" />{t("paid")}</span>
-        <span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-accent-primary" />{t("outstanding")}</span>
-        <span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-dash-red" />{t("overdue")}</span>
-      </div>
-
+    <WidgetCard
+      title={t("overdueTitle")}
+      menu={
+        <span className="flex items-center gap-1.5">
+          {pending.length > 0 && (
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={sendAll}
+              className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2 text-[12px] font-medium whitespace-nowrap text-text-primary hover:bg-fill disabled:opacity-50"
+            >
+              <Send className="size-3.5" />
+              {t("remindAll")}
+            </button>
+          )}
+          {menu}
+        </span>
+      }
+    >
       {f.overdueInvoices.length === 0 ? (
-        <p className="mt-8 rounded-2xl bg-surface-elevated p-6 text-center text-sm text-text-tertiary">{t("empty")}</p>
+        <p className="mt-4 text-[13px] text-text-tertiary">{t("empty")}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-border-subtle">
-          {f.overdueInvoices.slice(0, 3).map((inv) => {
-            const isReminded =
-              reminded.has(inv.id) || (inv.lastRemindedAt !== null && now - new Date(inv.lastRemindedAt).getTime() < REMINDED_FOR_MS);
+        <ul className="mt-2 divide-y divide-border-soft">
+          {f.overdueInvoices.slice(0, 5).map((inv) => {
+            const done = isReminded(inv);
             return (
-              <li key={inv.id} className="py-5">
-                <div className="flex justify-between gap-3 text-[16px]">
-                  <Link href={`/invoices/${inv.id}`} className="truncate font-medium text-text-primary hover:underline">
+              <li key={inv.id} className="flex items-center gap-3 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <Link href={`/invoices/${inv.id}`} className="block truncate text-[13px] font-medium text-text-primary hover:underline">
                     {inv.client}
                   </Link>
-                  <Money value={inv.amount} currency={data.currency} locale={locale} className="shrink-0 text-text-primary" />
+                  <p className="text-[11px] text-text-secondary">
+                    {inv.number} · <span className="text-danger">+{t("days", { days: inv.daysOverdue })}</span>
+                  </p>
                 </div>
-                <div className="mt-2 flex items-center justify-between gap-3 text-sm">
-                  <span className="text-text-secondary">
-                    № {inv.number} <span className="ml-1 text-dash-red">{t("daysOverdue", { days: inv.daysOverdue })}</span>
+                <Money value={inv.amount} currency={data.currency} locale={locale} className="shrink-0 text-[13px] font-semibold text-text-primary" />
+                {done ? (
+                  <span title={t("reminded")} className="flex size-7 items-center justify-center text-success">
+                    <Check className="size-3.5" />
+                    <span className="sr-only">{t("reminded")}</span>
                   </span>
-                  {isReminded ? (
-                    <span className="inline-flex items-center gap-1.5 text-dash-money opacity-80">
-                      <Check className="size-4" />
-                      {t("reminded")}
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={busy === inv.id}
-                      onClick={() => send(inv.id)}
-                      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-text-primary hover:bg-surface-elevated disabled:opacity-50"
-                    >
-                      <MessageCircle className="size-4" />
-                      {t("remind")}
-                    </button>
-                  )}
-                </div>
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={t("remind")}
+                    title={t("remind")}
+                    disabled={busy === inv.id}
+                    onClick={() => send(inv.id)}
+                    className="flex size-7 items-center justify-center rounded-md text-text-secondary hover:bg-fill hover:text-text-primary disabled:opacity-50"
+                  >
+                    <Send className="size-3.5" />
+                  </button>
+                )}
               </li>
             );
           })}
@@ -774,9 +616,9 @@ export function FinanceWidget({ data, menu, now }: Common & { now: number }) {
 // ---------------------------------------------------------------- Activity
 
 const ACTIVITY: Record<DashboardActivityKind, { icon: LucideIcon; tone: string; href: (a: DashboardActivity) => string }> = {
-  payment: { icon: Wallet, tone: "bg-[var(--dash-money-soft)] text-dash-money", href: (a) => `/invoices/${a.entityId}` },
+  payment: { icon: Wallet, tone: "bg-[var(--dash-money-soft)] text-text-primary", href: (a) => `/invoices/${a.entityId}` },
   deal: { icon: Handshake, tone: "bg-accent-primary/10 text-accent-primary", href: (a) => `/deals/${a.entityId}` },
-  task: { icon: CircleCheck, tone: "bg-[var(--dash-money-soft)] text-dash-money", href: () => "/tasks" },
+  task: { icon: CircleCheck, tone: "bg-[var(--dash-money-soft)] text-text-primary", href: () => "/tasks" },
   message: { icon: MessageCircle, tone: "bg-[color-mix(in_oklab,var(--dash-brown)_12%,transparent)] text-dash-brown", href: (a) => `/communications?c=${a.entityId}` },
   contract: { icon: FileSignature, tone: "bg-accent-primary/10 text-accent-primary", href: () => "/contracts" },
 };
@@ -817,7 +659,7 @@ export function ActivityWidget({ data, menu, now }: Common & { now: number }) {
         ))}
       </div>
       {items.length === 0 ? (
-        <p className="mt-6 rounded-2xl bg-surface-elevated p-6 text-center text-sm text-text-tertiary">{t("empty")}</p>
+        <p className="mt-6 rounded-[10px] bg-surface-elevated p-6 text-center text-sm text-text-tertiary">{t("empty")}</p>
       ) : (
         <ul className="mt-4 space-y-4">
           {items.map((a) => {
@@ -830,7 +672,7 @@ export function ActivityWidget({ data, menu, now }: Common & { now: number }) {
                     <Icon className="size-4" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[15px] text-text-primary group-hover:underline">{t(`kinds.${a.kind}`)}</span>
+                    <span className="block text-[13px] text-text-primary group-hover:underline">{t(`kinds.${a.kind}`)}</span>
                     <span className="mt-1 block truncate text-[13px] text-text-secondary">{subtitle(a) || a.title}</span>
                     <span className="mt-1 block text-xs text-text-secondary">{relativeTime(a.at, now, locale)}</span>
                   </span>

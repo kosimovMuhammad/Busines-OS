@@ -169,7 +169,7 @@ export function MessageContextMenu({
               data-action={action}
               onClick={() => onAction(action)}
               className={cn(
-                "flex w-full items-center gap-4 px-4 py-2.5 text-left text-[15px] transition-colors hover:bg-white/10",
+                "flex w-full items-center gap-4 px-4 py-2.5 text-left text-[13px] transition-colors hover:bg-white/10",
                 danger && "text-red-400"
               )}
             >

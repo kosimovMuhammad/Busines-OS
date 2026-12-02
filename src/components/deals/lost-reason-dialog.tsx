@@ -75,7 +75,7 @@ function LostReasonForm({
         </DialogHeader>
 
         <div className="space-y-1.5">
-          <label htmlFor="lost-reason" className="text-xs font-medium text-text-tertiary uppercase">
+          <label htmlFor="lost-reason" className="text-[12px] font-medium text-text-secondary">
             {t("reasonLabel")}
           </label>
           <textarea
@@ -86,7 +86,7 @@ function LostReasonForm({
             rows={3}
             autoFocus
             placeholder={t("reasonPlaceholder")}
-            className="w-full resize-none rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none"
+            className="w-full resize-none rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none"
           />
         </div>
 

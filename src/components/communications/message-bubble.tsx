@@ -80,8 +80,8 @@ export type BubbleProps = {
   onJumpTo: (messageId: string) => void;
 };
 
-const BIG = 22;
-const SMALL = 6;
+const BIG = 12;
+const SMALL = 4;
 
 function MessageBubbleBase({
   message: m,
@@ -151,6 +151,7 @@ function MessageBubbleBase({
     : {
         ...radius,
         background: outbound ? theme.outBg : theme.inBg,
+        border: `1px solid ${outbound ? "var(--chat-out-border)" : "var(--chat-in-border)"}`,
         color: outbound ? theme.outText : "var(--chat-in-fg)",
       };
 
@@ -246,7 +247,7 @@ function MessageBubbleBase({
           className={cn(
             "mr-1 flex size-5 shrink-0 items-center justify-center self-center rounded-full border-2",
             outbound && "order-last ml-1",
-            selected ? "border-accent-primary bg-accent-primary text-white" : "border-text-tertiary"
+            selected ? "border-accent-primary bg-accent-primary text-primary-foreground" : "border-text-tertiary"
           )}
         >
           {selected && <Check className="size-3" />}
@@ -294,7 +295,7 @@ function MessageBubbleBase({
           <div
             className={cn(
               "relative min-w-0 max-w-full select-text",
-              bare ? "overflow-hidden" : "px-4 py-2.5 text-[15px] leading-snug",
+              bare ? "overflow-hidden" : "px-3 py-2 text-[13px] leading-snug",
               !bare && "overflow-hidden",
               failed && "ring-1 ring-danger/70"
             )}

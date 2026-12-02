@@ -7,6 +7,7 @@ import { useCreateTaskMutation } from "@/lib/api/tasks.api";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
 import { useAppSelector } from "@/store/hooks";
 import { parseQuickAdd } from "@/lib/tasks/utils";
+import { intlLocale } from "@/lib/chat/format";
 
 const chip = "rounded-md bg-surface-elevated px-2 py-0.5 text-xs text-text-primary";
 
@@ -21,7 +22,7 @@ export function TaskQuickAdd() {
   const [value, setValue] = useState("");
 
   const parsed = useMemo(() => parseQuickAdd(value), [value]);
-  const dueFmt = new Intl.DateTimeFormat(locale, {
+  const dueFmt = new Intl.DateTimeFormat(intlLocale(locale), {
     day: "numeric",
     month: "short",
     hour: "2-digit",

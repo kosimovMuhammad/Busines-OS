@@ -13,7 +13,7 @@ import { useGetInventoryQuery, useTransferStockMutation } from "@/lib/api/invent
 
 const NONE = "__none__";
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 /** Moves stock from one warehouse to another; shows what the source has so nobody sends more than exists. */
 export function StockTransferDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -65,7 +65,7 @@ export function StockTransferDialog({ open, onOpenChange }: { open: boolean; onO
 
   const warehouseSelect = (value: string, onChange: (v: string) => void, label: string) => (
     <div className="min-w-0 flex-1 space-y-1.5">
-      <label className="text-xs font-medium text-text-tertiary uppercase">{label}</label>
+      <label className="text-[12px] font-medium text-text-secondary">{label}</label>
       <Select value={value || NONE} onValueChange={(v) => onChange(v === NONE || !v ? "" : v)}>
         <SelectTrigger className="w-full" aria-label={label}>
           <SelectValue>{(v: string) => branchName(v === NONE ? "" : v)}</SelectValue>
@@ -91,7 +91,7 @@ export function StockTransferDialog({ open, onOpenChange }: { open: boolean; onO
 
         <div className="flex flex-col gap-3">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-text-tertiary uppercase">{t("product")}</label>
+            <label className="text-[12px] font-medium text-text-secondary">{t("product")}</label>
             <Select value={productId || NONE} onValueChange={(v) => setProductId(v === NONE || !v ? "" : v)}>
               <SelectTrigger className="w-full" aria-label={t("product")}>
                 <SelectValue>{(v: string) => products.find((p) => p.id === v)?.name ?? t("selectProduct")}</SelectValue>
@@ -115,7 +115,7 @@ export function StockTransferDialog({ open, onOpenChange }: { open: boolean; onO
           {sameWarehouse && (fromId || toId) && <p className="text-xs text-danger">{t("sameWarehouse")}</p>}
 
           <div className="space-y-1.5">
-            <label htmlFor="transfer-qty" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="transfer-qty" className="text-[12px] font-medium text-text-secondary">
               {t("quantity")}
             </label>
             <input id="transfer-qty" type="number" min={1} step={1} className={inputClass} value={quantity} onChange={(e) => setQuantity(e.target.value)} />
@@ -125,7 +125,7 @@ export function StockTransferDialog({ open, onOpenChange }: { open: boolean; onO
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="transfer-note" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="transfer-note" className="text-[12px] font-medium text-text-secondary">
               {t("note")}
             </label>
             <input id="transfer-note" className={inputClass} value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder={t("notePlaceholder")} />

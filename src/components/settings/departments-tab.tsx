@@ -44,7 +44,7 @@ function DepartmentNode({
   return (
     <div>
       <div
-        className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface px-4 py-3"
+        className="flex items-center justify-between gap-3 rounded-md border border-border-strong bg-surface px-2.5 py-3"
         style={{ marginInlineStart: depth * 24 }}
       >
         <div>
@@ -66,7 +66,7 @@ function DepartmentNode({
             <button
               type="button"
               onClick={() => onDelete(toDepartment(node))}
-              className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger/10 hover:text-danger"
+              className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger-bg hover:text-danger"
               aria-label={t("delete")}
             >
               <Trash2 className="size-3.5" />

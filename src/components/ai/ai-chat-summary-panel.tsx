@@ -16,6 +16,7 @@ import type { AiConversationSummary } from "@/types/api";
 import { channelName } from "./ai-conversation-picker";
 import { AiMark } from "./ai-tools";
 import { AiCard, AiError, AiLabel, AiPrimaryButton, aiSelectChevron, aiSelectClass } from "./ai-ui";
+import { intlLocale } from "@/lib/chat/format";
 
 type State =
   | { kind: "idle" }
@@ -146,7 +147,7 @@ export function AiChatSummaryPanel() {
 
   const chatLabel = (c: ConversationDto) =>
     c.lastMessageAt
-      ? `${channelName(c.channel)} · ${new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(new Date(c.lastMessageAt))}`
+      ? `${channelName(c.channel)} · ${new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short" }).format(new Date(c.lastMessageAt))}`
       : channelName(c.channel);
 
   return (
@@ -193,28 +194,28 @@ export function AiChatSummaryPanel() {
               ))}
             </select>
           </label>
-          <AiPrimaryButton onClick={run} loading={state.kind === "loading"} disabled={!chat} className="h-12">
+          <AiPrimaryButton onClick={run} loading={state.kind === "loading"} disabled={!chat} className="h-9">
             {t("generate")}
           </AiPrimaryButton>
         </div>
       </AiCard>
 
       {state.kind === "idle" && (
-        <div className="ai-stars flex min-h-[16rem] flex-col items-center justify-center gap-3 rounded-2xl border border-border-subtle px-6 text-center">
+        <div className="ai-stars flex min-h-[16rem] flex-col items-center justify-center gap-3 rounded-[10px] border border-border-subtle px-6 text-center">
           <AiMark className="size-9" />
-          <p className="max-w-sm text-[15px] text-text-secondary">{t("hint")}</p>
+          <p className="max-w-sm text-[13px] text-text-secondary">{t("hint")}</p>
         </div>
       )}
 
-      {state.kind === "loading" && <div className="h-72 animate-pulse rounded-2xl bg-surface-elevated" />}
+      {state.kind === "loading" && <div className="h-72 animate-pulse rounded-[10px] bg-surface-elevated" />}
 
       {state.kind === "error" && <AiError>{state.message}</AiError>}
 
       {state.kind === "done" && (
-        <AiCard glow className="space-y-6">
+        <AiCard glow className="space-y-4">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-1">
-              <p className="text-[15px] leading-relaxed font-medium text-text-primary">{state.summary.summary}</p>
+              <p className="text-[13px] leading-relaxed font-medium text-text-primary">{state.summary.summary}</p>
               <p className="text-xs text-text-tertiary">{t("messages", { count: state.summary.messageCount })}</p>
             </div>
             <SentimentGauge sentiment={state.summary.sentiment} label={t(`sentiment.${state.summary.sentiment}`)} />
@@ -239,7 +240,7 @@ export function AiChatSummaryPanel() {
                         >
                           {done && <Check className="size-3" strokeWidth={3} />}
                         </span>
-                        <span className={cn("text-[15px] font-medium", done ? "text-text-tertiary line-through" : "text-text-primary")}>
+                        <span className={cn("text-[13px] font-medium", done ? "text-text-tertiary line-through" : "text-text-primary")}>
                           {task}
                         </span>
                       </span>
@@ -263,10 +264,10 @@ export function AiChatSummaryPanel() {
 
           {state.summary.followUpDate && (
             <div className="flex flex-wrap items-center gap-4">
-              <span className="inline-flex items-center gap-2 rounded-xl bg-warning/10 px-4 py-2 text-[15px] font-medium text-warning">
+              <span className="inline-flex items-center gap-2 rounded-xl bg-warning-bg px-4 py-2 text-[13px] font-medium text-warning">
                 <CalendarDays className="size-4" />
                 {t("followUp", {
-                  date: new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "long" }).format(
+                  date: new Intl.DateTimeFormat(intlLocale(locale), { weekday: "short", day: "numeric", month: "long" }).format(
                     new Date(state.summary.followUpDate)
                   ),
                 })}

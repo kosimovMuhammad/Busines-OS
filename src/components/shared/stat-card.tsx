@@ -1,46 +1,26 @@
 import type { LucideIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
 
-const accentClasses = {
-  primary: "bg-accent-primary/10 text-accent-primary",
-  secondary: "bg-accent-secondary/10 text-accent-secondary",
-  success: "bg-success/10 text-success",
-  warning: "bg-warning/10 text-warning",
-  danger: "bg-danger/10 text-danger",
-} as const;
-
+/**
+ * One cell of a Nexus OS KPI strip: small label, value, optional note. Put cells in a
+ * `grid gap-px rounded-[10px] border bg-border-subtle` container so they read as one strip.
+ * `icon` / `accent` are kept for callers but not drawn (the design has no icon badges on KPIs).
+ */
 export function StatCard({
-  icon: Icon,
   label,
   value,
   hint,
-  accent = "primary",
 }: {
-  icon: LucideIcon;
+  icon?: LucideIcon;
   label: string;
   value: string;
   hint?: string;
-  accent?: keyof typeof accentClasses;
+  accent?: "primary" | "secondary" | "success" | "warning" | "danger";
 }) {
   return (
-    <div className="rounded-2xl border border-border-subtle bg-surface p-5">
-      <div className="flex items-start justify-between">
-        <p className="text-xs font-medium tracking-wide text-text-tertiary uppercase">
-          {label}
-        </p>
-        <div
-          className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-full",
-            accentClasses[accent]
-          )}
-        >
-          <Icon className="size-4" />
-        </div>
-      </div>
-      <p className="mt-3 text-2xl font-semibold tracking-tight text-text-primary tabular-nums">
-        {value}
-      </p>
-      {hint && <p className="mt-1 text-xs text-text-secondary">{hint}</p>}
+    <div className="min-w-0 bg-surface px-4 py-3">
+      <p className="truncate text-[11px] text-text-tertiary">{label}</p>
+      <p className="mt-0.5 truncate text-[15px] font-semibold text-text-primary tabular-nums">{value}</p>
+      {hint && <p className="mt-0.5 truncate text-[11px] text-text-tertiary">{hint}</p>}
     </div>
   );
 }

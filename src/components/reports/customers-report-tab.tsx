@@ -45,7 +45,7 @@ export function CustomersReportTab() {
         <Skeleton className="h-64 w-full" />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[10px] border border-border-subtle bg-border-subtle sm:grid-cols-2">
             <StatCard icon={Contact} label={t("totalContacts")} value={String(data.totalContacts)} />
             <StatCard
               icon={UserPlus}
@@ -63,7 +63,7 @@ export function CustomersReportTab() {
             {data.topCustomers.length === 0 ? (
               <EmptyState icon={Trophy} title={t("empty")} />
             ) : (
-              <div className="rounded-2xl border border-border-subtle bg-surface">
+              <div className="rounded-[10px] border border-border-subtle bg-surface">
                 <Table>
                   <TableHeader>
                     <TableRow className="border-border-subtle hover:bg-transparent">

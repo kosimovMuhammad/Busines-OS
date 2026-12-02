@@ -1,8 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { CalendarDays, ChevronDown, LayoutGrid, Rows2, X } from "lucide-react";
-import { ViewSwitcher } from "@/components/ui/view-switcher";
+import { ChevronDown, X } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -10,7 +9,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useGetUsersQuery } from "@/lib/api/users.api";
-import { isDueThisWeek, isDueToday, isOverdue, PRIORITIES, STATUSES } from "@/lib/tasks/utils";
+import {
+  isDueThisWeek,
+  isDueToday,
+  isOverdue,
+  PRIORITIES,
+  STATUSES,
+} from "@/lib/tasks/utils";
 import { cn } from "@/lib/utils";
 import { OptionMenu } from "./task-menus";
 import type { Task } from "@/types/api";
@@ -30,17 +35,33 @@ export function TasksViewSwitcher({
 }) {
   const t = useTranslations("pages.tasks");
   return (
-    <ViewSwitcher
-      className={className}
-      value={view}
-      onChange={onView}
-      ariaLabel={t("title")}
-      options={[
-        { value: "list", icon: Rows2, label: t("views.list"), shortcut: "L" },
-        { value: "board", icon: LayoutGrid, label: t("views.board"), shortcut: "B" },
-        { value: "calendar", icon: CalendarDays, label: t("views.calendar"), shortcut: "C" },
-      ]}
-    />
+    <div
+      className={cn(
+        "flex h-8 items-center rounded-md bg-fill p-0.5",
+        className,
+      )}
+      role="radiogroup"
+      aria-label={t("title")}
+    >
+      {(["list", "board", "calendar"] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          role="radio"
+          aria-checked={view === v}
+          aria-label={t(`views.${v}`)}
+          onClick={() => onView(v)}
+          className={cn(
+            "h-7 rounded-[5px] px-2.5 text-[13px] transition-colors",
+            view === v
+              ? "bg-surface font-medium text-text-primary shadow-sm"
+              : "text-text-secondary hover:text-text-primary",
+          )}
+        >
+          {t(`views.${v}`)}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -71,9 +92,14 @@ export const isFiltered = (f: TaskFilters) =>
 export function applyFilters(tasks: Task[], f: TaskFilters): Task[] {
   const q = f.q.trim().toLowerCase();
   return tasks.filter((x) => {
-    if (q && !`${x.title} ${x.description ?? ""}`.toLowerCase().includes(q)) return false;
+    if (q && !`${x.title} ${x.description ?? ""}`.toLowerCase().includes(q))
+      return false;
     if (f.status && x.status !== f.status) return false;
-    if (f.assignee && (f.assignee === "none" ? !!x.assignedTo : x.assignedTo !== f.assignee)) return false;
+    if (
+      f.assignee &&
+      (f.assignee === "none" ? !!x.assignedTo : x.assignedTo !== f.assignee)
+    )
+      return false;
     if (f.due === "today" && !isDueToday(x)) return false;
     if (f.due === "overdue" && !isOverdue(x)) return false;
     if (f.due === "week" && !isDueThisWeek(x)) return false;
@@ -87,10 +113,18 @@ export function applyFilters(tasks: Task[], f: TaskFilters): Task[] {
 }
 
 const pill =
-  "inline-flex h-10 items-center gap-1.5 rounded-full border border-dashed border-border-strong/60 px-3.5 text-sm text-text-secondary transition-colors hover:bg-surface-elevated hover:text-text-primary";
-const pillActive = "border-solid border-accent-primary/60 bg-accent-primary/10 text-text-primary";
+  "inline-flex h-8 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2.5 text-[13px] font-medium text-text-primary transition-colors hover:bg-fill";
+const pillActive = "border-acc-300 bg-selected text-selected-ink";
 
-function Pill({ active, label, onClear }: { active: boolean; label: string; onClear?: () => void }) {
+function Pill({
+  active,
+  label,
+  onClear,
+}: {
+  active: boolean;
+  label: string;
+  onClear?: () => void;
+}) {
   return (
     <>
       {label}
@@ -124,6 +158,8 @@ export function TasksToolbar({
   lockedStatus,
   view,
   onView,
+  scope,
+  extra,
 }: {
   filters: TaskFilters;
   onChange: (next: TaskFilters) => void;
@@ -131,19 +167,27 @@ export function TasksToolbar({
   lockedStatus?: boolean;
   view: TasksView;
   onView: (v: TasksView) => void;
+  /** the "My / All / Today…" menu, shown after the view switch */
+  scope?: React.ReactNode;
+  /** import / export on the right */
+  extra?: React.ReactNode;
 }) {
   const t = useTranslations("pages.tasks");
   const tStatus = useTranslations("enums.taskStatus");
   const tPriority = useTranslations("enums.taskPriority");
   const { data: users } = useGetUsersQuery();
-  const set = (patch: Partial<TaskFilters>) => onChange({ ...filters, ...patch });
+  const set = (patch: Partial<TaskFilters>) =>
+    onChange({ ...filters, ...patch });
 
   const userName = (id: string) =>
-    id === "none" ? t("due.unassigned") : (users?.find((u) => u.id === id)?.name ?? "");
+    id === "none"
+      ? t("due.unassigned")
+      : (users?.find((u) => u.id === id)?.name ?? "");
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <SearchInput value={filters.q} onChange={(q) => set({ q })} placeholder={t("filters.search")} className="w-80 max-w-full" />
+      <TasksViewSwitcher view={view} onView={onView} />
+      {scope}
 
       {!lockedStatus && (
         <OptionMenu
@@ -151,7 +195,11 @@ export function TasksToolbar({
           trigger={
             <Pill
               active={!!filters.status}
-              label={filters.status ? `${t("filters.status")}: ${tStatus(filters.status)}` : t("filters.status")}
+              label={
+                filters.status
+                  ? `${t("filters.status")}: ${tStatus(filters.status)}`
+                  : t("filters.status")
+              }
               onClear={() => set({ status: "" })}
             />
           }
@@ -165,7 +213,11 @@ export function TasksToolbar({
         trigger={
           <Pill
             active={!!filters.assignee}
-            label={filters.assignee ? `${t("filters.assignee")}: ${userName(filters.assignee)}` : t("filters.assignee")}
+            label={
+              filters.assignee
+                ? `${t("filters.assignee")}: ${userName(filters.assignee)}`
+                : t("filters.assignee")
+            }
             onClear={() => set({ assignee: "" })}
           />
         }
@@ -220,12 +272,18 @@ export function TasksToolbar({
       />
 
       <DropdownMenu>
-        <DropdownMenuTrigger className={cn(pill, filters.priorities.length > 0 && pillActive)}>
+        <DropdownMenuTrigger
+          className={cn(pill, filters.priorities.length > 0 && pillActive)}
+        >
           <Pill
             active={filters.priorities.length > 0}
             label={
               filters.priorities.length
-                ? t("filters.priorityPrefix", { value: filters.priorities.map((p) => tPriority(p)).join(", ") })
+                ? t("filters.priorityPrefix", {
+                    value: filters.priorities
+                      .map((p) => tPriority(p))
+                      .join(", "),
+                  })
                 : t("filters.priority")
             }
             onClear={() => set({ priorities: [] })}
@@ -260,7 +318,13 @@ export function TasksToolbar({
         </button>
       )}
 
-      <TasksViewSwitcher className="ml-auto" view={view} onView={onView} />
+      <SearchInput
+        value={filters.q}
+        onChange={(q) => set({ q })}
+        placeholder={t("filters.search")}
+        className="w-40 max-w-full"
+      />
+      {extra && <div className="ml-auto flex items-center gap-1">{extra}</div>}
     </div>
   );
 }

@@ -11,8 +11,8 @@ import { cn } from "@/lib/utils";
 import { SearchInput } from "@/components/layout/page-header";
 
 const pill =
-  "inline-flex h-10 items-center gap-1.5 rounded-full border border-dashed border-border-strong/60 px-3.5 text-sm text-text-secondary transition-colors hover:bg-surface-elevated hover:text-text-primary";
-const pillActive = "border-solid border-accent-primary/60 bg-accent-primary/10 text-text-primary";
+  "inline-flex h-8 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2.5 text-[13px] font-medium text-text-primary transition-colors hover:bg-fill";
+const pillActive = "border-acc-300 bg-selected text-selected-ink";
 
 function PillBody({ label, active, onClear }: { label: string; active: boolean; onClear: () => void }) {
   return (
@@ -55,6 +55,7 @@ export function ContactsFilters({
   onReset,
   view,
   onView,
+  extra,
 }: {
   search: string;
   onSearchChange: (value: string) => void;
@@ -68,6 +69,8 @@ export function ContactsFilters({
   onReset: () => void;
   view: string;
   onView: (v: string) => void;
+  /** Table options (density, columns) shown before the view switch. */
+  extra?: React.ReactNode;
 }) {
   const t = useTranslations("pages.contacts");
   const { data: users } = useGetUsersQuery();
@@ -131,8 +134,8 @@ export function ContactsFilters({
         </button>
       )}
 
+      <div className="ml-auto flex items-center gap-2">{extra}</div>
       <ViewSwitcher
-        className="ml-auto"
         value={view}
         onChange={onView}
         ariaLabel={t("title")}

@@ -103,9 +103,9 @@ describe("Deal detail page", () => {
     renderDetail("Owner");
 
     expect(await screen.findByRole("heading", { name: "Website redesign" })).toBeInTheDocument();
-    expect(screen.getByText("Anna Petrova")).toBeInTheDocument();
+    expect(screen.getAllByText("Anna Petrova").length).toBeGreaterThan(0);
     expect(screen.getByText("Sam Seller")).toBeInTheDocument();
-    expect(screen.getByText("10%")).toBeInTheDocument();
+    expect(screen.getByText("10 %")).toBeInTheDocument();
     expect(await screen.findByText("Moved from Negotiation to Lost")).toBeInTheDocument();
     expect(screen.getByText("Created in Lead")).toBeInTheDocument();
     expect(screen.getByText(/Reason: No budget/)).toBeInTheDocument();

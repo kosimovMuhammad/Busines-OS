@@ -76,7 +76,7 @@ export function ProductsTab() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <input
-          className="w-56 rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none"
+          className="w-56 rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none"
           placeholder={t("searchPlaceholder")}
           value={searchInput}
           onChange={(e) => {
@@ -141,7 +141,7 @@ export function ProductsTab() {
       ) : !data || data.data.length === 0 ? (
         <EmptyState icon={Package} title={t("empty")} />
       ) : (
-        <div className="rounded-2xl border border-border-subtle bg-surface">
+        <div className="rounded-[10px] border border-border-subtle bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="border-border-subtle hover:bg-transparent">
@@ -209,7 +209,7 @@ export function ProductsTab() {
                         <button
                           type="button"
                           onClick={() => setDeletingProduct(product)}
-                          className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger/10 hover:text-danger"
+                          className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger-bg hover:text-danger"
                           aria-label={t("delete")}
                         >
                           <Trash2 className="size-3.5" />

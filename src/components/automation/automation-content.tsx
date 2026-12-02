@@ -20,7 +20,7 @@ function WebhooksInner() {
         {tw("back")}
       </Link>
       <Tabs defaultValue="webhooks">
-        <TabsList>
+        <TabsList variant="line" className="w-full justify-start gap-4 border-b border-border-subtle">
           <TabsTrigger value="webhooks">{t("webhooks")}</TabsTrigger>
           <TabsTrigger value="logs">{t("logs")}</TabsTrigger>
         </TabsList>

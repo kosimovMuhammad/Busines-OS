@@ -6,9 +6,9 @@ import type { ChatChannel } from "@/lib/chat/types";
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
 // Design reference: Instagram is an outlined glyph with the brand gradient (amber -> magenta).
-export function InstagramIcon({ size = 16, ...props }: IconProps) {
+export function InstagramIcon({ size = 16, mono, ...props }: IconProps & { mono?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="url(#ig-icon-gradient)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={mono ? "currentColor" : "url(#ig-icon-gradient)"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
       <defs>
         <linearGradient id="ig-icon-gradient" x1="3" y1="21" x2="21" y2="3" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#fdb52a" />
@@ -18,7 +18,7 @@ export function InstagramIcon({ size = 16, ...props }: IconProps) {
       </defs>
       <rect x="3" y="3" width="18" height="18" rx="5.5" />
       <circle cx="12" cy="12" r="4" />
-      <circle cx="17.3" cy="6.7" r="0.6" fill="#e1306c" stroke="none" />
+      <circle cx="17.3" cy="6.7" r="0.6" fill={mono ? "currentColor" : "#e1306c"} stroke="none" />
     </svg>
   );
 }
@@ -58,14 +58,17 @@ export function ChannelIcon({
   channel,
   size = 16,
   className,
+  mono,
 }: {
   channel: ChatChannel;
   size?: number;
   className?: string;
+  /** one ink colour (currentColor) instead of the brand colours */
+  mono?: boolean;
 }) {
   switch (channel) {
     case "Instagram":
-      return <InstagramIcon size={size} className={className} />;
+      return <InstagramIcon size={size} className={className} mono={mono} />;
     case "Whatsapp":
       return <WhatsAppIcon size={size} className={className} />;
     case "Telegram":

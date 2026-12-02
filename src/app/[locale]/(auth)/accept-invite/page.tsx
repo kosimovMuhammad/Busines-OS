@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ArrowRight, KeyRound, Loader2, Mail, RefreshCw } from "lucide-react";
-import { AuthBrand } from "@/components/layout/auth-brand";
+import { AlertCircle, Loader2, Mail, RefreshCw } from "lucide-react";
+import { OtpInput } from "@/components/auth-shell/otp-input";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useLoginWithCodeMutation, useResendInviteCodeMutation } from "@/lib/api/auth.api";
 import { baseApi } from "@/lib/api/baseApi";
@@ -17,7 +17,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RESEND_COOLDOWN_SEC = 45;
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background py-2.5 pr-4 pl-10 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "h-9 w-full rounded-md border border-border-strong bg-surface px-3 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-2 focus:ring-ring focus:outline-none";
 
 // Where the invite email's button lands (?email= is filled in, the code is typed by hand - it is never in
 // the link). A correct code signs the person in; the dashboard then sends them to /welcome to fill in
@@ -76,20 +76,20 @@ export default function AcceptInvitePage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[420px]">
-      <AuthBrand />
+    <div className="mx-auto w-full max-w-[400px]">
+      <div className="rounded-[10px] border border-border-subtle bg-surface p-6">
+        <span className="flex size-9 items-center justify-center rounded-md bg-selected text-selected-ink">
+          <Mail className="size-4" />
+        </span>
+        <h1 className="mt-4 text-[20px] font-semibold text-text-primary">{t("title")}</h1>
+        <p className="mt-1 text-[13px] text-text-secondary">{t("subtitle")}</p>
 
-      <div className="rounded-xl border border-border-subtle bg-surface p-8">
-        <h2 className="text-xl font-semibold text-text-primary">{t("title")}</h2>
-        <p className="mt-1 text-[14px] text-text-tertiary">{t("subtitle")}</p>
-
-        <form className="mt-6 space-y-5" onSubmit={onSubmit} noValidate>
+        <form className="mt-5 space-y-4" onSubmit={onSubmit} noValidate>
           <div className="space-y-2">
-            <label htmlFor="invite-email" className="text-xs font-medium tracking-wide text-text-tertiary uppercase">
+            <label htmlFor="invite-email" className="text-[12px] font-medium text-text-primary">
               {t("email")}
             </label>
             <div className="relative">
-              <Mail className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-tertiary" />
               <input
                 id="invite-email"
                 type="email"
@@ -102,28 +102,21 @@ export default function AcceptInvitePage() {
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="invite-code" className="text-xs font-medium tracking-wide text-text-tertiary uppercase">
+            <label htmlFor="invite-code" className="text-[12px] font-medium text-text-primary">
               {t("code")}
             </label>
-            <div className="relative">
-              <KeyRound className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-tertiary" />
-              <input
-                id="invite-code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                placeholder="000000"
-                className={cn(inputClass, "tracking-[0.4em]", error && "border-danger/60")}
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              />
-            </div>
-            {error && <p className="text-xs text-danger">{error}</p>}
+            <OtpInput label={t("code")} value={code} onChange={setCode} invalid={!!error} />
+            {error && (
+              <div role="alert" className="flex items-start gap-2 rounded-md border border-danger/30 bg-danger-bg px-3 py-2 text-[12px] text-danger">
+                <AlertCircle className="mt-px size-3.5 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
             <button
               type="button"
               onClick={onResend}
               disabled={!validEmail || isResending || cooldown > 0}
-              className="flex items-center gap-1.5 text-xs text-accent-secondary hover:underline disabled:cursor-not-allowed disabled:text-text-tertiary disabled:no-underline"
+              className="flex items-center gap-1.5 text-xs text-accent-text hover:underline disabled:cursor-not-allowed disabled:text-text-tertiary disabled:no-underline"
             >
               <RefreshCw className={cn("size-3", isResending && "animate-spin")} />
               {cooldown > 0 ? `${t("resend")} (${cooldown})` : t("resend")}
@@ -133,21 +126,15 @@ export default function AcceptInvitePage() {
           <button
             type="submit"
             disabled={!canSubmit}
-            className="bg-accent-gradient flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="flex h-9 w-full items-center justify-center gap-2 rounded-md bg-accent-primary text-[13px] font-medium text-primary-foreground transition-colors hover:bg-accent-hover disabled:opacity-60"
           >
-            {isLoading ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <>
-                {t("submit")}
-                <ArrowRight className="size-4" />
-              </>
-            )}
+            {isLoading && <Loader2 className="size-4 animate-spin" />}
+            {t("submit")}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-text-secondary">
-          <Link href="/login" className="font-medium text-accent-secondary hover:underline">
+        <p className="mt-4 text-[12px] text-text-secondary">
+          <Link href="/login" className="font-medium text-accent-text hover:underline">
             {t("haveAccount")}
           </Link>
         </p>

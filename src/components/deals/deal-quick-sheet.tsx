@@ -15,12 +15,13 @@ import { useGetTasksQuery, useUpdateTaskStatusMutation } from "@/lib/api/tasks.a
 import { ActivityTab } from "./detail/deal-detail-tabs";
 import { dealCode } from "./deal-visuals";
 import type { Deal, PipelineStage } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 type Tab = "products" | "tasks" | "history";
 
 function Tile({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl bg-surface px-4 py-3 shadow-[0_1px_2px_rgba(60,30,20,0.05)]">
+    <div className="rounded-[10px] bg-surface px-4 py-3">
       <p className="text-xs text-text-tertiary">{label}</p>
       <p className="mt-1 truncate text-sm font-medium text-text-primary">{children}</p>
     </div>
@@ -47,7 +48,7 @@ function StageStepper({ deal, stages, onMove, disabled }: { deal: Deal; stages: 
               aria-label={s.name}
               className={cn(
                 "relative z-10 flex size-8 items-center justify-center rounded-full border-2 text-xs font-semibold transition-colors",
-                done && "border-accent-primary bg-accent-primary text-white",
+                done && "border-accent-primary bg-accent-primary text-primary-foreground",
                 now && "border-accent-primary bg-surface text-accent-primary",
                 !done && !now && "border-border-subtle bg-surface text-text-tertiary hover:border-accent-primary/50"
               )}
@@ -66,11 +67,11 @@ function ProductsPanel({ deal }: { deal: Deal }) {
   const t = useTranslations("pages.deals.board.quick");
   const locale = useLocale();
   const { data, isLoading } = useGetDealProductsQuery(deal.id);
-  if (isLoading) return <Skeleton className="h-32 w-full rounded-2xl" />;
-  if (!data || data.rows.length === 0) return <p className="rounded-2xl bg-surface px-4 py-6 text-center text-sm text-text-secondary">{t("noProducts")}</p>;
+  if (isLoading) return <Skeleton className="h-32 w-full rounded-[10px]" />;
+  if (!data || data.rows.length === 0) return <p className="rounded-[10px] bg-surface px-4 py-6 text-center text-sm text-text-secondary">{t("noProducts")}</p>;
   const money = (v: number) => formatCurrency(v, data.currency, locale);
   return (
-    <div className="rounded-2xl bg-surface p-4 shadow-[0_1px_2px_rgba(60,30,20,0.05)]">
+    <div className="rounded-[10px] bg-surface p-4">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-xs text-text-secondary">
@@ -83,7 +84,7 @@ function ProductsPanel({ deal }: { deal: Deal }) {
           {data.rows.map((r) => (
             <tr key={r.id} className="border-t border-border-subtle">
               <td className="py-2.5 text-text-primary">{r.name}</td>
-              <td className="py-2.5 text-text-primary tabular-nums">{new Intl.NumberFormat(locale).format(r.quantity)}</td>
+              <td className="py-2.5 text-text-primary tabular-nums">{new Intl.NumberFormat(intlLocale(locale)).format(r.quantity)}</td>
               <td className="py-2.5 text-right text-text-primary tabular-nums">{money(r.total)}</td>
             </tr>
           ))}
@@ -120,11 +121,11 @@ function TasksPanel({ deal }: { deal: Deal }) {
   const canUpdate = useCanMutate("tasks", "update");
   const { data, isLoading } = useGetTasksQuery({ dealId: deal.id });
   const [setStatus] = useUpdateTaskStatusMutation();
-  if (isLoading) return <Skeleton className="h-24 w-full rounded-2xl" />;
+  if (isLoading) return <Skeleton className="h-24 w-full rounded-[10px]" />;
   const tasks = (data ?? []).filter((x) => x.status !== "Archived");
-  if (tasks.length === 0) return <p className="rounded-2xl bg-surface px-4 py-6 text-center text-sm text-text-secondary">{t("noTasks")}</p>;
+  if (tasks.length === 0) return <p className="rounded-[10px] bg-surface px-4 py-6 text-center text-sm text-text-secondary">{t("noTasks")}</p>;
   return (
-    <ul className="space-y-1 rounded-2xl bg-surface p-3 shadow-[0_1px_2px_rgba(60,30,20,0.05)]">
+    <ul className="space-y-1 rounded-[10px] bg-surface p-3">
       {tasks.map((task) => {
         const done = task.status === "Completed";
         return (
@@ -141,7 +142,7 @@ function TasksPanel({ deal }: { deal: Deal }) {
                 aria-hidden
                 className={cn(
                   "flex size-[18px] shrink-0 items-center justify-center rounded-full border-2",
-                  done ? "border-accent-primary bg-accent-primary text-white" : "border-accent-primary/60"
+                  done ? "border-accent-primary bg-accent-primary text-primary-foreground" : "border-accent-primary/60"
                 )}
               >
                 {done && <Check className="size-3" strokeWidth={3} />}
@@ -208,23 +209,23 @@ export function DealQuickSheet({
                   {dealCode(deal.id)}
                   {clientName && ` · ${clientName}`}
                 </p>
-                <SheetTitle className="mt-1 font-display text-3xl leading-tight font-semibold text-text-primary">{deal.title}</SheetTitle>
+                <SheetTitle className="mt-1 text-xl leading-tight font-semibold text-text-primary">{deal.title}</SheetTitle>
                 <p className="mt-1 text-2xl font-semibold text-accent-text tabular-nums">{formatCurrency(deal.value, deal.currency, locale)}</p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label={t("close")}
-                className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#c8a165]/60 text-text-secondary hover:bg-surface"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border-subtle text-text-secondary hover:bg-surface"
               >
                 <X className="size-4" />
               </button>
             </div>
 
-            <div className="h-px bg-gradient-to-r from-transparent via-[#c8a165]/70 to-transparent" aria-hidden />
+            <div className="h-px bg-border-subtle" aria-hidden />
 
             {deal.stageType === "Lost" ? (
-              <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
+              <p className="rounded-xl bg-danger-bg px-3 py-2 text-sm text-danger">
                 {t("lostBadge", { stage: deal.stageName ?? "" })}
                 {deal.lostReason && ` · ${deal.lostReason}`}
               </p>
@@ -237,13 +238,13 @@ export function DealQuickSheet({
               <Tile label={t("contact")}>{contactName ?? "—"}</Tile>
               <Tile label={t("owner")}>{ownerName ?? t("unassigned")}</Tile>
               <Tile label={t("closeDate")}>
-                {deal.expectedCloseDate ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(new Date(deal.expectedCloseDate)) : "—"}
+                {deal.expectedCloseDate ? new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", year: "numeric" }).format(new Date(deal.expectedCloseDate)) : "—"}
               </Tile>
               <Tile label={t("probability")}>{deal.probability ?? 0}%</Tile>
               <Tile label={t("stage")}>{deal.stageName ?? deal.stage}</Tile>
             </div>
 
-            <div className="grid grid-cols-3 rounded-2xl bg-surface-elevated/70 p-1" role="tablist">
+            <div className="grid grid-cols-3 rounded-[10px] bg-surface-elevated/70 p-1" role="tablist">
               {(["products", "tasks", "history"] as Tab[]).map((k) => (
                 <button
                   key={k}

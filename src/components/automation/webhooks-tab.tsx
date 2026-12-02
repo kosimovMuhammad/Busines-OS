@@ -59,7 +59,7 @@ export function WebhooksTab() {
           {webhooks.map((webhook) => (
             <div
               key={webhook.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface p-4"
+              className="flex items-center justify-between gap-3 rounded-[10px] border border-border-subtle bg-surface p-4"
             >
               <div className="flex items-center gap-3">
                 <Switch
@@ -98,7 +98,7 @@ export function WebhooksTab() {
                 <button
                   type="button"
                   onClick={() => setDeletingWebhook(webhook)}
-                  className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger/10 hover:text-danger"
+                  className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger-bg hover:text-danger"
                   aria-label={t("delete")}
                 >
                   <Trash2 className="size-3.5" />

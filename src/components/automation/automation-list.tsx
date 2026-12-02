@@ -48,6 +48,7 @@ import {
   workflowIcon,
 } from "./automation-ui";
 import { PageHeader } from "@/components/layout/page-header";
+import { intlLocale } from "@/lib/chat/format";
 
 type Filter = "all" | "active" | "off" | "errors";
 
@@ -105,18 +106,14 @@ export function AutoToggle({
         onChange();
       }}
       className={cn(
-        "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50",
-        checked
-          ? "bg-accent-primary"
-          : "bg-surface-elevated ring-1 ring-border-subtle",
+        "relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full transition-colors disabled:opacity-50",
+        checked ? "bg-accent-primary" : "bg-fill-2",
       )}
     >
       <span
         className={cn(
-          "absolute size-[18px] rounded-full transition-transform",
-          checked
-            ? "translate-x-[23px] bg-[#0b0b12]"
-            : "translate-x-[3px] bg-text-tertiary/60",
+          "absolute size-3.5 rounded-full bg-white shadow-sm transition-transform",
+          checked ? "translate-x-4" : "translate-x-0.5",
         )}
       />
     </button>
@@ -124,57 +121,27 @@ export function AutoToggle({
 }
 
 function Stat({
-  icon: Icon,
   label,
   children,
   hint,
   aside,
 }: {
-  icon: typeof Zap;
+  /** kept for callers; the Nexus OS KPI strip draws no icons */
+  icon?: typeof Zap;
   label: string;
   children: React.ReactNode;
   hint: string;
   aside?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2 lg:px-8 lg:first:pl-0 lg:last:pr-0">
-      <div className="min-w-0 space-y-2">
-        <p className="flex items-center gap-2 text-sm text-text-secondary">
-          <Icon className="size-4" />
-          {label}
-        </p>
-        <div className="flex items-baseline gap-2">{children}</div>
-        <p className="text-xs text-text-secondary">{hint}</p>
+    <div className="flex items-center justify-between gap-3 bg-surface px-4 py-3">
+      <div className="min-w-0">
+        <p className="truncate text-[11px] text-text-tertiary">{label}</p>
+        <div className="mt-0.5 flex items-baseline gap-1.5">{children}</div>
+        <p className="mt-0.5 truncate text-[11px] text-text-tertiary">{hint}</p>
       </div>
       {aside}
     </div>
-  );
-}
-
-function Ring({ value }: { value: number }) {
-  const r = 18;
-  const len = 2 * Math.PI * r;
-  return (
-    <svg viewBox="0 0 44 44" className="size-11 -rotate-90" aria-hidden>
-      <circle
-        cx="22"
-        cy="22"
-        r={r}
-        fill="none"
-        stroke="var(--surface-elevated)"
-        strokeWidth="3.5"
-      />
-      <circle
-        cx="22"
-        cy="22"
-        r={r}
-        fill="none"
-        stroke="var(--ai-teal)"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-        strokeDasharray={`${(len * value) / 100} ${len}`}
-      />
-    </svg>
   );
 }
 
@@ -252,7 +219,7 @@ export function AutomationList() {
   const refetch = overviewMissing ? listQuery.refetch : overviewQuery.refetch;
   const [toggle] = useToggleWorkflowMutation();
   const [filter, setFilter] = useState<Filter>("all");
-  const [view, setView] = useState<View>("grid");
+  const [view, setView] = useState<View>("list");
   const [search, setSearch] = useState("");
   const [historyFor, setHistoryFor] = useState<WorkflowOverviewItem | null>(
     null,
@@ -294,10 +261,10 @@ export function AutomationList() {
       ? ((stats.runs7d - stats.runsPrev7d) / stats.runsPrev7d) * 100
       : null;
   const number = (v: number, digits = 0) =>
-    new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(v);
+    new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: digits }).format(v);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <PageHeader
         title={tc("title")}
         subtitle={tc("subtitle")}
@@ -305,7 +272,7 @@ export function AutomationList() {
           <>
             <Link
               href="/automation/webhooks"
-              className="inline-flex h-12 items-center gap-2 rounded-xl border border-border-subtle px-4 text-[15px] font-semibold text-text-primary hover:bg-surface-elevated"
+              className="inline-flex h-9 items-center gap-2 rounded-xl border border-border-subtle px-4 text-[13px] font-semibold text-text-primary hover:bg-surface-elevated"
             >
               <Webhook className="size-4" />
               {t("webhooks")}
@@ -313,14 +280,14 @@ export function AutomationList() {
             <button
               type="button"
               onClick={() => setTemplatesOpen(true)}
-              className="inline-flex h-12 items-center gap-2 rounded-xl border border-border-subtle px-5 text-[15px] font-semibold text-text-primary hover:bg-surface-elevated"
+              className="inline-flex h-9 items-center gap-2 rounded-xl border border-border-subtle px-5 text-[13px] font-semibold text-text-primary hover:bg-surface-elevated"
             >
               <LayoutGrid className="size-4" />
               {t("templates")}
             </button>
             <Link
               href="/automation/new"
-              className="ai-glow inline-flex h-12 items-center gap-2 rounded-xl bg-accent-primary px-5 text-[15px] font-semibold text-white hover:opacity-90"
+              className="inline-flex h-9 items-center gap-2 rounded-xl bg-accent-primary px-5 text-[13px] font-medium text-primary-foreground hover:bg-accent-hover"
             >
               <Plus className="size-4" />
               {t("create")}
@@ -329,9 +296,9 @@ export function AutomationList() {
         }
       />
 
-      <section className="grid grid-cols-1 gap-4 border-y border-border-subtle py-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-border-subtle">
+      <section className="grid grid-cols-1 gap-px overflow-hidden rounded-[10px] border border-border-subtle bg-border-subtle sm:grid-cols-2 lg:grid-cols-4">
         {isLoading || !stats ? (
-          [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24 lg:mx-8" />)
+          [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[72px] rounded-none" />)
         ) : (
           <>
             <Stat
@@ -339,10 +306,10 @@ export function AutomationList() {
               label={t("stats.active")}
               hint={t("stats.activeHint")}
             >
-              <span className="font-mono text-4xl font-bold text-text-primary">
+              <span className="tabular-nums text-[15px] font-semibold text-text-primary">
                 {stats.active}
               </span>
-              <span className="font-mono text-lg text-text-tertiary">
+              <span className="text-[13px] text-text-tertiary">
                 / {stats.total}
               </span>
             </Stat>
@@ -351,19 +318,19 @@ export function AutomationList() {
               label={t("stats.runs")}
               hint={t("stats.runsHint")}
             >
-              <span className="font-mono text-4xl font-bold text-text-primary">
+              <span className="tabular-nums text-[15px] font-semibold text-text-primary">
                 {number(stats.runs7d)}
               </span>
               {change !== null && (
                 <span
                   className={cn(
-                    "rounded-md px-1.5 py-0.5 font-mono text-xs",
+                    "text-[11px] font-medium",
                     change >= 0
-                      ? "bg-ai-teal/15 text-ai-teal"
-                      : "bg-danger/15 text-danger",
+                      ? "text-success"
+                      : "text-danger",
                   )}
                 >
-                  {change >= 0 ? "↗" : "↘"} {number(Math.abs(change), 1)}%
+                  {change >= 0 ? "+" : "−"}{number(Math.abs(change), 1)} %
                 </span>
               )}
             </Stat>
@@ -377,19 +344,14 @@ export function AutomationList() {
                     ? t("stats.stable")
                     : t("stats.unstable")
               }
-              aside={
-                stats.successRate !== null ? (
-                  <Ring value={stats.successRate} />
-                ) : undefined
-              }
             >
-              <span className="font-mono text-4xl font-bold text-text-primary">
+              <span className="tabular-nums text-[15px] font-semibold text-text-primary">
                 {stats.successRate === null
                   ? "—"
                   : number(stats.successRate, 1)}
               </span>
               {stats.successRate !== null && (
-                <span className="font-mono text-lg text-text-tertiary">%</span>
+                <span className="text-[13px] text-text-tertiary">%</span>
               )}
             </Stat>
             <Stat
@@ -405,14 +367,14 @@ export function AutomationList() {
             >
               <span
                 className={cn(
-                  "font-mono text-4xl font-bold",
+                  "tabular-nums text-[15px] font-semibold",
                   stats.errors7d > 0 ? "text-danger" : "text-text-primary",
                 )}
               >
                 {number(stats.errors7d)}
               </span>
               {stats.errors7d > 0 && (
-                <ArrowUpRight className="size-5 text-danger" />
+                <ArrowUpRight className="size-3.5 text-danger" />
               )}
             </Stat>
           </>
@@ -433,7 +395,7 @@ export function AutomationList() {
               aria-selected={filter === f}
               onClick={() => setFilter(f)}
               className={cn(
-                "flex items-center gap-2 border-b-2 pb-3 text-[15px] font-medium transition-colors",
+                "flex items-center gap-2 border-b-2 pb-3 text-[13px] font-medium transition-colors",
                 filter === f
                   ? "border-accent-primary text-text-primary"
                   : "border-transparent text-text-secondary hover:text-text-primary",
@@ -442,10 +404,10 @@ export function AutomationList() {
               {t(`filters.${f}`)}
               <span
                 className={cn(
-                  "rounded-md px-1.5 py-0.5 font-mono text-xs",
+                  "text-[11px] font-medium",
                   filter === f
-                    ? "bg-accent-primary/25 text-accent-text"
-                    : "bg-surface-elevated text-text-secondary",
+                    ? "text-accent-text"
+                    : "text-text-tertiary",
                 )}
               >
                 {counts[f]}
@@ -455,16 +417,16 @@ export function AutomationList() {
         </div>
         <div className="flex items-center gap-3">
           <label className="relative block">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-text-tertiary" />
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-text-tertiary" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("search")}
               aria-label={t("search")}
-              className="h-11 w-full rounded-xl border border-border-subtle bg-surface pr-3 pl-10 text-sm text-text-primary placeholder:text-text-tertiary focus:ring-2 focus:ring-border-glow focus:outline-none sm:w-72"
+              className="h-8 w-full rounded-md border border-border-strong bg-surface pr-3 pl-8 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-2 focus:ring-ring focus:outline-none sm:w-64"
             />
           </label>
-          <div className="flex rounded-xl border border-border-subtle bg-surface p-1">
+          <div className="flex rounded-md bg-fill p-0.5">
             {(["grid", "list"] as View[]).map((v) => {
               const Icon = v === "grid" ? LayoutGrid : List;
               return (
@@ -475,9 +437,9 @@ export function AutomationList() {
                   aria-pressed={view === v}
                   onClick={() => setView(v)}
                   className={cn(
-                    "flex size-9 items-center justify-center rounded-lg",
+                    "flex size-7 items-center justify-center rounded-[5px]",
                     view === v
-                      ? "bg-surface-elevated text-text-primary"
+                      ? "bg-surface text-text-primary shadow-sm"
                       : "text-text-tertiary hover:text-text-primary",
                   )}
                 >
@@ -490,7 +452,7 @@ export function AutomationList() {
       </div>
 
       {isError ? (
-        <div className="flex items-center justify-between rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <div className="flex items-center justify-between rounded-[10px] border border-danger/30 bg-danger-bg px-4 py-3 text-sm text-danger">
           {t("loadFailed")}
           <button
             type="button"
@@ -503,11 +465,11 @@ export function AutomationList() {
       ) : isLoading ? (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-72 rounded-2xl" />
+            <Skeleton key={i} className="h-72 rounded-[10px]" />
           ))}
         </div>
       ) : shown.length === 0 ? (
-        <div className="ai-stars flex min-h-[18rem] flex-col items-center justify-center gap-4 rounded-2xl border border-border-subtle px-6 text-center">
+        <div className="ai-stars flex min-h-[18rem] flex-col items-center justify-center gap-4 rounded-[10px] border border-border-subtle px-6 text-center">
           <Zap className="size-8 text-accent-primary" />
           <p className="text-lg font-semibold text-text-primary">
             {items.length === 0 ? t("emptyTitle") : t("nothingFound")}
@@ -517,13 +479,13 @@ export function AutomationList() {
               <button
                 type="button"
                 onClick={() => setTemplatesOpen(true)}
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-border-subtle px-4 text-sm font-semibold text-text-primary hover:bg-surface-elevated"
+                className="inline-flex h-9 items-center gap-2 rounded-xl border border-border-subtle px-4 text-sm font-semibold text-text-primary hover:bg-surface-elevated"
               >
                 {t("templates")}
               </button>
               <Link
                 href="/automation/new"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent-primary px-4 text-sm font-semibold text-white"
+                className="inline-flex h-9 items-center gap-2 rounded-xl bg-accent-primary px-4 text-sm font-semibold text-primary-foreground"
               >
                 <Plus className="size-4" />
                 {t("create")}
@@ -540,7 +502,7 @@ export function AutomationList() {
                 key={item.id}
                 onClick={() => router.push(`/automation/${item.id}`)}
                 className={cn(
-                  "group cursor-pointer rounded-2xl border border-border-subtle bg-surface p-7 transition-colors hover:border-border-glow",
+                  "group cursor-pointer rounded-[10px] border border-border-subtle bg-surface p-7 transition-colors hover:border-border-glow",
                   !item.isActive && "opacity-60",
                 )}
               >
@@ -585,7 +547,7 @@ export function AutomationList() {
                         e.stopPropagation();
                         setHistoryFor(item);
                       }}
-                      className="flex items-center gap-1.5 font-mono text-xs text-text-secondary hover:text-text-primary"
+                      className="flex items-center gap-1.5 text-xs text-text-secondary tabular-nums hover:text-text-primary"
                     >
                       <Activity className="size-3.5" />
                       {t("runs", { count: item.runCount })}
@@ -604,13 +566,13 @@ export function AutomationList() {
           })}
         </ul>
       ) : (
-        <ul className="space-y-4">
+        <ul className="overflow-hidden rounded-[10px] border border-border-subtle bg-surface">
           {shown.map((item) => (
             <li
               key={item.id}
               onClick={() => router.push(`/automation/${item.id}`)}
               className={cn(
-                "grid cursor-pointer grid-cols-1 items-center gap-4 rounded-2xl border border-border-subtle bg-surface px-6 py-6 transition-colors hover:border-border-glow md:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1.3fr)_10rem_auto]",
+                "grid cursor-pointer grid-cols-1 items-center gap-3 border-b border-border-soft px-4 py-2.5 transition-colors last:border-0 hover:bg-fill md:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1.3fr)_9rem_auto]",
                 !item.isActive && "opacity-60",
               )}
             >
@@ -620,11 +582,11 @@ export function AutomationList() {
                 label={t("toggle", { name: item.name })}
               />
               <div className="min-w-0">
-                <h3 className="text-lg font-bold text-text-primary">
+                <h3 className="truncate text-[13px] font-medium text-text-primary">
                   {item.name}
                 </h3>
                 {item.description && (
-                  <p className="mt-1 line-clamp-2 text-sm text-text-secondary">
+                  <p className="truncate text-[12px] text-text-secondary">
                     {item.description}
                   </p>
                 )}
@@ -637,7 +599,18 @@ export function AutomationList() {
               />
               <LastRun item={item} />
               <span className="flex items-center gap-2">
-                <span className="scale-75">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setHistoryFor(item);
+                  }}
+                  className="flex items-center gap-1 text-[12px] text-text-secondary tabular-nums hover:text-text-primary"
+                >
+                  <Activity className="size-3.5" />
+                  {t("runs", { count: item.runCount })}
+                </button>
+                <span className="scale-75" title={item.createdByName ?? undefined}>
                   <AiAvatar name={item.createdByName ?? "?"} />
                 </span>
                 <CardMenu
@@ -653,27 +626,27 @@ export function AutomationList() {
 
       {items.length > 0 && (
         <p className="flex items-center justify-center gap-2 text-sm text-text-secondary">
-          <ShieldCheck className="size-4 text-ai-teal" />
+          <ShieldCheck className="size-4 text-success" />
           {t("background")}
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border-subtle pt-8">
-        <div className="flex items-center gap-5">
-          <span className="flex size-14 items-center justify-center rounded-2xl border border-border-subtle bg-warning/10 text-warning">
-            <Sparkles className="size-6" />
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-border-subtle bg-surface px-4 py-3">
+        <div className="flex items-center gap-3">
+          <span className="flex size-8 items-center justify-center rounded-md bg-selected text-selected-ink">
+            <Sparkles className="size-4" />
           </span>
           <div>
-            <p className="text-lg font-bold text-text-primary">
+            <p className="text-[13px] font-semibold text-text-primary">
               {t("banner.title")}
             </p>
-            <p className="text-sm text-text-secondary">{t("banner.text")}</p>
+            <p className="text-[12px] text-text-secondary">{t("banner.text")}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => setTemplatesOpen(true)}
-          className="flex items-center gap-2 text-[15px] font-medium text-warning hover:underline"
+          className="flex items-center gap-1.5 text-[13px] font-medium text-accent-text hover:underline"
         >
           {t("banner.cta")}
           <ArrowUpRight className="size-4" />

@@ -30,10 +30,11 @@ import {
 import type { AbcClass, AbcReport, LostClient } from "@/types/api";
 import { CampaignSheet } from "@/components/campaigns/campaign-sheet";
 import { PageHeader } from "@/components/layout/page-header";
+import { intlLocale } from "@/lib/chat/format";
 
 export const CLASS_TONE: Record<AbcClass, { bar: string; badge: string }> = {
-  A: { bar: "bg-success", badge: "bg-success/10 text-success" },
-  B: { bar: "bg-warning", badge: "bg-warning/10 text-warning" },
+  A: { bar: "bg-success", badge: "bg-success-bg text-success" },
+  B: { bar: "bg-warning", badge: "bg-warning-bg text-warning" },
   C: {
     bar: "bg-text-tertiary/50",
     badge: "bg-surface-elevated text-text-secondary",
@@ -80,7 +81,7 @@ function PeriodPicker({
           className={cn(
             "rounded-md px-2.5 py-1 text-xs",
             value === p
-              ? "bg-accent-primary text-white"
+              ? "bg-accent-primary text-primary-foreground"
               : "text-text-secondary hover:bg-surface-elevated",
           )}
         >
@@ -105,12 +106,12 @@ function AbcView({
   const t = useTranslations("clientAnalytics.abc");
   const locale = useLocale();
   const [only, setOnly] = useState<AbcClass | null>(null);
-  if (isLoading) return <Skeleton className="h-64 w-full rounded-2xl" />;
+  if (isLoading) return <Skeleton className="h-64 w-full rounded-[10px]" />;
   if (isError || !data)
     return <p className="text-sm text-text-secondary">{t("loadError")}</p>;
   if (data.rows.length === 0)
     return (
-      <p className="rounded-2xl border border-dashed border-border-subtle px-4 py-10 text-center text-sm text-text-secondary">
+      <p className="rounded-[10px] border border-dashed border-border-subtle px-4 py-10 text-center text-sm text-text-secondary">
         {t(`empty.${kind}`)}
       </p>
     );
@@ -118,7 +119,7 @@ function AbcView({
   const money = (v: number) => formatCurrency(v, data.currency, locale);
   const date = (v: string | null) =>
     v
-      ? new Intl.DateTimeFormat(locale, {
+      ? new Intl.DateTimeFormat(intlLocale(locale), {
           day: "numeric",
           month: "short",
           year: "numeric",
@@ -142,7 +143,7 @@ function AbcView({
             aria-pressed={only === c.class}
             onClick={() => setOnly(only === c.class ? null : c.class)}
             className={cn(
-              "rounded-2xl border bg-surface p-4 text-left transition-colors",
+              "rounded-[10px] border bg-surface p-4 text-left transition-colors",
               only === c.class
                 ? "border-accent-primary"
                 : "border-border-subtle hover:bg-surface-elevated/50",
@@ -185,7 +186,7 @@ function AbcView({
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-border-subtle bg-surface">
+      <div className="overflow-x-auto rounded-[10px] border border-border-subtle bg-surface">
         <table className="w-full min-w-[720px] text-sm">
           <thead>
             <tr className="border-b border-border-subtle text-left text-xs text-text-tertiary">
@@ -257,7 +258,7 @@ function AbcView({
                   </td>
                   <td className="px-3 py-2.5 text-right text-text-secondary tabular-nums">
                     {kind === "products"
-                      ? new Intl.NumberFormat(locale).format(r.quantity ?? 0)
+                      ? new Intl.NumberFormat(intlLocale(locale)).format(r.quantity ?? 0)
                       : r.purchases}
                   </td>
                   <td className="px-3 py-2.5 text-text-secondary">
@@ -295,7 +296,7 @@ function LostView() {
   const contactIds = rows
     .filter((r) => selected.has(r.id))
     .map((r) => r.contactId);
-  if (isLoading) return <Skeleton className="h-64 w-full rounded-2xl" />;
+  if (isLoading) return <Skeleton className="h-64 w-full rounded-[10px]" />;
   if (isError || !data)
     return <p className="text-sm text-text-secondary">{t("loadError")}</p>;
 
@@ -327,7 +328,7 @@ function LostView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title={t("title")}
         actions={
@@ -392,7 +393,7 @@ function LostView() {
       )}
 
       {rows.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl border border-border-subtle bg-surface">
+        <div className="overflow-x-auto rounded-[10px] border border-border-subtle bg-surface">
           <table className="w-full min-w-[860px] text-sm">
             <thead>
               <tr className="border-b border-border-subtle text-left text-xs text-text-tertiary">
@@ -448,8 +449,8 @@ function LostView() {
                         className={cn(
                           "rounded-md px-1.5 py-0.5 text-[11px]",
                           r.status === "lost"
-                            ? "bg-danger/10 text-danger"
-                            : "bg-warning/10 text-warning",
+                            ? "bg-danger-bg text-danger"
+                            : "bg-warning-bg text-warning",
                         )}
                       >
                         {t(`status.${r.status}`)}
@@ -477,7 +478,7 @@ function LostView() {
                       {t("daysAgo", { count: r.daysSince })}
                     </span>
                     <span className="text-xs text-text-tertiary">
-                      {new Intl.DateTimeFormat(locale, {
+                      {new Intl.DateTimeFormat(intlLocale(locale), {
                         day: "numeric",
                         month: "short",
                         year: "numeric",
@@ -526,7 +527,7 @@ function LostView() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={200}
-                className="w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary focus:ring-2 focus:ring-border-glow focus:outline-none"
+                className="w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none"
               />
             </label>
             <label className="block space-y-1.5">
@@ -540,7 +541,7 @@ function LostView() {
                 onChange={(e) =>
                   setDays(e.target.value.replace(/\D/g, "").slice(0, 3))
                 }
-                className="w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary focus:ring-2 focus:ring-border-glow focus:outline-none"
+                className="w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none"
               />
             </label>
           </div>
@@ -602,7 +603,7 @@ export function ClientAnalyticsContent() {
         {tab !== "lost" && <PeriodPicker value={preset} onChange={setPreset} />}
       </div>
       <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
-        <TabsList>
+        <TabsList variant="line" className="w-full justify-start gap-4 border-b border-border-subtle">
           <TabsTrigger value="clients">{t("tabs.clients")}</TabsTrigger>
           <TabsTrigger value="products">{t("tabs.products")}</TabsTrigger>
           <TabsTrigger value="lost">{t("tabs.lost")}</TabsTrigger>

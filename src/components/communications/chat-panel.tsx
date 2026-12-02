@@ -52,6 +52,7 @@ import { useTypingUsers } from "@/lib/chat/typing";
 import { cn } from "@/lib/utils";
 import { AiSuggestCard } from "./ai-suggest-card";
 import { ChatAvatar } from "./chat-avatar";
+import { ChannelCode } from "./channel-tabs";
 import { Composer } from "./composer";
 import { MessageContextMenu, type MenuAction } from "./message-context-menu";
 import { DeleteDialog, ForwardDialog, ReportDialog } from "./message-dialogs";
@@ -382,7 +383,7 @@ export function ChatPanel({
   // Customers cannot be called through these channels: the call icons keep their native place but are inert.
   const hv: "ig" | "wa" | "tg" =
     conversation.channel === "Whatsapp" ? "wa" : conversation.channel === "Telegram" ? "tg" : "ig";
-  const hBtn = "flex size-9 items-center justify-center rounded-full text-text-secondary hover:bg-surface-elevated";
+  const hBtn = "flex size-7 items-center justify-center rounded-md text-text-secondary hover:bg-fill hover:text-text-primary";
   const callIcon = (video: boolean) => (
     <span title={t("chat.callsUnavailable")} data-testid={video ? "header-video" : "header-phone"} className="inline-flex">
       <button
@@ -391,7 +392,7 @@ export function ChatPanel({
         aria-label={t(video ? "chat.videoCall" : "chat.voiceCall")}
         className={cn(hBtn, "cursor-not-allowed opacity-40 hover:bg-transparent")}
       >
-        {video ? <Video className="size-[20px]" /> : <Phone className="size-[20px]" />}
+        {video ? <Video className="size-4" /> : <Phone className="size-4" />}
       </button>
     </span>
   );
@@ -403,7 +404,7 @@ export function ChatPanel({
       onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
       className={cn(hBtn, searchOpen && "bg-surface-elevated text-text-primary")}
     >
-      <Search className="size-[20px]" />
+      <Search className="size-4" />
     </button>
   );
   const menuItem = "flex w-full items-center gap-3 px-3 py-2 text-sm hover:bg-surface-elevated";
@@ -416,10 +417,10 @@ export function ChatPanel({
         onClick={() => setMoreOpen((v) => !v)}
         className={hBtn}
       >
-        <MoreVertical className="size-[20px]" />
+        <MoreVertical className="size-4" />
       </button>
       {moreOpen && (
-        <div className="absolute top-full right-0 z-30 mt-1 w-52 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-2xl">
+        <div className="absolute top-full right-0 z-30 mt-1 w-52 overflow-hidden rounded-[10px] border border-border-subtle bg-surface py-1 shadow-lg">
           {hv === "wa" && (
             <button
               type="button"
@@ -483,7 +484,7 @@ export function ChatPanel({
       onClick={onToggleDetails}
       className={cn(hBtn, detailsOpen && "bg-surface-elevated text-text-primary")}
     >
-      {hv === "ig" ? <Info className="size-[22px]" /> : <PanelRight className="size-[20px]" />}
+      {hv === "ig" ? <Info className="size-4" /> : <PanelRight className="size-4" />}
     </button>
   );
   const headerActions =
@@ -518,7 +519,7 @@ export function ChatPanel({
       data-channel={conversation.channel}
     >
       {/* Header */}
-      <header className="flex items-center gap-3 border-b border-border-subtle bg-surface px-3 py-2.5 md:px-4">
+      <header className="flex h-12 shrink-0 items-center gap-2.5 border-b border-border-subtle bg-surface px-3 md:px-4">
         <button
           type="button"
           aria-label={t("chat.back")}
@@ -527,15 +528,16 @@ export function ChatPanel({
         >
           <ArrowLeft className="size-5" />
         </button>
-        <ChatAvatar name={name} src={conversation.avatarUrl} size={44} />
+        <ChatAvatar name={name} src={conversation.avatarUrl} size={30} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h2 className="truncate text-base font-bold text-text-primary" data-testid="chat-title">
+            <h2 className="truncate text-[14px] font-semibold text-text-primary" data-testid="chat-title">
               {name}
             </h2>
+            <ChannelCode channel={conversation.channel} />
             {conversation.isVerified && <span className="text-xs text-accent-secondary">✔</span>}
           </div>
-          <p className="truncate text-xs text-text-secondary" data-testid="chat-subtitle">
+          <p className="truncate text-[11px] text-text-secondary" data-testid="chat-subtitle">
             {typingUsers.length ? (
               <span className="text-accent-secondary" data-testid="typing-indicator">
                 {t("chat.typing", { name: typingUsers.join(", ") })}
@@ -543,7 +545,7 @@ export function ChatPanel({
             ) : (
               <>
             {presence?.supported && presence.isOnline ? (
-              <span className="text-accent-secondary" data-testid="presence-online">
+              <span className="text-success" data-testid="presence-online">
                 {t("chat.online")}
               </span>
             ) : presence?.supported && presence.lastSeenAt ? (
@@ -753,7 +755,7 @@ export function ChatPanel({
               type="button"
               disabled={!selectedIds.size}
               onClick={() => setForwardIds(selectedMessages.map((m) => m.id))}
-              className="flex items-center gap-1.5 rounded-lg bg-surface-elevated px-3 py-2 text-xs font-medium hover:bg-border-subtle disabled:opacity-40"
+              className="flex items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-xs font-medium hover:bg-fill disabled:opacity-40"
             >
               <CornerUpRight className="size-4" />
               {t("menu.forward")}
@@ -766,7 +768,7 @@ export function ChatPanel({
               const text = selectedMessages.map((m) => m.content).filter(Boolean).join("\n");
               if (text) void actions.copyText(text);
             }}
-            className="flex items-center gap-1.5 rounded-lg bg-surface-elevated px-3 py-2 text-xs font-medium hover:bg-border-subtle disabled:opacity-40"
+            className="flex items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-xs font-medium hover:bg-fill disabled:opacity-40"
           >
             <Copy className="size-4" />
             {t("menu.copy")}
@@ -776,7 +778,7 @@ export function ChatPanel({
               type="button"
               disabled={!selectedIds.size}
               onClick={() => setDeleteIds(selectedMessages.map((m) => m.id))}
-              className="flex items-center gap-1.5 rounded-lg bg-danger/15 px-3 py-2 text-xs font-medium text-danger hover:bg-danger/25 disabled:opacity-40"
+              className="flex items-center gap-1.5 rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger hover:bg-danger/25 disabled:opacity-40"
             >
               <Trash2 className="size-4" />
               {t("menu.delete")}

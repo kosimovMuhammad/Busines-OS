@@ -162,7 +162,7 @@ export function EmojiPicker({
           <>
             {recent.length > 0 && (
               <section data-section="recent" className="mb-2">
-                <h4 className="mb-1 text-[11px] font-semibold tracking-wide text-text-tertiary uppercase">
+                <h4 className="mb-1 text-[12px] font-medium text-text-secondary">
                   {t("groups.recent")}
                 </h4>
                 {grid(recent.map((u) => ({ unicode: u })))}
@@ -170,7 +170,7 @@ export function EmojiPicker({
             )}
             {GROUPS.map((g) => (
               <section key={g.id} data-section={g.key} className="mb-2">
-                <h4 className="mb-1 text-[11px] font-semibold tracking-wide text-text-tertiary uppercase">
+                <h4 className="mb-1 text-[12px] font-medium text-text-secondary">
                   {t(`groups.${g.key}`)}
                 </h4>
                 {grid(byGroup.get(g.id) ?? [])}

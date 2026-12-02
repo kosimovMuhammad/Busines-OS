@@ -19,7 +19,8 @@
     "passwordNudge": {
       "message": "Вы ещё не задали пароль. Задайте его в настройках, чтобы входить и по паролю.",
       "cta": "Задать пароль"
-    }
+    },
+    "account": "Аккаунт"
   },
   "validation": {
     "required": "Это поле обязательно.",
@@ -37,28 +38,31 @@
     "tagline": "Интеллект в основе"
   },
   "nav": {
-    "dashboard": "Дашборд",
+    "dashboard": "Главная",
     "aiAssistant": "AI-ассистент",
     "contacts": "Контакты",
     "deals": "Сделки",
     "tasks": "Задачи",
-    "communications": "Коммуникации",
+    "communications": "Входящие",
     "whatsapp": "WhatsApp",
     "telegram": "Telegram",
     "instagram": "Instagram",
     "email": "Почта",
-    "invoicing": "Финансы",
+    "invoicing": "Счета",
     "contracts": "Договоры",
     "files": "Файлы",
     "calendar": "Календарь",
     "reports": "Отчёты",
     "automation": "Автоматизация",
-    "inventory": "Склад",
+    "inventory": "Товары",
     "settings": "Настройки",
     "communicationsSection": "Коммуникации",
     "financeSection": "Финансы",
     "operationsSection": "Операции",
     "insightsSection": "Аналитика",
+    "crmSection": "CRM",
+    "aiSection": "AI",
+    "teamSection": "Команда",
     "collapse": "Свернуть",
     "openMenu": "Открыть меню",
     "companies": "Компании",
@@ -69,7 +73,21 @@
     "clientAnalytics": "Анализ клиентов",
     "booking": "Онлайн-запись",
     "clients": "Клиенты",
-    "meetings": "Встречи"
+    "meetings": "Встречи",
+    "calls": "Звонки",
+    "commLog": "Журнал коммуникаций",
+    "activityLog": "Журналы",
+    "employees": "Сотрудники",
+    "structure": "Структура",
+    "rolesAccess": "Роли и права",
+    "templates": "Шаблоны",
+    "expenses": "Расходы",
+    "stock": "Склад",
+    "purchases": "Закупки",
+    "mainBranch": "главный филиал",
+    "orgChart": "Оргсхема",
+    "aiQuery": "Спросить данные",
+    "aiDrafts": "Черновики AI"
   },
   "topbar": {
     "searchPlaceholder": "Поиск команд, сделок или контактов...",
@@ -85,25 +103,45 @@
       "incomingVideoCall": "Входящий видеозвонок",
       "missedCall": "Пропущенный звонок",
       "missedVideoCall": "Пропущенный видеозвонок",
-      "unknownSender": "Неизвестный отправитель"
+      "unknownSender": "Неизвестный отправитель",
+      "newCount": "{count} новых",
+      "today": "Сегодня",
+      "earlier": "Ранее",
+      "tabs": {
+        "all": "Все",
+        "mentions": "Упоминания",
+        "assigned": "Назначено мне",
+        "calls": "Звонки"
+      }
     },
     "search": {
       "placeholder": "Поиск контактов, сделок, задач...",
       "hint": "Введите минимум 2 символа для поиска.",
       "empty": "Ничего не найдено.",
-      "viewAll": "Показать все результаты по «{query}»"
+      "viewAll": "Показать все результаты по «{query}»",
+      "short": "Поиск",
+      "all": "Всё"
+    },
+    "toggleSidebar": "Свернуть меню",
+    "create": {
+      "button": "Создать",
+      "contact": "Контакт",
+      "deal": "Сделка",
+      "task": "Задача",
+      "invoice": "Счёт",
+      "meeting": "Встреча"
     }
   },
   "auth": {
     "login": {
-      "title": "С возвращением",
-      "subtitle": "Введите свои учётные данные для доступа к рабочему пространству.",
-      "emailLabel": "Электронная почта",
+      "title": "Вход",
+      "subtitle": "Войдите в рабочее пространство вашей компании.",
+      "emailLabel": "Email",
       "emailPlaceholder": "name@company.com",
       "secretLabel": "Пароль или код",
       "secretPlaceholder": "Пароль или 6-значный код",
       "forgotPassword": "Забыли пароль?",
-      "remember": "Запомнить это устройство на 30 дней",
+      "remember": "Запомнить устройство на 30 дней",
       "submit": "Войти",
       "orDivider": "или",
       "sso": "SSO",
@@ -111,21 +149,30 @@
       "comingSoon": "Скоро",
       "noAccount": "Нет аккаунта?",
       "signUp": "Зарегистрироваться",
-      "invalidCredentials": "Неверный email, пароль или код.",
-      "sendCode": "Отправить код для входа",
-      "resendCode": "Отправить код повторно",
-      "resendCodeCooldown": "Повторная отправка через {seconds} с",
-      "resendSuccess": "Если приглашение для этого email существует, новый код отправлен."
+      "invalidCredentials": "Неверный email или пароль. Проверьте раскладку и попробуйте снова.",
+      "sendCode": "Отправить код",
+      "resendCode": "отправить ещё раз",
+      "resendCodeCooldown": "повторно через {seconds} с",
+      "resendSuccess": "Если приглашение для этого email существует, новый код отправлен.",
+      "tabPassword": "Пароль",
+      "tabCode": "Код на email",
+      "passwordLabel": "Пароль",
+      "codeLabel": "Код из письма",
+      "codeHint": "Для приглашённых сотрудников: мы отправим 6-значный код на email из приглашения.",
+      "codeSentTo": "Отправили на {email} ·",
+      "submitCode": "Войти по коду",
+      "showPassword": "Показать пароль",
+      "hidePassword": "Скрыть пароль"
     },
     "register": {
-      "title": "Создайте аккаунт",
-      "subtitle": "Присоединяйтесь к новому поколению управления бизнесом",
+      "title": "Регистрация компании",
+      "subtitle": "Создайте рабочее пространство — пригласить команду можно на следующем шаге.",
       "companyNameLabel": "Название компании",
-      "companyNamePlaceholder": "Acme Corp",
-      "fullNameLabel": "Полное имя",
-      "fullNamePlaceholder": "Иван Иванов",
-      "emailLabel": "Электронная почта",
-      "emailPlaceholder": "name@company.com",
+      "companyNamePlaceholder": "Сомон Трейд",
+      "fullNameLabel": "Ваше имя",
+      "fullNamePlaceholder": "Фаридун Раҳимов",
+      "emailLabel": "Рабочий email",
+      "emailPlaceholder": "farid@somon.tj",
       "phoneLabel": "Телефон",
       "phonePlaceholder": "+992 90 123 45 67",
       "roleLabel": "Ваша роль",
@@ -140,19 +187,29 @@
       },
       "passwordLabel": "Пароль",
       "passwordHint": "Минимум 8 символов.",
-      "terms": "Я согласен с <terms>условиями использования</terms> и <privacy>политикой конфиденциальности</privacy>.",
-      "submit": "Создать аккаунт",
+      "terms": "Нажимая «Создать компанию», вы принимаете <terms>условия</terms> и <privacy>политику конфиденциальности</privacy>.",
+      "submit": "Создать компанию",
       "haveAccount": "Уже есть аккаунт?",
       "logIn": "Войти",
       "emailTaken": "Аккаунт с таким email уже существует.",
-      "verifyTitle": "Подтвердите вашу почту",
-      "verifySubtitle": "Введите 6-значный код, отправленный на {email}.",
-      "codeLabel": "Код подтверждения",
+      "verifyTitle": "Подтвердите email",
+      "verifySubtitle": "Отправили 6-значный код на <b>{email}</b>. Код действует 10 минут.",
+      "codeLabel": "Код из письма",
       "codePlaceholder": "000000",
-      "verifySubmit": "Подтвердить и продолжить",
-      "invalidCode": "Неверный или истёкший код. Попробуйте снова.",
+      "verifySubmit": "Подтвердить",
+      "invalidCode": "Код неверный или истёк. Запросите новый — старый больше не сработает.",
       "resendCode": "Отправить код повторно",
-      "resendSuccess": "Новый код отправлен."
+      "resendSuccess": "Новый код отправлен.",
+      "noCode": "Не пришло? Отправить повторно через",
+      "wrongEmail": "Не тот адрес?",
+      "changeEmail": "Изменить email",
+      "showPassword": "Показать пароль",
+      "hidePassword": "Скрыть пароль",
+      "steps": {
+        "company": "Компания",
+        "confirm": "Подтверждение",
+        "team": "Команда"
+      }
     },
     "acceptInvite": {
       "title": "Присоединиться к команде",
@@ -186,6 +243,20 @@
       "phoneInvalid": "Введите корректный номер (от 9 до 15 цифр)",
       "required": "Обязательное поле",
       "save": "Сохранить и начать"
+    },
+    "shell": {
+      "noAccount": "Нет аккаунта?",
+      "register": "Зарегистрировать компанию",
+      "haveAccount": "Уже есть аккаунт?",
+      "login": "Войти",
+      "headline": "Клиенты, переписка, продажи и финансы — в одной системе.",
+      "lead": "Русский, тоҷикӣ и English. Сомони, +992 и местные каналы связи — из коробки.",
+      "factLangs": "3 языка",
+      "factLangsSub": "русский, тоҷикӣ, English",
+      "factChannels": "6 каналов",
+      "factChannelsSub": "WhatsApp, Telegram, Instagram, email, SMS, звонки",
+      "factCurrency": "TJS",
+      "factCurrencySub": "а также USD и RUB"
     }
   },
   "pages": {
@@ -288,10 +359,25 @@
           "overdue": {
             "title": "Просрочено",
             "caption": "{count, plural, =0 {всё оплачено вовремя} one {# требует внимания сегодня} few {# требуют внимания сегодня} many {# требуют внимания сегодня} other {# требуют внимания сегодня}}"
+          },
+          "month": {
+            "title": "Выручка · {month}",
+            "vs": "к месяцу «{month}»"
+          },
+          "openDeals": {
+            "title": "Открытые сделки",
+            "caption": "количество · сумма, {currency}"
+          },
+          "conversion": {
+            "title": "Конверсия лид → сделка",
+            "caption": "выиграно {won} из {total}"
+          },
+          "toPay": {
+            "caption": "{count, plural, =0 {просроченных нет} one {# счёт просрочен} few {# счёта просрочены} many {# счетов просрочено} other {# счёта просрочено}}"
           }
         },
         "revenue": {
-          "title": "Выручка",
+          "title": "Выручка по месяцам",
           "subtitle": "{branch} · 12 месяцев",
           "revenue": "Выручка",
           "paid": "Оплачено",
@@ -309,7 +395,9 @@
           "repeatClient": "регулярные платежи «{client}»",
           "drivers": "{list}.",
           "noStory": "Прогноз считается по открытым сделкам (с учётом вероятности) и счетам к оплате.",
-          "more": "Подробнее в AI"
+          "more": "Подробнее в AI",
+          "confidenceShort": "уверенность {percent} %",
+          "next": "след."
         },
         "funnel": {
           "title": "Воронка продаж",
@@ -329,7 +417,10 @@
             "Negotiation": "Переговоры",
             "Won": "Выиграно",
             "Lost": "Проиграно"
-          }
+          },
+          "open": "Открыть",
+          "branchesTitle": "Филиалы · выручка к плану",
+          "tickIsPlan": "риска — план"
         },
         "meetings": {
           "title": "Встречи",
@@ -338,7 +429,10 @@
           "inMinutes": "через {minutes} мин",
           "now": "идёт сейчас",
           "join": "Присоединиться",
-          "open": "Открыть"
+          "open": "Открыть",
+          "todayCount": "Сегодня · {count, plural, one {# встреча} few {# встречи} other {# встреч}}",
+          "calendar": "Календарь",
+          "duration": "{minutes} мин"
         },
         "meetingDialog": {
           "title": "Встреча",
@@ -369,7 +463,9 @@
           "myToday": "Мои задачи на сегодня",
           "emptyMine": "На сегодня задач нет.",
           "completed": "Задача выполнена",
-          "markDone": "Отметить «{title}» выполненной"
+          "markDone": "Отметить «{title}» выполненной",
+          "mine": "Мои задачи",
+          "overdueCount": "{count} просрочено"
         },
         "finance": {
           "title": "Финансы",
@@ -382,7 +478,11 @@
           "remind": "Напомнить",
           "reminded": "Напомнили",
           "sent": "Напоминание отправлено ({channel})",
-          "noChannel": "Не удалось напомнить: у клиента нет e-mail или телефона, либо не подключены Gmail/Outlook или WhatsApp."
+          "noChannel": "Не удалось напомнить: у клиента нет e-mail или телефона, либо не подключены Gmail/Outlook или WhatsApp.",
+          "overdueTitle": "Просроченные счета",
+          "remindAll": "Напомнить всем",
+          "days": "{days} дн.",
+          "sentAll": "Напоминания отправлены: {count}"
         },
         "activity": {
           "title": "Последние действия",
@@ -407,7 +507,10 @@
           "openTasks": "Открытые задачи",
           "timeToday": "Время сегодня",
           "duration": "{hours} ч {minutes} мин",
-          "unread": "Непрочитанные"
+          "unread": "Непрочитанные",
+          "month": "За {month}: {won, plural, one {# сделка выиграна} few {# сделки выиграны} other {# сделок выиграно}}",
+          "paid": "оплачено",
+          "updated": "Обновлено {time}"
         },
         "aiDialog": {
           "title": "Подробнее в AI",
@@ -415,6 +518,32 @@
           "placeholder": "Спросите о прогнозе…",
           "send": "Спросить",
           "defaultQuestion": "Объясни прогноз продаж на 30 дней и что сделать, чтобы его выполнить"
+        },
+        "work": {
+          "working": "На работе с {since}",
+          "paused": "Перерыв · с {since}",
+          "finished": "День завершён · с {since}"
+        },
+        "setup": {
+          "title": "Настройте компанию за 4 шага",
+          "subtitle": "Пока нет данных для графиков — они появятся после первых сделок и счетов.",
+          "start": "Начать",
+          "channel": {
+            "title": "Подключить WhatsApp или Telegram",
+            "hint": "переписка с клиентами в «Входящих»"
+          },
+          "contacts": {
+            "title": "Импортировать контакты",
+            "hint": "CSV или Excel"
+          },
+          "team": {
+            "title": "Пригласить команду",
+            "hint": "роли и филиалы"
+          },
+          "pipeline": {
+            "title": "Настроить воронку продаж",
+            "hint": "этапы и вероятности"
+          }
         }
       }
     },
@@ -465,9 +594,59 @@
       },
       "timeline": {
         "title": "Хронология",
-        "notePlaceholder": "Добавить заметку...",
+        "notePlaceholder": "Добавить заметку…",
         "addNote": "Добавить",
-        "empty": "Пока нет записей."
+        "empty": "Пока нет записей.",
+        "today": "Сегодня",
+        "yesterday": "Вчера",
+        "note": "Заметка",
+        "inbound": "{channel} · входящее",
+        "outbound": "{channel} · исходящее",
+        "channel": {
+          "Whatsapp": "WhatsApp",
+          "Telegram": "Telegram",
+          "Instagram": "Instagram",
+          "Email": "Письмо",
+          "PhoneCall": "Звонок"
+        },
+        "entity": {
+          "Contact": "Контакт",
+          "Deal": "Сделка",
+          "Task": "Задача",
+          "Invoice": "Счёт",
+          "Meeting": "Встреча",
+          "Company": "Компания",
+          "TaskItem": "Задача",
+          "Communication": "Сообщение"
+        },
+        "action": {
+          "Created": "создан(а)",
+          "Updated": "изменён(а)",
+          "Deleted": "удалён(а)",
+          "Archived": "в архиве",
+          "Restored": "восстановлен(а)"
+        },
+        "call": "Звонок",
+        "meeting": "Встреча",
+        "field": {
+          "Stage": "Этап",
+          "Probability": "Вероятность",
+          "Value": "Сумма",
+          "Title": "Название",
+          "Tags": "Теги",
+          "Status": "Статус",
+          "DueDate": "Срок",
+          "Priority": "Приоритет",
+          "FirstName": "Имя",
+          "LastName": "Фамилия",
+          "Phone": "Телефон",
+          "Email": "Email",
+          "Position": "Должность",
+          "CompanyName": "Компания",
+          "ExpectedCloseDate": "Закрытие",
+          "Amount": "Сумма",
+          "Notes": "Заметки"
+        }
       },
       "deleteDialog": {
         "title": "Удалить контакт?",
@@ -495,7 +674,7 @@
       "clearSelection": "Снять выбор",
       "showArchived": "Архив",
       "bulkDeleteTitle": "Удалить выбранные контакты?",
-      "bulkDeleteDescription": "Будет удалено контактов: {count}. Это действие необратимо.",
+      "bulkDeleteDescription": "Будет удалено контактов: {count} вместе с заметками. Сделки и счета останутся. Это действие необратимо.",
       "quick": {
         "openFull": "Открыть",
         "close": "Закрыть",
@@ -563,7 +742,101 @@
       },
       "group": "Группировка",
       "rowMenu": "Действия с контактом",
-      "openChat": "Открыть чат в {channel}"
+      "openChat": "Открыть чат в {channel}",
+      "detail": {
+        "tabs": {
+          "timeline": "Хронология",
+          "deals": "Сделки",
+          "tasks": "Задачи",
+          "messages": "Переписка",
+          "files": "Файлы",
+          "invoices": "Счета"
+        },
+        "details": "Детали",
+        "openDealsSum": "Открытые сделки",
+        "lastContact": "Последний контакт",
+        "never": "нет",
+        "source": "Источник",
+        "notes": "Заметки",
+        "dealColumn": "Сделка",
+        "stageColumn": "Этап",
+        "amountColumn": "Сумма",
+        "dueColumn": "Срок",
+        "statusColumn": "Статус",
+        "channelColumn": "Канал",
+        "paid12": "Оплачено за 12 мес",
+        "debt": "долг {value}",
+        "today": "сегодня",
+        "yesterday": "вчера",
+        "related": "Связанные контакты",
+        "probabilityColumn": "Вероятн.",
+        "closeColumn": "Закрытие",
+        "ownerColumn": "Ответственный",
+        "invoiceColumn": "Счёт",
+        "noFiles": "Файлов пока нет.",
+        "noInvoices": "Счетов пока нет."
+      },
+      "columnsMenu": "Столбцы",
+      "columnsReset": "Сбросить по умолчанию",
+      "density": {
+        "label": "Плотность",
+        "comfortable": "Удобно",
+        "compact": "Компактно"
+      },
+      "bulkDeleteWord": "удалить",
+      "bulkDeleteType": "Введите «{word}» для подтверждения",
+      "bulkDeleteArchiveHint": "Обычно лучше отправить в архив — его можно восстановить.",
+      "bulkDeleteForever": "Удалить навсегда",
+      "importWizard": {
+        "title": "Импорт контактов",
+        "subtitle": "CSV-файл → сопоставление полей → проверка → импорт",
+        "steps": {
+          "file": "Файл",
+          "map": "Сопоставление полей",
+          "check": "Проверка",
+          "import": "Импорт"
+        },
+        "pick": "Выберите CSV-файл",
+        "pickHint": "Первая строка — названия столбцов. Excel: «Сохранить как → CSV (UTF-8)».",
+        "rows": "{count} строк",
+        "colFile": "Столбец в файле",
+        "colExample": "Пример",
+        "colField": "Поле BusinessOS",
+        "auto": "авто",
+        "targets": {
+          "firstName": "Имя",
+          "lastName": "Фамилия",
+          "fullName": "Имя и фамилия",
+          "email": "Email",
+          "phone": "Телефон",
+          "position": "Должность",
+          "company": "Компания",
+          "notes": "Заметка",
+          "skip": "Не импортировать"
+        },
+        "dupes": "Дубли: контакт с уже существующим email пропускается, остальные создаются как новые.",
+        "back": "Назад",
+        "checkRows": "Проверить {count} строк",
+        "ready": "Готово к импорту",
+        "withProblems": "Строки с замечаниями",
+        "problemsHint": "строки без имени не импортируются",
+        "run": "Импортировать",
+        "created": "Создано",
+        "skipped": "Пропущено",
+        "skippedHint": "такой email уже есть",
+        "failed": "Ошибки",
+        "failedHint": "строки, которые сервер не принял",
+        "download": "Скачать {count} строк с замечаниями",
+        "open": "Открыть контакты",
+        "colRow": "Строка",
+        "colValue": "Значение",
+        "colProblem": "Проблема",
+        "problem": {
+          "noName": "Нет имени",
+          "phone": "Телефон неполный",
+          "email": "Некорректный email"
+        }
+      }
     },
     "deals": {
       "title": "Воронка сделок",
@@ -721,7 +994,19 @@
           "invoiceCreated": "Счёт {number} создан",
           "loadError": "Не удалось загрузить товары.",
           "retry": "Повторить"
-        }
+        },
+        "status": {
+          "open": "Открыта",
+          "won": "Выиграна",
+          "lost": "Проиграна"
+        },
+        "markWon": "Выиграна",
+        "markLost": "Проиграна",
+        "weighted": "Взвешено",
+        "details": "Детали",
+        "contact": "Контакт",
+        "pipeline": "Воронка",
+        "currency": "Валюта"
       },
       "nextStep": {
         "label": "Следующий шаг",
@@ -891,7 +1176,8 @@
           "markLost": "Проиграна",
           "delete": "Удалить",
           "lostBadge": "Проиграна ({stage})"
-        }
+        },
+        "summaryLine": "{count, plural, one {# открытая} few {# открытых} other {# открытых}} · {open} · взвешенно {weighted}"
       }
     },
     "tasks": {
@@ -972,7 +1258,8 @@
         "noEntries": "Пока нет записей времени.",
         "deleteEntry": "Удалить запись",
         "deleteTask": "Удалить задачу",
-        "editTask": "Редактировать"
+        "editTask": "Редактировать",
+        "runningSince": "таймер идёт с {time} · виден в шапке"
       },
       "tabs": {
         "my": "Мои задачи",
@@ -1080,7 +1367,9 @@
         "more": "ещё {count}",
         "noDue": "Без срока"
       },
-      "emptyTab": "В этом разделе задач нет."
+      "emptyTab": "В этом разделе задач нет.",
+      "emptyTitle": "Здесь всё сделано",
+      "summaryLine": "{open} открытых · {overdue, plural, one {# просрочена} few {# просрочены} other {# просрочено}} · на сегодня {today}"
     },
     "communications": {
       "title": "Коммуникации",
@@ -1387,7 +1676,11 @@
           "placeholder": "Спросите о сделках, клиентах, деньгах...",
           "send": "Отправить",
           "thinking": "Думаю над ответом...",
-          "failed": "AI не смог ответить. Попробуйте ещё раз."
+          "failed": "AI не смог ответить. Попробуйте ещё раз.",
+          "enterHint": "↵ отправить · ⇧↵ строка",
+          "title": "Ассистент",
+          "close": "Закрыть ассистента",
+          "open": "AI-ассистент"
         },
         "query": {
           "placeholder": "Например: выручка по месяцам за полгода",
@@ -1626,7 +1919,8 @@
             "hint": "Запросы и расходы",
             "description": "Запросы, токены и стоимость за текущий месяц"
           }
-        }
+        },
+        "draftsTitle": "Черновики AI"
       },
       "upgradeRequired": {
         "title": "AI-функции доступны на тарифе Pro",
@@ -1709,7 +2003,13 @@
         "shipped": "Отгружено со склада: {date}, {from}",
         "already": "Товар уже отгружен со склада.",
         "nothing": "В счёте нет товаров из каталога: отгружать нечего."
-      }
+      },
+      "remind": "Напомнить",
+      "reminded": "Напоминание отправлено ({channel})",
+      "remindNoChannel": "Не удалось напомнить: у клиента нет WhatsApp и email",
+      "toPay": "К оплате",
+      "paidSoFar": "оплачено {amount}",
+      "dueShort": "срок {date}"
     },
     "contracts": {
       "title": "Договоры",
@@ -1792,7 +2092,8 @@
           "description": "Вы уверены, что хотите удалить «{name}»? Это действие нельзя отменить.",
           "cancel": "Отмена"
         }
-      }
+      },
+      "all": "Все"
     },
     "files": {
       "title": "Файлы",
@@ -1837,7 +2138,14 @@
         "attendees": "Участники",
         "save": "Сохранить",
         "create": "Создать",
-        "delete": "Удалить"
+        "delete": "Удалить",
+        "date": "Дата",
+        "end": "Конец",
+        "related": "Связано",
+        "noContact": "Без контакта",
+        "noDeal": "Без сделки",
+        "cancel": "Отмена",
+        "locationHint": "Офис, адрес или ссылка на звонок"
       },
       "deleteDialog": {
         "title": "Удалить встречу?",
@@ -1850,7 +2158,15 @@
         "notConnected": "Не подключено",
         "connect": "Подключить",
         "disconnect": "Отключить"
-      }
+      },
+      "view": "Вид",
+      "week": "Неделя",
+      "month": "Месяц",
+      "previousWeek": "Предыдущая неделя",
+      "nextWeek": "Следующая неделя",
+      "myCalendar": "Мой календарь",
+      "allCalendars": "Все календари",
+      "meeting": "Встреча"
     },
     "reports": {
       "title": "Отчёты",
@@ -1874,7 +2190,21 @@
         "winRate": "Процент побед",
         "columnStage": "Стадия",
         "columnCount": "Количество",
-        "columnValue": "Сумма"
+        "columnValue": "Сумма",
+        "dealsCount": "{count, plural, one {# сделка} few {# сделки} other {# сделок}}",
+        "ofTotal": "из {total}",
+        "wonValue": "Сумма выигранных",
+        "average": "Средний чек",
+        "cycle": "Цикл сделки",
+        "days": "{count, plural, one {# день} few {# дня} other {# дней}}",
+        "winRateHint": "процент побед {value} %",
+        "byWeek": "Выручка по неделям, {currency}",
+        "byStage": "Сделки по стадиям",
+        "byManager": "По менеджерам",
+        "manager": "Менеджер",
+        "conversion": "Конверсия",
+        "overdueTasks": "Просрочено задач",
+        "noData": "За период данных нет"
       },
       "revenue": {
         "groupBy": {
@@ -2690,6 +3020,11 @@
         "companyStock": "Общий склад",
         "onHand": "Сейчас на складе: {count}",
         "empty": "Движений пока нет"
+      },
+      "pages": {
+        "stock": "Остатки по складам, движения и нехватка",
+        "purchases": "Заказы поставщикам и поставщики",
+        "expenses": "Расходы компании по категориям"
       }
     },
     "settings": {
@@ -2716,7 +3051,7 @@
         "search": "Найти настройку",
         "noResults": "Ничего не найдено",
         "groups": {
-          "personal": "Личные",
+          "personal": "Личное",
           "company": "Компания",
           "channels": "Каналы",
           "plan": "Тариф",
@@ -2725,7 +3060,7 @@
         },
         "items": {
           "profile": {
-            "title": "Профиль",
+            "title": "Мой профиль",
             "subtitle": "Ваше имя, фото и контактные данные"
           },
           "notifications": {
@@ -2737,7 +3072,7 @@
             "subtitle": "Тема, язык и личные предпочтения"
           },
           "general": {
-            "title": "Общие",
+            "title": "Компания",
             "subtitle": "Основные данные компании. Видны сотрудникам"
           },
           "branches": {
@@ -2761,7 +3096,7 @@
             "subtitle": "Подключите каналы, и все сообщения клиентов будут в одном окне"
           },
           "plan": {
-            "title": "Подписка и оплата",
+            "title": "Тариф и оплата",
             "subtitle": "Тариф, лимиты и счета компании"
           },
           "usage": {
@@ -2769,7 +3104,7 @@
             "subtitle": "Текущее потребление лимитов тарифа"
           },
           "sessions": {
-            "title": "Сессии",
+            "title": "Вход и безопасность",
             "subtitle": "Активные входы в аккаунт"
           },
           "auditLog": {
@@ -2787,12 +3122,28 @@
           "automation": {
             "title": "Автоматизация",
             "subtitle": "Роботы и автоматические действия"
+          },
+          "developers": {
+            "title": "Разработчикам",
+            "subtitle": "REST API v1 · вебхуки"
           }
         }
       },
       "autoLead": {
         "title": "Создавать лид для новых контактов",
         "description": "Когда человек пишет впервые, создавать сделку на этапе «Лид» и по очереди назначать её менеджерам по продажам."
+      },
+      "rows": {
+        "details": "Реквизиты",
+        "detailsHint": "Название и часовой пояс подставляются в счета, договоры и письма.",
+        "leads": "Заявки",
+        "leadsHint": "Что делать с новыми клиентами из переписки."
+      },
+      "developers": {
+        "keys": "API-ключи",
+        "keysHint": "Ключ показывается один раз при создании.",
+        "webhooks": "Вебхуки",
+        "webhooksHint": "POST на ваш адрес при событиях."
       }
     },
     "settingsPlatform": {
@@ -2873,7 +3224,9 @@
       "promoBody": "Получите функции AI, расширенную аналитику и увеличенные лимиты для вашей команды.",
       "promoCta": "Посмотреть тарифы",
       "tipsTitle": "Совет по безопасности",
-      "tipsBody": "Используйте уникальный пароль для этого аккаунта и регулярно обновляйте его для безопасности данных."
+      "tipsBody": "Используйте уникальный пароль для этого аккаунта и регулярно обновляйте его для безопасности данных.",
+      "photoRow": "Фото и обложка",
+      "photoRowHint": "Видны коллегам в оргсхеме и карточках."
     },
     "settingsTeam": {
       "title": "Команда",
@@ -2906,7 +3259,8 @@
         "branchNone": "Без филиала (вся компания)"
       },
       "columnLastLogin": "Последний вход",
-      "seats": "{used} из {total} мест"
+      "seats": "{used} из {total} мест",
+      "filterAll": "Все"
     },
     "settingsRoles": {
       "title": "Роли и права",
@@ -2938,6 +3292,44 @@
         "edit": "Изменение",
         "delete": "Удаление",
         "export": "Экспорт"
+      },
+      "modules": {
+        "activity": "Активность",
+        "ai": "AI",
+        "analytics": "Аналитика",
+        "apikeys": "API-ключи",
+        "audit": "Аудит",
+        "automation": "Автоматизация",
+        "billing": "Тариф и оплата",
+        "calendar": "Календарь",
+        "categories": "Категории",
+        "communications": "Коммуникации",
+        "company": "Компания",
+        "contacts": "Контакты",
+        "contracts": "Договоры",
+        "dashboard": "Главная",
+        "deals": "Сделки",
+        "email": "Почта",
+        "expenses": "Расходы",
+        "files": "Файлы",
+        "instagram": "Instagram",
+        "inventory": "Склад",
+        "invoices": "Счета",
+        "notifications": "Уведомления",
+        "organization": "Структура",
+        "products": "Товары",
+        "profile": "Профиль",
+        "purchaseorders": "Закупки",
+        "rbac": "Роли и права",
+        "sessions": "Сессии",
+        "settings": "Настройки",
+        "suppliers": "Поставщики",
+        "tasks": "Задачи",
+        "telegram": "Telegram",
+        "templates": "Шаблоны",
+        "users": "Сотрудники",
+        "webhooks": "Вебхуки",
+        "whatsapp": "WhatsApp"
       }
     },
     "settingsOrganization": {
@@ -3116,6 +3508,12 @@
         "columnUser": "Пользователь",
         "columnTarget": "Объект",
         "columnDate": "Дата"
+      },
+      "page": {
+        "sessions": "Активные сессии",
+        "sessionsHint": "Где сейчас открыт ваш аккаунт.",
+        "history": "История входов",
+        "historyHint": "Удачные и неудачные попытки входа."
       }
     },
     "settingsPreferences": {
@@ -3335,6 +3733,18 @@
         "columnDate": "Дата",
         "columnActions": "Действия",
         "download": "Скачать PDF"
+      },
+      "plansTitle": "Тарифы",
+      "current": "Текущий",
+      "switchTo": "Перейти",
+      "onRequest": "по запросу",
+      "perMonth": "мес",
+      "perYear": "год",
+      "free": "Бесплатно",
+      "danger": {
+        "title": "Опасная зона",
+        "cancelHint": "Платные функции отключатся в конце оплаченного периода.",
+        "cancel": "Отменить"
       }
     },
     "forbidden": {
@@ -3407,9 +3817,9 @@
       }
     },
     "companies": {
-      "title": "Компании клиентов",
+      "title": "Компании",
       "create": "Новая компания",
-      "import": "Создать из контактов",
+      "import": "Из контактов",
       "importHint": "Превращает названия компаний, указанные у контактов, в компании и привязывает к ним людей",
       "imported": "Создано компаний: {created}, привязано контактов: {linked}",
       "importedNothing": "Новых компаний для создания нет",
@@ -3493,7 +3903,12 @@
         "paid": "Оплачено в этом месяце",
         "paidNote": "Поступления за текущий месяц",
         "spent": "Расходы за месяц",
-        "spentNote": "Без архивных расходов"
+        "spentNote": "Без архивных расходов",
+        "paidMonth": "Оплачено · {month}",
+        "sent": "Отправлено, ждут оплаты",
+        "drafts": "Черновики",
+        "draftsNote": "ещё не отправлены клиенту",
+        "invoices": "{count, plural, one {# счёт} few {# счёта} other {# счетов}}"
       },
       "revenue": {
         "title": "Выручка по месяцам",
@@ -3655,6 +4070,153 @@
         "ship": "Отгрузить",
         "shipped": "Отгружено"
       }
+    },
+    "calls": {
+      "title": "Звонки",
+      "subtitle": "Звонки между сотрудниками внутри BusinessOS",
+      "total": "Всего",
+      "missed": "Пропущено",
+      "missedShare": "{pct} % от всех",
+      "avgDuration": "Средняя длительность",
+      "filters": {
+        "all": "Все",
+        "Incoming": "Входящие",
+        "Outgoing": "Исходящие",
+        "missed": "Пропущенные"
+      },
+      "colUser": "Сотрудник",
+      "colTime": "Время",
+      "colDuration": "Длит.",
+      "colOutcome": "Итог",
+      "dir": {
+        "Incoming": "Входящий",
+        "Outgoing": "Исходящий"
+      },
+      "video": "Видео",
+      "outcome": {
+        "Answered": "Принят",
+        "Missed": "Пропущен",
+        "NoAnswer": "Нет ответа",
+        "Rejected": "Отклонён",
+        "Busy": "Занято"
+      },
+      "call": "Позвонить",
+      "callBack": "Перезвонить",
+      "emptyTitle": "Звонков пока нет",
+      "emptyText": "Позвоните коллеге из чата или его профиля — история появится здесь."
+    },
+    "journal": {
+      "title": "Журнал коммуникаций",
+      "subtitle": "Все каналы в одной хронологии",
+      "tabs": {
+        "all": "Все",
+        "moderation": "Модерация"
+      },
+      "addNote": "Добавить заметку",
+      "channel": "Канал",
+      "allChannels": "Канал: все",
+      "direction": "Направление",
+      "dir": {
+        "all": "Направление: все",
+        "INBOUND": "Входящие",
+        "OUTBOUND": "Исходящие"
+      },
+      "count": "{count} записей",
+      "empty": "Записей нет.",
+      "contact": "Контакт",
+      "contactLink": "Контакт",
+      "content": "Содержание",
+      "time": "Время",
+      "status": "Статус",
+      "note": "Заметка",
+      "call": "Звонок",
+      "noReports": "Открытых жалоб нет.",
+      "reason": "причина",
+      "resolve": "Решить",
+      "resolved": "Жалоба закрыта",
+      "newNote": "Новая заметка",
+      "pickContact": "Выберите контакт",
+      "text": "Текст",
+      "cancel": "Отмена",
+      "save": "Сохранить",
+      "noteSaved": "Заметка добавлена в хронологию контакта",
+      "channels": {
+        "Whatsapp": "WhatsApp",
+        "Telegram": "Telegram",
+        "Instagram": "Instagram",
+        "Email": "Email",
+        "PhoneCall": "Звонок",
+        "ManualNote": "Заметка"
+      },
+      "statuses": {
+        "failed": "Ошибка",
+        "received": "Получено",
+        "sent": "Отправлено",
+        "delivered": "Доставлено",
+        "read": "Прочитано",
+        "pending": "Отправляется"
+      }
+    },
+    "activity": {
+      "title": "Журналы",
+      "subtitle": "Кто что сделал — по сотрудникам, контактам, сделкам и задачам",
+      "tabs": {
+        "activity": "Активность",
+        "audit": "Аудит безопасности"
+      },
+      "scope": {
+        "all": "Все",
+        "Contact": "Контакты",
+        "Deal": "Сделки",
+        "Task": "Задачи",
+        "Invoice": "Счета"
+      },
+      "col": {
+        "time": "Время",
+        "who": "Кто",
+        "action": "Действие",
+        "object": "Объект",
+        "details": "Детали"
+      },
+      "empty": "Записей нет.",
+      "entity": {
+        "Contact": "Контакт",
+        "Deal": "Сделка",
+        "Task": "Задача",
+        "Invoice": "Счёт",
+        "Contract": "Договор",
+        "File": "Файл"
+      },
+      "action": {
+        "created": "создал(а)",
+        "updated": "изменил(а)",
+        "deleted": "удалил(а)",
+        "stage_changed": "изменил(а) этап",
+        "status_changed": "изменил(а) статус",
+        "create": "создал(а)",
+        "update": "изменил(а)",
+        "delete": "удалил(а)"
+      },
+      "auditLockedTitle": "Аудит доступен Owner и Admin",
+      "auditLockedText": "Журнал безопасности содержит IP-адреса и историю прав. Попросите администратора выгрузить нужный период.",
+      "system": "Система"
+    },
+    "templatesPage": {
+      "subtitle": "Договоры, письма и сообщения с переменными"
+    },
+    "expensesPage": {
+      "prevMonth": "Предыдущий месяц",
+      "nextMonth": "Следующий месяц",
+      "total": "Всего за {month}",
+      "prev": "прошлый месяц {value}",
+      "share": "Доля от выручки",
+      "shareHint": "от оплаченного за месяц",
+      "noReceipt": "Без чека",
+      "noReceiptHint": "нужно приложить",
+      "amount": "Сумма, {currency}",
+      "byCategory": "По категориям",
+      "emptyTitle": "За {month} расходов ещё нет",
+      "emptyHint": "Добавьте расход вручную — категории соберутся сами."
     }
   },
   "search": {
@@ -3727,7 +4289,8 @@
     "userStatus": {
       "Active": "Активен",
       "Invited": "Приглашён",
-      "Suspended": "Приостановлен"
+      "Suspended": "Приостановлен",
+      "PendingVerification": "Ждёт подтверждения"
     },
     "plan": {
       "Starter": "Starter",
@@ -3802,14 +4365,16 @@
     }
   },
   "attendance": {
-    "title": "Посещаемость и рейтинг",
+    "title": "Посещаемость",
     "scheduleLine": "График: {from}–{to}, {days}",
     "editSchedule": "Рабочий график",
     "prevMonth": "Предыдущий месяц",
     "nextMonth": "Следующий месяц",
     "tabs": {
-      "team": "Посещаемость",
-      "rating": "Рейтинг менеджеров"
+      "team": "Команда",
+      "rating": "Рейтинг",
+      "my": "Мой день",
+      "schedule": "График"
     },
     "widget": {
       "start": "Начать день",
@@ -3905,12 +4470,43 @@
         "5": "Пт",
         "6": "Сб",
         "7": "Вс"
+      },
+      "dayOff": "выходной",
+      "rules": "Правила",
+      "saveSchedule": "Сохранить график",
+      "weekdaysLong": {
+        "1": "Понедельник",
+        "2": "Вторник",
+        "3": "Среда",
+        "4": "Четверг",
+        "5": "Пятница",
+        "6": "Суббота",
+        "7": "Воскресенье"
       }
     },
     "duration": {
       "m": "{m} мин.",
       "h": "{h} ч",
       "hm": "{h} ч {m} мин."
+    },
+    "myDay": {
+      "notStarted": "День не начат",
+      "line": "Начало {start} · график {from}–{to} · пауза {pause} мин",
+      "schedule": "График {from}–{to}",
+      "pause": "Пауза",
+      "resume": "Продолжить",
+      "finish": "Завершить день",
+      "finished": "День завершён. До завтра!",
+      "paused": "Пауза",
+      "resumed": "Работаем дальше",
+      "today": "Сегодня",
+      "noEvents": "Сегодня ещё ничего не отмечено.",
+      "late": "опоздание {minutes} мин",
+      "events": {
+        "start": "Начало дня",
+        "pause": "Пауза",
+        "end": "Конец дня"
+      }
     }
   },
   "campaigns": {
@@ -4021,8 +4617,26 @@
       "back": "Назад",
       "cancel": "Отмена",
       "started": "Рассылка запущена: {count} получателей",
-      "presetAudience": "Только выбранные клиенты: {count}"
-    }
+      "presetAudience": "Только выбранные клиенты: {count}",
+      "steps": {
+        "channel": "Канал и название",
+        "audience": "Аудитория",
+        "message": "Сообщение"
+      },
+      "previewTitle": "Предпросмотр",
+      "previewEmpty": "Текст появится здесь"
+    },
+    "kpiSent": "Отправлено",
+    "kpiOf": "из {total}",
+    "kpiDelivered": "Дошло",
+    "kpiFailed": "Ошибки",
+    "colName": "Рассылка",
+    "colChannel": "Канал",
+    "colRecipients": "Получатели",
+    "colProgress": "Прогресс",
+    "colStatus": "Статус",
+    "colStart": "Старт",
+    "filterAll": "Все"
   },
   "webForms": {
     "title": "Формы сайта",
@@ -4090,8 +4704,17 @@
         "title": "Оставьте заявку",
         "button": "Отправить",
         "success": "Спасибо! Мы скоро с вами свяжемся."
-      }
-    }
+      },
+      "previewTitle": "Как увидит посетитель сайта",
+      "previewName": "Имя",
+      "previewHint": "Цвет — только на кнопке; остальное в нейтральных тонах, чтобы форма подходила любому сайту."
+    },
+    "colForm": "Форма",
+    "colTitle": "Заголовок",
+    "colSubmissions": "Заявок",
+    "colLast": "Последняя",
+    "colActive": "Статус",
+    "active": "Активна"
   },
   "publicForm": {
     "notFound": "Эта форма больше не работает.",
@@ -4110,7 +4733,8 @@
       "invalid": "Проверьте данные: неверный телефон или email",
       "tooMany": "Слишком много попыток. Подождите минуту.",
       "failed": "Не удалось отправить. Попробуйте ещё раз."
-    }
+    },
+    "doneTitle": "Заявка отправлена"
   },
   "clientAnalytics": {
     "title": "Анализ клиентов",
@@ -4272,7 +4896,25 @@
         "title": "Запишитесь на консультацию",
         "service": "Консультация"
       }
-    }
+    },
+    "tabs": {
+      "pages": "Страницы",
+      "bookings": "Записи"
+    },
+    "col": {
+      "page": "Страница",
+      "duration": "Длительность",
+      "staff": "Кто принимает",
+      "link": "Ссылка",
+      "upcoming": "Ближайшие записи",
+      "active": "Активна",
+      "client": "Клиент",
+      "when": "Когда",
+      "status": "Статус"
+    },
+    "minutes": "{count} мин",
+    "cancelBooking": "Отменить",
+    "cancelled": "Запись отменена"
   },
   "publicBooking": {
     "notFound": "Эта страница записи больше не работает.",
@@ -4283,17 +4925,21 @@
     "time": "Время",
     "noSlots": "В этот день свободного времени нет. Выберите другой день.",
     "minutes": "{count} мин.",
-    "name": "Ваше имя",
+    "name": "Имя и фамилия",
     "phone": "Телефон",
     "phonePlaceholder": "Телефон, например +992 90 000 00 00",
-    "email": "Email (необязательно)",
-    "comment": "Комментарий (необязательно)",
+    "email": "Email",
+    "comment": "Комментарий",
     "book": "Записаться",
     "privacy": "Ваши данные получит только «{company}».",
     "done": {
-      "title": "Вы записаны!",
+      "title": "Вы записаны",
       "with": "К специалисту: {name}",
-      "hint": "Если планы изменятся, сообщите «{company}»."
+      "hint": "Если планы изменятся, сообщите «{company}».",
+      "when": "Когда",
+      "what": "Услуга",
+      "withLabel": "С кем",
+      "where": "Где"
     },
     "errors": {
       "name": "Укажите имя",
@@ -4301,8 +4947,16 @@
       "taken": "Это время только что заняли. Выберите другое.",
       "invalid": "Проверьте данные: неверный телефон или email",
       "tooMany": "Слишком много попыток. Подождите минуту.",
-      "failed": "Не удалось записаться. Попробуйте ещё раз."
-    }
+      "failed": "Не удалось записаться. Попробуйте ещё раз.",
+      "phoneShort": "Номер неполный: нужно 9 цифр после +992"
+    },
+    "back": "Назад",
+    "next": "Далее",
+    "prevMonth": "Предыдущий месяц",
+    "nextMonth": "Следующий месяц",
+    "noSlotsTitle": "Нет свободного времени",
+    "goTo": "Перейти к {day}",
+    "poweredBy": "Работает на BusinessOS"
   },
   "insights": {
     "title": "Аналитика",

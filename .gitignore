@@ -59,3 +59,12 @@ certificates
 
 # docker compose secrets (copy compose.env.example)
 compose.env
+
+# redesign working files
+/design/renders/
+/design/now/
+/design/crops/
+/e2e/.tmp/
+/design/screens/
+/design/
+/e2e/quick-shot.spec.ts

@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useGetInventoryRecordQuery } from "@/lib/api/inventory.api";
 import { cn } from "@/lib/utils";
 import { useStockReason } from "./stock-reasons";
+import { intlLocale } from "@/lib/chat/format";
 
 /** The last movements of one stock row: what came in, what went out and why (sale, transfer, write-off...). */
 export function StockHistoryDialog({ recordId, onClose }: { recordId: string | null; onClose: () => void }) {
@@ -14,7 +15,7 @@ export function StockHistoryDialog({ recordId, onClose }: { recordId: string | n
   const locale = useLocale();
   const reason = useStockReason();
   const { data, isLoading } = useGetInventoryRecordQuery(recordId ?? "", { skip: !recordId });
-  const when = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const when = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" });
 
   return (
     <Dialog open={!!recordId} onOpenChange={(open) => !open && onClose()}>

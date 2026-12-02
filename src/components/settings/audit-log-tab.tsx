@@ -26,6 +26,7 @@ import { useGetUsersQuery } from "@/lib/api/users.api";
 import { useGetAuditLogQuery } from "@/lib/api/auditLog.api";
 import { useAppSelector } from "@/store/hooks";
 import { parseAuditAction } from "@/lib/utils";
+import { intlLocale } from "@/lib/chat/format";
 
 const ALL_USERS = "__all__";
 const LIMIT = 20;
@@ -33,7 +34,7 @@ const LIMIT = 20;
 export function AuditLogTab() {
   const t = useTranslations("pages.settingsSecurity.auditLog");
   const locale = useLocale();
-  const formatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const formatter = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" });
   const accessToken = useAppSelector((s) => s.auth.accessToken);
 
   const { data: users } = useGetUsersQuery();
@@ -105,7 +106,7 @@ export function AuditLogTab() {
             setFrom(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-border-subtle bg-background px-3 py-1.5 text-sm text-text-primary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none"
+          className="rounded-md border border-border-strong bg-surface px-3 py-1.5 text-[13px] text-text-primary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none"
         />
         <input
           type="date"
@@ -114,7 +115,7 @@ export function AuditLogTab() {
             setTo(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-border-subtle bg-background px-3 py-1.5 text-sm text-text-primary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none"
+          className="rounded-md border border-border-strong bg-surface px-3 py-1.5 text-[13px] text-text-primary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none"
         />
 
         <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={handleExport}>
@@ -126,13 +127,13 @@ export function AuditLogTab() {
       {isLoading ? (
         <div className="space-y-2">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-12 w-full" />
+            <Skeleton key={i} className="h-9 w-full" />
           ))}
         </div>
       ) : !data || data.data.length === 0 ? (
         <EmptyState icon={History} title={t("empty")} />
       ) : (
-        <div className="rounded-2xl border border-border-subtle bg-surface">
+        <div className="rounded-[10px] border border-border-subtle bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="border-border-subtle hover:bg-transparent">

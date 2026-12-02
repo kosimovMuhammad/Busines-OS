@@ -30,3 +30,33 @@ export const communicationsApi = baseApi.injectEndpoints({
 });
 
 export const { useGetCommunicationsQuery, useCreateNoteMutation } = communicationsApi;
+
+/** A customer message that staff reported (Owner/Admin only on the API). */
+export type MessageReport = {
+  id: string;
+  messageId: string;
+  conversationId: string;
+  conversationName: string;
+  messagePreview: string;
+  reporterUserId: string;
+  reporterName: string;
+  reason: string;
+  senderBlocked: boolean;
+  createdAt: string;
+  resolvedAt: string | null;
+};
+
+export const messageReportsApi = baseApi.enhanceEndpoints({ addTagTypes: ["MessageReports"] }).injectEndpoints({
+  endpoints: (builder) => ({
+    getMessageReports: builder.query<MessageReport[], { resolved?: boolean } | void>({
+      query: (params) => ({ url: "/communications/reports", params: params ?? undefined }),
+      providesTags: [{ type: "MessageReports", id: "LIST" }],
+    }),
+    resolveMessageReport: builder.mutation<void, string>({
+      query: (id) => ({ url: `/communications/reports/${id}/resolve`, method: "POST" }),
+      invalidatesTags: [{ type: "MessageReports", id: "LIST" }],
+    }),
+  }),
+});
+
+export const { useGetMessageReportsQuery, useResolveMessageReportMutation } = messageReportsApi;

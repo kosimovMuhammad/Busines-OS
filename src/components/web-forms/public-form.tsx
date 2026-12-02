@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { getPublicForm, PublicFormError, submitPublicForm } from "@/lib/api/marketing.api";
 import type { PublicWebForm } from "@/types/api";
 
@@ -79,53 +79,73 @@ export function PublicForm({ formKey }: { formKey: string }) {
   };
 
   const input =
-    "w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-transparent focus:ring-2 focus:outline-none";
-  const ring = { "--tw-ring-color": form.color } as React.CSSProperties;
+    "h-9 w-full rounded-md border border-neutral-300 bg-white px-3 text-[13px] text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-500 focus:outline-none";
+  const label = "space-y-1.5 block";
+  const caption = "block text-[12px] font-medium text-neutral-800";
 
+  // Design A5: a white card with labels above the fields; the company colour only on the main button.
   return (
-    <main className="flex min-h-svh items-start justify-center bg-white p-4 sm:items-center sm:p-6">
-      <div className="w-full max-w-md">
+    <main className="flex min-h-svh items-start justify-center bg-transparent p-4 sm:items-center sm:p-6">
+      <div className="w-full max-w-md rounded-[10px] border border-neutral-200 bg-white p-6">
         {state === "done" ? (
-          <div className="flex flex-col items-center gap-3 py-10 text-center">
-            <CheckCircle2 className="size-10" style={{ color: form.color }} />
-            <p className="text-base font-medium text-neutral-900">{doneText}</p>
+          <div className="flex flex-col items-center gap-3 py-12 text-center">
+            <span className="flex size-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+              <Check className="size-5" />
+            </span>
+            <p className="text-[17px] font-semibold text-neutral-900">{t("doneTitle")}</p>
+            <p className="max-w-xs text-[13px] text-neutral-600">{doneText}</p>
           </div>
         ) : (
-          <form onSubmit={submit} className="space-y-3" noValidate>
-            <div className="mb-2">
-              <h1 className="text-xl font-semibold text-neutral-900">{form.title}</h1>
-              {form.description && <p className="mt-1 text-sm text-neutral-600">{form.description}</p>}
+          <form onSubmit={submit} className="space-y-3.5" noValidate>
+            <div>
+              <h1 className="text-[17px] font-semibold text-neutral-900">{form.title}</h1>
+              {form.description && <p className="mt-1 text-[13px] text-neutral-600">{form.description}</p>}
             </div>
-            <input aria-label={t("name")} placeholder={t("name")} value={values.name} onChange={set("name")} maxLength={100} autoComplete="name" className={input} style={ring} />
+            <label className={label}>
+              <span className={caption}>{t("name")}</span>
+              <input value={values.name} onChange={set("name")} maxLength={100} autoComplete="name" className={input} />
+            </label>
+            {form.askCompany && (
+              <label className={label}>
+                <span className={caption}>{t("company")}</span>
+                <input value={values.company} onChange={set("company")} maxLength={200} autoComplete="organization" className={input} />
+              </label>
+            )}
             {form.askPhone && (
-              <input aria-label={t("phone")} placeholder={t("phonePlaceholder")} value={values.phone} onChange={set("phone")} maxLength={30} type="tel" autoComplete="tel" className={input} style={ring} />
+              <label className={label}>
+                <span className={caption}>{t("phone")}</span>
+                <input value={values.phone} onChange={set("phone")} placeholder="+992 90 000 00 00" maxLength={30} type="tel" autoComplete="tel" className={input} />
+              </label>
             )}
             {form.askEmail && (
-              <input aria-label={t("email")} placeholder={t("email")} value={values.email} onChange={set("email")} maxLength={200} type="email" autoComplete="email" className={input} style={ring} />
-            )}
-            {form.askCompany && (
-              <input aria-label={t("company")} placeholder={t("company")} value={values.company} onChange={set("company")} maxLength={200} autoComplete="organization" className={input} style={ring} />
+              <label className={label}>
+                <span className={caption}>{t("email")}</span>
+                <input value={values.email} onChange={set("email")} maxLength={200} type="email" autoComplete="email" className={input} />
+              </label>
             )}
             {form.askMessage && (
-              <textarea aria-label={t("message")} placeholder={t("message")} value={values.message} onChange={set("message")} maxLength={2000} rows={4} className={input} style={ring} />
+              <label className={label}>
+                <span className={caption}>{t("message")}</span>
+                <textarea value={values.message} onChange={set("message")} maxLength={2000} rows={4} className={input + " h-auto py-2"} />
+              </label>
             )}
             {/* Honeypot: invisible to people, tempting for bots. */}
             <input tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={values.website} onChange={set("website")} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
             {error && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-[12px] text-red-600">
                 {error}
               </p>
             )}
             <button
               type="submit"
               disabled={state === "sending"}
-              className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="flex h-9 w-full items-center justify-center gap-2 rounded-md px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
               style={{ backgroundColor: form.color }}
             >
               {state === "sending" && <Loader2 className="size-4 animate-spin" />}
               {form.buttonText}
             </button>
-            <p className="pt-1 text-center text-[11px] text-neutral-400">{t("privacy", { company: form.companyName })}</p>
+            <p className="text-center text-[11px] text-neutral-400">{t("privacy", { company: form.companyName })}</p>
           </form>
         )}
       </div>

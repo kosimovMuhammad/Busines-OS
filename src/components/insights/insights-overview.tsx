@@ -30,6 +30,7 @@ import {
 } from "@/lib/api/reports.api";
 import { useGetAbcClientsQuery, useGetLostClientsQuery } from "@/lib/api/clientAnalytics.api";
 import { useGetAttendanceQuery, useGetSalesRatingQuery } from "@/lib/api/attendance.api";
+import { intlLocale } from "@/lib/chat/format";
 
 const CURRENCY = "TJS";
 
@@ -52,21 +53,19 @@ function InsightCard({
   return (
     <Link
       href={href}
-      className="group flex min-h-40 flex-col gap-3 rounded-2xl bg-surface p-5 shadow-[0_1px_2px_rgba(60,30,20,0.06),0_4px_14px_rgba(60,30,20,0.05)]"
+      className="group flex min-h-28 flex-col gap-1 bg-surface px-4 py-3 transition-colors hover:bg-fill"
     >
-      <span className="flex items-center gap-2 text-sm text-text-secondary">
-        <span className="flex size-8 items-center justify-center rounded-xl bg-accent-primary/10 text-accent-text">
-          <Icon className="size-4" />
-        </span>
+      <span className="flex items-center gap-1.5 text-[11px] text-text-tertiary">
+        <Icon className="size-3.5" />
         <span className="min-w-0 flex-1 truncate">{label}</span>
-        <ArrowUpRight className="size-4 text-text-tertiary group-hover:text-accent-text" />
+        <ArrowUpRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
       </span>
       {loading ? (
-        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-12 w-full" />
       ) : (
         <>
-          <span className="truncate text-2xl font-semibold text-text-primary tabular-nums">{value}</span>
-          <span className="mt-auto space-y-1 text-xs text-text-secondary">{children}</span>
+          <span className="truncate text-[18px] font-semibold text-text-primary tabular-nums">{value}</span>
+          <span className="mt-auto space-y-0.5 text-[11px] text-text-secondary">{children}</span>
         </>
       )}
     </Link>
@@ -89,8 +88,10 @@ function Trend({ value }: { value: number | null }) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="font-display text-2xl font-semibold text-text-primary">{title}</h2>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{children}</div>
+      <h2 className="text-[13px] font-semibold text-text-primary">{title}</h2>
+      <div className="overflow-hidden rounded-[10px] border border-border-subtle bg-surface">
+        <div className="-mr-px -mb-px grid sm:grid-cols-2 xl:grid-cols-4 [&>*]:border-r [&>*]:border-b [&>*]:border-border-subtle">{children}</div>
+      </div>
     </section>
   );
 }
@@ -104,7 +105,7 @@ export function InsightsOverview() {
   const locale = useLocale();
   const entries = useVisibleNav();
   const allowed = new Set(
-    entries.flatMap((e) => (e.kind === "group" && e.group.key === "insights" ? e.group.items.map((i) => i.href) : []))
+    entries.flatMap((e) => (e.kind === "group" && (e.group.key === "insights" || e.group.key === "team") ? e.group.items.map((i) => i.href) : []))
   );
   const reports = allowed.has("/reports");
   const clients = allowed.has("/client-analytics");
@@ -113,8 +114,8 @@ export function InsightsOverview() {
   const { from, to, first } = monthRange(0);
   const period = { from, to };
   const money = (v: number, currency = CURRENCY) => formatCurrency(Math.round(v), currency, locale);
-  const num = (v: number) => new Intl.NumberFormat(locale).format(v);
-  const month = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(first);
+  const num = (v: number) => new Intl.NumberFormat(intlLocale(locale)).format(v);
+  const month = new Intl.DateTimeFormat(intlLocale(locale), { month: "long", year: "numeric" }).format(first);
 
   const sales = useGetSalesReportQuery(period, { skip: !reports });
   const revenue = useGetRevenueReportQuery({ ...period, groupBy: "day" }, { skip: !reports });
@@ -130,7 +131,7 @@ export function InsightsOverview() {
   const classA = abc.data?.classes.find((c) => c.class === "A");
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <p className="text-sm text-text-secondary first-letter:uppercase">{t("period", { month })}</p>
 
       {!reports && !clients && !team && <p className="text-sm text-text-secondary">{t("nothing")}</p>}
@@ -222,7 +223,7 @@ export function InsightsOverview() {
                     key={c.class}
                     style={{ width: `${c.sharePercent}%` }}
                     className={
-                      c.class === "A" ? "bg-accent-primary" : c.class === "B" ? "bg-[#c8a165]" : "bg-text-tertiary/40"
+                      c.class === "A" ? "bg-accent-primary" : c.class === "B" ? "bg-acc-300" : "bg-text-tertiary/40"
                     }
                   />
                 ))}

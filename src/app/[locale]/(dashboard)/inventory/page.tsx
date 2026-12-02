@@ -4,12 +4,13 @@ import { InventoryContent } from "@/components/inventory/inventory-content";
 import { RouteGuard } from "@/components/guards/route-guard";
 
 export default async function InventoryPage() {
-  const t = await getTranslations("pages.inventory");
+  const t = await getTranslations("nav");
 
   return (
     <RouteGuard module="inventory">
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
-      <InventoryContent />
+      {/* design G31: the page is "Products" (stock and purchases have their own pages) */}
+      <PageHeader title={t("inventory")} />
+      <InventoryContent sections={["products", "categories", "suppliers"]} />
     </RouteGuard>
   );
 }

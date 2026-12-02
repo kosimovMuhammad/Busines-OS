@@ -94,7 +94,7 @@ function SettingsPanel({ onClose }: { onClose: () => void }) {
   return (
     <div
       data-testid="call-settings-panel"
-      className="absolute top-14 right-4 z-30 w-72 space-y-3 rounded-2xl bg-neutral-800/95 p-4 shadow-2xl ring-1 ring-white/10 backdrop-blur"
+      className="absolute top-14 right-4 z-30 w-72 space-y-3 rounded-[10px] bg-neutral-800/95 p-4 shadow-2xl ring-1 ring-white/10 backdrop-blur"
     >
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold">{t("settings")}</p>
@@ -247,7 +247,7 @@ export function CallOverlay() {
         onPointerMove={onMove}
         onPointerUp={onUp}
         style={pos ? { left: pos.x, top: pos.y } : { right: 24, bottom: 24 }}
-        className="fixed z-[110] w-[min(320px,calc(100vw-16px))] cursor-grab touch-none overflow-hidden rounded-2xl bg-[#10131c] text-white shadow-2xl ring-1 ring-white/10 select-none active:cursor-grabbing"
+        className="fixed z-[110] w-[min(320px,calc(100vw-16px))] cursor-grab touch-none overflow-hidden rounded-[10px] bg-[#10131c] text-white shadow-2xl ring-1 ring-white/10 select-none active:cursor-grabbing"
       >
         <video ref={remoteRef} autoPlay playsInline className={cn(showRemote ? "absolute inset-0 size-full object-cover opacity-40" : "hidden")} />
         <button

@@ -225,7 +225,7 @@ export function PlanUpgradeDialog({
         ) : step === "payment" && selectedPlan ? (
           <form onSubmit={handlePay} className="space-y-4">
             <div className="rounded-xl border border-border-subtle bg-surface-elevated p-3 space-y-1">
-              <p className="text-xs font-medium text-text-tertiary uppercase">
+              <p className="text-[12px] font-medium text-text-secondary">
                 {t("checkout.orderSummary")}
               </p>
               <div className="flex items-center justify-between text-sm">
@@ -328,7 +328,7 @@ export function PlanUpgradeDialog({
         ) : (
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-text-tertiary uppercase">
+              <label className="text-[12px] font-medium text-text-secondary">
                 {t("billingCycle")}
               </label>
               <Select
@@ -363,7 +363,7 @@ export function PlanUpgradeDialog({
                   return (
                     <div
                       key={plan.id}
-                      className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4"
+                      className="flex flex-col gap-3 rounded-[10px] border border-border-subtle bg-surface p-4"
                     >
                       <div className="flex items-center justify-between">
                         <p className="text-sm font-semibold text-text-primary">{plan.name}</p>

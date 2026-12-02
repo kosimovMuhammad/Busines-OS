@@ -62,13 +62,15 @@ describe("public booking page", () => {
     await user.click(await screen.findByRole("radio", { name: "09:30" }));
     const q = calls.find((c) => c.url.pathname.endsWith("/slots"))!.url.searchParams;
     expect([q.get("serviceId"), q.get("date"), q.get("staffId")]).toEqual(["s1", "2026-11-23", null]);
+    // design A4: the chosen time turns into "Next", then the contact form
+    await user.click(screen.getByRole("button", { name: "Next" }));
 
-    await user.type(screen.getByLabelText("Your name"), "Nigina");
-    await user.type(screen.getByLabelText("Phone"), "+992 90 000 00 01");
+    await user.type(screen.getByLabelText(/Full name/), "Nigina");
+    await user.type(screen.getByLabelText(/Phone/), "+992 90 000 00 01");
     await user.click(screen.getByRole("button", { name: "Book" }));
 
-    expect(await screen.findByText("You are booked!")).toBeInTheDocument();
-    expect(screen.getByText(/With Bahrom/)).toBeInTheDocument();
+    expect(await screen.findByText("You are booked")).toBeInTheDocument();
+    expect(screen.getByText("Bahrom", { selector: "dd" })).toBeInTheDocument();
     expect(screen.getByText(/09:30/)).toBeInTheDocument(); // 04:30 UTC shown in Dushanbe time
     const body = calls.find((c) => c.method === "POST")!.body as Record<string, unknown>;
     expect(body).toMatchObject({ serviceId: "s1", start: "2026-11-23T04:30:00Z", name: "Nigina", phone: "+992 90 000 00 01" });
@@ -87,8 +89,9 @@ describe("public booking page", () => {
     await user.click(await screen.findByRole("radio", { name: "Bahrom" }));
     await waitFor(() => expect(calls.some((c) => c.url.searchParams.get("staffId") === "u2")).toBe(true));
     await user.click(await screen.findByRole("radio", { name: "09:00" }));
-    await user.type(screen.getByLabelText("Your name"), "Nigina");
-    await user.type(screen.getByLabelText("Phone"), "+992900000001");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.type(screen.getByLabelText(/Full name/), "Nigina");
+    await user.type(screen.getByLabelText(/Phone/), "+992900000001");
     const before = slotCalls;
     await user.click(screen.getByRole("button", { name: "Book" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Someone just took this time");

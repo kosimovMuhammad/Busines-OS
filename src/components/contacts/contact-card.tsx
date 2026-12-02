@@ -102,7 +102,7 @@ export function ContactCard({
       className={cn(
         "group relative flex h-full cursor-pointer flex-col rounded-[10px] border p-4 text-[13px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#7b7ff2]",
         selected
-          ? "border-[#7b7ff2] bg-accent-primary/15"
+          ? "border-[#7b7ff2] bg-selected"
           : "border-border-subtle bg-surface hover:bg-surface-elevated",
         contact.isArchived && "opacity-60"
       )}
@@ -115,7 +115,7 @@ export function ContactCard({
           className="size-10 text-sm"
         />
         <div className="min-w-0 flex-1 pr-6">
-          <p className="truncate text-[15px] font-medium text-text-primary">{fullName}</p>
+          <p className="truncate text-[13px] font-medium text-text-primary">{fullName}</p>
           {(contact.position || contact.companyName) && (
             <p className="line-clamp-2 text-text-tertiary">
               {[contact.position, contact.companyName].filter(Boolean).join(" · ")}

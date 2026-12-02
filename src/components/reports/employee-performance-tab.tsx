@@ -79,7 +79,7 @@ export function EmployeePerformanceTab() {
       ) : data.length === 0 ? (
         <EmptyState icon={Users} title={t("empty")} />
       ) : (
-        <div className="rounded-2xl border border-border-subtle bg-surface">
+        <div className="rounded-[10px] border border-border-subtle bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="border-border-subtle hover:bg-transparent">

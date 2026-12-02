@@ -31,7 +31,7 @@ import type { Invoice, InvoiceDetail } from "@/types/api";
 const NONE = "__none__";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function InvoiceFormSheet({
   open,
@@ -111,7 +111,7 @@ export function InvoiceFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="overflow-y-auto">
+      <SheetContent side="center" className="overflow-y-auto">
         <SheetHeader>
           <SheetTitle>{isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>
@@ -121,7 +121,7 @@ export function InvoiceFormSheet({
           className="flex flex-1 flex-col gap-4 overflow-y-auto px-4"
         >
           <div className="space-y-1.5">
-            <label htmlFor="invoice-contact" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="invoice-contact" className="text-[12px] font-medium text-text-secondary">
               {t("contact")}
             </label>
             <Select
@@ -154,7 +154,7 @@ export function InvoiceFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="invoice-deal" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="invoice-deal" className="text-[12px] font-medium text-text-secondary">
               {t("relatedDeal")}
             </label>
             <Select
@@ -184,7 +184,7 @@ export function InvoiceFormSheet({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="invoice-amount" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="invoice-amount" className="text-[12px] font-medium text-text-secondary">
                 {t("amount")}
               </label>
               <input
@@ -202,7 +202,7 @@ export function InvoiceFormSheet({
               )}
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="invoice-currency" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="invoice-currency" className="text-[12px] font-medium text-text-secondary">
                 {t("currency")}
               </label>
               <input id="invoice-currency" className={inputClass} {...register("currency")} />
@@ -210,7 +210,7 @@ export function InvoiceFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="invoice-dueDate" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="invoice-dueDate" className="text-[12px] font-medium text-text-secondary">
               {t("dueDate")}
             </label>
             <input id="invoice-dueDate" className={inputClass} type="date" {...register("dueDate")} />
@@ -220,7 +220,7 @@ export function InvoiceFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="invoice-notes" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="invoice-notes" className="text-[12px] font-medium text-text-secondary">
               {t("notes")}
             </label>
             <textarea

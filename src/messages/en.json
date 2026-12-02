@@ -19,7 +19,8 @@
     "passwordNudge": {
       "message": "You haven't set a password yet. Set one in Settings to enable password login.",
       "cta": "Set password"
-    }
+    },
+    "account": "Account"
   },
   "validation": {
     "required": "This field is required.",
@@ -37,28 +38,31 @@
     "tagline": "Intelligence at the core"
   },
   "nav": {
-    "dashboard": "Dashboard",
+    "dashboard": "Home",
     "aiAssistant": "AI Assistant",
     "contacts": "Contacts",
     "deals": "Deals",
     "tasks": "Tasks",
-    "communications": "Communications",
+    "communications": "Inbox",
     "whatsapp": "WhatsApp",
     "telegram": "Telegram",
     "instagram": "Instagram",
     "email": "Email",
-    "invoicing": "Finance",
+    "invoicing": "Invoices",
     "contracts": "Contracts",
     "files": "Files",
     "calendar": "Calendar",
     "reports": "Reports",
     "automation": "Automation",
-    "inventory": "Inventory",
+    "inventory": "Products",
     "settings": "Settings",
     "communicationsSection": "Communications",
     "financeSection": "Finance",
     "operationsSection": "Operations",
     "insightsSection": "Insights",
+    "crmSection": "CRM",
+    "aiSection": "AI",
+    "teamSection": "Team",
     "collapse": "Collapse",
     "openMenu": "Open menu",
     "companies": "Companies",
@@ -69,7 +73,21 @@
     "clientAnalytics": "Client analytics",
     "booking": "Online booking",
     "clients": "Clients",
-    "meetings": "Meetings"
+    "meetings": "Meetings",
+    "calls": "Calls",
+    "commLog": "Communication log",
+    "activityLog": "Logs",
+    "employees": "Employees",
+    "structure": "Structure",
+    "rolesAccess": "Roles and access",
+    "templates": "Templates",
+    "expenses": "Expenses",
+    "stock": "Stock",
+    "purchases": "Purchases",
+    "mainBranch": "main branch",
+    "orgChart": "Org chart",
+    "aiQuery": "Ask your data",
+    "aiDrafts": "AI drafts"
   },
   "topbar": {
     "searchPlaceholder": "Search commands, deals, or contacts...",
@@ -85,25 +103,45 @@
       "incomingVideoCall": "Incoming video call",
       "missedCall": "Missed call",
       "missedVideoCall": "Missed video call",
-      "unknownSender": "Unknown sender"
+      "unknownSender": "Unknown sender",
+      "newCount": "{count} new",
+      "today": "Today",
+      "earlier": "Earlier",
+      "tabs": {
+        "all": "All",
+        "mentions": "Mentions",
+        "assigned": "Assigned to me",
+        "calls": "Calls"
+      }
     },
     "search": {
       "placeholder": "Search contacts, deals, tasks...",
       "hint": "Type at least 2 characters to search.",
       "empty": "No results found.",
-      "viewAll": "View all results for \"{query}\""
+      "viewAll": "View all results for \"{query}\"",
+      "short": "Search",
+      "all": "All"
+    },
+    "toggleSidebar": "Toggle sidebar",
+    "create": {
+      "button": "Create",
+      "contact": "Contact",
+      "deal": "Deal",
+      "task": "Task",
+      "invoice": "Invoice",
+      "meeting": "Meeting"
     }
   },
   "auth": {
     "login": {
-      "title": "Welcome back",
-      "subtitle": "Please enter your credentials to access your workspace.",
-      "emailLabel": "Email address",
+      "title": "Sign in",
+      "subtitle": "Sign in to your company workspace.",
+      "emailLabel": "Email",
       "emailPlaceholder": "name@company.com",
       "secretLabel": "Password or code",
       "secretPlaceholder": "Password or 6-digit code",
       "forgotPassword": "Forgot password?",
-      "remember": "Remember this workstation for 30 days",
+      "remember": "Remember this device for 30 days",
       "submit": "Sign in",
       "orDivider": "or",
       "sso": "SSO",
@@ -111,21 +149,30 @@
       "comingSoon": "Coming soon",
       "noAccount": "Don't have an account?",
       "signUp": "Sign up",
-      "invalidCredentials": "Incorrect email, password, or code.",
-      "sendCode": "Send me a login code instead",
-      "resendCode": "Resend code",
-      "resendCodeCooldown": "Resend code in {seconds}s",
-      "resendSuccess": "If an invite exists for that email, a new code was sent."
+      "invalidCredentials": "Wrong email or password. Check the keyboard layout and try again.",
+      "sendCode": "Send code",
+      "resendCode": "send again",
+      "resendCodeCooldown": "resend in {seconds} s",
+      "resendSuccess": "If an invite exists for that email, a new code was sent.",
+      "tabPassword": "Password",
+      "tabCode": "Email code",
+      "passwordLabel": "Password",
+      "codeLabel": "Code from the email",
+      "codeHint": "For invited employees: we will send a 6-digit code to the invited email.",
+      "codeSentTo": "Sent to {email} ·",
+      "submitCode": "Sign in with code",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "register": {
-      "title": "Create your account",
-      "subtitle": "Join the next generation of business management",
+      "title": "Register a company",
+      "subtitle": "Create your workspace — you can invite the team in the next step.",
       "companyNameLabel": "Company name",
-      "companyNamePlaceholder": "Acme Corp",
-      "fullNameLabel": "Full name",
-      "fullNamePlaceholder": "John Doe",
-      "emailLabel": "Email address",
-      "emailPlaceholder": "name@company.com",
+      "companyNamePlaceholder": "Somon Trade",
+      "fullNameLabel": "Your name",
+      "fullNamePlaceholder": "Faridun Rahimov",
+      "emailLabel": "Work email",
+      "emailPlaceholder": "farid@somon.tj",
       "phoneLabel": "Phone",
       "phonePlaceholder": "+992 90 123 45 67",
       "roleLabel": "Your role",
@@ -139,20 +186,30 @@
         "Other": "Other"
       },
       "passwordLabel": "Password",
-      "passwordHint": "Must be at least 8 characters.",
-      "terms": "I agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>.",
-      "submit": "Create account",
+      "passwordHint": "At least 8 characters.",
+      "terms": "By clicking “Create company” you accept the <terms>terms</terms> and <privacy>privacy policy</privacy>.",
+      "submit": "Create company",
       "haveAccount": "Already have an account?",
       "logIn": "Log in",
       "emailTaken": "An account with this email already exists.",
-      "verifyTitle": "Verify your email",
-      "verifySubtitle": "Enter the 6-digit code we sent to {email}.",
-      "codeLabel": "Verification code",
+      "verifyTitle": "Confirm your email",
+      "verifySubtitle": "We sent a 6-digit code to <b>{email}</b>. The code is valid for 10 minutes.",
+      "codeLabel": "Code from the email",
       "codePlaceholder": "000000",
-      "verifySubmit": "Verify & continue",
-      "invalidCode": "Invalid or expired code. Please try again.",
+      "verifySubmit": "Confirm",
+      "invalidCode": "The code is wrong or expired. Request a new one — the old one will not work.",
       "resendCode": "Resend code",
-      "resendSuccess": "A new code has been sent."
+      "resendSuccess": "A new code has been sent.",
+      "noCode": "Didn’t get it? Resend in",
+      "wrongEmail": "Wrong address?",
+      "changeEmail": "Change email",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "steps": {
+        "company": "Company",
+        "confirm": "Confirmation",
+        "team": "Team"
+      }
     },
     "acceptInvite": {
       "title": "Join your team",
@@ -186,6 +243,20 @@
       "phoneInvalid": "Enter a valid phone number (9 to 15 digits)",
       "required": "Required",
       "save": "Save and start"
+    },
+    "shell": {
+      "noAccount": "No account?",
+      "register": "Register a company",
+      "haveAccount": "Already have an account?",
+      "login": "Sign in",
+      "headline": "Clients, conversations, sales and finance — in one system.",
+      "lead": "Russian, Tajik and English. Somoni, +992 and local channels — out of the box.",
+      "factLangs": "3 languages",
+      "factLangsSub": "Russian, Tajik, English",
+      "factChannels": "6 channels",
+      "factChannelsSub": "WhatsApp, Telegram, Instagram, email, SMS, calls",
+      "factCurrency": "TJS",
+      "factCurrencySub": "plus USD and RUB"
     }
   },
   "pages": {
@@ -288,10 +359,25 @@
           "overdue": {
             "title": "Overdue",
             "caption": "{count, plural, =0 {everything paid on time} one {# needs attention today} other {# need attention today}}"
+          },
+          "month": {
+            "title": "Revenue · {month}",
+            "vs": "vs {month}"
+          },
+          "openDeals": {
+            "title": "Open deals",
+            "caption": "count · value, {currency}"
+          },
+          "conversion": {
+            "title": "Lead → deal conversion",
+            "caption": "{won} won of {total}"
+          },
+          "toPay": {
+            "caption": "{count, plural, =0 {nothing overdue} one {# invoice overdue} other {# invoices overdue}}"
           }
         },
         "revenue": {
-          "title": "Revenue",
+          "title": "Revenue by month",
           "subtitle": "{branch} · 12 months",
           "revenue": "Revenue",
           "paid": "Paid",
@@ -309,7 +395,9 @@
           "repeatClient": "regular payments from “{client}”",
           "drivers": "{list}.",
           "noStory": "The forecast counts open deals (weighted by probability) and invoices due.",
-          "more": "More in AI"
+          "more": "More in AI",
+          "confidenceShort": "confidence {percent} %",
+          "next": "next"
         },
         "funnel": {
           "title": "Sales funnel",
@@ -329,7 +417,10 @@
             "Negotiation": "Negotiation",
             "Won": "Won",
             "Lost": "Lost"
-          }
+          },
+          "open": "Open",
+          "branchesTitle": "Branches · revenue vs plan",
+          "tickIsPlan": "tick — plan"
         },
         "meetings": {
           "title": "Meetings",
@@ -338,7 +429,10 @@
           "inMinutes": "in {minutes} min",
           "now": "happening now",
           "join": "Join",
-          "open": "Open"
+          "open": "Open",
+          "todayCount": "Today · {count, plural, one {# meeting} other {# meetings}}",
+          "calendar": "Calendar",
+          "duration": "{minutes} min"
         },
         "meetingDialog": {
           "title": "Meeting",
@@ -369,7 +463,9 @@
           "myToday": "My tasks for today",
           "emptyMine": "No tasks for today.",
           "completed": "Task completed",
-          "markDone": "Mark “{title}” as done"
+          "markDone": "Mark “{title}” as done",
+          "mine": "My tasks",
+          "overdueCount": "{count} overdue"
         },
         "finance": {
           "title": "Finance",
@@ -382,7 +478,11 @@
           "remind": "Remind",
           "reminded": "Reminded",
           "sent": "Reminder sent ({channel})",
-          "noChannel": "Couldn't remind: the client has no e-mail or phone, or Gmail/Outlook and WhatsApp aren't connected."
+          "noChannel": "Couldn't remind: the client has no e-mail or phone, or Gmail/Outlook and WhatsApp aren't connected.",
+          "overdueTitle": "Overdue invoices",
+          "remindAll": "Remind all",
+          "days": "{days} d",
+          "sentAll": "Reminders sent: {count}"
         },
         "activity": {
           "title": "Recent activity",
@@ -407,7 +507,10 @@
           "openTasks": "Open tasks",
           "timeToday": "Time today",
           "duration": "{hours} h {minutes} min",
-          "unread": "Unread"
+          "unread": "Unread",
+          "month": "In {month}: {won, plural, one {# deal won} other {# deals won}}",
+          "paid": "paid",
+          "updated": "Updated {time}"
         },
         "aiDialog": {
           "title": "More in AI",
@@ -415,6 +518,32 @@
           "placeholder": "Ask about the forecast…",
           "send": "Ask",
           "defaultQuestion": "Explain the 30-day sales forecast and what to do to hit it"
+        },
+        "work": {
+          "working": "At work since {since}",
+          "paused": "On a break · since {since}",
+          "finished": "Day ended · since {since}"
+        },
+        "setup": {
+          "title": "Set up your company in 4 steps",
+          "subtitle": "No data for the charts yet — they appear after the first deals and invoices.",
+          "start": "Start",
+          "channel": {
+            "title": "Connect WhatsApp or Telegram",
+            "hint": "client chats in the Inbox"
+          },
+          "contacts": {
+            "title": "Import contacts",
+            "hint": "CSV or Excel"
+          },
+          "team": {
+            "title": "Invite the team",
+            "hint": "roles and branches"
+          },
+          "pipeline": {
+            "title": "Set up the sales pipeline",
+            "hint": "stages and probabilities"
+          }
         }
       }
     },
@@ -465,9 +594,59 @@
       },
       "timeline": {
         "title": "Timeline",
-        "notePlaceholder": "Add a note...",
+        "notePlaceholder": "Add a note…",
         "addNote": "Add",
-        "empty": "No activity yet."
+        "empty": "No activity yet.",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "note": "Note",
+        "inbound": "{channel} · incoming",
+        "outbound": "{channel} · outgoing",
+        "channel": {
+          "Whatsapp": "WhatsApp",
+          "Telegram": "Telegram",
+          "Instagram": "Instagram",
+          "Email": "Email",
+          "PhoneCall": "Call"
+        },
+        "entity": {
+          "Contact": "Contact",
+          "Deal": "Deal",
+          "Task": "Task",
+          "Invoice": "Invoice",
+          "Meeting": "Meeting",
+          "Company": "Company",
+          "TaskItem": "Task",
+          "Communication": "Message"
+        },
+        "action": {
+          "Created": "created",
+          "Updated": "updated",
+          "Deleted": "deleted",
+          "Archived": "archived",
+          "Restored": "restored"
+        },
+        "call": "Call",
+        "meeting": "Meeting",
+        "field": {
+          "Stage": "Stage",
+          "Probability": "Probability",
+          "Value": "Amount",
+          "Title": "Title",
+          "Tags": "Tags",
+          "Status": "Status",
+          "DueDate": "Due",
+          "Priority": "Priority",
+          "FirstName": "First name",
+          "LastName": "Last name",
+          "Phone": "Phone",
+          "Email": "Email",
+          "Position": "Position",
+          "CompanyName": "Company",
+          "ExpectedCloseDate": "Close date",
+          "Amount": "Amount",
+          "Notes": "Notes"
+        }
       },
       "deleteDialog": {
         "title": "Delete contact?",
@@ -495,7 +674,7 @@
       "clearSelection": "Clear selection",
       "showArchived": "Archive",
       "bulkDeleteTitle": "Delete selected contacts?",
-      "bulkDeleteDescription": "{count} contacts will be deleted. This cannot be undone.",
+      "bulkDeleteDescription": "{count} contacts will be deleted with their notes. Deals and invoices stay. This cannot be undone.",
       "quick": {
         "openFull": "Open",
         "close": "Close",
@@ -563,7 +742,101 @@
       },
       "group": "Group",
       "rowMenu": "Contact actions",
-      "openChat": "Open the {channel} chat"
+      "openChat": "Open the {channel} chat",
+      "detail": {
+        "tabs": {
+          "timeline": "Timeline",
+          "deals": "Deals",
+          "tasks": "Tasks",
+          "messages": "Messages",
+          "files": "Files",
+          "invoices": "Invoices"
+        },
+        "details": "Details",
+        "openDealsSum": "Open deals",
+        "lastContact": "Last contact",
+        "never": "none",
+        "source": "Source",
+        "notes": "Notes",
+        "dealColumn": "Deal",
+        "stageColumn": "Stage",
+        "amountColumn": "Amount",
+        "dueColumn": "Due",
+        "statusColumn": "Status",
+        "channelColumn": "Channel",
+        "paid12": "Paid in 12 months",
+        "debt": "owes {value}",
+        "today": "today",
+        "yesterday": "yesterday",
+        "related": "Related contacts",
+        "probabilityColumn": "Prob.",
+        "closeColumn": "Close",
+        "ownerColumn": "Owner",
+        "invoiceColumn": "Invoice",
+        "noFiles": "No files yet.",
+        "noInvoices": "No invoices yet."
+      },
+      "columnsMenu": "Columns",
+      "columnsReset": "Reset to default",
+      "density": {
+        "label": "Density",
+        "comfortable": "Comfortable",
+        "compact": "Compact"
+      },
+      "bulkDeleteWord": "delete",
+      "bulkDeleteType": "Type “{word}” to confirm",
+      "bulkDeleteArchiveHint": "Archiving is usually better — it can be restored.",
+      "bulkDeleteForever": "Delete forever",
+      "importWizard": {
+        "title": "Import contacts",
+        "subtitle": "CSV file → map fields → check → import",
+        "steps": {
+          "file": "File",
+          "map": "Map fields",
+          "check": "Check",
+          "import": "Import"
+        },
+        "pick": "Choose a CSV file",
+        "pickHint": "The first row holds the column names. Excel: “Save as → CSV (UTF-8)”.",
+        "rows": "{count} rows",
+        "colFile": "Column in the file",
+        "colExample": "Example",
+        "colField": "BusinessOS field",
+        "auto": "auto",
+        "targets": {
+          "firstName": "First name",
+          "lastName": "Last name",
+          "fullName": "Full name",
+          "email": "Email",
+          "phone": "Phone",
+          "position": "Position",
+          "company": "Company",
+          "notes": "Note",
+          "skip": "Do not import"
+        },
+        "dupes": "Duplicates: a contact whose email already exists is skipped; the rest are created as new.",
+        "back": "Back",
+        "checkRows": "Check {count} rows",
+        "ready": "Ready to import",
+        "withProblems": "Rows with remarks",
+        "problemsHint": "rows without a name are not imported",
+        "run": "Import",
+        "created": "Created",
+        "skipped": "Skipped",
+        "skippedHint": "this email already exists",
+        "failed": "Errors",
+        "failedHint": "rows the server did not accept",
+        "download": "Download {count} rows with remarks",
+        "open": "Open contacts",
+        "colRow": "Row",
+        "colValue": "Value",
+        "colProblem": "Problem",
+        "problem": {
+          "noName": "No name",
+          "phone": "Incomplete phone",
+          "email": "Invalid email"
+        }
+      }
     },
     "deals": {
       "title": "Deals Pipeline",
@@ -721,7 +994,19 @@
           "invoiceCreated": "Invoice {number} created",
           "loadError": "Could not load the products.",
           "retry": "Try again"
-        }
+        },
+        "status": {
+          "open": "Open",
+          "won": "Won",
+          "lost": "Lost"
+        },
+        "markWon": "Won",
+        "markLost": "Lost",
+        "weighted": "Weighted",
+        "details": "Details",
+        "contact": "Contact",
+        "pipeline": "Pipeline",
+        "currency": "Currency"
       },
       "nextStep": {
         "label": "Next step",
@@ -891,7 +1176,8 @@
           "markLost": "Mark lost",
           "delete": "Delete",
           "lostBadge": "Lost ({stage})"
-        }
+        },
+        "summaryLine": "{count} open · {open} · weighted {weighted}"
       }
     },
     "tasks": {
@@ -972,7 +1258,8 @@
         "noEntries": "No time entries yet.",
         "deleteEntry": "Delete entry",
         "deleteTask": "Delete task",
-        "editTask": "Edit"
+        "editTask": "Edit",
+        "runningSince": "running since {time} · also shown in the top bar"
       },
       "tabs": {
         "my": "My tasks",
@@ -1080,7 +1367,9 @@
         "more": "{count} more",
         "noDue": "No due date"
       },
-      "emptyTab": "No tasks in this section."
+      "emptyTab": "No tasks in this section.",
+      "emptyTitle": "All done here",
+      "summaryLine": "{open} open · {overdue} overdue · {today} due today"
     },
     "communications": {
       "title": "Communications",
@@ -1387,7 +1676,11 @@
           "placeholder": "Ask about deals, customers, money...",
           "send": "Send",
           "thinking": "Thinking...",
-          "failed": "The AI could not answer. Please try again."
+          "failed": "The AI could not answer. Please try again.",
+          "enterHint": "↵ send · ⇧↵ new line",
+          "title": "Assistant",
+          "close": "Close the assistant",
+          "open": "AI assistant"
         },
         "query": {
           "placeholder": "For example: revenue by month for six months",
@@ -1626,7 +1919,8 @@
             "hint": "Requests and costs",
             "description": "Requests, tokens and cost this month"
           }
-        }
+        },
+        "draftsTitle": "AI drafts"
       },
       "upgradeRequired": {
         "title": "AI features require the Pro plan",
@@ -1709,7 +2003,13 @@
         "shipped": "Shipped from the warehouse: {date}, {from}",
         "already": "The goods have already left the warehouse.",
         "nothing": "This invoice has no catalogue goods, so there is nothing to ship."
-      }
+      },
+      "remind": "Remind",
+      "reminded": "Reminder sent ({channel})",
+      "remindNoChannel": "Couldn't remind: the client has no WhatsApp or email",
+      "toPay": "To pay",
+      "paidSoFar": "paid {amount}",
+      "dueShort": "due {date}"
     },
     "contracts": {
       "title": "Contracts",
@@ -1792,7 +2092,8 @@
           "description": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
           "cancel": "Cancel"
         }
-      }
+      },
+      "all": "All"
     },
     "files": {
       "title": "Files",
@@ -1837,7 +2138,14 @@
         "attendees": "Attendees",
         "save": "Save",
         "create": "Create",
-        "delete": "Delete"
+        "delete": "Delete",
+        "date": "Date",
+        "end": "End",
+        "related": "Linked to",
+        "noContact": "No contact",
+        "noDeal": "No deal",
+        "cancel": "Cancel",
+        "locationHint": "Office, address or a call link"
       },
       "deleteDialog": {
         "title": "Delete meeting?",
@@ -1850,7 +2158,15 @@
         "notConnected": "Not connected",
         "connect": "Connect",
         "disconnect": "Disconnect"
-      }
+      },
+      "view": "View",
+      "week": "Week",
+      "month": "Month",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "myCalendar": "My calendar",
+      "allCalendars": "All calendars",
+      "meeting": "Meeting"
     },
     "reports": {
       "title": "Reports",
@@ -1874,7 +2190,21 @@
         "winRate": "Win Rate",
         "columnStage": "Stage",
         "columnCount": "Count",
-        "columnValue": "Value"
+        "columnValue": "Value",
+        "dealsCount": "{count, plural, one {# deal} other {# deals}}",
+        "ofTotal": "of {total}",
+        "wonValue": "Won value",
+        "average": "Average deal",
+        "cycle": "Deal cycle",
+        "days": "{count, plural, one {# day} other {# days}}",
+        "winRateHint": "win rate {value} %",
+        "byWeek": "Revenue by week, {currency}",
+        "byStage": "Deals by stage",
+        "byManager": "By manager",
+        "manager": "Manager",
+        "conversion": "Conversion",
+        "overdueTasks": "Overdue tasks",
+        "noData": "No data for the period"
       },
       "revenue": {
         "groupBy": {
@@ -2690,6 +3020,11 @@
         "companyStock": "Main stock",
         "onHand": "On hand: {count}",
         "empty": "No movements yet"
+      },
+      "pages": {
+        "stock": "Stock by warehouse, movements and shortages",
+        "purchases": "Supplier orders and suppliers",
+        "expenses": "Company expenses by category"
       }
     },
     "settings": {
@@ -2725,7 +3060,7 @@
         },
         "items": {
           "profile": {
-            "title": "Profile",
+            "title": "My profile",
             "subtitle": "Your name, photo and contact details"
           },
           "notifications": {
@@ -2737,7 +3072,7 @@
             "subtitle": "Theme, language and personal preferences"
           },
           "general": {
-            "title": "General",
+            "title": "Company",
             "subtitle": "Core company details. Visible to employees"
           },
           "branches": {
@@ -2761,7 +3096,7 @@
             "subtitle": "Connect channels and keep all customer messages in one place"
           },
           "plan": {
-            "title": "Subscription & billing",
+            "title": "Plan and billing",
             "subtitle": "Plan, limits and company invoices"
           },
           "usage": {
@@ -2769,7 +3104,7 @@
             "subtitle": "Current consumption of plan limits"
           },
           "sessions": {
-            "title": "Sessions",
+            "title": "Sign-in and security",
             "subtitle": "Active sign-ins to your account"
           },
           "auditLog": {
@@ -2787,12 +3122,28 @@
           "automation": {
             "title": "Automation",
             "subtitle": "Robots and automatic actions"
+          },
+          "developers": {
+            "title": "Developers",
+            "subtitle": "REST API v1 · webhooks"
           }
         }
       },
       "autoLead": {
         "title": "Create a lead for new contacts",
         "description": "When someone writes for the first time, open a Lead deal and assign it to your Sales team in turn."
+      },
+      "rows": {
+        "details": "Details",
+        "detailsHint": "The name and time zone go into invoices, contracts and emails.",
+        "leads": "Leads",
+        "leadsHint": "What to do with new clients who write in."
+      },
+      "developers": {
+        "keys": "API keys",
+        "keysHint": "A key is shown once, when it is created.",
+        "webhooks": "Webhooks",
+        "webhooksHint": "A POST to your address on events."
       }
     },
     "settingsPlatform": {
@@ -2873,7 +3224,9 @@
       "promoBody": "Get AI features, advanced analytics, and higher limits for your team.",
       "promoCta": "View plans",
       "tipsTitle": "Security tip",
-      "tipsBody": "Use a unique password for this account and update it regularly to keep your data safe."
+      "tipsBody": "Use a unique password for this account and update it regularly to keep your data safe.",
+      "photoRow": "Photo and cover",
+      "photoRowHint": "Colleagues see them in the org chart and on cards."
     },
     "settingsTeam": {
       "title": "Team",
@@ -2906,7 +3259,8 @@
         "branchNone": "No branch (whole company)"
       },
       "columnLastLogin": "Last sign-in",
-      "seats": "{used} of {total} seats"
+      "seats": "{used} of {total} seats",
+      "filterAll": "All"
     },
     "settingsRoles": {
       "title": "Roles & Permissions",
@@ -2938,6 +3292,44 @@
         "edit": "Edit",
         "delete": "Delete",
         "export": "Export"
+      },
+      "modules": {
+        "activity": "Activity",
+        "ai": "AI",
+        "analytics": "Analytics",
+        "apikeys": "API keys",
+        "audit": "Audit",
+        "automation": "Automation",
+        "billing": "Billing",
+        "calendar": "Calendar",
+        "categories": "Categories",
+        "communications": "Communications",
+        "company": "Company",
+        "contacts": "Contacts",
+        "contracts": "Contracts",
+        "dashboard": "Home",
+        "deals": "Deals",
+        "email": "Email",
+        "expenses": "Expenses",
+        "files": "Files",
+        "instagram": "Instagram",
+        "inventory": "Stock",
+        "invoices": "Invoices",
+        "notifications": "Notifications",
+        "organization": "Structure",
+        "products": "Products",
+        "profile": "Profile",
+        "purchaseorders": "Purchases",
+        "rbac": "Roles and access",
+        "sessions": "Sessions",
+        "settings": "Settings",
+        "suppliers": "Suppliers",
+        "tasks": "Tasks",
+        "telegram": "Telegram",
+        "templates": "Templates",
+        "users": "Employees",
+        "webhooks": "Webhooks",
+        "whatsapp": "WhatsApp"
       }
     },
     "settingsOrganization": {
@@ -3116,6 +3508,12 @@
         "columnUser": "User",
         "columnTarget": "Target",
         "columnDate": "Date"
+      },
+      "page": {
+        "sessions": "Active sessions",
+        "sessionsHint": "Where your account is signed in now.",
+        "history": "Sign-in history",
+        "historyHint": "Successful and failed sign-in attempts."
       }
     },
     "settingsPreferences": {
@@ -3335,6 +3733,18 @@
         "columnDate": "Date",
         "columnActions": "Actions",
         "download": "Download PDF"
+      },
+      "plansTitle": "Plans",
+      "current": "Current",
+      "switchTo": "Switch",
+      "onRequest": "on request",
+      "perMonth": "mo",
+      "perYear": "yr",
+      "free": "Free",
+      "danger": {
+        "title": "Danger zone",
+        "cancelHint": "Paid features switch off at the end of the paid period.",
+        "cancel": "Cancel"
       }
     },
     "forbidden": {
@@ -3407,9 +3817,9 @@
       }
     },
     "companies": {
-      "title": "Client companies",
+      "title": "Companies",
       "create": "New company",
-      "import": "Create from contacts",
+      "import": "From contacts",
       "importHint": "Turns the company names typed on contacts into companies and links the people to them",
       "imported": "Companies created: {created}, contacts linked: {linked}",
       "importedNothing": "No new companies to create",
@@ -3493,7 +3903,12 @@
         "paid": "Paid this month",
         "paidNote": "Money in this month",
         "spent": "Spent this month",
-        "spentNote": "Archived expenses left out"
+        "spentNote": "Archived expenses left out",
+        "paidMonth": "Paid · {month}",
+        "sent": "Sent, awaiting payment",
+        "drafts": "Drafts",
+        "draftsNote": "not sent to the client yet",
+        "invoices": "{count, plural, one {# invoice} other {# invoices}}"
       },
       "revenue": {
         "title": "Revenue by month",
@@ -3655,6 +4070,153 @@
         "ship": "Ship",
         "shipped": "Shipped"
       }
+    },
+    "calls": {
+      "title": "Calls",
+      "subtitle": "Calls between employees inside BusinessOS",
+      "total": "Total",
+      "missed": "Missed",
+      "missedShare": "{pct} % of all",
+      "avgDuration": "Average duration",
+      "filters": {
+        "all": "All",
+        "Incoming": "Incoming",
+        "Outgoing": "Outgoing",
+        "missed": "Missed"
+      },
+      "colUser": "Employee",
+      "colTime": "Time",
+      "colDuration": "Dur.",
+      "colOutcome": "Result",
+      "dir": {
+        "Incoming": "Incoming",
+        "Outgoing": "Outgoing"
+      },
+      "video": "Video",
+      "outcome": {
+        "Answered": "Answered",
+        "Missed": "Missed",
+        "NoAnswer": "No answer",
+        "Rejected": "Declined",
+        "Busy": "Busy"
+      },
+      "call": "Call",
+      "callBack": "Call back",
+      "emptyTitle": "No calls yet",
+      "emptyText": "Call a colleague from a chat or their profile — the history will appear here."
+    },
+    "journal": {
+      "title": "Communication log",
+      "subtitle": "Every channel in one timeline",
+      "tabs": {
+        "all": "All",
+        "moderation": "Moderation"
+      },
+      "addNote": "Add note",
+      "channel": "Channel",
+      "allChannels": "Channel: all",
+      "direction": "Direction",
+      "dir": {
+        "all": "Direction: all",
+        "INBOUND": "Incoming",
+        "OUTBOUND": "Outgoing"
+      },
+      "count": "{count} records",
+      "empty": "No records.",
+      "contact": "Contact",
+      "contactLink": "Contact",
+      "content": "Content",
+      "time": "Time",
+      "status": "Status",
+      "note": "Note",
+      "call": "Call",
+      "noReports": "No open reports.",
+      "reason": "reason",
+      "resolve": "Resolve",
+      "resolved": "Report closed",
+      "newNote": "New note",
+      "pickContact": "Pick a contact",
+      "text": "Text",
+      "cancel": "Cancel",
+      "save": "Save",
+      "noteSaved": "The note was added to the contact's timeline",
+      "channels": {
+        "Whatsapp": "WhatsApp",
+        "Telegram": "Telegram",
+        "Instagram": "Instagram",
+        "Email": "Email",
+        "PhoneCall": "Call",
+        "ManualNote": "Note"
+      },
+      "statuses": {
+        "failed": "Failed",
+        "received": "Received",
+        "sent": "Sent",
+        "delivered": "Delivered",
+        "read": "Read",
+        "pending": "Sending"
+      }
+    },
+    "activity": {
+      "title": "Logs",
+      "subtitle": "Who did what — by employee, contact, deal and task",
+      "tabs": {
+        "activity": "Activity",
+        "audit": "Security audit"
+      },
+      "scope": {
+        "all": "All",
+        "Contact": "Contacts",
+        "Deal": "Deals",
+        "Task": "Tasks",
+        "Invoice": "Invoices"
+      },
+      "col": {
+        "time": "Time",
+        "who": "Who",
+        "action": "Action",
+        "object": "Object",
+        "details": "Details"
+      },
+      "empty": "No records.",
+      "entity": {
+        "Contact": "Contact",
+        "Deal": "Deal",
+        "Task": "Task",
+        "Invoice": "Invoice",
+        "Contract": "Contract",
+        "File": "File"
+      },
+      "action": {
+        "created": "created",
+        "updated": "updated",
+        "deleted": "deleted",
+        "stage_changed": "changed the stage",
+        "status_changed": "changed the status",
+        "create": "created",
+        "update": "updated",
+        "delete": "deleted"
+      },
+      "auditLockedTitle": "The audit is for Owner and Admin",
+      "auditLockedText": "The security log holds IP addresses and permission history. Ask an administrator to export the period you need.",
+      "system": "System"
+    },
+    "templatesPage": {
+      "subtitle": "Contracts, emails and messages with variables"
+    },
+    "expensesPage": {
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "total": "Total for {month}",
+      "prev": "last month {value}",
+      "share": "Share of revenue",
+      "shareHint": "of what was paid this month",
+      "noReceipt": "No receipt",
+      "noReceiptHint": "needs a receipt",
+      "amount": "Amount, {currency}",
+      "byCategory": "By category",
+      "emptyTitle": "No expenses for {month} yet",
+      "emptyHint": "Add an expense by hand; categories add up on their own."
     }
   },
   "search": {
@@ -3727,7 +4289,8 @@
     "userStatus": {
       "Active": "Active",
       "Invited": "Invited",
-      "Suspended": "Suspended"
+      "Suspended": "Suspended",
+      "PendingVerification": "Pending verification"
     },
     "plan": {
       "Starter": "Starter",
@@ -3802,14 +4365,16 @@
     }
   },
   "attendance": {
-    "title": "Attendance and rating",
+    "title": "Attendance",
     "scheduleLine": "Schedule: {from}–{to}, {days}",
     "editSchedule": "Work schedule",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
     "tabs": {
-      "team": "Attendance",
-      "rating": "Sales leaderboard"
+      "team": "Team",
+      "rating": "Rating",
+      "my": "My day",
+      "schedule": "Schedule"
     },
     "widget": {
       "start": "Start day",
@@ -3905,12 +4470,43 @@
         "5": "Fri",
         "6": "Sat",
         "7": "Sun"
+      },
+      "dayOff": "day off",
+      "rules": "Rules",
+      "saveSchedule": "Save schedule",
+      "weekdaysLong": {
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday",
+        "7": "Sunday"
       }
     },
     "duration": {
       "m": "{m} min",
       "h": "{h} h",
       "hm": "{h} h {m} min"
+    },
+    "myDay": {
+      "notStarted": "Day not started",
+      "line": "Started {start} · schedule {from}–{to} · break {pause} min",
+      "schedule": "Schedule {from}–{to}",
+      "pause": "Pause",
+      "resume": "Resume",
+      "finish": "Finish the day",
+      "finished": "The day is finished. See you tomorrow!",
+      "paused": "Paused",
+      "resumed": "Back to work",
+      "today": "Today",
+      "noEvents": "Nothing recorded today yet.",
+      "late": "{minutes} min late",
+      "events": {
+        "start": "Day started",
+        "pause": "Break",
+        "end": "Day finished"
+      }
     }
   },
   "campaigns": {
@@ -4021,8 +4617,26 @@
       "back": "Back",
       "cancel": "Cancel",
       "started": "Campaign started: {count} recipients",
-      "presetAudience": "Only the selected clients: {count}"
-    }
+      "presetAudience": "Only the selected clients: {count}",
+      "steps": {
+        "channel": "Channel and name",
+        "audience": "Audience",
+        "message": "Message"
+      },
+      "previewTitle": "Preview",
+      "previewEmpty": "The text will appear here"
+    },
+    "kpiSent": "Sent",
+    "kpiOf": "of {total}",
+    "kpiDelivered": "Delivered",
+    "kpiFailed": "Errors",
+    "colName": "Campaign",
+    "colChannel": "Channel",
+    "colRecipients": "Recipients",
+    "colProgress": "Progress",
+    "colStatus": "Status",
+    "colStart": "Started",
+    "filterAll": "All"
   },
   "webForms": {
     "title": "Website forms",
@@ -4090,8 +4704,17 @@
         "title": "Leave a request",
         "button": "Send",
         "success": "Thank you! We will contact you soon."
-      }
-    }
+      },
+      "previewTitle": "What a site visitor sees",
+      "previewName": "Name",
+      "previewHint": "The colour is only on the button; the rest stays neutral so the form fits any site."
+    },
+    "colForm": "Form",
+    "colTitle": "Title",
+    "colSubmissions": "Submissions",
+    "colLast": "Last one",
+    "colActive": "Status",
+    "active": "Active"
   },
   "publicForm": {
     "notFound": "This form is no longer available.",
@@ -4110,7 +4733,8 @@
       "invalid": "Please check: the phone or email looks wrong",
       "tooMany": "Too many attempts. Please wait a minute.",
       "failed": "Could not send. Please try again."
-    }
+    },
+    "doneTitle": "Request sent"
   },
   "clientAnalytics": {
     "title": "Client analytics",
@@ -4272,7 +4896,25 @@
         "title": "Book a consultation",
         "service": "Consultation"
       }
-    }
+    },
+    "tabs": {
+      "pages": "Pages",
+      "bookings": "Bookings"
+    },
+    "col": {
+      "page": "Page",
+      "duration": "Duration",
+      "staff": "Who takes it",
+      "link": "Link",
+      "upcoming": "Upcoming",
+      "active": "Active",
+      "client": "Client",
+      "when": "When",
+      "status": "Status"
+    },
+    "minutes": "{count} min",
+    "cancelBooking": "Cancel",
+    "cancelled": "Booking cancelled"
   },
   "publicBooking": {
     "notFound": "This booking page is no longer available.",
@@ -4283,17 +4925,21 @@
     "time": "Time",
     "noSlots": "No free time on this day. Please pick another day.",
     "minutes": "{count} min",
-    "name": "Your name",
+    "name": "Full name",
     "phone": "Phone",
     "phonePlaceholder": "Phone, e.g. +992 90 000 00 00",
-    "email": "Email (optional)",
-    "comment": "Comment (optional)",
+    "email": "Email",
+    "comment": "Comment",
     "book": "Book",
     "privacy": "Your details go only to “{company}”.",
     "done": {
-      "title": "You are booked!",
+      "title": "You are booked",
       "with": "With {name}",
-      "hint": "If your plans change, please let “{company}” know."
+      "hint": "If your plans change, please let “{company}” know.",
+      "when": "When",
+      "what": "Service",
+      "withLabel": "With",
+      "where": "Where"
     },
     "errors": {
       "name": "Enter your name",
@@ -4301,8 +4947,16 @@
       "taken": "Someone just took this time. Please pick another one.",
       "invalid": "Please check: the phone or email looks wrong",
       "tooMany": "Too many attempts. Please wait a minute.",
-      "failed": "Could not book. Please try again."
-    }
+      "failed": "Could not book. Please try again.",
+      "phoneShort": "The number is incomplete: 9 digits after +992"
+    },
+    "back": "Back",
+    "next": "Next",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "noSlotsTitle": "No free time",
+    "goTo": "Go to {day}",
+    "poweredBy": "Powered by BusinessOS"
   },
   "insights": {
     "title": "Analytics",

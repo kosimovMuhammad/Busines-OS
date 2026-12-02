@@ -44,7 +44,7 @@ import type { Contact } from "@/types/api";
 const UNASSIGNED = "__unassigned__";
 
 const inputClass =
-  "w-full rounded-lg border border-border-subtle bg-background px-3 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-3 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 const labelClass = "text-xs font-medium text-text-secondary";
 
@@ -366,7 +366,7 @@ export function ContactFormSheet({
             <label htmlFor="contact-tags" className={labelClass}>
               {t("tags")}
             </label>
-            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border-subtle bg-background px-2.5 py-2 focus-within:ring-2 focus-within:ring-border-glow">
+            <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2 py-1 focus-within:border-accent-primary focus-within:ring-3 focus-within:ring-ring">
               {tags.map((tag) => (
                 <span
                   key={tag}

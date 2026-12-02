@@ -1,15 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Pagination } from "@/components/shared/pagination";
 import { usePaginatedQuery } from "@/lib/hooks/usePaginatedQuery";
 import { useGetContractsQuery } from "@/lib/api/contracts.api";
 import { ContractsFilters } from "./contracts-filters";
 import { ContractsTable } from "./contracts-table";
 import { ContractFormSheet } from "./contract-form-sheet";
-import { TemplatesTab } from "./templates-tab";
 import type { ContractStatus } from "@/types/enums";
 
 function ContractsListTab() {
@@ -38,22 +35,7 @@ function ContractsListTab() {
   );
 }
 
+/** Design G29a: just the contracts list; templates have their own page (/templates). */
 export function ContractsContent() {
-  const t = useTranslations("pages.contracts.tabs");
-
-  return (
-    <Tabs defaultValue="contracts">
-      <TabsList>
-        <TabsTrigger value="contracts">{t("contracts")}</TabsTrigger>
-        <TabsTrigger value="templates">{t("templates")}</TabsTrigger>
-      </TabsList>
-
-      <TabsContent value="contracts" className="mt-4">
-        <ContractsListTab />
-      </TabsContent>
-      <TabsContent value="templates" className="mt-4">
-        <TemplatesTab />
-      </TabsContent>
-    </Tabs>
-  );
+  return <ContractsListTab />;
 }

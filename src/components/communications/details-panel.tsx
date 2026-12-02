@@ -50,7 +50,7 @@ type ContactWithBranch = Contact & { branchId?: string | null };
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="mb-2 text-[10px] font-semibold tracking-wider text-text-tertiary uppercase">
+    <h3 className="mb-2 text-[12px] font-medium text-text-secondary">
       {children}
     </h3>
   );
@@ -58,7 +58,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 
 function InfoRow({ icon: Icon, children }: { icon: typeof Phone; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2.5 text-xs text-text-secondary">
+    <div className="flex items-center gap-2.5 text-[12px] text-text-primary">
       <Icon className="size-3.5 shrink-0 text-text-tertiary" />
       <span className="min-w-0 flex-1 truncate">{children}</span>
     </div>
@@ -66,7 +66,7 @@ function InfoRow({ icon: Icon, children }: { icon: typeof Phone; children: React
 }
 
 const inputClass =
-  "w-full rounded-lg border border-border-subtle bg-background px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 // ---------- Contact card (view + inline edit) ----------
 
@@ -154,7 +154,7 @@ function ContactCard({ conversation, contact }: { conversation: ConversationDto;
             type="button"
             onClick={save}
             disabled={saving || !form.firstName.trim()}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent-primary py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent-primary py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
           >
             <Check className="size-3.5" />
             {t("save")}
@@ -208,7 +208,7 @@ function ContactCard({ conversation, contact }: { conversation: ConversationDto;
           {contact.tags.map((tag: string) => (
             <span
               key={tag}
-              className="rounded-md bg-accent-primary/15 px-2 py-0.5 text-[11px] font-medium text-accent-primary"
+              className="rounded-full border border-acc-200 bg-selected px-2 py-0.5 text-[11px] font-medium text-selected-ink"
             >
               {tag}
             </span>
@@ -233,10 +233,10 @@ function AssigneeRow({ userId, name }: { userId: string; name: string | null }) 
         <span
           data-testid="assignee-presence"
           data-online={online}
-          className={cn("size-2 rounded-full", online ? "bg-emerald-500" : "bg-text-tertiary/50")}
+          className={cn("size-2 rounded-full", online ? "bg-success" : "bg-text-tertiary/50")}
         />
         <span className="min-w-0 flex-1 truncate text-text-primary">{name ?? "—"}</span>
-        {online && <span className="text-emerald-500">{t("agentPresenceOnline")}</span>}
+        {online && <span className="text-success">{t("agentPresenceOnline")}</span>}
       </div>
     </section>
   );
@@ -307,7 +307,7 @@ export function DetailsPanel({
 
   return (
     <aside className="flex h-full min-h-0 w-full flex-col bg-surface" data-testid="details-panel">
-      <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-border-subtle px-4">
         <h2 className="text-sm font-semibold text-text-primary">{t("title")}</h2>
         <span className="flex-1" />
         {(conversation.channel === "Instagram" || conversation.channel === "Telegram") && (
@@ -339,7 +339,7 @@ export function DetailsPanel({
         </button>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
+      <div className="min-h-0 flex-1 divide-y divide-border-subtle overflow-y-auto [&>*]:px-4 [&>*]:py-3.5">
         {/* Contact */}
         {contactId ? (
           contactLoading || !contact ? (
@@ -387,7 +387,7 @@ export function DetailsPanel({
               type="button"
               data-testid="link-contact-button"
               onClick={() => setLinkOpen(true)}
-              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent-primary/15 py-2 text-xs font-semibold text-accent-primary hover:bg-accent-primary/25"
+              className="flex h-8 w-full items-center justify-center gap-1.5 rounded-md bg-accent-primary text-[13px] font-medium text-primary-foreground hover:bg-accent-hover"
             >
               <Link2 className="size-3.5" />
               {t("linkToContact")}
@@ -419,7 +419,7 @@ export function DetailsPanel({
                 )}
               </div>
               {openDeals.length ? (
-                <ul className="space-y-2" data-testid="deal-list">
+                <ul className="-mx-2 space-y-0.5" data-testid="deal-list">
                   {openDeals.map((deal) => {
                     const color = deal.stageColor ?? STAGE_COLOR[deal.stage];
                     return (
@@ -427,21 +427,21 @@ export function DetailsPanel({
                         <button
                           type="button"
                           onClick={() => router.push(`/deals/${deal.id}`)}
-                          className="w-full rounded-xl border border-border-subtle bg-surface-elevated/60 p-3 text-left transition-colors hover:border-border-glow"
+                          className="w-full rounded-md px-2 py-1.5 text-left transition-colors hover:bg-fill"
                           data-testid="deal-card"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <span className="min-w-0 flex-1 truncate text-sm font-medium text-text-primary">
+                            <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-text-primary">
                               {deal.title}
                             </span>
                             <span
-                              className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
+                              className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium"
                               style={{ color, background: `color-mix(in srgb, ${color} 18%, transparent)` }}
                             >
                               {deal.stageName ?? t(`stage.${deal.stage}`)}
                             </span>
                           </div>
-                          <div className="mt-1 text-lg font-semibold text-text-primary">
+                          <div className="mt-0.5 text-[12px] text-text-secondary tabular-nums">
                             {formatCurrency(deal.value, deal.currency, loc)}
                           </div>
                         </button>
@@ -474,7 +474,7 @@ export function DetailsPanel({
                           className={
                             "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border transition-colors " +
                             (done
-                              ? "border-accent-primary bg-accent-primary text-white"
+                              ? "border-accent-primary bg-accent-primary text-primary-foreground"
                               : "border-text-tertiary hover:border-accent-primary")
                           }
                         >
@@ -502,10 +502,10 @@ export function DetailsPanel({
               <SectionTitle>{t("nextMeeting")}</SectionTitle>
               {nextMeeting ? (
                 <div
-                  className="flex items-start gap-3 rounded-xl border border-border-subtle bg-surface-elevated/60 p-3"
+                  className="flex items-start gap-3 rounded-md border border-border-subtle p-2.5"
                   data-testid="meeting-card"
                 >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-secondary/15 text-accent-secondary">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-selected text-selected-ink">
                     <CalendarClock className="size-4" />
                   </span>
                   <div className="min-w-0">
@@ -533,15 +533,15 @@ export function DetailsPanel({
             {quickActions.length > 0 && (
               <section>
                 <SectionTitle>{t("quick.title")}</SectionTitle>
-                <div className="grid grid-cols-2 gap-2" data-testid="quick-actions">
+                <div className="flex flex-wrap gap-1.5" data-testid="quick-actions">
                   {quickActions.map(({ key, label, Icon, onClick }) => (
                     <button
                       key={key}
                       type="button"
                       onClick={onClick}
-                      className="flex flex-col items-center gap-1.5 rounded-xl border border-border-subtle bg-surface-elevated/60 px-2 py-3 text-xs font-medium text-text-secondary transition-colors hover:border-border-glow hover:text-text-primary"
+                      className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2 text-[12px] font-medium text-text-primary transition-colors hover:bg-fill"
                     >
-                      <Icon className="size-[18px] text-accent-secondary" />
+                      <Icon className="size-3.5 text-text-secondary" />
                       {label}
                     </button>
                   ))}

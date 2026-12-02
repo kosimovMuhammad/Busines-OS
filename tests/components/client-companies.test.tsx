@@ -66,7 +66,7 @@ describe("client companies list", () => {
     const user = userEvent.setup();
     wrap(<CompaniesContent />);
     await screen.findByText(/No companies yet/);
-    await user.click(screen.getAllByRole("button", { name: /Create from contacts/ })[0]);
+    await user.click(screen.getAllByRole("button", { name: /From contacts/ })[0]);
     await waitFor(() => expect(calls.some((c) => c.method === "POST")).toBe(true));
     expect(toast.success).toHaveBeenCalledWith("Companies created: 3, contacts linked: 7");
   });

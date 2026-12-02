@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 export type PickedWhatsAppTemplate = { ref: WhatsAppTemplateRef; preview: string };
 
 const inputCls =
-  "mt-1 w-full rounded-md border border-border-subtle bg-background px-2 py-1.5 text-xs text-text-primary focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "mt-1 w-full rounded-md border border-border-strong bg-surface px-2 py-1.5 text-xs text-text-primary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 function WhatsAppTemplateForm({
   tpl,
@@ -146,7 +146,7 @@ function WhatsAppTemplates({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("searchTemplates")}
-            className="w-full rounded-md border border-border-subtle bg-background py-1.5 pr-2 pl-7 text-xs focus:ring-2 focus:ring-border-glow focus:outline-none"
+            className="w-full rounded-md border border-border-strong bg-surface py-1.5 pr-2 pl-7 text-xs focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none"
           />
         </div>
       )}

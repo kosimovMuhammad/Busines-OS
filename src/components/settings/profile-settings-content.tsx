@@ -9,20 +9,17 @@ import {
   Camera,
   Eye,
   EyeOff,
-  KeyRound,
   Loader2,
   Lock,
   Mail,
   Pencil,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link } from "@/i18n/navigation";
 import { useAppSelector } from "@/store/hooks";
 import {
   useChangePasswordMutation,
@@ -45,12 +42,13 @@ import {
 } from "@/lib/schemas/auth.schema";
 import { cn, initials } from "@/lib/utils";
 import type { ProfileMediaTarget, User } from "@/types/api";
+import { SettingsRow } from "./settings-row";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background py-2.5 pr-10 pl-10 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface py-1.5 pr-8 pl-8 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 const inputClassLeftIcon =
-  "w-full rounded-xl border border-border-subtle bg-background py-2.5 pr-4 pl-10 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface py-1.5 pr-4 pl-8 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function ProfileSettingsContent() {
   const t = useTranslations("pages.settingsProfile");
@@ -61,65 +59,29 @@ export function ProfileSettingsContent() {
   const current = me ?? user;
 
   return (
-    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-      <div className="max-w-2xl flex-1 space-y-6">
-        {current && <ProfilePhotoCard user={current} />}
-        {current && <AccountDetailsCard user={current} />}
-
-        <div className="rounded-2xl border border-border-subtle bg-surface p-5">
-          <div className="flex items-center gap-2">
-            <KeyRound className="size-4 text-text-tertiary" />
-            <h3 className="text-sm font-semibold text-text-primary">{t("passwordTitle")}</h3>
+    <div className="max-w-4xl">
+      {current && (
+        <SettingsRow title={t("photoRow")} hint={t("photoRowHint")}>
+          <ProfilePhotoCard user={current} />
+        </SettingsRow>
+      )}
+      {current && (
+        <SettingsRow title={t("accountTitle")}>
+          <div className="space-y-5">
+            <NameField user={current} />
+            <EmailChangeField user={current} />
           </div>
-
-          {isLoading ? (
-            <Skeleton className="mt-4 h-40 w-full" />
-          ) : hasPassword ? (
-            <ChangePasswordForm email={current?.email ?? ""} />
-          ) : (
-            <SetPasswordForm email={current?.email ?? ""} />
-          )}
-        </div>
-      </div>
-
-      <aside className="hidden w-full max-w-xs shrink-0 space-y-4 lg:sticky lg:top-6 lg:block">
-        <PlanPromoCard />
-        <SecurityTipCard />
-      </aside>
-    </div>
-  );
-}
-
-function PlanPromoCard() {
-  const t = useTranslations("pages.settingsProfile");
-
-  return (
-    <div className="overflow-hidden rounded-2xl border border-border-subtle bg-gradient-to-br from-accent-primary/15 via-surface to-accent-secondary/10 p-5">
-      <div className="flex size-9 items-center justify-center rounded-full bg-accent-primary/15 text-accent-primary">
-        <Sparkles className="size-[18px]" />
-      </div>
-      <h3 className="mt-3 text-sm font-semibold text-text-primary">{t("promoTitle")}</h3>
-      <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">{t("promoBody")}</p>
-      <Link
-        href="/settings/plan"
-        className={cn(buttonVariants({ size: "sm" }), "mt-4 w-full")}
-      >
-        {t("promoCta")}
-      </Link>
-    </div>
-  );
-}
-
-function SecurityTipCard() {
-  const t = useTranslations("pages.settingsProfile");
-
-  return (
-    <div className="rounded-2xl border border-border-subtle bg-surface p-5">
-      <div className="flex items-center gap-2">
-        <ShieldCheck className="size-4 text-accent-secondary" />
-        <h3 className="text-sm font-semibold text-text-primary">{t("tipsTitle")}</h3>
-      </div>
-      <p className="mt-2 text-xs leading-relaxed text-text-secondary">{t("tipsBody")}</p>
+        </SettingsRow>
+      )}
+      <SettingsRow title={t("passwordTitle")}>
+        {isLoading ? (
+          <Skeleton className="h-40 w-full" />
+        ) : hasPassword ? (
+          <ChangePasswordForm email={current?.email ?? ""} />
+        ) : (
+          <SetPasswordForm email={current?.email ?? ""} />
+        )}
+      </SettingsRow>
     </div>
   );
 }
@@ -129,13 +91,13 @@ function ProfilePhotoCard({ user }: { user: User }) {
   const [editingTarget, setEditingTarget] = useState<ProfileMediaTarget | null>(null);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+    <div className="overflow-hidden rounded-[10px] border border-border-subtle bg-surface">
       <div className="relative h-36 w-full bg-surface-elevated">
         {user.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={user.coverUrl} alt="" className="size-full object-cover" />
         ) : (
-          <div className="size-full bg-gradient-to-br from-accent-primary/20 via-surface-elevated to-accent-secondary/10" />
+          <div className="size-full bg-fill bg-[repeating-linear-gradient(135deg,transparent_0_10px,var(--border-subtle)_10px_11px)]" />
         )}
 
         <button
@@ -183,20 +145,6 @@ function ProfilePhotoCard({ user }: { user: User }) {
   );
 }
 
-function AccountDetailsCard({ user }: { user: User }) {
-  const t = useTranslations("pages.settingsProfile");
-
-  return (
-    <div className="rounded-2xl border border-border-subtle bg-surface p-5">
-      <h3 className="text-sm font-semibold text-text-primary">{t("accountTitle")}</h3>
-      <div className="mt-4 space-y-5">
-        <NameField user={user} />
-        <EmailChangeField user={user} />
-      </div>
-    </div>
-  );
-}
-
 function NameField({ user }: { user: User }) {
   const t = useTranslations("pages.settingsProfile");
   const tCommon = useTranslations("common");
@@ -226,7 +174,7 @@ function NameField({ user }: { user: User }) {
 
   return (
     <div className="space-y-1.5">
-      <label className="text-xs font-medium text-text-tertiary uppercase">{t("name")}</label>
+      <label className="text-[12px] font-medium text-text-secondary">{t("name")}</label>
       {isEditing ? (
         <div className="flex items-center gap-2">
           <Input
@@ -332,7 +280,7 @@ function EmailChangeField({ user }: { user: User }) {
   if (step === "idle") {
     return (
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-text-tertiary uppercase">{t("email")}</label>
+        <label className="text-[12px] font-medium text-text-secondary">{t("email")}</label>
         <button
           type="button"
           onClick={() => setStep("editing")}
@@ -348,7 +296,7 @@ function EmailChangeField({ user }: { user: User }) {
   if (step === "editing") {
     return (
       <form onSubmit={handleEmailSubmit(onRequestSubmit)} className="space-y-1.5" noValidate>
-        <label className="text-xs font-medium text-text-tertiary uppercase">
+        <label className="text-[12px] font-medium text-text-secondary">
           {t("newEmailLabel")}
         </label>
         <div className="flex items-center gap-2">
@@ -394,7 +342,7 @@ function EmailChangeField({ user }: { user: User }) {
           maxLength={6}
           placeholder={t("emailCodePlaceholder")}
           className={cn(
-            "w-32 rounded-xl border border-border-subtle bg-surface px-3 py-2 text-center text-base tracking-[0.4em] text-text-primary placeholder:tracking-normal placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none",
+            "w-32 rounded-md border border-border-strong bg-surface px-3 py-1.5 text-center text-[14px] tracking-[0.4em] text-text-primary placeholder:tracking-normal placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none",
             codeErrors.code && "border-danger/60"
           )}
           {...registerCode("code")}
@@ -458,7 +406,7 @@ function SetPasswordForm({ email }: { email: string }) {
       <p className="text-xs text-text-tertiary">{t("setHint")}</p>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-text-tertiary uppercase">
+        <label className="text-[12px] font-medium text-text-secondary">
           {t("newPasswordLabel")}
         </label>
         <div className="relative">
@@ -482,7 +430,7 @@ function SetPasswordForm({ email }: { email: string }) {
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-text-tertiary uppercase">
+        <label className="text-[12px] font-medium text-text-secondary">
           {t("confirmPasswordLabel")}
         </label>
         <div className="relative">
@@ -553,7 +501,7 @@ function ChangePasswordForm({ email }: { email: string }) {
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-text-tertiary uppercase">
+        <label className="text-[12px] font-medium text-text-secondary">
           {t("currentPasswordLabel")}
         </label>
         <div className="relative">
@@ -579,7 +527,7 @@ function ChangePasswordForm({ email }: { email: string }) {
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-text-tertiary uppercase">
+        <label className="text-[12px] font-medium text-text-secondary">
           {t("newPasswordLabel")}
         </label>
         <div className="relative">
@@ -596,7 +544,7 @@ function ChangePasswordForm({ email }: { email: string }) {
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-text-tertiary uppercase">
+        <label className="text-[12px] font-medium text-text-secondary">
           {t("confirmPasswordLabel")}
         </label>
         <div className="relative">

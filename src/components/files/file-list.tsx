@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { useRemoveFileMutation } from "@/lib/api/files.api";
 import { PermissionGuard } from "@/components/guards/permission-guard";
 import type { FileAsset } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 function formatSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -25,7 +26,7 @@ export function FileList({
   const locale = useLocale();
   const [removeFile] = useRemoveFileMutation();
 
-  const formatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const formatter = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });
 
   if (isLoading) {
     return (
@@ -68,7 +69,7 @@ export function FileList({
             <button
               type="button"
               onClick={() => removeFile(file.id)}
-              className="flex size-7 shrink-0 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger/10 hover:text-danger"
+              className="flex size-7 shrink-0 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger-bg hover:text-danger"
               aria-label={t("delete")}
             >
               <Trash2 className="size-3.5" />

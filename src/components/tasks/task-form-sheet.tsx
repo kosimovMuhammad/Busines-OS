@@ -21,6 +21,7 @@ import { DuePicker, OptionMenu, type MenuOption } from "./task-menus";
 import { PriorityLabel, StatusIcon } from "./task-ui";
 import type { Task } from "@/types/api";
 import type { TaskPriority, TaskStatus } from "@/types/enums";
+import { intlLocale } from "@/lib/chat/format";
 
 const NONE = "__none__";
 
@@ -113,7 +114,7 @@ export function TaskFormSheet({
     }
   };
 
-  const dueFmt = new Intl.DateTimeFormat(locale, {
+  const dueFmt = new Intl.DateTimeFormat(intlLocale(locale), {
     day: "numeric",
     month: "short",
     hour: "2-digit",

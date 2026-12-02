@@ -20,14 +20,14 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("page-header flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-[#c8a165]/40 pb-5", className)}>
-      <div className="min-w-0">
-        <h1 className="page-title flex items-center gap-3 font-display text-4xl leading-none font-semibold tracking-tight text-text-primary sm:text-5xl">
+    <header className={cn("page-header flex flex-wrap items-center gap-x-4 gap-y-3", className)}>
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <h1 className="page-title flex items-center gap-3 text-2xl leading-8 font-semibold tracking-[-0.02em] text-text-primary">
           {/* a torn carpet swatch in the Tajik design; hidden in the classic one */}
           <span aria-hidden className="page-title-mark hidden" />
           {title}
         </h1>
-        {subtitle && <p className="mt-2 text-sm text-text-secondary">{subtitle}</p>}
+        {subtitle && <p className="text-[13px] text-text-secondary">{subtitle}</p>}
       </div>
       {beside}
       {actions && <div className="page-actions ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
@@ -49,13 +49,13 @@ export function SearchInput({
 }) {
   return (
     <label className={cn("relative block w-full max-w-sm", className)}>
-      <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-text-tertiary" />
+      <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-text-faint" />
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-10 w-full rounded-full border border-border-subtle bg-surface pr-4 pl-11 text-sm text-text-primary shadow-[0_1px_2px_rgba(60,30,20,0.05)] placeholder:text-text-tertiary focus:ring-2 focus:ring-[#c8a165]/40 focus:outline-none"
+        className="h-8 w-full rounded-md border border-border-strong bg-surface pr-3 pl-8 text-[13px] text-text-primary placeholder:text-text-faint focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none"
       />
     </label>
   );

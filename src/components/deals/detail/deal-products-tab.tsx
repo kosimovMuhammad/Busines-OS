@@ -61,7 +61,7 @@ export function DealProductsTab({ deal, canMutate }: { deal: Deal; canMutate: bo
 
   if (isError && !data) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-2xl border border-border-subtle bg-surface p-8 text-center">
+      <div className="flex flex-col items-center gap-3 rounded-[10px] border border-border-subtle bg-surface p-8 text-center">
         <p className="text-sm text-text-secondary">{t("loadError")}</p>
         <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
           {t("retry")}
@@ -72,7 +72,7 @@ export function DealProductsTab({ deal, canMutate }: { deal: Deal; canMutate: bo
 
   if (isLoading || !data) {
     return (
-      <div className="space-y-2 rounded-2xl border border-border-subtle bg-surface p-5">
+      <div className="space-y-2 rounded-[10px] border border-border-subtle bg-surface p-5">
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-10 w-full" />
       </div>
@@ -183,7 +183,7 @@ function Editor({
   const canInvoice = !dirty && (hasSaved || deal.value > 0);
 
   return (
-    <div className="rounded-2xl border border-border-subtle bg-surface p-5">
+    <div className="rounded-[10px] border border-border-subtle bg-surface p-5">
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {canMutate && (
           <>
@@ -270,7 +270,7 @@ function Editor({
                     <td className="py-2 text-right font-medium text-text-primary tabular-nums">{money(row.total)}</td>
                     {canMutate && (
                       <td className="py-2 text-right">
-                        <button type="button" onClick={() => remove(d.key)} aria-label={t("remove")} className="rounded-md p-1.5 text-text-tertiary hover:bg-danger/10 hover:text-danger">
+                        <button type="button" onClick={() => remove(d.key)} aria-label={t("remove")} className="rounded-md p-1.5 text-text-tertiary hover:bg-danger-bg hover:text-danger">
                           <Trash2 className="size-4" />
                         </button>
                       </td>

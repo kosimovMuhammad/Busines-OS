@@ -115,7 +115,7 @@ export function TasksTable({
   const gridStyle = { "--cols": gridTemplate(columns) } as React.CSSProperties;
 
   return (
-    <div className="overflow-hidden border-y border-border-subtle" style={gridStyle}>
+    <div className="overflow-hidden rounded-[10px] border border-border-subtle bg-surface" style={gridStyle}>
       <div
         className={cn(
           ROW_GRID,
@@ -218,9 +218,9 @@ function TaskRow({
       }}
       className={cn(
         ROW_GRID,
-        "group cursor-pointer px-3 transition-colors hover:bg-surface-elevated/40",
+        "group cursor-pointer px-3 transition-colors hover:bg-surface-elevated",
         "h-9",
-        selected && "bg-accent-primary/15 hover:bg-accent-primary/20",
+        selected && "bg-selected hover:bg-selected",
         open && !selected && "bg-surface-elevated/60"
       )}
     >

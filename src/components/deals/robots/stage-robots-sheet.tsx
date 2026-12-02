@@ -15,6 +15,7 @@ import type { Pipeline, PipelineStage, StageRobot, User } from "@/types/api";
 import { kindOf, parseConfig, type RobotForm, type RobotKind } from "./robot-model";
 import { KIND_ICONS } from "./robot-visuals";
 import { RobotFormDialog } from "./robot-form-dialog";
+import { intlLocale } from "@/lib/chat/format";
 
 type T = ReturnType<typeof useTranslations>;
 
@@ -65,7 +66,7 @@ function RobotCard({
   const summary = kind ? robotSummary(kind, parseConfig(action?.configJson), users, t) : null;
   const failed = robot.lastRunStatus === "Failed" || robot.lastRunStatus === "PartialFailure";
   const lastRun = robot.lastRunAt
-    ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(robot.lastRunAt))
+    ? new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(robot.lastRunAt))
     : null;
 
   const onToggle = async () => {
@@ -149,7 +150,7 @@ export function StageRobotsSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex flex-col gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-6xl">
+      <SheetContent side="center" className="flex h-[calc(100dvh-4rem)] w-full flex-col gap-0 sm:max-w-6xl">
         <SheetHeader className="border-b border-border-subtle">
           <SheetTitle className="flex items-center gap-2">
             <Bot className="size-4 text-accent-text" />
@@ -170,7 +171,7 @@ export function StageRobotsSheet({
             {stages.map((stage) => {
               const own = robots?.filter((r) => r.stageId === stage.id) ?? [];
               return (
-                <section key={stage.id} aria-label={stage.name} className="flex w-64 shrink-0 flex-col gap-2 rounded-2xl bg-surface-elevated/40 p-2">
+                <section key={stage.id} aria-label={stage.name} className="flex w-64 shrink-0 flex-col gap-2 rounded-[10px] bg-surface-elevated/40 p-2">
                   <header className="flex items-center gap-2 px-1.5 pt-1">
                     <span className="size-2 rounded-full" style={{ backgroundColor: stage.color }} />
                     <span className="truncate text-sm font-medium text-text-primary">{stage.name}</span>

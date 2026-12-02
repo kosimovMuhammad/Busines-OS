@@ -8,7 +8,7 @@ export default async function ContractsPage() {
 
   return (
     <RouteGuard module="contracts">
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <PageHeader title={t("title")} />
       <ContractsContent />
     </RouteGuard>
   );

@@ -23,7 +23,7 @@ import { useSendEmailMutation } from "@/lib/api/email.api";
 
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function EmailComposeSheet({
   open,
@@ -74,21 +74,21 @@ export function EmailComposeSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="overflow-y-auto">
+      <SheetContent side="center" className="overflow-y-auto">
         <SheetHeader>
           <SheetTitle>{t("title")}</SheetTitle>
         </SheetHeader>
 
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
           {guidance && (
-            <div className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+            <div className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning-bg p-3 text-xs text-warning">
               <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
               <span>{t(guidance)}</span>
             </div>
           )}
 
           <div className="space-y-1.5">
-            <label htmlFor="email-contact" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="email-contact" className="text-[12px] font-medium text-text-secondary">
               {t("contact")}
             </label>
             <Select
@@ -118,7 +118,7 @@ export function EmailComposeSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="email-subject" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="email-subject" className="text-[12px] font-medium text-text-secondary">
               {t("subject")}
             </label>
             <input
@@ -130,7 +130,7 @@ export function EmailComposeSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="email-body" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="email-body" className="text-[12px] font-medium text-text-secondary">
               {t("body")}
             </label>
             <textarea

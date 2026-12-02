@@ -3,12 +3,12 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarDays } from "lucide-react";
 import { cn, formatCurrency } from "@/lib/utils";
 import { useCanMutate } from "@/lib/hooks/usePermissions";
 import { NextStepLine } from "./next-step";
-import { Initials, ProbabilityBar, isOverdue } from "./deal-visuals";
+import { Initials, isOverdue } from "./deal-visuals";
 import type { Deal } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 /** A deal on the board: title, buyer, amount, probability, close date, owner and the next step. */
 export function DealCard({
@@ -34,7 +34,7 @@ export function DealCard({
   const style = overlay ? undefined : { transform: CSS.Transform.toString(transform), transition };
   const late = isOverdue(deal);
   const date = deal.expectedCloseDate
-    ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(new Date(deal.expectedCloseDate))
+    ? new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short" }).format(new Date(deal.expectedCloseDate))
     : null;
 
   return (
@@ -45,43 +45,32 @@ export function DealCard({
       {...(overlay ? {} : attributes)}
       onClick={overlay ? undefined : onClick}
       className={cn(
-        "flex h-[var(--deal-card-h)] shrink-0 flex-col gap-3 rounded-2xl bg-surface p-4 shadow-[0_1px_2px_rgba(60,30,20,0.06),0_4px_14px_rgba(60,30,20,0.05)]",
+        "flex shrink-0 flex-col rounded-[10px] border border-border-subtle bg-surface px-3 pt-2.5 pb-2 transition-colors hover:border-border-strong",
         canMutate && !overlay ? "cursor-grab active:cursor-grabbing" : "cursor-pointer",
         isDragging && "opacity-0",
-        overlay && "rotate-1 scale-105 shadow-2xl"
+        overlay && "rotate-1 shadow-lg"
       )}
     >
-      {/* Every row always takes its place (title on two lines, client, next step) so all cards are the same height. */}
-      <p className="line-clamp-2 h-[2.6rem] text-[15px] leading-[1.3rem] font-medium text-text-primary" title={deal.title}>
-        {deal.title}
-      </p>
-
-      <p className="flex h-5 min-w-0 items-center gap-2 text-xs text-text-secondary">
-        {clientName ? (
-          <>
-            <Initials name={clientName} className="size-5 text-[8px]" />
-            <span className="truncate">{clientName}</span>
-          </>
-        ) : (
-          <span className="text-text-tertiary">—</span>
-        )}
-      </p>
-
-      <p className="text-lg font-semibold text-text-primary tabular-nums">{formatCurrency(deal.value, deal.currency, locale)}</p>
-
-      <ProbabilityBar value={deal.probability} />
-
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-border-subtle pt-3">
-        <span className={cn("inline-flex items-center gap-1.5 text-xs", late ? "text-danger" : "text-text-secondary")}>
-          <CalendarDays className="size-3.5" />
-          {date ?? t("noDate")}
-        </span>
-        <span title={ownerName ?? t("unassigned")}>
-          <Initials name={ownerName ?? "?"} className="size-6 text-[9px]" />
+      {/* Nexus OS deal card: title + owner, client, amount with probability and close date, next step. */}
+      <div className="flex items-start justify-between gap-2">
+        <p className="line-clamp-2 text-[13px] leading-[18px] font-medium text-text-primary" title={deal.title}>
+          {deal.title}
+        </p>
+        <span title={ownerName ?? t("unassigned")} className="shrink-0">
+          <Initials name={ownerName ?? "?"} className="size-5 text-[8px]" />
         </span>
       </div>
 
-      <div className="h-4">
+      <p className="mt-1 truncate text-[12px] text-text-secondary">{clientName ?? "—"}</p>
+
+      <div className="mt-1.5 flex items-baseline justify-between gap-2 border-b border-border-soft pb-2">
+        <span className="text-[13px] font-semibold text-text-primary tabular-nums">{formatCurrency(deal.value, deal.currency, locale)}</span>
+        <span className={cn("text-[12px] tabular-nums", late ? "text-danger" : "text-text-secondary")}>
+          {deal.probability} %{date ? ` · ${date}` : ""}
+        </span>
+      </div>
+
+      <div className="mt-1.5 min-h-4 text-[12px]">
         <NextStepLine deal={deal} />
       </div>
     </div>

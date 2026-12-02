@@ -19,7 +19,7 @@ export function UsageBars({ className }: { className?: string }) {
   if (isLoading || !usage) return <Skeleton className="h-48 w-full" />;
 
   return (
-    <div className={cn("overflow-hidden rounded-2xl border border-border-subtle bg-surface", className)}>
+    <div className={cn("overflow-hidden rounded-[10px] border border-border-subtle bg-surface", className)}>
       {usage.map((m) => {
         const pct = m.isUnlimited || !m.limit ? 0 : Math.min(100, (m.currentValue / m.limit) * 100);
         const reached = !m.isUnlimited && !!m.limit && m.currentValue >= m.limit;

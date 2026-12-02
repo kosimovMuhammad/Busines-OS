@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { groupNumber } from "@/components/ai/ai-ui";
+import { intlLocale } from "@/lib/chat/format";
 
 // Building blocks of the home dashboard: cards, money in the ledger font, change chips, sparklines, CSV export.
 
@@ -33,11 +34,11 @@ export function Money({
   locale: string;
   className?: string;
 }) {
-  return <span className={cn("font-mono tabular-nums", className)}>{formatMoney(value, currency, locale)}</span>;
+  return <span className={cn("tabular-nums", className)}>{formatMoney(value, currency, locale)}</span>;
 }
 
 export function percentText(value: number, locale: string) {
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(Math.abs(value))}%`;
+  return `${new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 1 }).format(Math.abs(value))}%`;
 }
 
 /** ▲ 12,4% (green) / ▼ 3,1% (red). `goodWhenDown` flips the colours for "overdue"-like numbers. */
@@ -48,8 +49,8 @@ export function DeltaChip({ value, locale, goodWhenDown }: { value: number | nul
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs",
-        good ? "bg-[var(--dash-money-soft)] text-dash-money" : "bg-[var(--dash-red-soft)] text-dash-red"
+        "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs",
+        good ? "bg-[var(--dash-money-soft)] text-text-primary" : "bg-[var(--dash-red-soft)] text-dash-red"
       )}
     >
       {up ? "▲" : "▼"} {percentText(value, locale)}
@@ -61,7 +62,7 @@ export function DeltaChip({ value, locale, goodWhenDown }: { value: number | nul
 export function DeltaInline({ value, locale }: { value: number | null; locale: string }) {
   if (value === null) return null;
   return (
-    <span className={cn("font-mono text-sm", value >= 0 ? "text-dash-money" : "text-dash-red")}>
+    <span className={cn("text-sm", value >= 0 ? "text-text-primary" : "text-dash-red")}>
       {value >= 0 ? "↗" : "↘"} {percentText(value, locale)}
     </span>
   );
@@ -100,14 +101,14 @@ export function WidgetCard({
   children: ReactNode;
 }) {
   return (
-    <section className={cn("flex flex-col rounded-[28px] border border-border-subtle bg-surface p-7", className)}>
+    <section className={cn("flex flex-col rounded-[10px] border border-border-subtle bg-surface p-4", className)}>
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-[17px] font-medium text-text-primary">
+          <h2 className="flex items-center gap-2 text-[14px] font-semibold text-text-primary">
             {title}
             {badge}
           </h2>
-          {subtitle && <p className="mt-1 text-[15px] text-text-secondary">{subtitle}</p>}
+          {subtitle && <p className="mt-1 text-[13px] text-text-secondary">{subtitle}</p>}
         </div>
         {menu}
       </header>
@@ -119,7 +120,7 @@ export function WidgetCard({
 export function CountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="inline-flex size-6 items-center justify-center rounded-full bg-[var(--dash-red-soft)] font-mono text-xs text-dash-red">
+    <span className="inline-flex size-6 items-center justify-center rounded-full bg-[var(--dash-red-soft)] text-xs text-dash-red">
       {count}
     </span>
   );
@@ -187,7 +188,7 @@ export function Initials({ name }: { name: string }) {
 
 export function relativeTime(iso: string, now: number, locale: string) {
   const diff = (new Date(iso).getTime() - now) / 1000;
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
+  const rtf = new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: "auto", style: "short" });
   const abs = Math.abs(diff);
   if (abs < 60) return rtf.format(Math.round(diff), "second");
   if (abs < 3600) return rtf.format(Math.round(diff / 60), "minute");

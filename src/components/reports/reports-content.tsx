@@ -20,7 +20,7 @@ function ReportsInner() {
 
   return (
     <Tabs defaultValue={tab && TABS.includes(tab) ? tab : "sales"}>
-      <TabsList>
+      <TabsList variant="line" className="w-full justify-start gap-4 border-b border-border-subtle">
         <TabsTrigger value="sales">{t("sales")}</TabsTrigger>
         <TabsTrigger value="revenue">{t("revenue")}</TabsTrigger>
         <TabsTrigger value="tasks">{t("tasks")}</TabsTrigger>

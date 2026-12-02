@@ -25,14 +25,14 @@ function ProviderCard({
   const reconnect = connected && (status?.needsReconnect ?? false);
 
   return (
-    <div className="flex items-center justify-between rounded-2xl border border-border-subtle bg-surface p-4">
+    <div className="flex items-center justify-between rounded-[10px] border border-border-subtle bg-surface p-4">
       <div className="flex items-center gap-3">
         <div
           className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
             reconnect
-              ? "bg-warning/10 text-warning"
+              ? "bg-warning-bg text-warning"
               : connected
-                ? "bg-success/10 text-success"
+                ? "bg-success-bg text-success"
                 : "bg-surface-elevated text-text-tertiary"
           }`}
         >

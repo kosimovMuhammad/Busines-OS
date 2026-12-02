@@ -1,14 +1,11 @@
-import { getTranslations } from "next-intl/server";
-import { PageHeader } from "@/components/layout/page-header";
+import { SettingsPageShell } from "@/components/settings/settings-page-shell";
 import { CompanySettingsContent } from "@/components/settings/company-settings-content";
 
-export default async function SettingsPage() {
-  const t = await getTranslations("pages.settings");
-
+// Design I44: the company page (title from the settings menu, "Компания").
+export default function SettingsPage() {
   return (
-    <>
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+    <SettingsPageShell itemKey="general">
       <CompanySettingsContent />
-    </>
+    </SettingsPageShell>
   );
 }

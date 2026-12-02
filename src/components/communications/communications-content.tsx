@@ -10,7 +10,6 @@ import { TAB_CHANNELS } from "@/lib/chat/channels";
 import type { ChatChannel } from "@/lib/chat/types";
 import { EmailComposeSheet } from "@/components/email/email-compose-sheet";
 import { cn } from "@/lib/utils";
-import { ChannelTabs } from "./channel-tabs";
 import { ChatPanel } from "./chat-panel";
 import { DetailsPanel } from "./details-panel";
 import { useGetConversationQuery } from "@/lib/api/conversations.api";
@@ -108,20 +107,14 @@ export function CommunicationsContent() {
 
   return (
     <div
-      className="-m-4 flex h-[calc(100vh-4.5rem)] min-h-[560px] flex-col overflow-hidden bg-surface md:-m-8"
+      className="-mx-4 -my-5 flex h-[calc(100vh-52px)] min-h-[560px] flex-col overflow-hidden bg-surface md:-mx-6"
       data-channel={themeKey}
     >
-      {channel ? (
-        <ChannelTabs active={channel} onChange={handleChannelChange} />
-      ) : (
-        <div className="h-[49px] border-b border-border-subtle" />
-      )}
-
       <div className="relative flex min-h-0 flex-1 divide-x divide-border-subtle">
         {channel && (
           <div
             className={cn(
-              "min-h-0 w-full shrink-0 md:w-[300px] xl:w-[320px]",
+              "min-h-0 w-full shrink-0 md:w-[300px]",
               activeId ? "hidden md:block" : "block"
             )}
           >
@@ -130,6 +123,7 @@ export function CommunicationsContent() {
               activeId={activeId}
               onSelect={handleSelect}
               onActiveDeleted={() => setParams({ channel: channel ?? undefined, c: null })}
+              onChannelChange={handleChannelChange}
             />
           </div>
         )}

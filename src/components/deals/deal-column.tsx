@@ -36,13 +36,13 @@ export function DealColumn({
   return (
     <section
       aria-label={stage.name}
-      className="flex w-[340px] shrink-0 flex-col self-stretch overflow-hidden rounded-2xl bg-surface-elevated/60"
+      className="flex w-[264px] shrink-0 flex-col self-stretch"
     >
-      <header className="flex items-center gap-2 px-4 pt-3.5 pb-3">
-        <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: stage.color }} />
-        <span className="truncate text-sm font-semibold text-text-primary">{stage.name}</span>
-        <span className="rounded-full bg-surface px-2 py-0.5 text-xs text-text-secondary tabular-nums">{deals.length}</span>
-        <span className="ml-auto text-xs text-text-secondary tabular-nums">{formatCurrency(total, currency, locale)}</span>
+      <header className="mb-2 flex items-center gap-2 border-b-2 border-border-subtle px-0.5 pb-2" style={{ borderBottomColor: "var(--border-strong)" }}>
+        <span aria-hidden className="size-2 shrink-0 rounded-[2px]" style={{ backgroundColor: stage.color }} />
+        <span className="truncate text-[13px] font-semibold text-text-primary">{stage.name}</span>
+        <span className="text-[12px] text-text-secondary tabular-nums">{deals.length}</span>
+        <span className="ml-auto text-[12px] text-text-secondary tabular-nums">{formatCurrency(total, currency, locale)}</span>
         {canCreate && (
           <button
             type="button"
@@ -60,8 +60,8 @@ export function DealColumn({
           ref={setNodeRef}
           className={cn(
             // At most five cards tall; the rest scrolls inside the column.
-            "deal-column-list flex min-h-16 flex-1 flex-col gap-3 overflow-y-auto rounded-2xl px-3 pb-3 transition-colors",
-            isOver && "bg-accent-primary/5"
+            "deal-column-list flex min-h-16 flex-1 flex-col gap-2 overflow-y-auto rounded-[10px] pb-2 transition-colors",
+            isOver && "bg-selected/60"
           )}
         >
           {deals.map((deal) => (
@@ -77,7 +77,7 @@ export function DealColumn({
             <button
               type="button"
               onClick={() => onQuickAdd(stage.id)}
-              className="flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-2 text-left text-xs text-text-tertiary"
+              className="flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[13px] text-text-secondary hover:bg-fill hover:text-text-primary"
             >
               <Plus className="size-3.5" />
               {t("newItem")}

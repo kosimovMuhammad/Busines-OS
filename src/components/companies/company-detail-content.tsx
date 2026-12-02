@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ArrowLeft, Mail, MapPin, Pencil, Phone, Plus, Search, Trash2, UserMinus } from "lucide-react";
+import { Mail, MapPin, Pencil, Phone, Plus, Search, Trash2, UserMinus } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,9 +20,11 @@ import {
 import { useGetContactsQuery } from "@/lib/api/contacts.api";
 import { useGetCompanySettingsQuery } from "@/lib/api/company.api";
 import { cn, formatCurrency } from "@/lib/utils";
+import { companyInitials } from "./companies-content";
 import { CompanyFormSheet } from "./company-form-sheet";
+import { intlLocale } from "@/lib/chat/format";
 
-const card = "rounded-2xl border border-border-subtle bg-surface p-5";
+const card = "rounded-[10px] border border-border-subtle bg-surface p-4";
 
 /** One client company: who works there, what is being sold to it and what it owes. */
 export function CompanyDetailContent({ id }: { id: string }) {
@@ -39,7 +41,7 @@ export function CompanyDetailContent({ id }: { id: string }) {
   const [remove, { isLoading: removing }] = useRemoveClientCompanyMutation();
   const currency = settings?.currency || "TJS";
   const money = (v: number, cur = currency) => formatCurrency(v, cur, locale);
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const date = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });
 
   const personName = useMemo(() => {
     const m = new Map<string, string>();
@@ -73,21 +75,20 @@ export function CompanyDetailContent({ id }: { id: string }) {
 
   return (
     <div className="space-y-4">
-      <Link href="/companies" className="inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-text-primary">
-        <ArrowLeft className="size-4" />
-        {t("detail.back")}
-      </Link>
-
-      <header className={card}>
+      <header className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 items-start gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-[8px] bg-text-primary text-[13px] font-semibold text-background">
+            {companyInitials(c.name)}
+          </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold text-text-primary">{c.name}</h1>
-            <p className="mt-1 text-sm text-text-tertiary">
+            <h1 className="truncate text-[22px] leading-7 font-semibold text-text-primary">{c.name}</h1>
+            <p className="mt-0.5 text-[13px] text-text-secondary">
               {[c.taxId && t("taxIdShort", { value: c.taxId }), c.industry, c.ownerName && t("detail.owner", { name: c.ownerName })]
                 .filter(Boolean)
                 .join(" · ") || t("detail.noDetails")}
             </p>
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-text-secondary">
+            <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-text-secondary">
               {c.phone && (
                 <a href={`tel:${c.phone}`} className="inline-flex items-center gap-1.5 hover:text-text-primary">
                   <Phone className="size-3.5" />
@@ -108,9 +109,10 @@ export function CompanyDetailContent({ id }: { id: string }) {
               )}
             </div>
           </div>
+          </div>
           {canEdit && (
             <div className="flex gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+              <Button type="button" variant="outline" onClick={() => setEditOpen(true)}>
                 <Pencil className="size-3.5" />
                 {t("detail.edit")}
               </Button>
@@ -123,13 +125,13 @@ export function CompanyDetailContent({ id }: { id: string }) {
           )}
         </div>
 
-        <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-border-subtle pt-4 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 rounded-[10px] border border-border-subtle bg-surface sm:grid-cols-4 sm:divide-x sm:divide-border-subtle">
           <Stat label={t("detail.debt")} value={money(c.debt)} sub={c.overdue > 0 ? t("overdueShort", { value: money(c.overdue) }) : undefined} danger={c.overdue > 0} />
           <Stat label={t("detail.openDeals")} value={money(c.openDealsValue)} sub={t("detail.dealsCount", { count: c.openDeals })} />
           <Stat label={t("detail.won")} value={money(c.wonValue)} />
           <Stat label={t("detail.people")} value={String(c.contactCount)} />
         </dl>
-        {c.notes && <p className="mt-4 text-sm whitespace-pre-wrap text-text-secondary">{c.notes}</p>}
+        {c.notes && <p className="text-[13px] whitespace-pre-wrap text-text-secondary">{c.notes}</p>}
       </header>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -260,10 +262,10 @@ export function CompanyDetailContent({ id }: { id: string }) {
 
 function Stat({ label, value, sub, danger }: { label: string; value: string; sub?: string; danger?: boolean }) {
   return (
-    <div className="min-w-0">
-      <dt className="text-xs text-text-tertiary">{label}</dt>
-      <dd className="mt-0.5 truncate text-lg font-semibold tabular-nums text-text-primary">{value}</dd>
-      {sub && <dd className={cn("text-xs", danger ? "text-danger" : "text-text-tertiary")}>{sub}</dd>}
+    <div className="min-w-0 px-4 py-3">
+      <dt className="text-[11px] text-text-tertiary">{label}</dt>
+      <dd className="mt-0.5 truncate text-[15px] font-semibold tabular-nums text-text-primary">{value}</dd>
+      {sub && <dd className={cn("text-[11px]", danger ? "text-danger" : "text-text-tertiary")}>{sub}</dd>}
     </div>
   );
 }

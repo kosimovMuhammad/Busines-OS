@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Task } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 const MAX_PER_DAY = 3;
 const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -37,8 +38,8 @@ export function TasksCalendar({
     return map;
   }, [tasks]);
 
-  const monthFmt = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
-  const weekdayFmt = new Intl.DateTimeFormat(locale, { weekday: "short" });
+  const monthFmt = new Intl.DateTimeFormat(intlLocale(locale), { month: "long", year: "numeric" });
+  const weekdayFmt = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "short" });
   const offset = (cursor.getDay() + 6) % 7;
   const gridStart = new Date(cursor.getFullYear(), cursor.getMonth(), 1 - offset);
   const days = Array.from({ length: 42 }, (_, i) => new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i));
@@ -80,7 +81,7 @@ export function TasksCalendar({
               <span
                 className={cn(
                   "mb-1 inline-flex size-5 items-center justify-center rounded-full text-[11px] text-text-secondary",
-                  key(day) === today && "bg-accent-primary font-semibold text-white"
+                  key(day) === today && "bg-accent-primary font-semibold text-primary-foreground"
                 )}
               >
                 {day.getDate()}
@@ -96,7 +97,7 @@ export function TasksCalendar({
                     }}
                     className={cn(
                       "block w-full truncate rounded px-1.5 py-0.5 text-left text-[11px] text-text-primary hover:bg-surface-elevated",
-                      task.status === "Completed" ? "bg-success/10 line-through" : "bg-accent-primary/10"
+                      task.status === "Completed" ? "bg-success-bg line-through" : "bg-accent-primary/10"
                     )}
                   >
                     {task.title}

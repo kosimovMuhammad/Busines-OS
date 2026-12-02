@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDown, Inbox, ListChecks, Loader2, Search, SquarePen, Trash2, X } from "lucide-react";
+import { Inbox, ListChecks, Loader2, Search, SquarePen, Trash2, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useCan } from "@/lib/hooks/usePermissions";
 import { DeleteChatsDialog } from "./delete-chats-dialog";
@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { ConversationRow } from "./conversation-row";
 import { NewConversationDialog } from "./new-conversation-dialog";
+import { ChannelTabs } from "./channel-tabs";
 
 type FilterKey = "all" | "unread" | "notLinked" | "mine" | "archived";
 
@@ -55,8 +56,11 @@ export function ConversationList({
   activeId,
   onSelect,
   onActiveDeleted,
+  onChannelChange,
 }: {
   channel: ChatChannel;
+  /** Channel chips under the search (Nexus OS inbox). */
+  onChannelChange: (channel: ChatChannel) => void;
   activeId: string | null;
   onSelect: (id: string) => void;
   /** The open chat was just deleted: close it. */
@@ -186,16 +190,12 @@ export function ConversationList({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
-      {/* Instagram Direct header: account name + chevron, compose icon */}
-      <div className="flex items-center justify-between px-4 pt-4 pb-2">
-        <h2
-          className="flex min-w-0 items-center gap-1.5 text-xl font-bold tracking-tight text-text-primary"
-          data-testid="list-title"
-        >
-          <span className="truncate">{title}</span>
-          <ChevronDown className="size-4 shrink-0 text-text-secondary" aria-hidden />
+      {/* Nexus OS inbox header: title, select + compose icons */}
+      <div className="flex h-12 shrink-0 items-center justify-between px-3">
+        <h2 className="truncate text-[15px] font-semibold text-text-primary" data-testid="list-title" title={title}>
+          {t("list.title")}
         </h2>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-0.5">
           {canDelete && !selecting && items.length > 0 && (
             <button
               type="button"
@@ -203,9 +203,9 @@ export function ConversationList({
               title={t("list.select")}
               data-testid="select-chats-button"
               onClick={() => startSelect()}
-              className="flex size-9 items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface-elevated"
+              className="flex size-7 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-fill hover:text-text-primary"
             >
-              <ListChecks className="size-[22px]" />
+              <ListChecks className="size-4" />
             </button>
           )}
           <button
@@ -214,17 +214,56 @@ export function ConversationList({
             title={t("list.compose")}
             data-testid="compose-button"
             onClick={() => setComposeOpen(true)}
-            className="flex size-9 items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface-elevated"
+            className="flex size-7 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-fill hover:text-text-primary"
           >
-            <SquarePen className="size-[22px]" />
+            <SquarePen className="size-4" />
           </button>
         </div>
+      </div>
+
+      <div className="px-3 pb-2">
+        <div className="relative">
+          <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-text-tertiary" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t(channel === "Whatsapp" ? "list.searchWhatsapp" : "list.search")}
+            aria-label={t("list.search")}
+            className="h-8 w-full rounded-md border border-border-strong bg-surface pr-3 pl-8 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-2 focus:ring-ring focus:outline-none"
+          />
+        </div>
+      </div>
+
+      {/* Folder pills with the real filters */}
+      <div className="flex items-center gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none]" role="tablist">
+        {filterKeys.map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={effectiveFilter === k}
+            onClick={() => setFilterKey(k)}
+            className={cn(
+              "h-6 shrink-0 rounded-[5px] px-2 text-[12px] transition-colors",
+              effectiveFilter === k
+                ? "bg-text-primary font-medium text-background"
+                : "text-text-secondary hover:bg-fill hover:text-text-primary"
+            )}
+          >
+            {t(`list.filters.${k}`)}
+          </button>
+        ))}
+      </div>
+
+      <div className="border-b border-border-subtle">
+        <ChannelTabs active={channel} onChange={onChannelChange} />
       </div>
 
       {selecting && (
         <div
           data-testid="selection-bar"
-          className="mx-3 mb-2 flex items-center gap-2 rounded-xl border border-border-subtle bg-surface-elevated px-3 py-2"
+          className="mx-3 mb-2 flex items-center gap-2 rounded-md border border-border-subtle bg-fill px-2.5 py-1.5"
         >
           <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-sm text-text-primary">
             <Checkbox
@@ -243,7 +282,7 @@ export function ConversationList({
             data-testid="delete-selected"
             disabled={visibleSelected.length === 0}
             onClick={() => setPendingDelete(visibleSelected)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-danger/10 px-2.5 text-[13px] font-medium text-danger transition-colors hover:bg-danger/20 disabled:opacity-40"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-danger-bg px-2.5 text-[13px] font-medium text-danger transition-colors hover:bg-danger/20 disabled:opacity-40"
           >
             <Trash2 className="size-3.5" />
             {t("list.deleteSelected")}
@@ -260,46 +299,12 @@ export function ConversationList({
         </div>
       )}
 
-      {/* Tab row in the style of Primary / General / Requests, with real filters */}
-      <div className="flex border-b border-border-subtle" role="tablist">
-        {filterKeys.map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            aria-selected={effectiveFilter === k}
-            onClick={() => setFilterKey(k)}
-            className={cn(
-              "relative flex-1 truncate px-1 py-3 text-sm font-bold transition-colors",
-              effectiveFilter === k ? "text-text-primary" : "text-text-tertiary hover:text-text-secondary"
-            )}
-          >
-            {t(`list.filters.${k}`)}
-            {effectiveFilter === k && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-text-primary" />}
-          </button>
-        ))}
-      </div>
-
-      <div className="px-4 py-3">
-        <div className="relative">
-          <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-text-tertiary" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t(channel === "Whatsapp" ? "list.searchWhatsapp" : "list.search")}
-            aria-label={t("list.search")}
-            className="w-full rounded-full bg-surface-elevated py-2.5 pr-4 pl-10 text-sm text-text-primary placeholder:text-text-tertiary focus:ring-2 focus:ring-border-glow focus:outline-none"
-          />
-        </div>
-      </div>
-
       <div className="min-h-0 flex-1 overflow-y-auto" data-testid="conversation-list">
         {isLoading ? (
           <div className="space-y-1 p-3">
             {Array.from({ length: 7 }).map((_, i) => (
               <div key={i} className="flex items-center gap-3 py-2">
-                <Skeleton className="size-[42px] rounded-full" />
+                <Skeleton className="size-8 rounded-full" />
                 <div className="flex-1 space-y-2">
                   <Skeleton className="h-3 w-2/5" />
                   <Skeleton className="h-3 w-4/5" />
@@ -335,7 +340,7 @@ export function ConversationList({
                 conversation={c}
                 active={c.id === activeId}
                 onSelect={onSelect}
-                showChannelBadge={false}
+                showChannelBadge
                 selecting={selecting}
                 selected={selected.has(c.id)}
                 onToggle={toggle}

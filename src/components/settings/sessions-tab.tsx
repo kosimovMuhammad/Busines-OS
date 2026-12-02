@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Laptop, Loader2, LogOut } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -21,11 +20,12 @@ import {
   useLogoutAllSessionsMutation,
   useRevokeSessionMutation,
 } from "@/lib/api/sessions.api";
+import { intlLocale } from "@/lib/chat/format";
 
 export function SessionsTab() {
   const t = useTranslations("pages.settingsSecurity.sessions");
   const locale = useLocale();
-  const formatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const formatter = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" });
 
   const { data: sessions, isLoading } = useGetSessionsQuery();
   const [revokeSession, { isLoading: isRevoking }] = useRevokeSessionMutation();
@@ -45,15 +45,6 @@ export function SessionsTab() {
 
   return (
     <div className="space-y-4">
-      {otherSessionsCount > 0 && (
-        <div className="flex justify-end">
-          <Button type="button" variant="outline" onClick={() => setConfirmLogoutAll(true)}>
-            <LogOut className="size-3.5" />
-            {t("logoutAll")}
-          </Button>
-        </div>
-      )}
-
       {isLoading ? (
         <div className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -67,20 +58,20 @@ export function SessionsTab() {
           {sessions.map((session) => (
             <div
               key={session.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface p-4"
+              className="flex items-center justify-between gap-3 rounded-[10px] border border-border-subtle bg-surface px-4 py-3"
             >
               <div className="flex items-center gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-text-tertiary">
+                <div className="flex size-7 shrink-0 items-center justify-center text-text-tertiary">
                   <Laptop className="size-4" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium text-text-primary">
+                    <p className="text-[13px] font-medium text-text-primary">
                       {session.deviceInfo ?? t("unknownDevice")}
                     </p>
-                    {session.isCurrent && <Badge>{t("thisDevice")}</Badge>}
+                    {session.isCurrent && <span className="rounded-full bg-success-bg px-2 py-0.5 text-[11px] font-medium text-success">{t("thisDevice")}</span>}
                   </div>
-                  <p className="text-xs text-text-tertiary">
+                  <p className="text-[12px] text-text-tertiary">
                     {session.ipAddress ?? "—"} · {t("createdAt", { date: formatter.format(new Date(session.createdAt)) })}
                   </p>
                 </div>
@@ -89,7 +80,7 @@ export function SessionsTab() {
                 <Button
                   type="button"
                   size="sm"
-                  variant="outline"
+                  variant="ghost"
                   onClick={() => revokeSession(session.id)}
                   disabled={isRevoking}
                 >
@@ -98,6 +89,15 @@ export function SessionsTab() {
               )}
             </div>
           ))}
+        </div>
+      )}
+
+      {otherSessionsCount > 0 && (
+        <div className="flex">
+          <Button type="button" variant="outline" className="border-danger/30 text-danger hover:bg-danger-bg" onClick={() => setConfirmLogoutAll(true)}>
+            <LogOut className="size-3.5" />
+            {t("logoutAll")}
+          </Button>
         </div>
       )}
 

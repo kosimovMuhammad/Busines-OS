@@ -73,7 +73,7 @@ export function ForwardDialog({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("list.search")}
-            className="w-full rounded-lg border border-border-subtle bg-background py-2 pr-3 pl-9 text-sm focus:ring-2 focus:ring-border-glow focus:outline-none"
+            className="w-full rounded-md border border-border-strong bg-surface py-1.5 pr-3 pl-9 text-[13px] focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none"
           />
         </div>
         <div className="max-h-[300px] min-h-[120px] overflow-y-auto rounded-lg border border-border-subtle">
@@ -104,7 +104,7 @@ export function ForwardDialog({
                   <span
                     className={cn(
                       "flex size-5 items-center justify-center rounded-full border-2",
-                      on ? "border-accent-primary bg-accent-primary text-white" : "border-text-tertiary"
+                      on ? "border-accent-primary bg-accent-primary text-primary-foreground" : "border-text-tertiary"
                     )}
                   >
                     {on && <Check className="size-3" />}
@@ -167,7 +167,7 @@ export function DeleteDialog({
           <DialogDescription>{t("delete.description")}</DialogDescription>
         </DialogHeader>
         {!canDeleteForEveryone && noUnsendChannel && (
-          <p className="rounded-lg bg-warning/10 px-3 py-2 text-xs leading-relaxed text-text-secondary" data-testid="delete-no-unsend">
+          <p className="rounded-lg bg-warning-bg px-3 py-2 text-xs leading-relaxed text-text-secondary" data-testid="delete-no-unsend">
             {t("delete.noUnsend", { channel: noUnsendChannel })}
           </p>
         )}

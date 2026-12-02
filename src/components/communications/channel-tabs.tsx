@@ -3,11 +3,35 @@
 import { useTranslations } from "next-intl";
 import { useGetUnreadCountsQuery } from "@/lib/api/conversations.api";
 import { useGetConversationsQuery } from "@/lib/api/conversations.api";
-import { CHANNEL_LABEL_KEY, CHANNEL_THEME, TAB_CHANNELS } from "@/lib/chat/channels";
+import { CHANNEL_LABEL_KEY, TAB_CHANNELS } from "@/lib/chat/channels";
 import type { ChatChannel } from "@/lib/chat/types";
 import { cn } from "@/lib/utils";
-import { ChannelIcon } from "./channel-icons";
 
+/** Monochrome channel codes of the Nexus OS inbox (channels are told apart by code, not brand colour). */
+export const CHANNEL_CODE: Record<ChatChannel, string> = {
+  Whatsapp: "WA",
+  Telegram: "TG",
+  Instagram: "IG",
+  Email: "@",
+  Sms: "SMS",
+  PhoneCall: "TEL",
+  ManualNote: "N",
+};
+
+export function ChannelCode({ channel, className }: { channel: ChatChannel; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex h-4 min-w-4 items-center justify-center rounded-[4px] border border-border-strong bg-surface px-1 text-[9px] leading-none font-semibold text-text-secondary",
+        className
+      )}
+    >
+      {CHANNEL_CODE[channel]}
+    </span>
+  );
+}
+
+/** "Каналы WA TG IG @ SMS": the channel filter inside the conversation list. */
 export function ChannelTabs({
   active,
   onChange,
@@ -28,14 +52,10 @@ export function ChannelTabs({
   const channels: ChatChannel[] = hasSms ? [...TAB_CHANNELS, "Sms"] : TAB_CHANNELS;
 
   return (
-    <div className="flex items-center gap-2 border-b border-border-subtle bg-surface px-3 md:px-5">
-      <div
-        role="tablist"
-        aria-label={t("tabs.label")}
-        className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]"
-      >
+    <div className="flex items-center gap-1.5 px-3 pb-2">
+      <span className="shrink-0 text-[11px] text-text-tertiary">{t("list.channelsLabel")}</span>
+      <div role="tablist" aria-label={t("tabs.label")} className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
         {channels.map((ch) => {
-          const theme = CHANNEL_THEME[ch];
           const isActive = ch === active;
           const unread = unreadFor(ch);
           return (
@@ -44,40 +64,29 @@ export function ChannelTabs({
               role="tab"
               type="button"
               aria-selected={isActive}
+              title={t(`channels.${CHANNEL_LABEL_KEY[ch]}`)}
+              aria-label={t(`channels.${CHANNEL_LABEL_KEY[ch]}`)}
               onClick={() => onChange(ch)}
               className={cn(
-                "relative flex shrink-0 items-center gap-2 px-3 py-3.5 text-sm font-medium transition-colors md:px-4",
-                isActive ? "text-text-primary" : "text-text-tertiary hover:text-text-secondary"
+                "inline-flex h-5 shrink-0 items-center gap-1 rounded-[4px] border px-1 text-[10px] font-semibold transition-colors",
+                isActive
+                  ? "border-acc-300 bg-selected text-selected-ink"
+                  : "border-border-strong bg-surface text-text-secondary hover:bg-fill"
               )}
             >
-              <span style={{ color: theme.color }} className="flex">
-                <ChannelIcon channel={ch} size={18} />
-              </span>
-              <span className={cn(isActive && "font-semibold")}>{t(`channels.${CHANNEL_LABEL_KEY[ch]}`)}</span>
+              {CHANNEL_CODE[ch]}
               {unread > 0 && (
                 <span
                   data-testid={`unread-badge-${ch}`}
-                  className={cn(
-                    "flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 text-[10px] font-semibold",
-                    ch === "Instagram"
-                      ? "bg-[#d62976] text-white"
-                      : "bg-surface-elevated text-text-secondary"
-                  )}
+                  className="text-[10px] font-semibold text-accent-primary tabular-nums"
                 >
                   {unread > 99 ? "99+" : unread}
                 </span>
-              )}
-              {isActive && (
-                <span
-                  className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full"
-                  style={{ background: theme.underline }}
-                />
               )}
             </button>
           );
         })}
       </div>
-
     </div>
   );
 }

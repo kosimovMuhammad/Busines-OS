@@ -84,7 +84,7 @@ function GifPanel({ onPick }: { onPick: (mp4Url: string) => void }) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("searchGif")}
           aria-label={t("searchGif")}
-          className="w-full rounded-md border border-border-subtle bg-background py-1.5 pr-2 pl-7 text-xs focus:ring-2 focus:ring-border-glow focus:outline-none"
+          className="w-full rounded-md border border-border-strong bg-surface py-1.5 pr-2 pl-7 text-xs focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none"
         />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-2">

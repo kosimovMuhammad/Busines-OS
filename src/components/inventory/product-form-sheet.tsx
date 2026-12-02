@@ -25,7 +25,7 @@ import type { Product } from "@/types/api";
 import type { ProductUnit } from "@/types/enums";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 const NONE = "__none__";
 
@@ -108,28 +108,28 @@ export function ProductFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent>
+      <SheetContent side="center">
         <SheetHeader>
           <SheetTitle>{isEdit ? t("editTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>
 
         <div className="flex flex-col gap-4 overflow-y-auto px-4">
           <div className="space-y-1.5">
-            <label htmlFor="product-name" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="product-name" className="text-[12px] font-medium text-text-secondary">
               {t("name")}
             </label>
             <input id="product-name" className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="product-sku" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="product-sku" className="text-[12px] font-medium text-text-secondary">
               {t("sku")}
             </label>
             <input id="product-sku" className={inputClass} value={sku} onChange={(e) => setSku(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="product-description" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="product-description" className="text-[12px] font-medium text-text-secondary">
               {t("description")}
             </label>
             <textarea
@@ -143,7 +143,7 @@ export function ProductFormSheet({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="product-price" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="product-price" className="text-[12px] font-medium text-text-secondary">
                 {t("price")}
               </label>
               <input
@@ -155,7 +155,7 @@ export function ProductFormSheet({
               />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="product-cost" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="product-cost" className="text-[12px] font-medium text-text-secondary">
                 {t("cost")}
               </label>
               <input
@@ -169,7 +169,7 @@ export function ProductFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="product-currency" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="product-currency" className="text-[12px] font-medium text-text-secondary">
               {t("currency")}
             </label>
             <input
@@ -181,7 +181,7 @@ export function ProductFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-text-tertiary uppercase">{t("category")}</label>
+            <label className="text-[12px] font-medium text-text-secondary">{t("category")}</label>
             <Select
               value={categoryId || NONE}
               onValueChange={(value) => setCategoryId(value === NONE || !value ? "" : value)}
@@ -209,7 +209,7 @@ export function ProductFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-text-tertiary uppercase">{t("unit")}</label>
+            <label className="text-[12px] font-medium text-text-secondary">{t("unit")}</label>
             <Select value={unit} onValueChange={(value) => setUnit((value as ProductUnit) ?? "Piece")}>
               <SelectTrigger className="w-full">
                 <SelectValue>{(value: string) => tUnit(value as ProductUnit)}</SelectValue>

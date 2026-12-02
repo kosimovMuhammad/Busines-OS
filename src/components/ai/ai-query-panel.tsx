@@ -18,11 +18,12 @@ import { cn, formatCurrency } from "@/lib/utils";
 import type { AiDataAnswer } from "@/types/api";
 import { AiMark } from "./ai-tools";
 import { AiBigNumber, AiCard, AiChip, AiError, AiLabel, AiOutlineButton, AiSegmented, groupNumber } from "./ai-ui";
+import { intlLocale } from "@/lib/chat/format";
 
 /** A 3-letter upper-case unit is a currency code (TJS, USD); anything else is a plain count. */
 export function formatDataValue(value: number, unit: string, locale: string) {
   if (/^[A-Z]{3}$/.test(unit)) return formatCurrency(value, unit, locale);
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value);
+  return new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 1 }).format(value);
 }
 
 export function parseDataAnswer(json: string | null | undefined): AiDataAnswer | null {
@@ -87,7 +88,7 @@ function QueryResult({ jobId }: { jobId: string }) {
           <Loader2 className="size-4 animate-spin" />
           {t("working")}
         </p>
-        <div className="h-12 w-1/2 animate-pulse rounded-xl bg-surface-elevated" />
+        <div className="h-9 w-1/2 animate-pulse rounded-xl bg-surface-elevated" />
         <div className="h-56 animate-pulse rounded-xl bg-surface-elevated" />
       </AiCard>
     );
@@ -123,7 +124,7 @@ function QueryResult({ jobId }: { jobId: string }) {
       )}
 
       <div>
-        {data.answer && <p className="text-[15px] text-text-secondary">{data.answer}</p>}
+        {data.answer && <p className="text-[13px] text-text-secondary">{data.answer}</p>}
         {answer?.headline != null && (
           <div className="mt-2 inline-block border-b border-border-subtle pb-2">
             {answer.headlineLabel && <p className="text-xs text-text-tertiary">{answer.headlineLabel}</p>}
@@ -236,7 +237,7 @@ export function AiQueryPanel() {
       <div className="min-w-0 space-y-5">
         <AiCard className="space-y-4">
           <form
-            className="flex items-center gap-2 rounded-2xl border border-border-subtle bg-background/40 py-1.5 pr-1.5 pl-5 focus-within:ring-2 focus-within:ring-border-glow"
+            className="flex items-center gap-2 rounded-[10px] border border-border-subtle bg-surface py-1.5 pr-1.5 pl-5 focus-within:border-accent-primary focus-within:ring-3 focus-within:ring-ring"
             onSubmit={(e) => {
               e.preventDefault();
               void ask();
@@ -247,14 +248,14 @@ export function AiQueryPanel() {
               onChange={(e) => setQuestion(e.target.value)}
               placeholder={t("placeholder")}
               aria-label={t("placeholder")}
-              className="h-12 min-w-0 flex-1 bg-transparent text-base text-text-primary placeholder:text-text-tertiary focus:outline-none"
+              className="h-9 min-w-0 flex-1 bg-transparent text-base text-text-primary placeholder:text-text-tertiary focus:outline-none"
             />
             {question.trim() && (
               <button
                 type="submit"
                 disabled={isLoading}
                 aria-label={t("ask")}
-                className="ai-glow flex h-11 items-center gap-2 rounded-xl bg-accent-primary px-4 text-sm font-semibold text-white disabled:opacity-60"
+                className="flex h-9 items-center gap-2 rounded-xl bg-accent-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
               >
                 {isLoading ? <Loader2 className="size-4 animate-spin" /> : null}
                 {t("ask")}
@@ -273,9 +274,9 @@ export function AiQueryPanel() {
         {current ? (
           <QueryResult key={current} jobId={current} />
         ) : (
-          <div className="ai-stars flex min-h-[18rem] flex-col items-center justify-center gap-3 rounded-2xl border border-border-subtle px-6 text-center">
+          <div className="ai-stars flex min-h-[18rem] flex-col items-center justify-center gap-3 rounded-[10px] border border-border-subtle px-6 text-center">
             <AiMark className="size-9" />
-            <p className="max-w-sm text-[15px] text-text-secondary">{t("empty")}</p>
+            <p className="max-w-sm text-[13px] text-text-secondary">{t("empty")}</p>
           </div>
         )}
       </div>
@@ -295,7 +296,7 @@ export function AiQueryPanel() {
                     setQuestion(h.question);
                   }}
                   className={cn(
-                    "w-full rounded-lg px-2 py-2 text-left text-[15px] transition-colors",
+                    "w-full rounded-lg px-2 py-2 text-left text-[13px] transition-colors",
                     current === h.id ? "bg-surface-elevated text-text-primary" : "text-text-secondary hover:text-text-primary"
                   )}
                 >

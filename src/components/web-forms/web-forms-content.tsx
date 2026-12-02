@@ -31,6 +31,7 @@ import {
 import type { WebForm } from "@/types/api";
 import { WebFormSheet } from "./web-form-sheet";
 import { PageHeader } from "@/components/layout/page-header";
+import { intlLocale } from "@/lib/chat/format";
 
 /** Public address of a form and the snippet to paste into a website. */
 export function embedCode(origin: string, locale: string, key: string) {
@@ -85,7 +86,7 @@ export function WebFormsContent() {
   const [deleting, setDeleting] = useState<WebForm | null>(null);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const date = (v: string) =>
-    new Intl.DateTimeFormat(locale, {
+    new Intl.DateTimeFormat(intlLocale(locale), {
       day: "numeric",
       month: "short",
       hour: "2-digit",
@@ -104,7 +105,7 @@ export function WebFormsContent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
@@ -128,100 +129,92 @@ export function WebFormsContent() {
       />
 
       {isLoading ? (
-        <Skeleton className="h-40 w-full rounded-2xl" />
+        <Skeleton className="h-40 w-full rounded-[10px]" />
       ) : !forms || forms.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border-subtle px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-[10px] border border-dashed border-border-subtle px-6 py-12 text-center">
           <FileInput className="size-7 text-text-tertiary" />
           <p className="max-w-md text-sm text-text-secondary">{t("empty")}</p>
         </div>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
-          {forms.map((f) => {
-            const { url } = embedCode(origin, locale, f.publicKey);
-            return (
-              <div
-                key={f.id}
-                className={cn(
-                  "flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4",
-                  !f.isActive && "opacity-60",
-                )}
-              >
-                <div className="flex items-start gap-3">
-                  <span
-                    className="mt-0.5 size-3 shrink-0 rounded-full"
-                    style={{ backgroundColor: f.color }}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-text-primary">
-                      {f.name}
-                    </p>
-                    <p className="truncate text-xs text-text-tertiary">
-                      {f.title}
-                    </p>
-                  </div>
-                  {!f.isActive && (
-                    <span className="rounded-md bg-surface-elevated px-1.5 py-0.5 text-xs text-text-secondary">
-                      {t("inactive")}
-                    </span>
-                  )}
-                </div>
-                <p className="text-sm text-text-secondary">
-                  {t("submissions", { count: f.submissions })}
-                  {f.lastSubmissionAt && (
-                    <span className="text-text-tertiary">
-                      {" "}
-                      · {t("last", { date: date(f.lastSubmissionAt) })}
-                    </span>
-                  )}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setEmbedFor(f)}
-                  >
-                    <Code2 className="size-3.5" />
-                    {t("embedButton")}
-                  </Button>
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-subtle px-3 text-sm text-text-primary hover:bg-surface-elevated"
-                  >
-                    <ExternalLink className="size-3.5" />
-                    {t("open")}
-                  </a>
-                  {canEdit && (
-                    <>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setEditing(f);
-                          setSheetOpen(true);
-                        }}
-                        aria-label={t("edit", { name: f.name })}
-                      >
-                        <Pencil className="size-3.5" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setDeleting(f)}
-                        aria-label={t("delete", { name: f.name })}
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+        // design E23a: one table - form, page, submissions, last one, active, actions
+        <div className="overflow-x-auto rounded-[10px] border border-border-subtle bg-surface">
+          <table className="w-full min-w-[720px] text-[13px]">
+            <thead className="border-b border-border-subtle bg-fill/50 text-left text-[12px] text-text-secondary">
+              <tr>
+                <th className="h-9 px-3 font-medium">{t("colForm")}</th>
+                <th className="h-9 px-3 font-medium">{t("colTitle")}</th>
+                <th className="h-9 px-3 text-right font-medium">{t("colSubmissions")}</th>
+                <th className="h-9 px-3 font-medium">{t("colLast")}</th>
+                <th className="h-9 px-3 font-medium">{t("colActive")}</th>
+                <th className="h-9 px-3" />
+              </tr>
+            </thead>
+            <tbody>
+              {forms.map((f) => {
+                const { url } = embedCode(origin, locale, f.publicKey);
+                return (
+                  <tr key={f.id} className={cn("border-b border-border-soft last:border-0 hover:bg-fill", !f.isActive && "text-text-tertiary")}>
+                    <td className="h-11 px-3">
+                      <span className="flex items-center gap-2">
+                        <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: f.color }} />
+                        <span className="truncate font-medium text-text-primary">{f.name}</span>
+                      </span>
+                    </td>
+                    <td className="max-w-[240px] truncate px-3 text-text-secondary">{f.title}</td>
+                    <td className="px-3 text-right text-text-primary tabular-nums">{f.submissions}</td>
+                    <td className="px-3 whitespace-nowrap text-text-secondary tabular-nums">{f.lastSubmissionAt ? date(f.lastSubmissionAt) : "—"}</td>
+                    <td className="px-3">
+                      <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium", f.isActive ? "bg-success-bg text-success" : "bg-fill text-text-secondary")}>
+                        <span className="size-1.5 rounded-full bg-current" />
+                        {f.isActive ? t("active") : t("inactive")}
+                      </span>
+                    </td>
+                    <td className="px-2">
+                      <span className="flex items-center justify-end gap-0.5">
+                        <Button type="button" variant="ghost" size="sm" onClick={() => setEmbedFor(f)}>
+                          <Code2 className="size-3.5" />
+                          {t("embedButton")}
+                        </Button>
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={t("open")}
+                          title={t("open")}
+                          className="flex size-7 items-center justify-center rounded-md text-text-secondary hover:bg-surface hover:text-text-primary"
+                        >
+                          <ExternalLink className="size-3.5" />
+                        </a>
+                        {canEdit && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditing(f);
+                                setSheetOpen(true);
+                              }}
+                              aria-label={t("edit", { name: f.name })}
+                              className="flex size-7 items-center justify-center rounded-md text-text-secondary hover:bg-surface hover:text-text-primary"
+                            >
+                              <Pencil className="size-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleting(f)}
+                              aria-label={t("delete", { name: f.name })}
+                              className="flex size-7 items-center justify-center rounded-md text-text-secondary hover:bg-danger-bg hover:text-danger"
+                            >
+                              <Trash2 className="size-3.5" />
+                            </button>
+                          </>
+                        )}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
 

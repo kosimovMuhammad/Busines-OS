@@ -19,7 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 // Backend's ExceptionHandlingMiddleware body shape: { statusCode, message, error }.
 // `message` is a flat string[] only for the 422 FluentValidation case; every
@@ -41,7 +41,7 @@ export function PlatformWhatsAppContent() {
     <div className="max-w-lg space-y-6">
       <p className="text-sm text-text-secondary">{t("description")}</p>
 
-      <div className="rounded-2xl border border-border-subtle bg-surface p-5">
+      <div className="rounded-[10px] border border-border-subtle bg-surface p-5">
         <div className="flex items-center gap-2">
           <Send className="size-4 text-text-tertiary" />
           <h3 className="text-sm font-semibold text-text-primary">{t("textCard.title")}</h3>
@@ -49,7 +49,7 @@ export function PlatformWhatsAppContent() {
         <SendTextForm />
       </div>
 
-      <div className="rounded-2xl border border-border-subtle bg-surface p-5">
+      <div className="rounded-[10px] border border-border-subtle bg-surface p-5">
         <div className="flex items-center gap-2">
           <MessageSquareText className="size-4 text-text-tertiary" />
           <h3 className="text-sm font-semibold text-text-primary">{t("templateCard.title")}</h3>
@@ -62,7 +62,7 @@ export function PlatformWhatsAppContent() {
 
 function ErrorBanner({ message }: { message: string }) {
   return (
-    <div className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+    <div className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning-bg p-3 text-xs text-warning">
       <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
       <span>{message}</span>
     </div>
@@ -112,7 +112,7 @@ function SendTextForm() {
       {errors.root?.message && <ErrorBanner message={errors.root.message} />}
 
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-text-tertiary uppercase">{t("textCard.to")}</label>
+        <label className="text-[12px] font-medium text-text-secondary">{t("textCard.to")}</label>
         <input
           className={cn(inputClass, errors.to && "border-danger/60")}
           placeholder={t("textCard.toPlaceholder")}
@@ -126,7 +126,7 @@ function SendTextForm() {
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-text-tertiary uppercase">{t("textCard.message")}</label>
+        <label className="text-[12px] font-medium text-text-secondary">{t("textCard.message")}</label>
         <textarea
           className={cn(inputClass, "min-h-24 resize-none", errors.message && "border-danger/60")}
           placeholder={t("textCard.messagePlaceholder")}
@@ -187,7 +187,7 @@ function SendTemplateForm() {
       {errors.root?.message && <ErrorBanner message={errors.root.message} />}
 
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-text-tertiary uppercase">{t("templateCard.to")}</label>
+        <label className="text-[12px] font-medium text-text-secondary">{t("templateCard.to")}</label>
         <input
           className={cn(inputClass, errors.to && "border-danger/60")}
           placeholder={t("templateCard.toPlaceholder")}
@@ -197,7 +197,7 @@ function SendTemplateForm() {
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-text-tertiary uppercase">
+        <label className="text-[12px] font-medium text-text-secondary">
           {t("templateCard.templateName")}
         </label>
         <input
@@ -209,7 +209,7 @@ function SendTemplateForm() {
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-text-tertiary uppercase">
+        <label className="text-[12px] font-medium text-text-secondary">
           {t("templateCard.languageCode")}
         </label>
         <input

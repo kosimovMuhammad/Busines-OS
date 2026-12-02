@@ -13,7 +13,7 @@ const FIELDS = ["name", "taxId", "phone", "email", "address", "industry", "notes
 type Field = (typeof FIELDS)[number];
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 const empty = (c: ClientCompany | null): Record<Field, string> => ({
   name: c?.name ?? "",
@@ -72,14 +72,14 @@ export function CompanyFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex w-full flex-col gap-0 sm:max-w-md">
+      <SheetContent side="center" className="flex w-full flex-col gap-0 sm:max-w-md">
         <SheetHeader>
           <SheetTitle>{company ? t("editTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>
         <form onSubmit={submit} className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
           {FIELDS.map((f) => (
             <div key={f} className="space-y-1.5">
-              <label htmlFor={`company-${f}`} className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor={`company-${f}`} className="text-[12px] font-medium text-text-secondary">
                 {t(f)}
                 {f === "name" && " *"}
               </label>

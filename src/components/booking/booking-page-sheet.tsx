@@ -12,7 +12,7 @@ import { useGetUsersQuery } from "@/lib/api/users.api";
 import type { BookingPage, BookingPageInput } from "@/types/api";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 export const SLOT_STEPS = [10, 15, 20, 30, 45, 60, 90, 120];
 
 type ServiceRow = { id: string | null; name: string; duration: string; price: string };
@@ -99,7 +99,7 @@ export function BookingPageSheet({ open, onOpenChange, page }: { open: boolean; 
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex flex-col gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg">
+      <SheetContent side="center" className="flex flex-col gap-0 w-full sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>{page ? t("editTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>

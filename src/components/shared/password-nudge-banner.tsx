@@ -14,7 +14,7 @@ export function PasswordNudgeBanner() {
   if (!me || me.hasPassword) return null;
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
+    <div className="flex items-center gap-3 rounded-xl border border-warning/30 bg-warning-bg px-4 py-3 text-sm text-warning">
       <KeyRound className="size-4 shrink-0" />
       <p className="flex-1">{t("message")}</p>
       <Link

@@ -24,7 +24,7 @@ import type { ConversationDto } from "@/lib/chat/types";
 import { cn } from "@/lib/utils";
 
 const inputClass =
-  "w-full rounded-lg border border-border-subtle bg-background px-2.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 /** Splits "Anna Petrova" into first / last name; a lone token is the first name. */
 export function splitName(full: string): { firstName: string; lastName: string } {

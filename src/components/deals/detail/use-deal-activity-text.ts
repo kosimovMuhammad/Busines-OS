@@ -7,6 +7,7 @@ import { describeContactChange, describeDealChange, eventKind, parseDiff, type C
 import { useTaskActivityText } from "@/components/tasks/use-task-activity-text";
 import { formatCurrency } from "@/lib/utils";
 import type { TaskTimelineEvent } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 /**
  * Readable text for one entry of the deal feed: deal and contact changes, the deal's tasks, and messages.
@@ -17,7 +18,7 @@ export function useDealActivityText(currency: string) {
   const locale = useLocale();
   const { data: users } = useGetUsersQuery();
   const taskText = useTaskActivityText();
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const date = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });
   const money = (v: number | null) => (v == null ? "—" : formatCurrency(v, currency, locale));
 
   const dealLine = (l: DealLine): string => {

@@ -88,7 +88,7 @@ export function AiForecastPanel() {
         </AiError>
       ) : (
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_25rem]">
-          <div className="ai-gradient-border space-y-4 rounded-2xl p-6">
+          <div className="ai-gradient-border space-y-4 rounded-[10px] p-6">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <AiLabel>{t("expected", { period: t(`periods.${period}`) })}</AiLabel>
@@ -100,7 +100,7 @@ export function AiForecastPanel() {
                       <AiBigNumber value={money(data.estimatedAmount)} unit={data.currency} />
                     </div>
                     {data.changePercent != null && (
-                      <p className={cn("mt-2 font-mono text-[15px]", data.changePercent >= 0 ? "text-ai-teal" : "text-danger")}>
+                      <p className={cn("mt-2 tabular-nums text-[13px]", data.changePercent >= 0 ? "text-ai-teal" : "text-danger")}>
                         {data.changePercent >= 0 ? "+" : ""}
                         {data.changePercent.toFixed(1)}% {t("vsLast")}
                       </p>
@@ -173,7 +173,7 @@ export function AiForecastPanel() {
             )}
           </div>
 
-          <div className="h-fit space-y-5 rounded-2xl border border-border-subtle bg-surface p-6">
+          <div className="h-fit space-y-5 rounded-[10px] border border-border-subtle bg-surface p-6">
             <AiLabel>{t("topExpected")}</AiLabel>
             {loading ? (
               <Skeleton className="h-48 w-full" />
@@ -187,8 +187,8 @@ export function AiForecastPanel() {
                       <AiAvatar name={p.contactName} />
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center justify-between gap-3">
-                          <span className="truncate text-[15px] font-semibold text-text-primary">{p.contactName}</span>
-                          <span className="shrink-0 font-mono text-[15px] text-text-primary">{money(p.amount)}</span>
+                          <span className="truncate text-[13px] font-semibold text-text-primary">{p.contactName}</span>
+                          <span className="shrink-0 tabular-nums text-[13px] text-text-primary">{money(p.amount)}</span>
                         </span>
                         <span className="mt-2 block h-1 rounded-full bg-surface-elevated">
                           <span

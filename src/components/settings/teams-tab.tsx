@@ -74,7 +74,7 @@ function TeamMembers({ team, canManage }: { team: Team; canManage: boolean }) {
                 <button
                   type="button"
                   onClick={() => removeTeamMember({ id: team.id, userId: m.userId })}
-                  className="flex size-6 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger/10 hover:text-danger"
+                  className="flex size-6 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger-bg hover:text-danger"
                   aria-label={t("removeMember")}
                 >
                   <UserMinus className="size-3.5" />
@@ -174,7 +174,7 @@ export function TeamsTab({ canManage }: { canManage: boolean }) {
             const expanded = expandedId === team.id;
             const departmentName = departments?.find((d) => d.id === team.departmentId)?.name;
             return (
-              <div key={team.id} className="rounded-2xl border border-border-subtle bg-surface">
+              <div key={team.id} className="rounded-[10px] border border-border-subtle bg-surface">
                 <div className="flex items-center justify-between gap-3 px-4 py-3">
                   <button
                     type="button"
@@ -210,7 +210,7 @@ export function TeamsTab({ canManage }: { canManage: boolean }) {
                       <button
                         type="button"
                         onClick={() => setDeletingTeam(team)}
-                        className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger/10 hover:text-danger"
+                        className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger-bg hover:text-danger"
                         aria-label={t("delete")}
                       >
                         <Trash2 className="size-3.5" />

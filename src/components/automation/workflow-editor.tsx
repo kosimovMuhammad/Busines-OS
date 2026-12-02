@@ -61,6 +61,7 @@ import { ACTION_ICONS } from "./automation-ui";
 import { ActionPanel, ConditionsPanel, TriggerPanel, useFieldText } from "./editor-panels";
 import { AutoToggle } from "./automation-list";
 import { WorkflowHistoryDialog } from "./workflow-history-dialog";
+import { intlLocale } from "@/lib/chat/format";
 
 type Selection = { kind: "trigger" } | { kind: "conditions" } | { kind: "action"; key: string };
 
@@ -106,20 +107,20 @@ function NodeCard({
       onClick={onSelect}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSelect()}
       className={cn(
-        "relative w-full cursor-pointer rounded-2xl border bg-surface px-6 py-6 text-left transition-colors",
+        "relative w-full cursor-pointer rounded-[10px] border bg-surface px-6 py-6 text-left transition-colors",
         selected ? "border-accent-primary shadow-[0_0_0_1px_var(--accent-primary)]" : "border-border-subtle hover:border-border-glow"
       )}
     >
       <p
         className={cn(
-          "flex items-center gap-2 text-xs font-medium tracking-[0.12em] uppercase",
+          "flex items-center gap-2 text-[12px] font-medium",
           tone === "violet" ? "text-accent-text" : tone === "amber" ? "text-warning" : "text-ai-teal"
         )}
       >
         <Icon className="size-4" />
         {label}
       </p>
-      <p className="mt-3 text-[17px] font-semibold text-text-primary">{title}</p>
+      <p className="mt-3 text-[14px] font-semibold text-text-primary">{title}</p>
       <p className="mt-2 truncate text-sm text-text-secondary">{subtitle}</p>
       {menu && <div className="absolute top-5 right-5">{menu}</div>}
     </div>
@@ -207,7 +208,7 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
 
   if (workflowId && isError) {
     return (
-      <div className="rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+      <div className="rounded-[10px] border border-danger/30 bg-danger-bg px-4 py-3 text-sm text-danger">
         {t("loadFailed")}{" "}
         <Link href="/automation" className="font-medium underline">
           {t("back")}
@@ -215,7 +216,7 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
       </div>
     );
   }
-  if (!state || (workflowId && isLoading)) return <Skeleton className="h-[40rem] w-full rounded-2xl" />;
+  if (!state || (workflowId && isLoading)) return <Skeleton className="h-[40rem] w-full rounded-[10px]" />;
 
   const patch = (p: Partial<EditorState>) => setState((s) => (s ? { ...s, ...p } : s));
   const patchTrigger = (p: Partial<TriggerState>) => setState((s) => (s ? { ...s, trigger: { ...s.trigger, ...p } } : s));
@@ -342,7 +343,7 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
     const savedCron = workflow?.trigger?.cronExpression;
     const iso = !dirty && savedCron === cronFor(tr) && workflow?.trigger?.nextRunAtUtc ? workflow.trigger.nextRunAtUtc : null;
     const date = iso ? new Date(iso) : nextRun(tr);
-    return new Intl.DateTimeFormat(locale, {
+    return new Intl.DateTimeFormat(intlLocale(locale), {
       weekday: "short",
       day: "numeric",
       month: "long",
@@ -356,11 +357,11 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
   const panelTitle =
     selection.kind === "trigger" ? t("panel.trigger") : selection.kind === "conditions" ? t("panel.conditions") : t("panel.action");
   const saving = creating || updating;
-  const dateFmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" });
+  const dateFmt = new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "long", year: "numeric" });
   const creator = workflow ? users.find((u) => u.id === workflow.createdBy)?.name : undefined;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <Link href="/automation" className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text-primary">
         <ArrowLeft className="size-4" />
         {t("back")}
@@ -383,7 +384,7 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
             onChange={(e) => patch({ description: e.target.value })}
             placeholder={t("descriptionPlaceholder")}
             aria-label={t("description")}
-            className="w-full bg-transparent text-[15px] text-text-secondary placeholder:text-text-secondary focus:outline-none"
+            className="w-full bg-transparent text-[13px] text-text-secondary placeholder:text-text-secondary focus:outline-none"
           />
           <p className={cn("pt-2 text-sm", dirty ? "text-warning" : "text-text-secondary")}>
             {!workflowId && !savedJson ? t("notSaved") : dirty ? t("unsaved") : t("allSaved")}
@@ -396,7 +397,7 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
             onClick={runTest}
             disabled={!workflowId || dirty || testing}
             title={!workflowId || dirty ? t("saveFirst") : undefined}
-            className="inline-flex h-12 items-center gap-2 rounded-xl border border-border-subtle px-5 text-[15px] font-semibold text-text-primary hover:bg-surface-elevated disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-border-subtle px-5 text-[13px] font-semibold text-text-primary hover:bg-surface-elevated disabled:opacity-50"
           >
             {testing ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />}
             {t("test")}
@@ -415,7 +416,7 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
             type="button"
             onClick={save}
             disabled={saving || (!dirty && !!savedJson)}
-            className="ai-glow inline-flex h-12 items-center gap-2 rounded-xl bg-accent-primary px-5 text-[15px] font-semibold text-white hover:opacity-90 disabled:opacity-50 disabled:shadow-none"
+            className="inline-flex h-9 items-center gap-2 rounded-xl bg-accent-primary px-5 text-[13px] font-medium text-primary-foreground hover:bg-accent-hover disabled:opacity-50 disabled:shadow-none"
           >
             {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
             {t("save")}
@@ -424,7 +425,7 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
       </header>
 
       {showProblems && problems.length > 0 && (
-        <ul className="space-y-1 rounded-2xl border border-warning/30 bg-warning/10 px-5 py-3 text-sm text-warning">
+        <ul className="space-y-1 rounded-[10px] border border-warning/30 bg-warning-bg px-5 py-3 text-sm text-warning">
           {problems.map((p) => (
             <li key={p} className="flex items-center gap-2">
               <CircleAlert className="size-4" />
@@ -434,7 +435,7 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
         </ul>
       )}
 
-      <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border-subtle lg:grid-cols-[1fr_23rem]">
+      <div className="grid grid-cols-1 overflow-hidden rounded-[10px] border border-border-subtle lg:grid-cols-[1fr_23rem]">
         <div className="auto-lattice flex flex-col items-center px-6 py-10">
           <div className="flex w-full max-w-xl flex-col items-stretch">
             <NodeCard
@@ -513,7 +514,7 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
 
             <div className="flex justify-center">
               <DropdownMenu>
-                <DropdownMenuTrigger className="inline-flex h-12 items-center gap-2 rounded-xl border border-border-subtle bg-surface px-5 text-[15px] font-semibold text-text-primary hover:bg-surface-elevated">
+                <DropdownMenuTrigger className="inline-flex h-9 items-center gap-2 rounded-xl border border-border-subtle bg-surface px-5 text-[13px] font-semibold text-text-primary hover:bg-surface-elevated">
                   <Plus className="size-4" />
                   {t("addAction")}
                 </DropdownMenuTrigger>
@@ -536,7 +537,7 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
               <button
                 type="button"
                 onClick={() => setAiOpen(true)}
-                className="mx-auto mt-14 mb-6 flex items-center gap-2 text-[15px] font-semibold text-warning hover:underline"
+                className="mx-auto mt-14 mb-6 flex items-center gap-2 text-[13px] font-semibold text-warning hover:underline"
               >
                 <Sparkles className="size-5" />
                 {t("ai.button")}
@@ -586,13 +587,13 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
       )}
 
       <Dialog open={!!testResult} onOpenChange={(open) => !open && setTestResult(null)}>
-        <DialogContent className="gap-0 rounded-2xl border border-border-subtle bg-surface p-0 sm:max-w-xl">
+        <DialogContent className="gap-0 rounded-[10px] border border-border-subtle bg-surface p-0 sm:max-w-xl">
           <div className="p-7">
             <DialogTitle className="text-xl font-bold text-text-primary">{t("testResult.title")}</DialogTitle>
             <DialogDescription className="mt-2 text-sm text-text-secondary">{t("testResult.dry")}</DialogDescription>
             {testResult && (
               <div className="mt-5 space-y-4">
-                <p className="text-[15px] text-text-primary">
+                <p className="text-[13px] text-text-primary">
                   {testResult.recordLabel
                     ? t("testResult.record", { entity: ta(`entities.${testResult.entityType ?? "Deal"}`), name: testResult.recordLabel })
                     : t("testResult.noRecord")}
@@ -623,7 +624,7 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
       </Dialog>
 
       <Dialog open={aiOpen} onOpenChange={setAiOpen}>
-        <DialogContent className="gap-0 rounded-2xl border border-border-subtle bg-surface p-0 sm:max-w-xl">
+        <DialogContent className="gap-0 rounded-[10px] border border-border-subtle bg-surface p-0 sm:max-w-xl">
           <div className="space-y-4 p-7">
             <DialogTitle className="flex items-center gap-2 text-xl font-bold text-text-primary">
               <Sparkles className="size-5 text-warning" />
@@ -635,7 +636,7 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
               onChange={(e) => setAiPrompt(e.target.value)}
               placeholder={t("ai.placeholder")}
               aria-label={t("ai.title")}
-              className="h-32 w-full resize-none rounded-xl border border-border-subtle bg-background/40 p-4 text-[15px] text-text-primary placeholder:text-text-tertiary focus:ring-2 focus:ring-border-glow focus:outline-none"
+              className="h-32 w-full resize-none rounded-md border border-border-strong bg-surface p-4 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none"
             />
             {aiError && <p className="text-sm text-danger">{aiError}</p>}
             <div className="flex justify-end">
@@ -643,7 +644,7 @@ export function WorkflowEditor({ workflowId }: { workflowId?: string }) {
                 type="button"
                 onClick={runAi}
                 disabled={drafting || !aiPrompt.trim()}
-                className="ai-glow inline-flex h-11 items-center gap-2 rounded-xl bg-accent-primary px-5 text-sm font-semibold text-white disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-2 rounded-xl bg-accent-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
               >
                 {drafting ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
                 {t("ai.generate")}

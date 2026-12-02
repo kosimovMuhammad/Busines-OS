@@ -7,7 +7,6 @@ import { useRole } from "@/lib/hooks/useRole";
 import { DepartmentsTab } from "./departments-tab";
 import { TeamsTab } from "./teams-tab";
 import { BranchesTab } from "./branches-tab";
-import { OrgChartTab } from "./org-chart-tab";
 
 function OrganizationInner() {
   const t = useTranslations("pages.settingsOrganization.tabs");
@@ -15,12 +14,11 @@ function OrganizationInner() {
   const canManage = hasRole(["Owner", "Admin"]);
 
   return (
-    <Tabs defaultValue="departments">
-      <TabsList>
+    <Tabs defaultValue="branches">
+      <TabsList variant="line" className="w-full justify-start gap-4 border-b border-border-subtle">
+        <TabsTrigger value="branches">{t("branches")}</TabsTrigger>
         <TabsTrigger value="departments">{t("departments")}</TabsTrigger>
         <TabsTrigger value="teams">{t("teams")}</TabsTrigger>
-        <TabsTrigger value="branches">{t("branches")}</TabsTrigger>
-        <TabsTrigger value="orgChart">{t("orgChart")}</TabsTrigger>
       </TabsList>
 
       <TabsContent value="departments" className="mt-4">
@@ -31,9 +29,6 @@ function OrganizationInner() {
       </TabsContent>
       <TabsContent value="branches" className="mt-4">
         <BranchesTab canManage={canManage} />
-      </TabsContent>
-      <TabsContent value="orgChart" className="mt-4">
-        <OrgChartTab />
       </TabsContent>
     </Tabs>
   );

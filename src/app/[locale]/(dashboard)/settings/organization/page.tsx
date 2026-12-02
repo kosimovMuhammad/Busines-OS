@@ -4,11 +4,11 @@ import { OrganizationContent } from "@/components/settings/organization-content"
 import { RouteGuard } from "@/components/guards/route-guard";
 
 export default async function SettingsOrganizationPage() {
-  const t = await getTranslations("pages.settingsOrganization");
+  const t = await getTranslations("nav");
 
   return (
     <RouteGuard module="settingsOrganization">
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <PageHeader title={t("structure")} />
       <OrganizationContent />
     </RouteGuard>
   );

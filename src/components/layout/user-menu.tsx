@@ -17,7 +17,8 @@ import { baseApi } from "@/lib/api/baseApi";
 import { signOut } from "@/store/authSlice";
 import { useRouter } from "@/i18n/navigation";
 
-export function UserMenu() {
+/** The account menu (profile, sign out). Pass children to use your own trigger, e.g. the sidebar user block. */
+export function UserMenu({ children, className, title }: { children?: React.ReactNode; className?: string; title?: string } = {}) {
   const t = useTranslations("common");
   const user = useAppSelector((s) => s.auth.user);
   const dispatch = useAppDispatch();
@@ -36,10 +37,14 @@ export function UserMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex size-9 items-center justify-center rounded-full bg-surface-elevated text-text-secondary transition-colors hover:text-text-primary">
-        <User className="size-[18px]" />
+      <DropdownMenuTrigger
+        title={title}
+        aria-label={t("account")}
+        className={className ?? "flex size-9 items-center justify-center rounded-full bg-surface-elevated text-text-secondary transition-colors hover:text-text-primary"}
+      >
+        {children ?? <User className="size-[18px]" />}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align={children ? "start" : "end"} side={children ? "top" : "bottom"} className="w-56">
         {user && (
           <>
             <DropdownMenuGroup>

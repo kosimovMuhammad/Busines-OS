@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Camera, CreditCard, Mail, MessageCircle, Send, Wallet } from "lucide-react";
+import { Camera, Mail, MessageCircle, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,13 +17,14 @@ import { InstagramConversationLinksPanel } from "@/components/instagram/instagra
 import { EmailConnectionCards } from "@/components/email/email-connection-cards";
 import type { IntegrationStatus } from "@/types/api";
 
-function ChannelRow({
-  icon: Icon,
+/** Design I43a: one card per service - code, name, status pill, then the action. */
+function ChannelCard({
+  code,
   name,
   status,
   onOpen,
 }: {
-  icon: typeof Mail;
+  code: string;
   name: string;
   status: IntegrationStatus | undefined;
   onOpen?: () => void;
@@ -33,27 +34,35 @@ function ChannelRow({
   const soon = status?.comingSoon ?? false;
   // Stored but refused by the provider (e.g. Google revoked the token): never show it as active.
   const reconnect = connected && (status?.needsReconnect ?? false);
+  const pill = soon
+    ? "bg-fill text-text-tertiary"
+    : reconnect
+      ? "bg-warning-bg text-warning"
+      : connected
+        ? "bg-success-bg text-success"
+        : "bg-fill text-text-secondary";
 
   return (
-    <div className="flex items-center gap-4 border-b border-border-subtle px-5 py-4 last:border-b-0">
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-elevated text-text-secondary">
-        <Icon className="size-[18px]" />
-      </div>
-      <p className="min-w-0 flex-1 truncate text-sm font-medium text-text-primary">{name}</p>
-      <span
-        className={`flex items-center gap-2 text-sm ${reconnect ? "text-warning" : "text-text-primary"}`}
-        data-testid={`integration-status-${name.toLowerCase()}`}
-      >
+    <div className={`flex flex-col gap-3 rounded-[10px] border bg-surface p-4 ${reconnect ? "border-warning/40" : "border-border-subtle"}`}>
+      <div className="flex items-center gap-2.5">
+        <span className="flex h-6 min-w-7 items-center justify-center rounded-[5px] border border-border-strong bg-surface px-1 text-[10px] font-semibold text-text-secondary">
+          {code}
+        </span>
+        <p className="min-w-0 flex-1 truncate text-[13px] font-semibold text-text-primary">{name}</p>
         <span
-          className={`size-2 rounded-full ${reconnect ? "bg-warning" : connected ? "bg-success" : "bg-text-tertiary"}`}
-          aria-hidden
-        />
-        {soon ? t("comingSoon") : reconnect ? t("needsReconnect") : connected ? t("active") : t("notConnected")}
-      </span>
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium ${pill}`}
+          data-testid={`integration-status-${name.toLowerCase()}`}
+        >
+          <span className="size-1.5 rounded-full bg-current" aria-hidden />
+          {soon ? t("comingSoon") : reconnect ? t("needsReconnect") : connected ? t("active") : t("notConnected")}
+        </span>
+      </div>
       {onOpen && !soon && (
-        <Button type="button" variant={reconnect ? "default" : "outline"} size="sm" onClick={onOpen}>
-          {reconnect ? t("reconnect") : connected ? t("manage") : t("connect")}
-        </Button>
+        <div>
+          <Button type="button" variant={reconnect ? "default" : "outline"} size="sm" onClick={onOpen}>
+            {reconnect ? t("reconnect") : connected ? t("manage") : t("connect")}
+          </Button>
+        </div>
       )}
     </div>
   );
@@ -67,14 +76,14 @@ function IntegrationsOverview({ onOpen }: { onOpen: (tab: string) => void }) {
   }
 
   return (
-    <div className="max-w-4xl overflow-hidden rounded-2xl border border-border-subtle bg-surface">
-      <ChannelRow icon={MessageCircle} name="WhatsApp Business" status={integrations.whatsapp} onOpen={() => onOpen("whatsapp")} />
-      <ChannelRow icon={Send} name="Telegram" status={integrations.telegram} onOpen={() => onOpen("telegram")} />
-      <ChannelRow icon={Camera} name="Instagram" status={undefined} onOpen={() => onOpen("instagram")} />
-      <ChannelRow icon={Mail} name="Gmail" status={integrations.gmail} onOpen={() => onOpen("email")} />
-      <ChannelRow icon={Send} name="Outlook" status={integrations.outlook} onOpen={() => onOpen("email")} />
-      <ChannelRow icon={CreditCard} name="Stripe" status={integrations.stripe} />
-      <ChannelRow icon={Wallet} name="PayPal" status={integrations.paypal} />
+    <div className="grid max-w-4xl gap-3 md:grid-cols-2">
+      <ChannelCard code="WA" name="WhatsApp Business" status={integrations.whatsapp} onOpen={() => onOpen("whatsapp")} />
+      <ChannelCard code="TG" name="Telegram" status={integrations.telegram} onOpen={() => onOpen("telegram")} />
+      <ChannelCard code="IG" name="Instagram" status={undefined} onOpen={() => onOpen("instagram")} />
+      <ChannelCard code="@" name="Gmail" status={integrations.gmail} onOpen={() => onOpen("email")} />
+      <ChannelCard code="@" name="Outlook" status={integrations.outlook} onOpen={() => onOpen("email")} />
+      <ChannelCard code="$" name="Stripe" status={integrations.stripe} />
+      <ChannelCard code="$" name="PayPal" status={integrations.paypal} />
     </div>
   );
 }
@@ -118,7 +127,7 @@ export function IntegrationsContent() {
         if (searchParams.size > 0) router.replace(pathname);
       }}
     >
-      <TabsList>
+      <TabsList variant="line" className="w-full justify-start gap-4 border-b border-border-subtle">
         <TabsTrigger value="overview">{t("tabs.overview")}</TabsTrigger>
         <TabsTrigger value="whatsapp">
           <MessageCircle className="size-3.5" />

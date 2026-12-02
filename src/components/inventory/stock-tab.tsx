@@ -145,7 +145,7 @@ export function StockTab() {
       ) : !data || data.data.length === 0 ? (
         <EmptyState icon={Boxes} title={t("empty")} />
       ) : (
-        <div className="rounded-2xl border border-border-subtle bg-surface">
+        <div className="rounded-[10px] border border-border-subtle bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="border-border-subtle hover:bg-transparent">
@@ -173,7 +173,7 @@ export function StockTab() {
                         <button
                           type="button"
                           onClick={() => removeInventoryRecord(record.id)}
-                          className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger/10 hover:text-danger"
+                          className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger-bg hover:text-danger"
                           aria-label={t("delete")}
                         >
                           <Trash2 className="size-3.5" />

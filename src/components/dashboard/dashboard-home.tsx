@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, ChevronDown, Clock3, Plus, RefreshCw, SlidersHorizontal, Users, CircleCheckBig } from "lucide-react";
+import { Check, ChevronDown, RefreshCw, SlidersHorizontal } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/store/hooks";
@@ -23,6 +23,7 @@ import {
   ActivityWidget,
   FinanceWidget,
   ForecastWidget,
+  BranchesWidget,
   FunnelWidget,
   KpiCards,
   MeetingsWidget,
@@ -30,6 +31,9 @@ import {
   TasksWidget,
 } from "./home-widgets";
 import { ForecastAiDialog, MeetingDialog } from "./home-dialogs";
+import { intlLocale } from "@/lib/chat/format";
+import { useGetMyWorkDayQuery } from "@/lib/api/attendance.api";
+import { HomeSetup, isNewCompany } from "./home-setup";
 
 const HIDDEN_KEY = "dashboard.hiddenWidgets";
 
@@ -45,7 +49,9 @@ const REPORT_HREF: Record<WidgetId, string> = {
 
 function readHidden(): WidgetId[] {
   try {
-    const raw = JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? "[]");
+    const saved = localStorage.getItem(HIDDEN_KEY);
+    if (saved === null) return ["activity"];
+    const raw = JSON.parse(saved);
     return Array.isArray(raw) ? raw.filter((x): x is WidgetId => (WIDGETS as readonly string[]).includes(x)) : [];
   } catch {
     return [];
@@ -108,15 +114,11 @@ function exportRows(id: WidgetId, d: HomeData): (string | number | null)[][] {
 
 function HomeSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-52 rounded-[28px]" />
-        ))}
-      </div>
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[2fr_1fr]">
-        <Skeleton className="h-[460px] rounded-[28px]" />
-        <Skeleton className="h-[460px] rounded-[28px]" />
+    <div className="space-y-4">
+      <Skeleton className="h-24 rounded-[10px]" />
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_360px]">
+        <Skeleton className="h-[320px] rounded-[10px]" />
+        <Skeleton className="h-[320px] rounded-[10px]" />
       </div>
     </div>
   );
@@ -156,7 +158,7 @@ export function DashboardHome() {
   const zone = data?.timeZone ?? company?.timezone ?? undefined;
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: zone }).format(new Date(now)));
   const greeting = hour < 5 ? "night" : hour < 12 ? "morning" : hour < 18 ? "day" : "evening";
-  const dateText = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: zone }).format(new Date(now));
+  const dateText = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: zone }).format(new Date(now));
 
   const visible = (id: WidgetId) => !hidden.includes(id);
   const menu = (id: WidgetId) =>
@@ -170,79 +172,30 @@ export function DashboardHome() {
 
   const oldApi = query.isError && [404, 405].includes(Number((query.error as { status?: unknown } | undefined)?.status));
   const unreadBy = (channel: string) => unread?.channels.find((c) => c.channel === channel)?.unreadCount ?? 0;
-  const hours = Math.floor((data?.footer.timeTodaySec ?? 0) / 3600);
-  const minutes = Math.floor(((data?.footer.timeTodaySec ?? 0) % 3600) / 60);
 
   const rowTop = useMemo(() => (["revenue", "forecast"] as WidgetId[]).filter((id) => !hidden.includes(id)), [hidden]);
-  const rowMid = useMemo(() => (["funnel", "meetings"] as WidgetId[]).filter((id) => !hidden.includes(id)), [hidden]);
-  const rowBottom = useMemo(() => (["tasks", "finance", "activity"] as WidgetId[]).filter((id) => !hidden.includes(id)), [hidden]);
 
   return (
-    <div className="space-y-8">
-      {/* Greeting */}
-      <header className="ai-stars -mx-1 flex flex-col gap-6 rounded-[28px] px-1 py-2 lg:flex-row lg:items-start lg:justify-between">
+    <div className="space-y-4">
+      {/* Greeting: date, name and today's summary; branch, customise and quick actions on the right */}
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-1">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 text-sm text-text-secondary">
-            <span className="size-1.5 rounded-full bg-dash-money" />
-            {dateText}
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-text-primary sm:text-[40px]">
-            {firstName ? t(`greeting.${greeting}`, { name: firstName }) : t(`greeting.${greeting}Anon`)}
-            <span className="text-dash-brown">.</span>
-          </h1>
-          {data && (
-            <p className="mt-4 flex flex-wrap items-center gap-x-2 text-[15px] text-text-secondary">
-              <span className="text-dash-brown">✸</span>
-              {t("summary", {
-                meetings: data.greeting.meetingsToday,
-                overdue: data.greeting.overdueInvoices,
-              })}
-              <span className="font-mono text-text-primary">
-                {new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(data.greeting.forecast)} {data.currency}
-              </span>
-            </p>
-          )}
+          <p className="text-[12px] text-text-secondary first-letter:uppercase">{dateText}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-3">
+            <h1 className="text-[26px] leading-8 font-semibold tracking-[-0.02em] text-text-primary">
+              {firstName ? t(`greeting.${greeting}`, { name: firstName }) : t(`greeting.${greeting}Anon`)}
+            </h1>
+            <WorkStatusPill zone={zone} />
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {(["deal", "task", "invoice"] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setSheet(k)}
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-border-subtle bg-surface px-4 text-[15px] text-text-primary shadow-sm transition-colors hover:bg-surface-elevated"
-            >
-              <Plus className="size-4" />
-              {t(`actions.${k}`)}
-            </button>
-          ))}
-          {aiEnabled && (
-            <Link
-              href="/ai"
-              className="ai-glow inline-flex h-11 items-center gap-2 rounded-full bg-accent-primary px-4 text-[15px] font-semibold text-white hover:opacity-90"
-            >
-              <span aria-hidden>✸</span>
-              {t("actions.askAi")}
-            </Link>
-          )}
-        </div>
-      </header>
-
-      {/* Breadcrumb, branch, customise */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-[15px] text-text-secondary">
-          <span className="size-1.5 rounded-full bg-dash-money" />
-          {t("overview")}
-          <span className="text-text-tertiary">/</span>
-          {branchLabel}
-        </p>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           {(branches?.length ?? 0) > 0 && (
             <label className="relative">
               <span className="sr-only">{t("branch")}</span>
               <select
                 value={branchId}
                 onChange={(e) => setBranchId(e.target.value)}
-                className="h-12 min-w-52 appearance-none rounded-2xl border border-border-subtle bg-surface pr-10 pl-4 text-[16px] text-text-primary focus:ring-2 focus:ring-border-glow focus:outline-none"
+                className="h-8 min-w-40 appearance-none rounded-md border border-border-strong bg-surface pr-8 pl-2.5 text-[13px] font-medium text-text-primary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none"
               >
                 <option value="">{t("allBranches")}</option>
                 {branches!.map((b) => (
@@ -251,27 +204,27 @@ export function DashboardHome() {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-text-secondary" />
+              <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-text-secondary" />
             </label>
           )}
           <Popover>
-            <PopoverTrigger className="inline-flex h-12 items-center gap-2 rounded-2xl px-3 text-[15px] text-text-secondary hover:bg-surface-elevated hover:text-text-primary">
-              <SlidersHorizontal className="size-4" />
+            <PopoverTrigger className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium text-text-secondary hover:bg-fill hover:text-text-primary">
+              <SlidersHorizontal className="size-3.5" />
               {t("customize")}
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-64 p-2">
-              <p className="px-2 py-1.5 text-xs text-text-tertiary">{t("customizeHint")}</p>
+            <PopoverContent align="end" className="w-64 p-1.5">
+              <p className="px-2 py-1.5 text-xs text-text-secondary">{t("customizeHint")}</p>
               {WIDGETS.map((id) => (
                 <button
                   key={id}
                   type="button"
                   onClick={() => saveHidden(visible(id) ? [...hidden, id] : hidden.filter((h) => h !== id))}
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-text-primary hover:bg-surface-elevated"
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] text-text-primary hover:bg-fill"
                 >
                   <span
                     className={cn(
                       "flex size-4 items-center justify-center rounded border",
-                      visible(id) ? "border-accent-primary bg-accent-primary text-white" : "border-border-subtle"
+                      visible(id) ? "border-accent-primary bg-accent-primary text-primary-foreground" : "border-border-strong"
                     )}
                   >
                     {visible(id) && <Check className="size-3" />}
@@ -282,78 +235,78 @@ export function DashboardHome() {
             </PopoverContent>
           </Popover>
         </div>
-      </div>
+      </header>
 
       {query.isLoading ? (
         <HomeSkeleton />
       ) : !data ? (
-        <div className="rounded-[28px] border border-border-subtle bg-surface p-10 text-center">
-          <p className="text-lg font-medium text-text-primary">{t("error.title")}</p>
-          <p className="mt-2 text-sm text-text-secondary">{oldApi ? t("error.oldApi") : t("error.body")}</p>
+        <div className="rounded-[10px] border border-border-subtle bg-surface p-10 text-center">
+          <p className="text-[13px] font-semibold text-text-primary">{t("error.title")}</p>
+          <p className="mt-1 text-[13px] text-text-secondary">{oldApi ? t("error.oldApi") : t("error.body")}</p>
           <button
             type="button"
             onClick={() => query.refetch()}
-            className="mt-5 inline-flex items-center gap-2 rounded-full border border-border-subtle px-4 py-2 text-sm hover:bg-surface-elevated"
+            className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2.5 text-[13px] font-medium hover:bg-fill"
           >
-            <RefreshCw className="size-4" />
+            <RefreshCw className="size-3.5" />
             {t("error.retry")}
           </button>
         </div>
       ) : (
         <>
-          <KpiCards data={data} />
-
-          {rowTop.length > 0 && (
-            <div className={cn("grid grid-cols-1 gap-5", rowTop.length === 2 && "lg:grid-cols-[2fr_1fr]")}>
-              {visible("revenue") && <RevenueWidget data={data} menu={menu("revenue")} branchLabel={branchLabel} />}
-              {visible("forecast") && (
-                <ForecastWidget data={data} menu={menu("forecast")} aiEnabled={aiEnabled} onMore={() => setAiOpen(true)} />
+          {/* Asymmetric: a wide analytics column and a narrow "what to do today" column */}
+          <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="min-w-0 space-y-4">
+              {isNewCompany(data) && <HomeSetup data={data} />}
+              <KpiCards data={data} />
+              {rowTop.length > 0 && (
+                <div className={cn("grid grid-cols-1 gap-4", rowTop.length === 2 && "lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]")}>
+                  {visible("revenue") && <RevenueWidget data={data} menu={menu("revenue")} branchLabel={branchLabel} />}
+                  {visible("forecast") && (
+                    <ForecastWidget data={data} menu={menu("forecast")} aiEnabled={aiEnabled} onMore={() => setAiOpen(true)} />
+                  )}
+                </div>
               )}
-            </div>
-          )}
-
-          {rowMid.length > 0 && (
-            <div className={cn("grid grid-cols-1 gap-5", rowMid.length === 2 && "lg:grid-cols-[2fr_1fr]")}>
-              {visible("funnel") && <FunnelWidget data={data} menu={menu("funnel")} />}
-              {visible("meetings") && <MeetingsWidget data={data} menu={menu("meetings")} now={now} onOpen={setMeeting} />}
-            </div>
-          )}
-
-          {rowBottom.length > 0 && (
-            <div
-              className={cn(
-                "grid grid-cols-1 gap-5",
-                rowBottom.length === 2 && "lg:grid-cols-2",
-                rowBottom.length === 3 && "lg:grid-cols-3"
+              {visible("funnel") && (
+                <div className={cn("grid grid-cols-1 gap-4", data.branches.length > 0 && "lg:grid-cols-2")}>
+                  <FunnelWidget data={data} menu={menu("funnel")} />
+                  {data.branches.length > 0 && <BranchesWidget data={data} menu={null} />}
+                </div>
               )}
-            >
-              {visible("tasks") && <TasksWidget data={data} menu={menu("tasks")} />}
-              {visible("finance") && <FinanceWidget data={data} menu={menu("finance")} now={now} />}
               {visible("activity") && <ActivityWidget data={data} menu={menu("activity")} now={now} />}
             </div>
-          )}
-
-          {/* Footer strip */}
-          <footer className="border-t border-border-subtle pt-6">
-            <div className="flex flex-wrap items-center justify-between gap-6">
-              <div className="flex flex-wrap gap-8">
-                <FooterStat icon={<Users className="size-5" />} label={t("footer.contacts")} value={new Intl.NumberFormat(locale).format(data.footer.contacts)} />
-                <FooterStat icon={<CircleCheckBig className="size-5" />} label={t("footer.openTasks")} value={String(data.footer.openTasks)} />
-                <FooterStat icon={<Clock3 className="size-5" />} label={t("footer.timeToday")} value={t("footer.duration", { hours, minutes })} />
-              </div>
-              <Link href="/communications" className="flex items-center gap-4 text-sm text-text-secondary hover:text-text-primary">
-                {t("footer.unread")}
-                <ChannelCount channel="Whatsapp" count={unreadBy("Whatsapp")} />
-                <ChannelCount channel="Telegram" count={unreadBy("Telegram")} />
-                <ChannelCount channel="Instagram" count={unreadBy("Instagram")} />
-              </Link>
+            <div className="min-w-0 space-y-4">
+              {visible("meetings") && <MeetingsWidget data={data} menu={menu("meetings")} now={now} onOpen={setMeeting} />}
+              {visible("tasks") && <TasksWidget data={data} menu={menu("tasks")} />}
+              {visible("finance") && <FinanceWidget data={data} menu={menu("finance")} now={now} />}
             </div>
-            <div className="mt-6 flex flex-wrap justify-between gap-2 border-t border-border-subtle pt-5 text-sm text-text-secondary">
-              <span>Business OS / {company?.name ?? ""}</span>
+          </div>
+
+          {/* Footer summary: a quiet line pinned to the bottom of the page (design B6) */}
+          <footer className="sticky bottom-0 z-10 -mx-4 -mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border-subtle bg-background/95 px-4 py-2.5 text-[12px] text-text-secondary backdrop-blur md:-mx-6 md:px-6">
+            <div className="flex flex-wrap gap-x-5 gap-y-1">
               <span>
-                {branchLabel} · {data.currency}
+                {t("footer.month", {
+                  month: new Intl.DateTimeFormat(intlLocale(locale), { month: "long", timeZone: zone }).format(new Date(now)),
+                  won: data.funnel.stages.find((s) => s.stage === "Won")?.count ?? 0,
+                })}{" "}
+                · <span className="tabular-nums">{new Intl.NumberFormat(intlLocale(locale), { notation: "compact", maximumFractionDigits: 1 }).format(data.finance.paid)} {data.currency}</span>{" "}
+                {t("footer.paid")}
               </span>
             </div>
+            <Link href="/communications" className="flex items-center gap-3 hover:text-text-primary">
+              {t("footer.unread")}
+              <ChannelCount channel="Whatsapp" count={unreadBy("Whatsapp")} />
+              <ChannelCount channel="Telegram" count={unreadBy("Telegram")} />
+              <ChannelCount channel="Instagram" count={unreadBy("Instagram")} />
+            </Link>
+            {query.fulfilledTimeStamp && (
+              <span className="tabular-nums">
+                {t("footer.updated", {
+                  time: new Intl.DateTimeFormat(intlLocale(locale), { hour: "2-digit", minute: "2-digit", timeZone: zone }).format(new Date(query.fulfilledTimeStamp)),
+                })}
+              </span>
+            )}
           </footer>
 
           <MeetingDialog meeting={meeting} timeZone={data.timeZone} onClose={() => setMeeting(null)} />
@@ -368,31 +321,20 @@ export function DashboardHome() {
   );
 }
 
-function FooterStat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="text-text-secondary">{icon}</span>
-      <div>
-        <p className="text-xs text-text-secondary">{label}</p>
-        <p className="font-mono text-lg text-text-primary">{value}</p>
-      </div>
-    </div>
-  );
-}
 
 const CHANNEL_ICON: Record<string, React.ReactNode> = {
   Whatsapp: (
-    <svg viewBox="0 0 24 24" className="size-5 text-[#16a34a]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+    <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
       <path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z" strokeLinejoin="round" />
     </svg>
   ),
   Telegram: (
-    <svg viewBox="0 0 24 24" className="size-5 text-accent-primary" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+    <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
       <path d="M21 4 3 11l6 2 2 6 3-4 5 4z" strokeLinejoin="round" />
     </svg>
   ),
   Instagram: (
-    <svg viewBox="0 0 24 24" className="size-5 text-dash-brown" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+    <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
       <rect x="4" y="4" width="16" height="16" rx="5" />
       <circle cx="12" cy="12" r="3.6" />
       <circle cx="17" cy="7" r="0.6" fill="currentColor" />
@@ -402,9 +344,27 @@ const CHANNEL_ICON: Record<string, React.ReactNode> = {
 
 function ChannelCount({ channel, count }: { channel: string; count: number }) {
   return (
-    <span className="flex items-center gap-1.5" title={channel}>
+    <span className="flex items-center gap-1" title={channel}>
       {CHANNEL_ICON[channel]}
-      <span className="font-mono text-base text-text-primary">{count}</span>
+      <span className="font-medium text-text-primary tabular-nums">{count}</span>
+    </span>
+  );
+}
+
+/** Design B6: "At work since 08:52 · 04:12" next to the greeting (nothing before the day starts). */
+function WorkStatusPill({ zone }: { zone?: string }) {
+  const t = useTranslations("pages.dashboard.home");
+  const locale = useLocale();
+  const { data } = useGetMyWorkDayQuery(undefined, { pollingInterval: 5 * 60_000 });
+  const day = data?.today;
+  if (!day || !day.startedAt) return null;
+  const since = new Intl.DateTimeFormat(intlLocale(locale), { hour: "2-digit", minute: "2-digit", timeZone: zone }).format(new Date(day.startedAt));
+  const worked = `${String(Math.floor(day.workedMinutes / 60)).padStart(2, "0")}:${String(day.workedMinutes % 60).padStart(2, "0")}`;
+  const dot = day.status === "working" ? "bg-success" : day.status === "paused" ? "bg-warning" : "bg-text-faint";
+  return (
+    <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-border-subtle bg-surface px-2.5 text-[12px] text-text-secondary">
+      <span className={cn("size-1.5 rounded-full", dot)} />
+      {t(`work.${day.status}`, { since })} · <span className="text-text-primary tabular-nums">{worked}</span>
     </span>
   );
 }

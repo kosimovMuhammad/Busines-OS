@@ -57,7 +57,7 @@ export function NewConversationDialog({
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("list.newSearch")}
             aria-label={t("list.newSearch")}
-            className="w-full rounded-full border border-border-subtle bg-background py-2 pr-3 pl-9 text-sm focus:ring-2 focus:ring-border-glow focus:outline-none"
+            className="w-full rounded-md border border-border-strong bg-surface py-1.5 pr-3 pl-9 text-[13px] focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none"
           />
         </div>
         <div className="max-h-72 overflow-y-auto rounded-lg border border-border-subtle">

@@ -40,9 +40,10 @@ import {
   useUpdateApiKeyMutation,
 } from "@/lib/api/apiKeys.api";
 import type { ApiKey, CreatedApiKey } from "@/types/api";
+import { intlLocale } from "@/lib/chat/format";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 function CreateApiKeySheet({
   open,
@@ -83,7 +84,7 @@ function CreateApiKeySheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent>
+      <SheetContent side="center">
         <SheetHeader>
           <SheetTitle>{createdKey ? t("createdTitle") : t("createTitle")}</SheetTitle>
         </SheetHeader>
@@ -106,7 +107,7 @@ function CreateApiKeySheet({
         ) : (
           <div className="flex flex-col gap-4 px-4">
             <div className="space-y-1.5">
-              <label htmlFor="apikey-name" className="text-xs font-medium text-text-tertiary uppercase">
+              <label htmlFor="apikey-name" className="text-[12px] font-medium text-text-secondary">
                 {t("name")}
               </label>
               <input
@@ -140,7 +141,7 @@ function CreateApiKeySheet({
 export function ApiKeysTab() {
   const t = useTranslations("pages.settingsSecurity.apiKeys");
   const locale = useLocale();
-  const formatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const formatter = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });
 
   const { data: keys, isLoading } = useGetApiKeysQuery();
   const [updateApiKey] = useUpdateApiKeyMutation();
@@ -186,7 +187,7 @@ export function ApiKeysTab() {
           }
         />
       ) : (
-        <div className="rounded-2xl border border-border-subtle bg-surface">
+        <div className="rounded-[10px] border border-border-subtle bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="border-border-subtle hover:bg-transparent">
@@ -224,7 +225,7 @@ export function ApiKeysTab() {
                     <button
                       type="button"
                       onClick={() => setDeletingKey(key)}
-                      className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger/10 hover:text-danger"
+                      className="flex size-7 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-danger-bg hover:text-danger"
                       aria-label={t("delete")}
                     >
                       <Trash2 className="size-3.5" />

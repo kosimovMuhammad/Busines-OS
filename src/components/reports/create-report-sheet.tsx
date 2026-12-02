@@ -48,7 +48,7 @@ const METRICS_OPTIONS: Record<ReportEntityType, string[]> = {
 const NONE = "__none__";
 
 const inputClass =
-  "w-full rounded-xl border border-border-subtle bg-background px-3.5 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function CreateReportSheet({
   open,
@@ -116,21 +116,21 @@ export function CreateReportSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent>
+      <SheetContent side="center">
         <SheetHeader>
           <SheetTitle>{t("createTitle")}</SheetTitle>
         </SheetHeader>
 
         <div className="flex flex-col gap-4 px-4">
           <div className="space-y-1.5">
-            <label htmlFor="report-name" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="report-name" className="text-[12px] font-medium text-text-secondary">
               {t("name")}
             </label>
             <input id="report-name" className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="report-entity" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="report-entity" className="text-[12px] font-medium text-text-secondary">
               {t("entityType")}
             </label>
             <Select value={entityType} onValueChange={(value) => changeEntity(value as ReportEntityType)}>
@@ -148,7 +148,7 @@ export function CreateReportSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="report-groupby" className="text-xs font-medium text-text-tertiary uppercase">
+            <label htmlFor="report-groupby" className="text-[12px] font-medium text-text-secondary">
               {t("groupBy")}
             </label>
             <Select value={groupBy} onValueChange={(value) => setGroupBy(value ?? groupBy)}>
@@ -166,7 +166,7 @@ export function CreateReportSheet({
           </div>
 
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-text-tertiary uppercase">{t("metrics")}</p>
+            <p className="text-[12px] font-medium text-text-secondary">{t("metrics")}</p>
             <div className="space-y-1.5">
               {METRICS_OPTIONS[entityType].map((metric) => (
                 <label key={metric} className="flex items-center gap-2 text-sm text-text-secondary">
@@ -181,7 +181,7 @@ export function CreateReportSheet({
           </div>
 
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-text-tertiary uppercase">{t("filterOptional")}</p>
+            <p className="text-[12px] font-medium text-text-secondary">{t("filterOptional")}</p>
             <div className="flex gap-2">
               <Select
                 value={filterField || NONE}

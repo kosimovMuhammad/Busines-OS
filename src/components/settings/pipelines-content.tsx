@@ -39,7 +39,7 @@ import type { Pipeline, PipelineStage, PipelineStageType } from "@/types/api";
 const TYPES: PipelineStageType[] = ["Open", "Won", "Lost"];
 
 const inputClass =
-  "h-9 w-full rounded-lg border border-border-subtle bg-background px-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "h-9 w-full rounded-md border border-border-strong bg-surface px-3 text-[13px] text-text-primary placeholder:text-text-tertiary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 type DeleteTarget =
   | { kind: "pipeline"; pipeline: Pipeline }

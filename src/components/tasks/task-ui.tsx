@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { hasTime, initials, isDueToday, isOverdue, overdueDays, startOfToday } from "@/lib/tasks/utils";
 import type { Task } from "@/types/api";
 import type { TaskPriority, TaskStatus } from "@/types/enums";
+import { intlLocale } from "@/lib/chat/format";
 
 export function StatusIcon({ status, className }: { status: TaskStatus; className?: string }) {
   const base = cn("size-4 shrink-0", className);
@@ -73,8 +74,8 @@ export function Person({ name, size = "sm", short }: { name: string; size?: "sm"
 export function useDueLabel() {
   const t = useTranslations("pages.tasks.due");
   const locale = useLocale();
-  const dayFmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
-  const timeFmt = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
+  const dayFmt = new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short" });
+  const timeFmt = new Intl.DateTimeFormat(intlLocale(locale), { hour: "2-digit", minute: "2-digit", hour12: false });
 
   return (task: Task): { label: string; tone: "danger" | "warning" | "info" | "muted" } => {
     if (!task.dueDate) return { label: t("none"), tone: "muted" };

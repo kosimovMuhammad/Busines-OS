@@ -15,22 +15,22 @@ export function TemplatesDialog({ open, onOpenChange }: { open: boolean; onOpenC
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] gap-0 overflow-hidden rounded-2xl border border-border-subtle bg-surface p-0 sm:max-w-5xl">
+      <DialogContent className="max-h-[90vh] gap-0 overflow-hidden rounded-[10px] border border-border-subtle bg-surface p-0 sm:max-w-5xl">
         <div className="px-8 pt-8 pb-6">
           <DialogTitle className="text-2xl font-bold text-text-primary">{t("title")}</DialogTitle>
-          <DialogDescription className="mt-3 text-[15px] text-text-secondary">{t("subtitle")}</DialogDescription>
+          <DialogDescription className="mt-3 text-[13px] text-text-secondary">{t("subtitle")}</DialogDescription>
         </div>
         <ul className="grid max-h-[70vh] grid-cols-1 gap-5 overflow-y-auto px-8 pb-8 md:grid-cols-2">
           {TEMPLATES.map((tpl) => {
             const s = tpl.build((k) => String(ti.raw(k)));
             return (
-              <li key={tpl.key} className="flex flex-col rounded-2xl border border-border-subtle bg-background/40 p-6">
+              <li key={tpl.key} className="flex flex-col rounded-[10px] border border-border-subtle bg-surface p-6">
                 <div className="flex items-start justify-between">
                   <Sparkles className="size-6 text-text-primary" />
                   <span className="text-sm text-warning">{t(`categories.${tpl.category}`)}</span>
                 </div>
                 <p className="mt-5 text-lg font-semibold text-text-primary">{s.name}</p>
-                <p className="mt-2 flex-1 text-[15px] text-text-secondary">{s.description}</p>
+                <p className="mt-2 flex-1 text-[13px] text-text-secondary">{s.description}</p>
                 <WorkflowChips
                   className="mt-5"
                   triggerType={s.trigger.type}
@@ -44,7 +44,7 @@ export function TemplatesDialog({ open, onOpenChange }: { open: boolean; onOpenC
                     onOpenChange(false);
                     router.push(`/automation/new?template=${tpl.key}`);
                   }}
-                  className="mt-6 flex h-12 items-center justify-center gap-2 rounded-xl border border-border-subtle text-[15px] font-semibold text-text-primary transition-colors hover:bg-surface-elevated"
+                  className="mt-6 flex h-9 items-center justify-center gap-2 rounded-xl border border-border-subtle text-[13px] font-semibold text-text-primary transition-colors hover:bg-surface-elevated"
                 >
                   <Plus className="size-4" />
                   {t("use")}

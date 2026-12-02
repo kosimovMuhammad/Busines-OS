@@ -32,8 +32,8 @@ const ratio = (a: RGB, b: RGB) => {
 const over = (fg: RGB, alpha: number, bg: RGB): RGB => fg.map((c, i) => Math.round(c * alpha + bg[i] * (1 - alpha))) as RGB;
 
 const themes = {
-  light: { base: block(":root"), surface: "#ffffff", page: "#f7f7fb", text: "#17171f", textSecondary: "#55556b", textTertiary: block(":root")["--text-tertiary"] },
-  dark: { base: block(".dark"), surface: "#13131c", page: "#0a0a0f", text: "#f4f4f8", textSecondary: "#9d9db0", textTertiary: "#6b6b80" },
+  light: { base: block(":root"), surface: "#ffffff", page: "#fafaf8", text: "#1a1a19", textSecondary: "#62615c", textTertiary: block(":root")["--text-tertiary"] },
+  dark: { base: block(".dark"), surface: "#1c1c1b", page: "#161615", text: "#ecebe7", textSecondary: "#a3a19b", textTertiary: "#8d8b86" },
 };
 // tertiary text is a global token; the dark value comes from .dark
 themes.dark.textTertiary = themes.dark.base["--text-tertiary"] ?? themes.dark.textTertiary;
@@ -53,8 +53,8 @@ for (const [name, th] of Object.entries(themes)) {
       const white: RGB = [255, 255, 255];
       need(parse(v["--chat-in-fg"]), inBg, "incoming text on incoming bubble");
       need(parse(v["--chat-muted"]), inBg, "muted text on incoming bubble");
-      need(white, outBg, "outgoing text on outgoing bubble");
-      need(over(white, 0.92, outBg), outBg, "outgoing secondary text on outgoing bubble");
+      need(parse(v["--chat-out-fg"]), outBg, "outgoing text on outgoing bubble");
+      need(parse(v["--chat-out-muted"]), outBg, "outgoing secondary text on outgoing bubble");
       need(white, parse(v["--chat-send"]), "send button label");
       need(parse(v["--chat-accent"]), parse(th.surface), "accent text on panel");
       need(parse(v["--chat-accent"]), parse(th.page), "accent text on chat background");

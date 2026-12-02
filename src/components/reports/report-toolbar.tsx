@@ -6,7 +6,7 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const dateInputClass =
-  "rounded-lg border border-border-subtle bg-background px-3 py-1.5 text-sm text-text-primary focus:border-transparent focus:ring-2 focus:ring-border-glow focus:outline-none";
+  "rounded-md border border-border-strong bg-surface px-3 py-1.5 text-[13px] text-text-primary focus:border-accent-primary focus:ring-3 focus:ring-ring focus:outline-none";
 
 export function ReportToolbar({
   from,

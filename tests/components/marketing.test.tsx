@@ -145,7 +145,9 @@ describe("website forms", () => {
     const user = userEvent.setup();
     wrap(<WebFormsContent />);
     expect(await screen.findByText("Price request")).toBeInTheDocument();
-    expect(screen.getByText("12 requests")).toBeInTheDocument();
+    // design E23a: a table row with the submission count in its own column
+    const row = screen.getByText("Price request").closest("tr")!;
+    expect(within(row).getByText("12")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Website code/ }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText(/\/en\/f\/KEY1"/)).toBeInTheDocument();

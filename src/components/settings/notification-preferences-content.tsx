@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useGetNotificationPreferencesQuery,
@@ -42,8 +42,9 @@ export function NotificationPreferencesContent() {
   const known = new Set(preferences.map((p) => p.type));
 
   return (
-    <div className="max-w-4xl overflow-hidden rounded-2xl border border-border-subtle bg-surface">
-      <div className={`${GRID} border-b border-border-subtle px-4 py-3 text-xs text-text-tertiary`}>
+    // design I42: one table of events with a checkbox per channel (no group rows)
+    <div className="max-w-4xl overflow-hidden rounded-[10px] border border-border-subtle bg-surface">
+      <div className={`${GRID} border-b border-border-subtle bg-fill/60 px-4 py-2 text-[12px] text-text-secondary`}>
         <span>{t("columnType")}</span>
         {CHANNELS.map((c) => (
           <span key={c} className="text-center">
@@ -57,20 +58,17 @@ export function NotificationPreferencesContent() {
         if (types.length === 0) return null;
         return (
           <div key={group.key}>
-            <p className="border-b border-border-subtle bg-surface-elevated/40 px-4 py-2 text-xs text-text-tertiary">
-              {t(`groups.${group.key}`)}
-            </p>
             {types.map((type) => (
               <div
                 key={type}
-                className={`${GRID} border-b border-border-subtle px-4 py-3 last:border-b-0`}
+                className={`${GRID} border-b border-border-soft px-4 py-2.5`}
               >
-                <span className="text-sm font-medium text-text-primary">{tType(type)}</span>
+                <span className="text-[13px] text-text-primary">{tType(type)}</span>
                 {CHANNELS.map((channel) => {
                   const item = preferences.find((p) => p.type === type && p.channel === channel);
                   return (
                     <span key={channel} className="flex justify-center">
-                      <Switch
+                      <Checkbox
                         checked={item?.enabled ?? false}
                         disabled={!item}
                         aria-label={`${tType(type)} — ${tChannel(channel)}`}
