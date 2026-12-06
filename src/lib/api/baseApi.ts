@@ -33,6 +33,8 @@ const AUTH_FLOW_ENDPOINTS = new Set([
   "register",
   "verifyEmail",
   "resendVerification",
+  "forgotPassword",
+  "resetPassword",
   "refresh",
 ]);
 

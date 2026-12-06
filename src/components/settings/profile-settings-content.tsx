@@ -488,7 +488,8 @@ function ChangePasswordForm({ email }: { email: string }) {
       reset();
     } catch (error) {
       const status = (error as { status?: number })?.status;
-      toast.error(status === 401 ? t("wrongCurrentPassword") : tCommon("error.generic"));
+      // 400 from the current API, 401 from older builds
+      toast.error(status === 400 || status === 401 ? t("wrongCurrentPassword") : tCommon("error.generic"));
     }
   };
 

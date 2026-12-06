@@ -1,6 +1,8 @@
 import { baseApi } from "./baseApi";
 import type {
   AuthResponse,
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
   LoginRequest,
   LoginWithCodeRequest,
   RegisterRequest,
@@ -33,6 +35,12 @@ export const authApi = baseApi.injectEndpoints({
     resendInviteCode: builder.mutation<void, ResendInviteCodeRequest>({
       query: (body) => ({ url: "/auth/resend-invite-code", method: "POST", body }),
     }),
+    forgotPassword: builder.mutation<void, ForgotPasswordRequest>({
+      query: (body) => ({ url: "/auth/forgot-password", method: "POST", body }),
+    }),
+    resetPassword: builder.mutation<void, ResetPasswordRequest>({
+      query: (body) => ({ url: "/auth/reset-password", method: "POST", body }),
+    }),
     refresh: builder.mutation<AuthResponse, void>({
       query: () => ({ url: "/auth/refresh", method: "POST" }),
     }),
@@ -52,6 +60,8 @@ export const {
   useLoginMutation,
   useLoginWithCodeMutation,
   useResendInviteCodeMutation,
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
   useRefreshMutation,
   useLogoutMutation,
   useLogoutAllMutation,

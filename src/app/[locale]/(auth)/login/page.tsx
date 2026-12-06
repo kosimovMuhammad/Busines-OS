@@ -177,10 +177,16 @@ function LoginForm() {
             <label htmlFor="login-password" className="text-[12px] font-medium text-text-primary">
               {t("passwordLabel")}
             </label>
-            {/* No password reset in the API yet: shown, not clickable. */}
-            <span aria-disabled className="cursor-not-allowed text-[12px] text-accent-text/50" title={t("comingSoon")}>
+            <button
+              type="button"
+              onClick={() => {
+                const email = getValues("email")?.trim();
+                router.push(email ? `/forgot-password?email=${encodeURIComponent(email)}` : "/forgot-password");
+              }}
+              className="text-[12px] text-accent-text hover:underline"
+            >
               {t("forgotPassword")}
-            </span>
+            </button>
           </div>
           <div className="relative">
             <input

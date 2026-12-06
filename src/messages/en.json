@@ -257,6 +257,24 @@
       "factChannelsSub": "WhatsApp, Telegram, Instagram, email, SMS, calls",
       "factCurrency": "TJS",
       "factCurrencySub": "plus USD and RUB"
+    },
+    "forgotPassword": {
+      "title": "Reset password",
+      "subtitle": "We will email you a 6-digit code. Enter it with a new password.",
+      "emailLabel": "Email",
+      "sendCode": "Send code",
+      "codeLabel": "Code from the email",
+      "codeSentTo": "If an account exists for {email}, a code was sent.",
+      "resend": "Send again",
+      "resendCooldown": "resend in {seconds} s",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat the new password",
+      "submit": "Set new password",
+      "success": "Password changed. Sign in with the new password.",
+      "invalidCode": "Wrong or expired code. Request a new one.",
+      "backToLogin": "Back to sign in",
+      "passwordMin": "At least 8 characters",
+      "passwordMismatch": "Passwords do not match"
     }
   },
   "pages": {
@@ -3137,13 +3155,28 @@
         "details": "Details",
         "detailsHint": "The name and time zone go into invoices, contracts and emails.",
         "leads": "Leads",
-        "leadsHint": "What to do with new clients who write in."
+        "leadsHint": "What to do with new clients who write in.",
+        "danger": "Delete company",
+        "dangerHint": "Removes the company, all employees and all data for good. This cannot be undone."
       },
       "developers": {
         "keys": "API keys",
         "keysHint": "A key is shown once, when it is created.",
         "webhooks": "Webhooks",
         "webhooksHint": "A POST to your address on events."
+      },
+      "deleteCompany": {
+        "button": "Delete company",
+        "ownerOnly": "Only the owner can delete the company.",
+        "title": "Delete the company for good?",
+        "description": "Everything is removed: employees and their accounts, contacts, deals, tasks, chats, invoices and settings. It cannot be restored.",
+        "typeName": "Type the company name {name} to confirm",
+        "password": "Your password",
+        "confirm": "Delete for good",
+        "wrongPassword": "Wrong password.",
+        "wrongName": "The company name does not match.",
+        "done": "The company was deleted.",
+        "cancel": "Cancel"
       }
     },
     "settingsPlatform": {

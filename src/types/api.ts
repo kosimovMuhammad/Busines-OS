@@ -76,6 +76,21 @@ export type ResendInviteCodeRequest = {
   email: string;
 };
 
+export type ForgotPasswordRequest = {
+  email: string;
+};
+
+export type ResetPasswordRequest = {
+  email: string;
+  code: string;
+  newPassword: string;
+};
+
+export type DeleteCompanyRequest = {
+  currentPassword: string;
+  companyName: string;
+};
+
 export type SetPasswordRequest = {
   newPassword: string;
 };

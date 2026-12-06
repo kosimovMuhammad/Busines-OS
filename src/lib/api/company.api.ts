@@ -6,6 +6,7 @@ import type {
   CompanyInvoice,
   CompanyInvoicesQueryArgs,
   CompanySettings,
+  DeleteCompanyRequest,
   UpdateCompanySettingsRequest,
   Paginated,
   PlanInfo,
@@ -26,6 +27,10 @@ export const companyApi = baseApi.injectEndpoints({
     updateCompany: builder.mutation<Company, UpdateCompanyRequest>({
       query: (body) => ({ url: "/company", method: "PATCH", body }),
       invalidatesTags: ["Company"],
+    }),
+    // permanent: the company and all its data are removed on the server
+    deleteCompany: builder.mutation<void, DeleteCompanyRequest>({
+      query: (body) => ({ url: "/company/delete", method: "POST", body }),
     }),
     getCompanySettings: builder.query<CompanySettings, void>({
       query: () => "/settings/company",
@@ -58,6 +63,7 @@ export const {
   useGetIntegrationsQuery,
   useGetCompanyQuery,
   useUpdateCompanyMutation,
+  useDeleteCompanyMutation,
   useGetCompanySettingsQuery,
   useUpdateCompanySettingsMutation,
   useGetPlanQuery,

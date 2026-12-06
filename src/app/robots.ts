@@ -5,7 +5,7 @@ import { siteUrl } from "@/lib/marketing/site";
 const appSegments = [
   "dashboard", "ai", "automation", "calendar", "communications", "contacts", "contracts",
   "deals", "email", "files", "instagram", "inventory", "invoices", "profile", "reports",
-  "search", "settings", "tasks", "telegram", "whatsapp", "welcome", "accept-invite", "403",
+  "search", "settings", "tasks", "telegram", "whatsapp", "welcome", "accept-invite", "forgot-password", "403",
 ];
 
 export default function robots(): MetadataRoute.Robots {

@@ -28,6 +28,6 @@ export function safeNextPath(raw: string | null | undefined, fallback = "/dashbo
   if (!value.startsWith("/") || value.startsWith("//")) return fallback;
 
   const path = value.split(/[?#]/)[0];
-  if (/^\/(login|register|accept-invite)(\/|$)/.test(path) || path === "/") return fallback;
+  if (/^\/(login|register|accept-invite|forgot-password)(\/|$)/.test(path) || path === "/") return fallback;
   return value;
 }

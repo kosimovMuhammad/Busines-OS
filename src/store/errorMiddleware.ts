@@ -29,6 +29,11 @@ const SILENT_ENDPOINTS = new Set([
   "register",
   "refresh",
   "logout",
+  // these forms show their own error for a wrong password / code
+  "forgotPassword",
+  "resetPassword",
+  "changePassword",
+  "deleteCompany",
   "presignUpload",
   "presignProfileMedia",
   "sendWhatsappMessage",
