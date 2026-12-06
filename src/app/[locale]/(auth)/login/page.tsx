@@ -102,6 +102,13 @@ function LoginForm() {
       router.push(safeNextPath(new URLSearchParams(window.location.search).get("next")));
     } catch (e) {
       const status = (e as { status?: number })?.status;
+      const message = (e as { data?: { message?: string } })?.data?.message ?? "";
+      // An owner who registered but never entered the email code: send them to the code step
+      // (the "code on email" tab here is for invited users and cannot verify a sign-up).
+      if (status === 401 && /verify your email/i.test(message)) {
+        router.push(`/register?email=${encodeURIComponent(values.email)}`);
+        return;
+      }
       if (status === 401) setError(t("invalidCredentials"));
       else toast.error(tCommon("error.generic"));
     }
