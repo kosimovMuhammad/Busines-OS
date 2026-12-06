@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { useRouter } from "@/i18n/navigation";
 import { baseApi } from "@/lib/api/baseApi";
-import { useAppDispatch } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { signOut } from "@/store/authSlice";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -189,6 +189,7 @@ function DeleteCompanyDialog({ companyName }: { companyName: string }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [deleteCompany, { isLoading }] = useDeleteCompanyMutation();
+  const email = useAppSelector((s) => s.auth.user?.email ?? "");
 
   const nameMatches = typedName.trim() === companyName.trim();
 
@@ -236,6 +237,9 @@ function DeleteCompanyDialog({ companyName }: { companyName: string }) {
               if (nameMatches && password && !isLoading) void handleDelete();
             }}
           >
+            {/* Password managers fill the text field before a password field with the login email;
+                this hidden username field takes that role so the company-name field stays empty. */}
+            <input type="text" name="username" autoComplete="username" value={email} readOnly hidden />
             <div className="space-y-1.5">
               <label htmlFor="delete-company-name" className="text-[12px] font-medium text-text-secondary">
                 {t("typeName", { name: companyName })}
@@ -245,7 +249,10 @@ function DeleteCompanyDialog({ companyName }: { companyName: string }) {
                 className={inputClass}
                 value={typedName}
                 onChange={(e) => setTypedName(e.target.value)}
+                name="confirm-company-name"
                 autoComplete="off"
+                data-1p-ignore
+                data-lpignore="true"
               />
             </div>
             <div className="space-y-1.5">
