@@ -236,6 +236,11 @@ export function Composer({
       try {
         const res = await sendMessage({ conversationId, body }).unwrap();
         upsertMessage(dispatch, res, optimistic ? [tempId] : []);
+        // The provider refused it (e.g. the 24h window): say why in a toast; the bubble only turns red.
+        if (res.status === "Failed") {
+          const reason = res.errorCode && t.has(`errors.${res.errorCode}`) ? t(`errors.${res.errorCode}`) : undefined;
+          toast.error(t("message.failed"), reason ? { description: reason } : undefined);
+        }
         return true;
       } catch (err) {
         // Drop the temp bubble: the draft goes back to the input.

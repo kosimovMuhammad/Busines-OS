@@ -3,6 +3,7 @@
 import { memo, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertCircle, Ban, Check, CornerUpRight, MoreVertical, Pin, Reply, Smile } from "lucide-react";
+import { toast } from "sonner";
 import { useLongPress } from "@/hooks/use-long-press";
 import { useOutsideClick } from "@/hooks/use-outside-click";
 import type { ChannelTheme } from "@/lib/chat/channels";
@@ -130,6 +131,7 @@ function MessageBubbleBase({
     [m, sticker]
   );
   const failed = m.status === "Failed";
+  const failReason = failed && m.errorCode ? (t.has(`errors.${m.errorCode}`) ? t(`errors.${m.errorCode}`) : m.errorCode) : null;
   const temp = m.id.startsWith("temp-");
   const bare = sticker || mediaOnly;
 
@@ -297,7 +299,7 @@ function MessageBubbleBase({
               "relative min-w-0 max-w-full select-text",
               bare ? "overflow-hidden" : "px-3 py-2 text-[13px] leading-snug",
               !bare && "overflow-hidden",
-              failed && "ring-1 ring-danger/70"
+              failed && "ring-2 ring-danger"
             )}
             style={bubbleStyle}
             data-testid="bubble"
@@ -405,24 +407,20 @@ function MessageBubbleBase({
         )}
 
         {failed && (
-          <div
-            role="status"
+          // Only a short red mark under the bubble; the reason is in the tooltip and opens as a toast on click.
+          <button
+            type="button"
             data-testid="message-failed"
-            className={cn(
-              "mt-1.5 flex max-w-[320px] items-start gap-2 rounded-lg border border-danger/20 bg-danger-bg/60 px-2.5 py-1.5",
-              outbound ? "self-end" : "self-start"
-            )}
+            title={failReason ?? undefined}
+            onClick={(e) => {
+              e.stopPropagation();
+              toast.error(t("message.failed"), failReason ? { description: failReason } : undefined);
+            }}
+            className="mt-1 inline-flex items-center gap-1 px-1 text-[11px] font-medium text-danger hover:underline"
           >
-            <AlertCircle className="mt-px size-3.5 shrink-0 text-danger" />
-            <div className="min-w-0 text-[11px] leading-snug">
-              <p className="font-medium text-danger">{t("message.failed")}</p>
-              {m.errorCode && (
-                <p className="mt-0.5 text-text-secondary">
-                  {t.has(`errors.${m.errorCode}`) ? t(`errors.${m.errorCode}`) : m.errorCode}
-                </p>
-              )}
-            </div>
-          </div>
+            <AlertCircle className="size-3" />
+            {t("message.failed")}
+          </button>
         )}
 
         {statusLine && !failed && (
