@@ -331,7 +331,7 @@
     "customer_must_message_first": "The client has not written on this channel yet: the chat starts with their first message.",
     "no_email_account": "No mailbox is connected.",
     "no_sms_account": "SMS is not connected.",
-    "outside_messaging_window": "Instagram and WhatsApp allow replies only within 24 hours of the customer's last message. Wait until the customer writes again."
+    "outside_messaging_window": "The customer has not written for too long: Instagram and WhatsApp block replies after that. You can reply as soon as they write again."
   },
   "details": {
     "title": "Contact details",
