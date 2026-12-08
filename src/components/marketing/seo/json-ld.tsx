@@ -1,11 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import type { Plan } from "@/lib/marketing/plans";
 import { htmlLang, siteUrl } from "@/lib/marketing/site";
-import { faqKeys } from "@/components/marketing/sections/faq";
 
 /** SoftwareApplication + FAQPage structured data for the landing page. */
 export async function JsonLd({ locale, plans }: { locale: string; plans: Plan[] }) {
   const t = await getTranslations({ locale, namespace: "landing" });
+  const tLp = await getTranslations({ locale, namespace: "lp" });
+  const faq = tLp.raw("faq.items") as [string, string][];
   const prices = plans.map((p) => p.priceMonthly);
   const currency = plans[0]?.currency ?? "TJS";
   const lang = htmlLang[locale as keyof typeof htmlLang] ?? locale;
@@ -32,10 +33,10 @@ export async function JsonLd({ locale, plans }: { locale: string; plans: Plan[] 
       "@context": "https://schema.org",
       "@type": "FAQPage",
       inLanguage: lang,
-      mainEntity: faqKeys.map((k) => ({
+      mainEntity: faq.map(([q, a]) => ({
         "@type": "Question",
-        name: t(`faq.${k}.q`),
-        acceptedAnswer: { "@type": "Answer", text: t(`faq.${k}.a`) },
+        name: q,
+        acceptedAnswer: { "@type": "Answer", text: a },
       })),
     },
   ];

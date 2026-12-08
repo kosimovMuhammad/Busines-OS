@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Hero } from "@/components/marketing/hero/hero";
-import { Problem } from "@/components/marketing/sections/problem";
-import { Inbox } from "@/components/marketing/sections/inbox";
-import { Pipeline } from "@/components/marketing/sections/pipeline";
-import { Bento } from "@/components/marketing/sections/bento";
-import { Automation } from "@/components/marketing/sections/automation";
-import { AiAssistant } from "@/components/marketing/sections/ai-assistant";
-import { Analytics } from "@/components/marketing/sections/analytics";
-import { Security } from "@/components/marketing/sections/security";
-import { CentralAsia } from "@/components/marketing/sections/central-asia";
-import { Testimonials } from "@/components/marketing/sections/testimonials";
-import { Pricing } from "@/components/marketing/sections/pricing";
-import { Faq } from "@/components/marketing/sections/faq";
-import { FinalCta } from "@/components/marketing/sections/final-cta";
+import { Hero } from "@/components/landing/hero";
+import { Branches } from "@/components/landing/branches";
+import { InboxStory } from "@/components/landing/inbox-story";
+import { Faq, Pricing } from "@/components/landing/pricing";
+import {
+  Ai,
+  Automation,
+  ChannelStrip,
+  Crm,
+  FinalCta,
+  Leads,
+  Money,
+  Problem,
+  Roles,
+  Start,
+} from "@/components/landing/sections";
 import { JsonLd } from "@/components/marketing/seo/json-ld";
 import { getPlans } from "@/lib/marketing/plans";
 import { htmlLang, locales, siteUrl } from "@/lib/marketing/site";
@@ -61,23 +63,31 @@ export default async function MarketingPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const plans = await getPlans(); // fetch is deduped with the Pricing section's call
+  const plans = await getPlans();
+
+  // The three paid plans fill the Start / Pro / Business cards of the design.
+  const paid = plans
+    .filter((p) => p.isActive && p.priceMonthly > 0)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .slice(0, 3)
+    .map((p) => ({ name: p.name, monthly: p.priceMonthly, yearly: p.priceYearly }));
 
   return (
     <>
       <JsonLd locale={locale} plans={plans} />
       <Hero />
+      <ChannelStrip />
       <Problem />
-      <Inbox />
-      <Pipeline />
-      <Bento />
+      <Branches />
+      <InboxStory />
+      <Crm />
+      <Ai />
       <Automation />
-      <AiAssistant />
-      <Analytics />
-      <Security />
-      <CentralAsia />
-      <Testimonials />
-      <Pricing />
+      <Money />
+      <Leads />
+      <Roles />
+      <Start />
+      <Pricing plans={paid} />
       <Faq />
       <FinalCta />
     </>

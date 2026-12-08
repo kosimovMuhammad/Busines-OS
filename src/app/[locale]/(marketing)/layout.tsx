@@ -1,11 +1,11 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Header } from "@/components/marketing/chrome/header";
-import { Footer } from "@/components/marketing/chrome/footer";
-import { ThreadLine } from "@/components/marketing/decor/thread-line";
-import { onest } from "@/lib/marketing/fonts";
+import { LandingNav } from "@/components/landing/nav";
+import { LandingFooter } from "@/components/landing/sections";
+import { Reveal } from "@/components/landing/reveal";
+import { jetbrainsMono, literata, onest } from "@/lib/marketing/fonts";
 import { htmlLang } from "@/lib/marketing/site";
 import type { AppLocale } from "@/i18n/routing";
-import "./marketing.css";
+import "@/components/landing/landing.css";
 
 export default async function MarketingLayout({
   children,
@@ -16,27 +16,24 @@ export default async function MarketingLayout({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("landing.a11y");
+  const t = await getTranslations("lp.nav");
 
   return (
     // The root layout's <html lang> is shared with the app (and fixed to "en"), so the
     // page language is set here for screen readers, hyphenation and translation tools.
     <div
       lang={htmlLang[locale as AppLocale] ?? locale}
-      className={`mk ${onest.variable} flex min-h-svh flex-col overflow-x-clip font-sans`}
+      className={`lp ${onest.variable} ${literata.variable} ${jetbrainsMono.variable}`}
     >
-      <a
-        href="#main"
-        className="sr-only z-[60] rounded-md bg-mk-accent px-4 py-2 text-sm text-mk-on-accent focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
-      >
-        {t("skipToContent")}
+      <a href="#main" className="skip">
+        {t("skip")}
       </a>
-      <Header />
-      <main id="main" tabIndex={-1} className="relative flex-1 outline-none">
-        <ThreadLine />
+      <LandingNav />
+      <main id="main" tabIndex={-1} style={{ outline: "none" }}>
         {children}
       </main>
-      <Footer />
+      <LandingFooter />
+      <Reveal />
     </div>
   );
 }

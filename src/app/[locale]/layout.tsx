@@ -24,10 +24,10 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   // Only what every route needs on the client: `common` (ErrorToastSync and shared
-  // UI) and `landing` (the public page's few client islands). The app route groups
+  // UI) and `lp` (the public landing page's client islands). The app route groups
   // — (dashboard), (auth), (onboarding) — wrap themselves in a provider with all
   // messages, so the public landing page doesn't ship ~300 KB of dashboard strings.
-  const shared = { common: messages.common, landing: messages.landing };
+  const shared = { common: messages.common, lp: messages.lp };
 
   return (
     <NextIntlClientProvider messages={shared}>
