@@ -4818,6 +4818,7 @@
       }
     },
     "lost": {
+      "title": "Lost clients",
       "loadError": "Could not load the list.",
       "none": "No lost clients: every past buyer is active or has an open deal.",
       "summary": "{count, plural, one {# client} other {# clients}} stopped buying · they brought {money} in total",
