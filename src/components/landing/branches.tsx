@@ -1,155 +1,102 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Kicker, fmt, richTags } from "./bits";
+import { useScene } from "./theme";
+import type { SceneHandle } from "./scenes/common";
 
-// Demo figures (November) for "all branches" and each branch, in the order of lp.branches.names.
-const BR = [
-  { rev: 1284600, deals: 142, staff: 37, clients: 318, weeks: [288.0, 301.0, 327.0, 368.6], from: ["08:00", "08:30", "09:00"] },
-  { rev: 642300, deals: 71, staff: 18, clients: 156, weeks: [148.2, 152.6, 163.1, 178.4], from: ["08:00", "09:00", "10:00"] },
-  { rev: 418900, deals: 46, staff: 12, clients: 104, weeks: [96.4, 99.8, 105.3, 117.4], from: ["08:30", "09:00", "09:30"] },
-  { rev: 223400, deals: 25, staff: 7, clients: 58, weeks: [43.4, 48.6, 58.6, 72.8], from: ["09:00", "09:00", "08:00"] },
-];
-type Shown = { rev: number; deals: number; staff: number; clients: number };
-const ZERO: Shown = { rev: 0, deals: 0, staff: 0, clients: 0 };
+const EMP = [14, 11, 9, 7, 6];
+const REV = ["168 420", "121 760", "94 350", "58 940", "38 840"];
+const VALS = (cur: string, open: string) => [`482 310 ${cur}`, "3 912", "41 / 47", `64 ${open}`];
 
 export function Branches() {
   const t = useTranslations("lp.branches");
   const names = t.raw("names") as string[];
-  const people = t.raw("people") as [string, string][][];
-  const [branch, setBranch] = useState(0);
-  const [shown, setShown] = useState<Shown>(ZERO);
-  const shownRef = useRef(shown);
-  const raf = useRef(0);
-  const box = useRef<HTMLDivElement>(null);
-  const started = useRef(false);
-
-  // Count the KPI numbers up (or across to the next branch) with an ease-out curve.
-  const tweenTo = useCallback((i: number) => {
-    cancelAnimationFrame(raf.current);
-    const from = { ...shownRef.current };
-    const to = BR[i];
-    const apply = (k: number) => {
-      const next = {
-        rev: from.rev + (to.rev - from.rev) * k,
-        deals: from.deals + (to.deals - from.deals) * k,
-        staff: from.staff + (to.staff - from.staff) * k,
-        clients: from.clients + (to.clients - from.clients) * k,
-      };
-      shownRef.current = next;
-      setShown(next);
-    };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return apply(1);
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - t0) / 700);
-      apply(1 - Math.pow(1 - p, 3));
-      if (p < 1) raf.current = requestAnimationFrame(tick);
-    };
-    raf.current = requestAnimationFrame(tick);
-  }, []);
-
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting || started.current) return;
-        started.current = true;
-        io.disconnect();
-        tweenTo(0);
-      },
-      { threshold: 0.3 },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf.current);
-    };
-  }, [tweenTo]);
-
-  const select = (i: number) => {
-    setBranch(i);
-    started.current = true;
-    tweenTo(i);
+  const metrics = t.raw("metrics") as string[];
+  const [view, setView] = useState<"owner" | "mgr">("owner");
+  const stage = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
+  const scene = useScene<SceneHandle & { setView(v: "owner" | "mgr"): void }>(async () => {
+    if (!stage.current || !canvas.current || !overlay.current) return null;
+    const { createBranches } = await import("./scenes/branch");
+    return createBranches(canvas.current, stage.current, overlay.current, names, {
+      currency: t("currency"),
+      open: t("open"),
+      evPaid: t.raw("evPaid") as string,
+      evDeal: t.raw("evDeal") as string,
+      evShift: t.raw("evShift") as string,
+      evContact: t.raw("evContact") as string,
+    });
+  });
+  const pick = (v: "owner" | "mgr") => {
+    setView(v);
+    scene.current?.setView(v);
   };
-
-  const br = BR[branch];
-  const max = Math.max(...br.weeks);
-  const kpis: [string, number][] = [
-    [t("revenue"), shown.rev],
-    [t("deals"), shown.deals],
-    [t("staff"), shown.staff],
-    [t("clients"), shown.clients],
-  ];
+  const vals = VALS(t("currency"), t("open"));
 
   return (
-    <section id="branches" aria-labelledby="branches-title" className="sec">
-      <Kicker>{t("label")}</Kicker>
-      <div className="split">
-        <h2 id="branches-title" data-reveal="" className="h2" style={{ maxWidth: "14ch" }}>
-          {t.rich("title", richTags)}
-        </h2>
-        <p data-reveal="" className="lead" style={{ maxWidth: "40ch" }}>
-          {t("lead")}
-        </p>
-      </div>
-
-      <div ref={box} className="card" style={{ marginTop: 56, overflow: "hidden" }}>
-        <div role="tablist" aria-label={t("tabsAria")} className="tabs">
-          {names.map((n, i) => (
-            <button key={n} type="button" role="tab" id={`br-tab-${i}`} aria-controls="br-panel" aria-selected={branch === i} onClick={() => select(i)} className="tab">
-              {n}
-            </button>
-          ))}
-          <span style={{ flex: 1 }} />
-          <span className="cap" style={{ flex: "0 0 auto", alignSelf: "center", padding: "0 12px" }}>
-            {t("demo")}
-          </span>
+    <section id="branches" className="sec alt" aria-labelledby="branches-title">
+      <div className="wrap">
+        <div data-reveal="" className="head-row">
+          <div style={{ maxWidth: 680 }}>
+            <div className="eyebrow">{t("label")}</div>
+            <h2 id="branches-title" className="h2">{t("title")}</h2>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <span className="mono muted" style={{ fontSize: 11, fontWeight: 500, letterSpacing: ".08em" }}>{t("viewAs")}</span>
+            <div className="seg" role="group" aria-label={t("viewAs")}>
+              <button type="button" aria-pressed={view === "owner"} onClick={() => pick("owner")}>{t("owner")}</button>
+              <button type="button" aria-pressed={view === "mgr"} onClick={() => pick("mgr")}>{t("manager")}</button>
+            </div>
+          </div>
         </div>
-        <div role="tabpanel" id="br-panel" aria-labelledby={`br-tab-${branch}`} className="br-grid">
-          <div className="kpis">
-            {kpis.map(([label, v]) => (
-              <div key={label} className="kpi">
-                <div className="cap">{label}</div>
-                <div className="kpi-v">{fmt(v)}</div>
+        <div ref={stage} data-reveal="" className="br-stage">
+          <canvas ref={canvas} className="scene" aria-hidden="true" />
+          <div ref={overlay} style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+            {names.map((n, i) => (
+              <div key={n} data-tile={i} tabIndex={0} aria-label={t("tileAria", { name: n })} className="br-tile">
+                <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                  <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#22C55E", boxShadow: "0 0 0 3px rgba(34,197,94,.18)", flex: "none" }} />
+                  <span style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>{n}</span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12 }}>
+                  <div>
+                    <div className="tag" style={{ fontSize: 9.5 }}>{t("employees")}</div>
+                    <div style={{ fontSize: 18, fontWeight: 600, marginTop: 3 }}>{EMP[i]}</div>
+                  </div>
+                  <div style={{ textAlign: "right" }}>
+                    <div className="tag" style={{ fontSize: 9.5 }}>{t("revenue")}</div>
+                    <div data-rev="" style={{ fontSize: 18, fontWeight: 600, marginTop: 3, whiteSpace: "nowrap" }}>{REV[i]}</div>
+                  </div>
+                </div>
               </div>
             ))}
-          </div>
-          <div style={{ padding: 28, display: "flex", flexDirection: "column", gap: 24, minWidth: 0 }}>
-            <div>
-              <div className="cap">{t("weeks")}</div>
-              <div className="bars">
-                {br.weeks.map((v, i) => (
-                  <div key={i} className="bar">
-                    <span className="mono muted" style={{ fontSize: 10 }}>{v.toFixed(1).replace(".", ",")}</span>
-                    <i style={{ height: `${Math.round((v / max) * 78)}%`, background: i === 3 ? "var(--accent)" : "var(--line)" }} />
+            <div data-console="" className="br-console">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                <span style={{ fontSize: 19, fontWeight: 600, letterSpacing: "-0.015em" }}>{t("consoleTitle")}</span>
+                <span style={{ fontSize: 12, color: "#22A55B", fontWeight: 500, whiteSpace: "nowrap" }}>{t("online")}</span>
+              </div>
+              {metrics.map((m, j) => (
+                <div key={m} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: 14 }}>
+                    <span className="muted">{m}</span>
+                    <span data-val={j} style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums", transition: "color .4s var(--ease)" }}>{vals[j]}</span>
                   </div>
-                ))}
-              </div>
-              <div className="bar-x">
-                <span>1–7</span>
-                <span>8–14</span>
-                <span>15–21</span>
-                <span>22–30</span>
-              </div>
-            </div>
-            <div>
-              <div className="cap" style={{ marginBottom: 6 }}>{t("onShift")}</div>
-              {people[branch].map(([name, role], i) => (
-                <div key={name} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid var(--line)", fontSize: 14 }}>
-                  <span className="avatar" style={{ width: 28, height: 28, fontSize: 10 }}>
-                    {name.split(" ").map((x) => x[0]).join("")}
-                  </span>
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ fontWeight: 500 }}>{name}</span> <span className="muted">· {role}</span>
-                  </span>
-                  <span className="mono muted" style={{ fontSize: 11 }}>{t("since", { time: br.from[i] })}</span>
+                  <div data-bar={j} className="br-bar">
+                    {names.map((n) => (
+                      <div key={n} />
+                    ))}
+                  </div>
                 </div>
               ))}
+              <div className="mono" style={{ marginTop: "auto", paddingTop: 14, borderTop: "1px solid var(--line2)", display: "flex", alignItems: "center", gap: 10, fontSize: 12, fontWeight: 500, minWidth: 0 }}>
+                <span className="live" />
+                <span data-event="" className="ellip">{t("firstEvent")}</span>
+              </div>
             </div>
           </div>
+          <div className="demo-tag" style={{ right: 18, bottom: 14 }}>{t("demo")}</div>
         </div>
       </div>
     </section>

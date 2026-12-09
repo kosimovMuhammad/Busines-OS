@@ -68,3 +68,6 @@ compose.env
 /design/screens/
 /design/
 /e2e/quick-shot.spec.ts
+/e2e/showcase.spec.ts
+/screenshots/
+/scripts/

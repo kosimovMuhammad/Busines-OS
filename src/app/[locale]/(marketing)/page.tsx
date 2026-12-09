@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Hero } from "@/components/landing/hero";
+import { Ai } from "@/components/landing/ai";
+import { Analytics } from "@/components/landing/analytics";
 import { Branches } from "@/components/landing/branches";
-import { InboxStory } from "@/components/landing/inbox-story";
-import { Faq, Pricing } from "@/components/landing/pricing";
-import {
-  Ai,
-  Automation,
-  ChannelStrip,
-  Crm,
-  FinalCta,
-  Leads,
-  Money,
-  Problem,
-  Roles,
-  Start,
-} from "@/components/landing/sections";
+import { Features } from "@/components/landing/features";
+import { Hero } from "@/components/landing/hero";
+import { Inbox } from "@/components/landing/inbox";
+import { Faq, FinalCta, Pricing } from "@/components/landing/pricing";
+import { Problem } from "@/components/landing/problem";
+import { Pipeline, Tasks } from "@/components/landing/scrolly";
+import { Integrations, Security } from "@/components/landing/sections";
 import { JsonLd } from "@/components/marketing/seo/json-ld";
 import { getPlans } from "@/lib/marketing/plans";
 import { htmlLang, locales, siteUrl } from "@/lib/marketing/site";
@@ -65,7 +59,7 @@ export default async function MarketingPage({
   setRequestLocale(locale);
   const plans = await getPlans();
 
-  // The three paid plans fill the Start / Pro / Business cards of the design.
+  // The three paid plans fill the three plan cards of the design (Start / Pro / Network).
   const paid = plans
     .filter((p) => p.isActive && p.priceMonthly > 0)
     .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -76,17 +70,16 @@ export default async function MarketingPage({
     <>
       <JsonLd locale={locale} plans={plans} />
       <Hero />
-      <ChannelStrip />
       <Problem />
+      <Inbox />
+      <Pipeline />
+      <Tasks />
+      <Analytics />
       <Branches />
-      <InboxStory />
-      <Crm />
+      <Features />
       <Ai />
-      <Automation />
-      <Money />
-      <Leads />
-      <Roles />
-      <Start />
+      <Security />
+      <Integrations />
       <Pricing plans={paid} />
       <Faq />
       <FinalCta />
