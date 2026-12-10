@@ -1422,7 +1422,7 @@ export type AiDraftEmailResult = {
 // Verified live 2026-08-10 (uploads are now configured, unlike the earlier
 // "AWS S3 not configured" 422 this was originally inferred against) - the
 // real shape has neither `subtotal`/`total` nor a nested `file`, just a
-// flat `totalAmount` + `downloadUrl`. See docs/BACKEND_ISSUES.md.
+// flat `totalAmount` + `downloadUrl`.
 export type AiQuotationResult = {
   id: string;
   dealId: string;
@@ -1440,7 +1440,7 @@ export type AiForecastPoint = { label: string; amount: number };
 
 // Response shape inferred from the feature spec, not yet observed as a live
 // 200 (swagger has no response schema for /ai/forecast - request body only).
-// Revisit once live-tested; see docs/BACKEND_ISSUES.md if the shape drifts.
+// Revisit once live-tested.
 export type AiForecastPayment = {
   contactId: string;
   contactName: string;
@@ -1480,7 +1480,7 @@ export type AiAssistantMessageResponse = {
 // is created upfront (empty content) and filled in - or marked Failed -
 // once generation finishes. In this dev environment (no AI provider
 // configured) assistant messages consistently come back
-// {content: "", status: "Failed"} - see docs/BACKEND_ISSUES.md.
+// {content: "", status: "Failed"}.
 export type AiAssistantMessage = {
   id: string;
   role: "User" | "Assistant";

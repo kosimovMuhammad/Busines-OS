@@ -3363,6 +3363,20 @@
         "users": "Employees",
         "webhooks": "Webhooks",
         "whatsapp": "WhatsApp"
+      },
+      "systemNames": {
+        "Owner": "Owner",
+        "Admin": "Admin",
+        "Manager": "Manager",
+        "ReadOnly": "Read Only",
+        "Member": "Member"
+      },
+      "systemDescriptions": {
+        "Owner": "Full access to everything, including billing and ownership transfer",
+        "Admin": "Full access to everything except ownership transfer",
+        "Manager": "Read-only across all modules by default; editable per role",
+        "Member": "Read-only across all modules by default; editable per role",
+        "ReadOnly": "Read-only access across all modules"
       }
     },
     "settingsOrganization": {
@@ -3523,7 +3537,89 @@
         "columnUser": "User",
         "columnTarget": "Target",
         "columnIp": "IP Address",
-        "columnDate": "Date"
+        "columnDate": "Date",
+        "actions": {
+          "security": {
+            "login_succeeded": "Signed in",
+            "login_failed": "Failed sign-in",
+            "code_login": "Signed in with a code",
+            "invite_login": "Signed in from an invite",
+            "invite_code_locked": "Invite code locked",
+            "reset_code_locked": "Reset code locked",
+            "email_verified": "Email verified",
+            "email_changed": "Email changed",
+            "password_set": "Password set",
+            "password_changed": "Password changed",
+            "password_reset": "Password reset",
+            "sessions_revoked": "Sessions signed out",
+            "ownership_transferred": "Ownership transferred"
+          },
+          "message": {
+            "deleted_for_everyone": "Message deleted for everyone",
+            "reported": "Message reported"
+          },
+          "conversation": {
+            "deleted": "Conversation deleted"
+          },
+          "settings": {
+            "updated": "Settings updated",
+            "company_updated": "Company details updated",
+            "branding_updated": "Branding updated",
+            "security_updated": "Security settings updated"
+          },
+          "user": {
+            "invited": "User invited",
+            "updated": "User updated",
+            "deleted": "User deleted",
+            "role_changed": "User role changed",
+            "profile_completed": "Profile completed",
+            "avatar_updated": "Avatar updated",
+            "avatar_removed": "Avatar removed",
+            "cover_updated": "Cover updated",
+            "cover_removed": "Cover removed"
+          },
+          "permission": {
+            "granted": "Permission granted",
+            "revoked": "Permission revoked",
+            "role_created": "Role created",
+            "role_updated": "Role updated",
+            "role_deleted": "Role deleted",
+            "user_override_updated": "User permissions updated"
+          },
+          "subscription": {
+            "cancel_scheduled": "Cancellation scheduled",
+            "canceled_immediately": "Subscription canceled",
+            "downgrade_scheduled": "Downgrade scheduled",
+            "upgrade_requested": "Upgrade requested",
+            "upgraded": "Plan upgraded"
+          },
+          "instagram_account": {
+            "disconnected": "Instagram disconnected",
+            "deauthorized": "Instagram access revoked",
+            "data_deleted": "Instagram data deleted"
+          }
+        },
+        "modules": {
+          "security": "Security",
+          "message": "Messages",
+          "conversation": "Conversations",
+          "settings": "Settings",
+          "user": "Users",
+          "permission": "Permissions",
+          "subscription": "Subscription",
+          "instagram_account": "Instagram"
+        },
+        "targets": {
+          "User": "User",
+          "Conversation": "Conversation",
+          "Message": "Message",
+          "Company": "Company",
+          "Role": "Role",
+          "Subscription": "Subscription",
+          "InstagramAccount": "Instagram",
+          "Communication": "Communication",
+          "CompanySettings": "Company settings"
+        }
       },
       "loginHistory": {
         "empty": "No login history yet.",
@@ -3765,7 +3861,12 @@
         "columnStatus": "Status",
         "columnDate": "Date",
         "columnActions": "Actions",
-        "download": "Download PDF"
+        "download": "Download PDF",
+        "statuses": {
+          "Pending": "Pending",
+          "Completed": "Paid",
+          "Failed": "Failed"
+        }
       },
       "plansTitle": "Plans",
       "current": "Current",

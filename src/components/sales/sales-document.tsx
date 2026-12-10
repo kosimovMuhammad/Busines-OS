@@ -39,11 +39,8 @@ export function SalesDocument(p: SalesDocumentProps) {
   const date = (v: string) => new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "long" }).format(new Date(v));
   const unit = (u: string | null) => {
     if (!u) return "";
-    try {
-      return tUnit(u);
-    } catch {
-      return u;
-    }
+    // a free-text unit ("хизмат") has no message: show it as typed
+    return tUnit.has(u) ? tUnit(u) : u;
   };
   const clientName = p.client ? [p.client.firstName, p.client.lastName].filter(Boolean).join(" ") : "—";
   const hasDiscount = p.rows.some((r) => r.discountPercent > 0);

@@ -3363,6 +3363,20 @@
         "users": "Кормандон",
         "webhooks": "Вебхукҳо",
         "whatsapp": "WhatsApp"
+      },
+      "systemNames": {
+        "Owner": "Соҳиб",
+        "Admin": "Маъмур",
+        "Manager": "Менеҷер",
+        "ReadOnly": "Танҳо хондан",
+        "Member": "Аъзо"
+      },
+      "systemDescriptions": {
+        "Owner": "Дастрасии пурра, аз ҷумла пардохт ва супоридани соҳибӣ",
+        "Admin": "Дастрасии пурра, ба ҷуз супоридани соҳибӣ",
+        "Manager": "Бо пешфарз танҳо дидан дар ҳамаи модулҳо; барои ҳар нақш иваз мешавад",
+        "Member": "Бо пешфарз танҳо дидан дар ҳамаи модулҳо; барои ҳар нақш иваз мешавад",
+        "ReadOnly": "Танҳо дидан дар ҳамаи модулҳо"
       }
     },
     "settingsOrganization": {
@@ -3523,7 +3537,89 @@
         "columnUser": "Корбар",
         "columnTarget": "Объект",
         "columnIp": "Суроғаи IP",
-        "columnDate": "Сана"
+        "columnDate": "Сана",
+        "actions": {
+          "security": {
+            "login_succeeded": "Воридшавии бомуваффақ",
+            "login_failed": "Кӯшиши нобарори воридшавӣ",
+            "code_login": "Воридшавӣ бо код",
+            "invite_login": "Воридшавӣ бо даъватнома",
+            "invite_code_locked": "Коди даъват баста шуд",
+            "reset_code_locked": "Коди барқарорсозӣ баста шуд",
+            "email_verified": "Почта тасдиқ шуд",
+            "email_changed": "Почта иваз шуд",
+            "password_set": "Рамз гузошта шуд",
+            "password_changed": "Рамз иваз шуд",
+            "password_reset": "Рамз барқарор шуд",
+            "sessions_revoked": "Сессияҳо қатъ шуданд",
+            "ownership_transferred": "Соҳибӣ супорида шуд"
+          },
+          "message": {
+            "deleted_for_everyone": "Паём барои ҳама нест шуд",
+            "reported": "Шикоят аз паём"
+          },
+          "conversation": {
+            "deleted": "Гуфтугӯ нест шуд"
+          },
+          "settings": {
+            "updated": "Танзимот нав шуд",
+            "company_updated": "Маълумоти ширкат нав шуд",
+            "branding_updated": "Бренд нав шуд",
+            "security_updated": "Танзимоти амният нав шуд"
+          },
+          "user": {
+            "invited": "Корманд даъват шуд",
+            "updated": "Корманд нав шуд",
+            "deleted": "Корманд нест шуд",
+            "role_changed": "Нақши корманд иваз шуд",
+            "profile_completed": "Профил пур карда шуд",
+            "avatar_updated": "Сурати профил нав шуд",
+            "avatar_removed": "Сурати профил нест шуд",
+            "cover_updated": "Муқова нав шуд",
+            "cover_removed": "Муқова нест шуд"
+          },
+          "permission": {
+            "granted": "Иҷозат дода шуд",
+            "revoked": "Иҷозат гирифта шуд",
+            "role_created": "Нақш сохта шуд",
+            "role_updated": "Нақш нав шуд",
+            "role_deleted": "Нақш нест шуд",
+            "user_override_updated": "Иҷозатҳои шахсӣ нав шуданд"
+          },
+          "subscription": {
+            "cancel_scheduled": "Бекоркунии обуна ба нақша гирифта шуд",
+            "canceled_immediately": "Обуна дарҳол бекор шуд",
+            "downgrade_scheduled": "Пастшавии тариф ба нақша гирифта шуд",
+            "upgrade_requested": "Дархости баланд кардани тариф",
+            "upgraded": "Тариф баланд шуд"
+          },
+          "instagram_account": {
+            "disconnected": "Instagram ҷудо шуд",
+            "deauthorized": "Иҷозати Instagram гирифта шуд",
+            "data_deleted": "Маълумоти Instagram нест шуд"
+          }
+        },
+        "modules": {
+          "security": "Амният",
+          "message": "Паёмҳо",
+          "conversation": "Гуфтугӯҳо",
+          "settings": "Танзимот",
+          "user": "Кормандон",
+          "permission": "Иҷозатҳо",
+          "subscription": "Обуна",
+          "instagram_account": "Instagram"
+        },
+        "targets": {
+          "User": "Корманд",
+          "Conversation": "Гуфтугӯ",
+          "Message": "Паём",
+          "Company": "Ширкат",
+          "Role": "Нақш",
+          "Subscription": "Обуна",
+          "InstagramAccount": "Instagram",
+          "Communication": "Мукотиба",
+          "CompanySettings": "Танзимоти ширкат"
+        }
       },
       "loginHistory": {
         "empty": "Таърихи воридшавӣ то ҳол холист.",
@@ -3765,7 +3861,12 @@
         "columnStatus": "Ҳолат",
         "columnDate": "Сана",
         "columnActions": "Амалҳо",
-        "download": "Боргирии PDF"
+        "download": "Боргирии PDF",
+        "statuses": {
+          "Pending": "Дар интизор",
+          "Completed": "Пардохт шуд",
+          "Failed": "Нобарор"
+        }
       },
       "plansTitle": "Тарифҳо",
       "current": "Ҷорӣ",

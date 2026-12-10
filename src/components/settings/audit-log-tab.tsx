@@ -146,15 +146,19 @@ export function AuditLogTab() {
             </TableHeader>
             <TableBody className={isFetching ? "opacity-60" : undefined}>
               {data.data.map((entry) => {
-                const { module, label } = parseAuditAction(entry.action);
+                const parsed = parseAuditAction(entry.action);
+                // known actions read in the user's language; a new backend action falls back to its own words
+                const label = t.has(`actions.${entry.action}`) ? t(`actions.${entry.action}`) : parsed.label;
+                const moduleLabel = parsed.module && t.has(`modules.${parsed.module}`) ? t(`modules.${parsed.module}`) : parsed.module;
+                const target = entry.targetType && t.has(`targets.${entry.targetType}`) ? t(`targets.${entry.targetType}`) : entry.targetType;
                 return (
                   <TableRow key={entry.id} className="border-border-subtle">
                     <TableCell>
                       <p className="text-sm text-text-primary">{label}</p>
-                      {module && <p className="text-xs text-text-tertiary">{module}</p>}
+                      {moduleLabel && <p className="text-xs text-text-tertiary">{moduleLabel}</p>}
                     </TableCell>
                     <TableCell className="text-text-secondary">{entry.userName}</TableCell>
-                    <TableCell className="text-text-secondary">{entry.targetType}</TableCell>
+                    <TableCell className="text-text-secondary">{target}</TableCell>
                     <TableCell className="text-text-tertiary">{entry.ipAddress ?? "—"}</TableCell>
                     <TableCell className="text-text-secondary">
                       {formatter.format(new Date(entry.createdAt))}

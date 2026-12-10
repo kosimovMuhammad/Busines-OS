@@ -241,7 +241,7 @@ function Editor({
                         <div className="min-w-0">
                           <p className="truncate font-medium text-text-primary">{d.name}</p>
                           <p className="truncate text-xs text-text-tertiary">
-                            {[d.sku, d.unit ? tUnit(d.unit) : null].filter(Boolean).join(" · ")}
+                            {[d.sku, d.unit ? (tUnit.has(d.unit) ? tUnit(d.unit) : d.unit) : null].filter(Boolean).join(" · ")}
                           </p>
                         </div>
                       ) : (

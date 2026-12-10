@@ -62,7 +62,7 @@ export function InvoiceHistoryTable() {
                     {formatCurrency(invoice.amount, invoice.currency, locale)}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline">{invoice.status}</Badge>
+                    <Badge variant="outline">{t.has(`statuses.${invoice.status}`) ? t(`statuses.${invoice.status}`) : invoice.status}</Badge>
                   </TableCell>
                   <TableCell className="text-text-secondary">
                     {formatter.format(new Date(invoice.issuedAt))}

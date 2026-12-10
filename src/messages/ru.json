@@ -3363,6 +3363,20 @@
         "users": "Сотрудники",
         "webhooks": "Вебхуки",
         "whatsapp": "WhatsApp"
+      },
+      "systemNames": {
+        "Owner": "Владелец",
+        "Admin": "Администратор",
+        "Manager": "Менеджер",
+        "ReadOnly": "Только чтение",
+        "Member": "Участник"
+      },
+      "systemDescriptions": {
+        "Owner": "Полный доступ, включая оплату и передачу владения",
+        "Admin": "Полный доступ, кроме передачи владения",
+        "Manager": "По умолчанию только просмотр во всех модулях; настраивается для роли",
+        "Member": "По умолчанию только просмотр во всех модулях; настраивается для роли",
+        "ReadOnly": "Только просмотр во всех модулях"
       }
     },
     "settingsOrganization": {
@@ -3523,7 +3537,89 @@
         "columnUser": "Пользователь",
         "columnTarget": "Объект",
         "columnIp": "IP-адрес",
-        "columnDate": "Дата"
+        "columnDate": "Дата",
+        "actions": {
+          "security": {
+            "login_succeeded": "Успешный вход",
+            "login_failed": "Неудачная попытка входа",
+            "code_login": "Вход по коду",
+            "invite_login": "Вход по приглашению",
+            "invite_code_locked": "Код приглашения заблокирован",
+            "reset_code_locked": "Код сброса заблокирован",
+            "email_verified": "Почта подтверждена",
+            "email_changed": "Почта изменена",
+            "password_set": "Пароль установлен",
+            "password_changed": "Пароль изменён",
+            "password_reset": "Пароль сброшен",
+            "sessions_revoked": "Сеансы завершены",
+            "ownership_transferred": "Владение передано"
+          },
+          "message": {
+            "deleted_for_everyone": "Сообщение удалено у всех",
+            "reported": "Жалоба на сообщение"
+          },
+          "conversation": {
+            "deleted": "Диалог удалён"
+          },
+          "settings": {
+            "updated": "Настройки обновлены",
+            "company_updated": "Данные компании обновлены",
+            "branding_updated": "Брендинг обновлён",
+            "security_updated": "Настройки безопасности обновлены"
+          },
+          "user": {
+            "invited": "Сотрудник приглашён",
+            "updated": "Сотрудник обновлён",
+            "deleted": "Сотрудник удалён",
+            "role_changed": "Роль сотрудника изменена",
+            "profile_completed": "Профиль заполнен",
+            "avatar_updated": "Фото профиля обновлено",
+            "avatar_removed": "Фото профиля удалено",
+            "cover_updated": "Обложка обновлена",
+            "cover_removed": "Обложка удалена"
+          },
+          "permission": {
+            "granted": "Право выдано",
+            "revoked": "Право отозвано",
+            "role_created": "Роль создана",
+            "role_updated": "Роль обновлена",
+            "role_deleted": "Роль удалена",
+            "user_override_updated": "Личные права обновлены"
+          },
+          "subscription": {
+            "cancel_scheduled": "Отмена подписки запланирована",
+            "canceled_immediately": "Подписка отменена сразу",
+            "downgrade_scheduled": "Понижение тарифа запланировано",
+            "upgrade_requested": "Запрошено повышение тарифа",
+            "upgraded": "Тариф повышен"
+          },
+          "instagram_account": {
+            "disconnected": "Instagram отключён",
+            "deauthorized": "Доступ Instagram отозван",
+            "data_deleted": "Данные Instagram удалены"
+          }
+        },
+        "modules": {
+          "security": "Безопасность",
+          "message": "Сообщения",
+          "conversation": "Диалоги",
+          "settings": "Настройки",
+          "user": "Сотрудники",
+          "permission": "Права",
+          "subscription": "Подписка",
+          "instagram_account": "Instagram"
+        },
+        "targets": {
+          "User": "Сотрудник",
+          "Conversation": "Диалог",
+          "Message": "Сообщение",
+          "Company": "Компания",
+          "Role": "Роль",
+          "Subscription": "Подписка",
+          "InstagramAccount": "Instagram",
+          "Communication": "Коммуникация",
+          "CompanySettings": "Настройки компании"
+        }
       },
       "loginHistory": {
         "empty": "История входов пока пуста.",
@@ -3765,7 +3861,12 @@
         "columnStatus": "Статус",
         "columnDate": "Дата",
         "columnActions": "Действия",
-        "download": "Скачать PDF"
+        "download": "Скачать PDF",
+        "statuses": {
+          "Pending": "Ожидает",
+          "Completed": "Оплачен",
+          "Failed": "Ошибка"
+        }
       },
       "plansTitle": "Тарифы",
       "current": "Текущий",

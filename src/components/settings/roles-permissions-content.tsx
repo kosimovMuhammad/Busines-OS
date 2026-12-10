@@ -32,6 +32,11 @@ import type { RbacRole } from "@/types/api";
 
 function RolesPermissionsInner() {
   const t = useTranslations("pages.settingsRoles");
+  // system roles are seeded in English by the backend; show them in the UI language
+  const roleName = (r: { name: string; isSystemRole: boolean }) =>
+    r.isSystemRole && t.has(`systemNames.${r.name}`) ? t(`systemNames.${r.name}`) : r.name;
+  const roleDescription = (r: { name: string; isSystemRole: boolean; description?: string | null }) =>
+    r.isSystemRole && t.has(`systemDescriptions.${r.name}`) ? t(`systemDescriptions.${r.name}`) : r.description;
   const { data: roles, isLoading: rolesLoading } = useGetRolesQuery();
   const { data: allPermissions, isLoading: permissionsLoading } = useGetPermissionsQuery();
   const aiEnabled = useAiFeatureEnabled();
@@ -125,7 +130,7 @@ function RolesPermissionsInner() {
                 )}
               >
                 <span className="flex w-full items-center justify-between gap-2 text-sm font-medium">
-                  {role.name}
+                  {roleName(role)}
                   {role.isSystemRole && (
                     <Badge variant="outline" className="shrink-0">
                       {t("systemBadge")}
@@ -145,15 +150,15 @@ function RolesPermissionsInner() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-lg font-semibold text-text-primary">
-                      {selectedRole.name}
+                      {roleName(selectedRole)}
                     </h3>
                     {selectedRole.isSystemRole && (
                       <Badge variant="outline">{t("systemBadge")}</Badge>
                     )}
                   </div>
-                  {selectedRole.description && (
+                  {roleDescription(selectedRole) && (
                     <p className="mt-1 text-sm text-text-secondary">
-                      {selectedRole.description}
+                      {roleDescription(selectedRole)}
                     </p>
                   )}
                 </div>
